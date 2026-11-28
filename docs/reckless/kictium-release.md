@@ -1,0 +1,396 @@
+# Kictium: release plan and inventory
+
+Part of issue #173. This is a plan. Nothing in it has been done: no code is changed, nothing is renamed, no tag is
+created. Line numbers are against `reckless/main` at `61340fa14e` (2026-11-28) and will drift.
+
+## 1. What Kictium is
+
+Kictium is the name this fork will be released under: a variant of KiCad for engineers moving from Altium (the
+interaction profile, the Altium importer fixes and the house look in `RECKLESS.md` and `docs/reckless/`), distributed
+under the GNU GPL version 3 or later as a derived work of KiCad. The owner decided on 2026-11-28 that the fork will be
+released as Kictium; the name is public. It is not being released yet, and nothing is renamed, tagged or released until
+the owner says so. The repository stays `reckless-technology/kicad` until release.
+
+## 2. Inventory
+
+"Becomes" is what the item turns into under Kictium branding. Kind of change: **rename** (a Kictium name), **keep**
+(stays KiCad, see section 3), **decide** (open question, section 8).
+
+### 2.1 User-facing product strings
+
+- **Window and About titles, one per program (`m_aboutTitle`).** `kicad/kicad_manager_frame.cpp:169` (`"KiCad"`),
+  `eeschema/sch_edit_frame.cpp:185`, `pcbnew/footprint_edit_frame.cpp:134`, `pcbnew/footprint_viewer_frame.cpp:107`,
+  `eeschema/symbol_viewer_frame.cpp:112`; read through `GetAboutTitle()` at `include/eda_base_frame.h:578`. Becomes:
+  rename: "Kictium", "Kictium Schematic Editor", and so on.
+- **Manager window title.** `kicad/kicad_manager_frame.cpp:329` and `:1387` build `"KiCad " + GetMajorMinorVersion()`;
+  `common/single_top.cpp:409` does the same for the relaunch name. Becomes: `"Kictium " +` the **product**
+  version.
+- **About box.** `common/dialog_about/AboutDialog_main.cpp:1013-1030` (`buildKicadAboutBanner`, version line from
+  `GetBuildVersion()`), `dialog_about.cpp:108` (`"Version: "`), `:85-87` (icon choice); 12 lines name KiCad in that
+  file. Becomes: add "Based on KiCad" line (section 6).
+- **Application name and vendor.** `common/pgm_base.cpp:440` `SetVendorName( "KiCad" )`, `:441` `SetAppName( pgm_name
+  )`, `kicad/kicad.cpp:104` `SetAppDisplayName( "KiCad" )`. Becomes: the vendor and display name; the program
+  name follows the executable.
+- **Translatable strings naming KiCad.** 275 single-line `_( "..KiCad.." )` calls in 144 files, for example
+  `common/startwizard/startwizard.cpp:97` ("Welcome to KiCad %s"), `kicad/menubar.cpp:186` (`AddQuitOrClose`,
+  "KiCad"); about 12,450 occurrences of "KiCad" in 4,666 `.cpp`/`.h` files in all, nearly all of them license headers
+  and comments. Becomes: the 275 after review (some, such as "Import Non-KiCad Project..",
+  `kicad/menubar.cpp:120`, stay); leave comments.
+- **Translations.** 46 `.po` files in `translation/pofiles/`, about 700 lines each naming KiCad (705 in `de.po`).
+  Becomes: a changed msgid loses its translation until retranslated; see 7.1.
+- **Splash screen.** `common/pgm_base.cpp:335` builds it from `BITMAPS::splash`, but inside `#if 0` (disabled
+  upstream); art in `resources/bitmaps_png/banners/splash_1240.afdesign` and the `splash*.png` entries at
+  `common/bitmap_info.cpp:7724-7789`. Becomes: the art now, so it is right the day the splash returns.
+- **Help and menu links.** 12 `https://go.kicad.org` and 2 `https://docs.kicad.org` URLs in `.cpp`/`.h`;
+  `common/startwizard/startwizard.cpp:114` and `common/tool/common_control.cpp:299` append `GetMajorMinorVersion()` to
+  the documentation URL. Becomes: keep the documentation links (KiCad's docs are correct for the base version);
+  relabel menu text; decide the donate and "report a bug" links.
+- **Plugin and Content Manager.** `include/settings/kicad_settings.h:27` default repository
+  `https://repository.kicad.org/repository.json`; `kicad/pcm/pcm.cpp:64` and `:708-712` gate packages on the base
+  version. Becomes: keep the repository and the gating; the base version, not Kictium's, must feed them.
+- **Update check.** `kicad/update_manager.cpp:77` posts to `https://downloads.kicad.org/api/v1/update` with
+  `GetSemanticVersion()` at `:209`; `KICAD_UPDATE_CHECK` is ON by default (`CMakeLists.txt`). Becomes: **must not**
+  run unchanged: it would offer KiCad releases to Kictium users. Off, or pointed at our own release feed (decide).
+- **Python and the API.** `common/api/api_handler_common.cpp:85-95` reports `full_version` and the base major, minor
+  and patch; the client library is KiCad's `kipy`; `KICAD_API_SOCKET` and `KICAD_API_TOKEN` set at
+  `common/api/api_plugin_manager.cpp:524-525` and `:633-634`. Becomes: keep the names and the base version; add the
+  Kictium version as a new field (5.2).
+- **Crash reporting.** `common/app_monitor.cpp:189` and `:197` tag reports with the version; `KICAD_USE_SENTRY` is OFF
+  by default. Becomes: stays off; if ever on, tag with both versions.
+- **Generated file text.** `GetBuildVersion()` is written into exports at 22 call sites, for example
+  `pcbnew/pcbplot.cpp:296` (`%TF.GenerationSoftware,KiCad,Pcbnew,%s`),
+  `pcbnew/exporters/export_gencad_writer.cpp:1030`, `pcbnew/pcb_io/odbpp/odb_entity.cpp:200`,
+  `pcbnew/exporters/step/step_pcb_model.cpp:4236`. Becomes: decide per format: a vendor field that tools match on
+  stays "KiCad"; free text can say Kictium (decide).
+
+### 2.2 Executable and library names
+
+- **Executables: `kicad`, `kicad-cli`, `eeschema`, `pcbnew`, `gerbview`, `pl_editor`, `pcb_calculator`.**
+  `kicad/CMakeLists.txt:136,143`; `eeschema/CMakeLists.txt:682`; `pcbnew/CMakeLists.txt:741`;
+  `gerbview/CMakeLists.txt:102`; `pagelayout_editor/CMakeLists.txt:71`; `pcb_calculator/CMakeLists.txt:93`; `cvpcb` is
+  a library (`cvpcb/CMakeLists.txt:61`). Becomes: the user-started ones (`kictium`, `kictium-cli` at least) so
+  both can be installed; the sub-programs are decide.
+- **Libraries: `kicommon`, `kigal`, `kiapi`, `kiface` plug-ins.** `common/CMakeLists.txt:598`,
+  `common/gal/CMakeLists.txt:114`, `api/CMakeLists.txt:79`, `CMakeLists.txt:723-738` (`KIFACE_PREFIX`,
+  `KIFACE_SUFFIX`). Becomes: keep: internal, installed under the program's own library directory.
+- **Install directories.** `CMakeLists.txt:760-826`: `share/kicad`, `share/doc/kicad`, `lib/kicad`, and a macOS bundle
+  tree. Becomes: rename to `kictium`, otherwise a package conflicts with an installed KiCad's files.
+- **API socket.** `common/api/api_server.cpp:83-89` binds `/tmp/kicad/api.sock`. Becomes: two running programs
+  would fight over one socket.
+- **Credential store schema.** `libs/kiplatform/os/unix/secrets.cpp:30` uses `"org.kicad.kicad"`. Becomes: rename, so
+  the two do not share stored secrets.
+
+### 2.3 macOS bundle identifiers and Info.plist files
+
+`KICAD_BUNDLE_ID` defaults to `org.kicad.kicad` (`CMakeLists.txt:174`), and `cmake/KiCadAppNames.cmake:12` sets
+`KICAD_REVERSE_DOMAIN` to `org.kicad`. There are six templates in `resources/macos/plist/` (`kicad`, `eeschema`,
+`pcbnew`, `gerbview`, `pcb_calculator`, `pleditor`), each with a `CFBundleIdentifier`; `kicad.Info.plist.in` has
+`CFBundleName` `KiCad` (`:34`), `CFBundleExecutable` `kicad` (`:28`), `CFBundleShortVersionString` `@KICAD_VERSION@`
+(`:36`) and `CFBundleVersion` `@KICAD_VERSION_FULL@` (`:38`), `CFBundleDocumentTypes` (`:5-25`, file types by
+extension), and imported type declarations `org.kicad.step` and `org.kicad.vrml` (`:53`, `:69`).
+Becomes: bundle ids under a Kictium reverse-domain (decide the domain), `CFBundleName` and the document type names
+renamed, the two version keys taking the **product** version, the extensions and the imported type identifiers kept.
+The Quick Look and Thumbnail extensions (`utils/quicklook`) are renamed with the bundle. Mac user data is mapped to a
+directory called `kicad` at `common/paths.cpp:553-560`.
+
+### 2.4 Linux desktop entries, MIME types and icons
+
+- Five launchers, `resources/linux/launchers/org.kicad.{kicad,eeschema,pcbnew,gerbview,pcbcalculator}.desktop.in`:
+  `Name=KiCad`, `Exec=...kicad %f`, `StartupWMClass=@KICAD_APP_NAME@`, `MimeType=application/x-kicad-project;`.
+  The ids come from `cmake/KiCadAppNames.cmake:12-21` (`org.kicad.kicad`, and `org.kicad.KiCad` for Flatpak). Becomes:
+  Kictium ids, names and `Exec`; the `MimeType` values stay.
+- One AppStream file, `resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in`: `<id>` (`:5`), `<name>` (`:7`),
+  six `<binary>` entries (`:17-22`), URLs to `kicad.org` and `gitlab.com/kicad/code/kicad` (`:71-77`),
+  `<developer_name>` (`:81`), screenshots hosted by KiCad (`:57-67`). Becomes: Kictium id and name, our own homepage
+  and source URLs, our own screenshots, developer "Reckless Technology"; keep the `<provides>` link only if we want
+  software centers to treat the two as one application, which we do not.
+- Two MIME files, `resources/linux/mime/kicad-kicad.xml.in` (8 globs) and `kicad-gerbers.xml.in` (3): the type names
+  `application/x-kicad-*` and the globs stay; the file name and `<comment>` strings ("KiCad Project") change. The file
+  name matters: `kicad-kicad.xml` installed by both programs would collide in `/usr/share/mime/packages`, so ours is
+  renamed and declares the same types.
+- Icons: 107 files in `resources/linux/icons/hicolor`, named by `KICAD_ICON_PREFIX` and `KICAD_MIME_ICON_PREFIX`
+  (`cmake/KiCadAppNames.cmake:15-20`); renamed with the artwork (2.7).
+
+### 2.5 Windows installer, registry and file associations
+
+This repository holds **no installer**: no NSIS, WiX or CPack script (`git grep` for them finds nothing outside
+third-party CMake finders). Upstream builds its installer in a separate repository. What is here:
+
+- Version resources, `resources/msw/*.rc` (8 program `.rc` files, 7 DLL `.rc` files, 9 for the test programs), through
+  `resources/msw/kiwin32.rc`: `ProductName` `"KiCad EDA"` (`:85`), `LegalCopyright` `"Copyright The KiCad Developers"`
+  (`:81`), `FileDescription`, `InternalName` and `OriginalFilename` per program, `FILEVER` and `PRODVER` from the
+  version header. Becomes: `ProductName` Kictium; `LegalCopyright` extended, never replaced (section 3); file names
+  follow 2.2.
+- The AppUserModelID, `libs/kiplatform/os/windows/environment.cpp:431-434` (`Kicad`, `Kicad`, then
+  `KICAD_MAJOR_MINOR_VERSION`): rename the first two parts; keep the base version in it.
+- Registry: the 3D preview handler registers shell keys, `utils/preview_handlers/kicad_3d_model_preview_handler/
+  kicad_3d_preview_register.cpp:36-227`, and `3d-viewer/dialogs/model_preview_manager_windows.cpp:77-83` reads
+  `HKEY_CURRENT_USER` and `HKEY_CLASSES_ROOT`. Rename our handler's keys and class id so it does not replace KiCad's.
+- File associations and the installer itself: to be written. They have to register the existing extensions under the
+  Kictium program id, and must not claim an association from an installed KiCad without asking.
+
+### 2.6 Settings directory and environment variables
+
+Detail in section 4. The names:
+
+- Paths: `KICAD_CONFIG_HOME` (`common/paths.cpp:622`), `KICAD_CACHE_HOME` (`:448`), `KICAD_DOCUMENTS_HOME` (`:39`),
+  `KICAD_STOCK_DATA_HOME` (`:220`), and the build-time `KICAD_CONFIG_DIR` (`CMakeLists.txt:409-411`, default `kicad`),
+  `KICAD_PATH_STR` (`include/paths.h:36-40`: `KiCad` on macOS and Windows, `kicad` elsewhere).
+- Library locations: the versioned variables are built by `ENV_VAR::GetVersionedEnvVarName`,
+  `common/env_vars.cpp:84`: `KICAD10_SYMBOL_DIR`, `KICAD10_FOOTPRINT_DIR`, `KICAD10_3DMODEL_DIR`,
+  `KICAD10_TEMPLATE_DIR`, `KICAD10_3RD_PARTY` (the number is the base major version), plus `KICAD_USER_TEMPLATE_DIR`,
+  `KICAD_PTEMPLATES`, `KICAD_LTSPICE_LIB`, `KIPRJMOD` (`common/env_vars.cpp:38-48`) and the program-root `KICAD`
+  (`common/pgm_base.cpp:429`).
+- Behavior switches, about 20: for example `KICAD_SOFTWARE_RENDERING`, `KICAD_RUN_FROM_BUILD_DIR`,
+  `KICAD_ENABLE_WXTRACE`, `KICAD_MERGETOOL_AUTO`, `KICAD_INHIBIT_SETTINGS_WRITE`.
+
+### 2.7 Icons and logos
+
+- Application icons: `icon_kicad` and `icon_kicad_nightly` as `.ico`, `.png`, `.xpm` in `resources/bitmaps_png/icons/`,
+  used by `resources/msw/kiwin32.rc:7-9` and `common/dialog_about/dialog_about.cpp:85-87`; `icon_kicad.icns` for macOS.
+- Per-program icons (`icon_eeschema_*`, `icon_pcbnew_*`, and so on): 75 files named `icon_kicad*`, `splash*` or
+  `about*` in `resources/bitmaps_png/png/`, each in light, dark and `reckless` themes and several sizes, among 10,458
+  files under `resources/bitmaps_png`.
+- File-type icons: `fileicon_*.ico` (`resources/msw/kiwin32.rc:11-16`) and the macOS `kicad_doc.icns`; these show a
+  KiCad-branded document, so they get Kictium artwork or neutral ones (decide).
+- The splash and About artwork (2.1).
+- The toolbar and tool icons (the other 10,000 files) are not the product's identity and stay.
+
+## 3. What stays KiCad
+
+- **File formats and extensions: `.kicad_pro`, `.kicad_sch`, `.kicad_pcb`, `.kicad_sym`, `.kicad_mod`, `.kicad_wks`,
+  `.kicad_dru`, library tables, and the `(kicad_pcb ..)` / `(generator "pcbnew")` headers.** Why: The issue requires
+  files to move freely between the two programs. The version stamps are the base version
+  (`pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp:332`), which tells KiCad whether it can read the file.
+- **MIME type names `application/x-kicad-*` and macOS type ids `org.kicad.step`, `org.kicad.vrml`.** Why: They name
+  file formats, not the product. Renaming would stop a file manager offering either program for the other's files.
+- **`KICAD10_*_DIR`, `KICAD_USER_TEMPLATE_DIR`, `KIPRJMOD`, `KICAD_API_SOCKET` and `KICAD_API_TOKEN`.** Why: Project
+  files, library tables and third-party plug-ins and scripts contain `${KICAD10_SYMBOL_DIR}` and read the API
+  variables. Renaming breaks every library table and plug-in that moves between the programs. Kictium sets them to its
+  own directories.
+- **The numbering of those variables (`KICAD10_`).** Why: It is the base major version; see section 5.
+- **Public libraries' and plug-ins' names: `kipy`, the KiCad Python API, the PCM schema and `repository.kicad.org`.**
+  Why: Third-party packages are built and published against KiCad's names and versions.
+- **Copyright and license notices: about 5,475 `Copyright The KiCad Developers` file headers, `AUTHORS.txt`,
+  `copyright.h`, `LICENSE*`.** Why: GPLv3 section 4 requires them kept intact; our additions go beside them (section
+  6).
+- **Code identifiers: the `KICAD_` CMake options and C++ macros, class names such as `KICAD_MANAGER_FRAME`,
+  `kicommon`, namespaces.** Why: This is a product rename, not a code rename: renaming would touch thousands of files
+  and make every upstream rebase conflict. The `RECKLESS.md` rebase workflow depends on a small diff.
+- **Documentation links (`docs.kicad.org`, `go.kicad.org`).** Why: They are correct for the base version.
+
+## 4. Settings isolation
+
+Today KiCad 10.99 and this fork share their directories: configuration `<config>/kicad/10.99`
+(`common/paths.cpp:635-639`: `KIPLATFORM::ENV::GetUserConfigPath()`, then `KICAD_CONFIG_DIR`, then
+`GetMajorMinorVersion()`), cache `<cache>/<KICAD_PATH_STR>/10.99` (`:454-455`), documents
+`<documents>/<KICAD_PATH_STR>/10.99`
+(`:44-45`, holding user libraries, templates and Plugin and Content Manager packages), plus `/tmp/kicad/api.sock`
+and the credential schema. A stock KiCad 10.99 nightly and this fork would overwrite each other's files, and so would
+the released Kictium and an installed KiCad 11 that happens to share a base version.
+
+Plan: three changes, all behind `KICTIUM_BRANDING`.
+
+1. `KICAD_CONFIG_DIR` already exists at `CMakeLists.txt:409`, so the configuration directory needs only the default
+   `kictium`. Cache and documents use `KICAD_PATH_STR` (`include/paths.h:36-40`): give it a Kictium value
+   (`Kictium` / `kictium`). The macOS directory at `common/paths.cpp:558` and the Flatpak guesses at
+   `common/settings/settings_manager.cpp:755-770` are literal `kicad` strings; change them.
+2. Keep the **version subdirectory** as the base version (`10.99`). Settings files are versioned by KiCad's own schema,
+   and the base version is what the migration code compares; a Kictium-only number there would break the migration
+   comparison (`settings_manager.cpp:773-776`).
+3. Rename the API socket (`common/api/api_server.cpp:83-89`) and the credential schema
+   (`libs/kiplatform/os/unix/secrets.cpp:30`).
+
+`KICAD_CONFIG_HOME`, `KICAD_CACHE_HOME` and `KICAD_DOCUMENTS_HOME` keep working: they override the location, they do
+not name it.
+
+**Importing KiCad's settings on first run.** KiCad already has the mechanism: the start wizard offers "Import settings
+from a previous version" (`common/startwizard/startwizard_provider_settings.cpp:55-97`) and calls
+`SETTINGS_MANAGER::MigrateFromPreviousVersion` (`:217`); the candidate list comes from
+`SETTINGS_MANAGER::GetPreviousVersionPaths` (`common/settings/settings_manager.cpp:736`), which scans the program's
+own configuration base directory for versions up to and including its own (`:773-776`). Recommendation: **offer it,
+never do it silently**, which is also what Altium users arriving from KiCad would expect. Add the KiCad configuration
+base directories to the list `GetPreviousVersionPaths` builds (`:741-770`, which already adds extra bases for
+Flatpak), label them "KiCad", and let the user choose. The offer is one-way and a copy; Kictium never writes to
+KiCad's directory. Because the migration copies the files of one version, it must refuse a KiCad directory whose
+version is newer than the base (the existing comparison does that). Whether to offer it at all is question 4.
+
+## 5. Versioning
+
+### 5.1 Scheme
+
+The house scheme (the `reckless-releases` skill, `references/pipelines.md`): `MAJOR.MINOR` from the nearest annotated
+two-component tag `vMAJOR.MINOR`, `BUILD` the number of commits since it, so `v1.0` with 57 commits after it is
+`1.0.57`; the workflow creates the three-component tag `v1.0.57` for a release, and a tag on the commit itself gives
+`.0`. The query is `git describe --tags --long --match 'v[0-9]*.[0-9]*' --exclude 'v*.*.*'`. Upstream's tags in this
+repository are three components with no `v` (`10.99.0`), so the two never collide; the match pattern is what keeps
+them apart, and it must be applied in both directions (5.3).
+
+### 5.2 Two versions, kept apart
+
+- ****KiCad base version**:** `10.99.0` / `KICAD_SEMANTIC_VERSION`, `cmake/KiCadVersion.cmake:36` (never from a git
+  tag) / everything below in "takes the base"
+- ****Kictium product version**:** `1.0.57` / new, from the tag and the commit count / everything below in "takes the
+  product"
+
+**Takes the base version** (unchanged, through `GetMajorMinorVersion()`, `GetMajorMinorPatchVersion()`,
+`GetMajorMinorPatchTuple()`, `GetSemanticVersion()` in `common/build_version.cpp`):
+
+- the settings, cache and documents version directory (`common/paths.cpp:45,455,635`; `settings_manager.cpp:936`);
+- the versioned library variables, `KICAD%d_` (`common/env_vars.cpp:84`);
+- Plugin and Content Manager compatibility (`kicad/pcm/pcm.cpp:64,169,708-712`);
+- the API version reply (`common/api/api_handler_common.cpp:92-95`) and the `kiapi` `SOVERSION`
+  (`api/CMakeLists.txt:130`);
+- the file-format version stamps and generator version in every file written (24 files call `GetMajorMinorVersion()`,
+  for example `pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp:333`, `eeschema/sch_io/kicad_sexpr/writers/
+  sch_writer_v10.cpp:800`, `common/drawing_sheet/ds_data_model_io.cpp:167`);
+- DRC and ERC report headers (`pcbnew/drc/drc_report.cpp:158`, `eeschema/erc/erc_report.cpp:170`);
+- the documentation URL (`startwizard.cpp:114`, `common_control.cpp:299`);
+- the remote-symbol protocol versions (`eeschema/widgets/panel_remote_symbol.cpp:510,794,803`);
+- the Windows AppUserModelID (`libs/kiplatform/os/windows/environment.cpp:434`);
+- `KICAD_IS_NIGHTLY` (derived from minor `99`, `cmake/BuildSteps/WriteVersionHeader.cmake:41`).
+
+**Takes the product version:**
+
+- `--version` and `kicad-cli version`, the About box version line (`AboutDialog_main.cpp:1024`, which today shows
+  `GetBuildVersion()`);
+- the window titles that print a version (`kicad_manager_frame.cpp:329,1387`, `single_top.cpp:409`);
+- the Windows `FILEVER` and `PRODVER` resources (`WriteVersionHeader.cmake:46-49`), the macOS
+  `CFBundleShortVersionString` and
+  `CFBundleVersion`, the AppStream `<release>`;
+- the update check (`update_manager.cpp:209`), if it is kept, and any crash report tag.
+
+`GetBuildVersion()` is called from 22 export writers; each is reviewed (2.1). The default for a writer is that the
+"software" text carries both: `Kictium 1.0.57 (KiCad 10.99.0)`.
+
+### 5.3 Where it plugs into CMake
+
+1. `cmake/KiCadVersion.cmake:36` stays as it is: the base version, which an upstream rebase updates.
+2. New `cmake/KictiumVersion.cmake`, included from `cmake/BuildSteps/WriteVersionHeader.cmake` after
+   `KiCadFullVersion.cmake`, only when `KICTIUM_BRANDING` is ON. It runs the `git describe` above through the same
+   `execute_process` pattern as `cmake/CreateGitVersionHeader.cmake:20-60` and sets `KICTIUM_VERSION_MAJOR`,
+   `_MINOR`, `_BUILD`, `KICTIUM_VERSION` (`1.0.57`) and `KICTIUM_VERSION_FULL`. With no tag reachable (a shallow
+   clone, a source archive) it falls back to `0.0.0-unknown`, as KiCad's file does with `10.99.0-unknown`, and
+   says so when it configures.
+3. `CreateGitVersionHeader.cmake:28` runs a plain `git describe --dirty`, which after the first Kictium tag would
+   return `v1.0-57-g...` and replace the base version string. Add `--match '[0-9]*.[0-9]*.[0-9]*' --exclude 'v*'`
+   to it (under the same option), so the base string stays upstream's.
+4. `WriteVersionHeader.cmake:68-86` emits the new macros beside the existing ones; `include/build_version.h` and
+   `common/build_version.cpp` gain `GetProductVersion()` and `GetProductName()`. Nothing existing changes meaning.
+5. `KICAD_VERSION_EXTRA` (`common/CMakeLists.txt:35`) keeps its role. Today `reckless` there selects the house defaults
+   (`CMakeLists.txt:183`) and is appended to the full version, giving `10.99.0-7145-g61340fa14e-reckless`. Under
+   Kictium the full string reads `Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)`, and the `-reckless`
+   suffix is
+   no longer needed for identity.
+6. The Windows resource macros are 16-bit per field (65,535). `BUILD` is far below that, but upstream rebases add
+   commits, so the count grows by the number of upstream commits taken each time.
+
+### 5.4 Tags
+
+- A mark is an annotated tag `vMAJOR.MINOR` (`v1.0`) on `reckless/main`; the release workflow adds `vX.Y.Z`.
+  Proposal: a prefix is not used, since upstream's tags have none. Alternative `kictium-v1.0`: question 3.
+- **A rebase breaks a tag.** `reckless/main` is rebased onto upstream (`RECKLESS.md`, "Keeping up with upstream"; the
+  `pre-rebase/2026-11-23` tag exists for the last one). A mark on a commit that is later rebased is no longer an
+  ancestor of the new head, so `git describe` stops finding it and the build number resets. Therefore a release is cut
+  from a release branch (`kictium/1.0`) that is **not** rebased, or the fork stops rebasing across a release.
+  Question 1.
+- `v1.0` on the head gives `1.0.0`; the count of commits since a mark is only meaningful on a linear history, which
+  the repository's rebase-only rule provides.
+
+## 6. GPL compliance (GPLv3 sections 4 to 6)
+
+**Section 4, verbatim copies:** keep every file's license and copyright header (about 5,475 files carry
+`Copyright The KiCad Developers`), `LICENSE`, `LICENSE.GPLv3` and the other nine `LICENSE*` files, `LICENSE.README`
+and `AUTHORS.txt`. The renaming work never edits them. A script that touches strings must exclude headers.
+
+**Section 5, modified versions:** "prominent notices stating that you modified it, and giving a relevant date."
+
+- `RECKLESS.md` already says the fork is modified, not endorsed by the KiCad project, and gives a date (2026-11-22).
+  It becomes `NOTICE` at the top level (or is kept and linked from one), stating: Kictium is based on KiCad, the
+  licenses are unchanged, the modifications are the commits `git log upstream/master..reckless/main`, and the date.
+- The About box carries "Based on KiCad" with the KiCad version and a link to KiCad's source, beside the existing
+  copyright credit. `kicad-cli --version` prints the same line.
+- Each modified file keeps its header; a file we add carries the same GPL header (`copyright.h`) with our copyright
+  line, and we do not add a header to files we did not otherwise change. The git history is the per-file record of
+  changes; `NOTICE` points to it.
+- A notice that the fork is not endorsed by the KiCad project stays (trademark: question 5).
+- The whole work is licensed under GPLv3 or later as a whole (section 5(c)); `LICENSE.README` already states it.
+
+**Section 6, conveying object code:** every binary is accompanied by the corresponding source, by one of:
+
+- a written offer valid for at least three years, in the package, or
+- the source itself in the package, or
+- (for a download) the same place offering the source (6(d)): the repository tag for that exact release.
+
+Per platform: the Windows installer and the macOS disk image each carry the text of the offer on its license screen
+and in the install directory (`NOTICE`, `LICENSE*`), with the release tag's URL on `github.com/reckless-technology`;
+the Linux package carries it in `/usr/share/doc/kictium/` and links the tag; every release page links the tag and
+attaches a source archive of that tag. The build scripts and the third-party versions needed to rebuild
+(`vcpkg.json`, `vcpkg-configuration.json`, `install-deps.sh`) are part of the corresponding source and stay in the
+tag. The source must remain available for three years after the last release; a repository rename keeps old URLs
+working by redirect, but the offer states the new URL and the tag, not a branch.
+
+**Third-party licenses in the tree** (`LICENSE.README`, `git ls-files thirdparty` finds 59 license files, and 10
+`LICENSE*` files at the top level): Apache-2.0 (a part of `libs/kimath/include/math/util.h`), BSL-1.0 (clipper2,
+libcontext, pegtl, picosha2, turtle), ISC, MIT (argparse, fmt, glad, nlohmann_json, sentry-native and 12 more),
+BSD-2 (gzip-hpp, libpopcnt, nanoflann), BSD-3 (rapidcsv, the `kibis` files), GPLv2 or later (dxflib, potrace,
+`other_math`), LGPLv2 or later (libwmf), LGPLv2.1 or later (planegcs), MPL-2.0 (eigen), zlib (nanosvg), CC0 (expected),
+public domain (lemon), CC-BY-SA-4.0 (`demos/*`), and GPLv3 or later (3dxware_sdk, zint, the rest). All are compatible
+with a GPLv3 whole. **Binary packages bundle more than the tree**: wxWidgets (wxWindows License), OpenCascade (LGPL-2.1
+with exception), Boost, Python, Protobuf, and the system libraries a Windows or macOS package carries. Each package's
+license screen and `NOTICE` list those with their licenses; the exact set is taken from the build, not from this file.
+KiCad's libraries (symbols, footprints, 3D models) are distributed separately under CC-BY-SA 4.0 with an exception;
+if Kictium bundles them, their license text is in the package and they are named as KiCad's.
+
+## 7. Order of work
+
+Everything in steps 1 to 5 is built behind one CMake option, `KICTIUM_BRANDING`, **off by default**, so a normal
+build, every upstream rebase, and the existing `-reckless` builds are unchanged until the owner says go.
+
+- **Step 0.** This plan, merged. Without the option: docs only.
+- **Step 1.** `KICTIUM_BRANDING` option; `KictiumVersion.cmake` and the new version macros and functions (5.3). Tests:
+  the two versions come out apart; the base-version uses (5.2) are unchanged with the option on. Without the option:
+  no.
+- **Step 2.** A product-name layer: `GetProductName()` and a token for the 275 strings (7.1); window titles and About
+  box; "Based on KiCad" and `NOTICE`; `--version`. Without the option: only when ON.
+- **Step 3.** Settings isolation (section 4): `KICAD_CONFIG_DIR`, `KICAD_PATH_STR`, the macOS directory, the socket,
+  the credential schema, the optional import of KiCad's settings. Tested by launching with a scratch home and checking
+  nothing outside it is read or written. Without the option: only when ON.
+- **Step 4.** Package identity: program and package names, desktop entries, AppStream, MIME file name, `Info.plist`
+  identifiers, `.rc` strings, the registry keys and class id, install directories. Co-install test: KiCad and Kictium
+  packages installed together. Without the option: only when ON.
+- **Step 5.** Artwork: icons, About art, splash; replaced under new names so the KiCad names still resolve for the off
+  build. The update check retargeted or disabled. Without the option: only when ON.
+- **Step 6.** An install test per platform from the CI packages: starts, About shows both versions, opens a KiCad
+  file, saves it, KiCad opens it, no file outside the Kictium directories changed. Without the option: CI.
+- **Step 7.** Release, on the owner's word only: turn the option on by default (or make it the build), cut the release
+  branch, tag `v1.0`, build, sign, publish with the source offer, **then rename the repository** `kicad` to `kictium`
+  (GitHub keeps redirects; update the remote URLs, the clone paths in our docs and `NOTICE`'s source URL). Without the
+  option: release.
+
+Nothing is created or renamed in GitHub before step 7. The rename comes last because the redirect makes the old URL
+work, but a source offer, a package and a release page should all carry the final one.
+
+### 7.1 Translations
+
+The 275 strings are translated in 46 languages. A changed msgid orphans its translation. Options: (a) change the
+msgid and accept untranslated English text for those strings until retranslated; (b) replace the literal with a
+`%s` and the product name, a one-time edit of the msgid and every `.po` entry by script, which also makes the next
+rename trivial; (c) leave the msgid and substitute at display time, which would also rewrite "Non-KiCad". Recommended:
+(b), applied by a script that rewrites source and `.po` together, and a test that fails if a user-facing string
+contains a literal product name.
+
+## 8. Open questions for the owner
+
+1. Release branch (a not-rebased `kictium/1.0`) or stop rebasing at a release? A rebased mark loses its commit count.
+2. Which executables are renamed: only `kictium` and `kictium-cli`, or `eeschema`, `pcbnew`, `gerbview` too?
+3. Tag names: `v1.0` as in the other products, or `kictium-v1.0`, safer beside upstream's tags?
+4. Offer the one-way import of KiCad's settings on first run, or leave that to the user?
+5. Reverse-domain and bundle id for macOS and Linux (`com.recklesstechnology.kictium`?), and does "KiCad" in
+   "based on KiCad" need anything from the KiCad project (trademark permission) before release?
+6. The update check: off, or served from our own releases feed?
+7. In exported files (Gerber, drill, ODB++, STEP, XML netlist) should the generator say Kictium or stay KiCad where a
+   downstream tool matches on it?
+8. Does the Kictium Help menu keep the KiCad donate and bug-report links, or point to ours?
+9. Does the package bundle KiCad's libraries, and are the file-type icons rebranded or neutral?
+10. A first release number: `v1.0`, or start below it?
