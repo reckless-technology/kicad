@@ -22,6 +22,7 @@
 
 #include "tool/action_menu.h"
 
+#include <interaction_profile.h>
 #include <wx/grid.h>
 #include <wx/listctrl.h>
 #include <wx/log.h>
@@ -375,7 +376,17 @@ void ACTION_MENU::updateHotKeys()
         const TOOL_ACTION& action = *ii.second;
         int                key = toolMgr->GetHotKey( action ) & ~MD_MODIFIER_MASK;
 
-        if( key > 0 )
+#ifdef __WXMAC__
+        constexpr bool isMacOS = true;
+#else
+        constexpr bool isMacOS = false;
+#endif
+
+        // On macOS a bare key's native accelerator would run the action without asking RunHotKey (see
+        // INTERACTION_PROFILE::IsNativeMenuAccelerator), so such an item keeps the key in its label only
+        if( key > 0
+            && INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE::Active(),
+                                                             toolMgr->GetHotKey( action ), isMacOS ) )
         {
             int mod = toolMgr->GetHotKey( action ) & MD_MODIFIER_MASK;
             int flags = 0;

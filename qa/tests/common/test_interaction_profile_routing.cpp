@@ -18,7 +18,10 @@
  */
 #include <boost/test/unit_test.hpp>
 
+#include <wx/defs.h>
+
 #include <interaction_profile.h>
+#include <tool/tool_event.h>
 
 // The profile's decisions about routing (docs/reckless/interaction-profile.md, 5.8, step 5), as functions of the profile
 // and the inputs: whether "use starting track width" is on, what the project stores for it, and which click attempts to
@@ -88,6 +91,29 @@ BOOST_AUTO_TEST_CASE( OnlyControlClickAttemptsToFinishUnderTheAltiumStyleProfile
 
     // Stock KiCad never does
     BOOST_CHECK( !INTERACTION_PROFILE::DoesClickAttemptFinish( INTERACTION_PROFILE_ID::STOCK, true, false, false ) );
+}
+
+BOOST_AUTO_TEST_CASE( ABareKeyIsNotANativeMenuAcceleratorOnMacOSUnderTheAltiumStyleProfile )
+{
+    const int shiftR = MD_SHIFT + 'R';
+
+    for( int bareKey :
+         { static_cast<int>( '3' ), static_cast<int>( '2' ), static_cast<int>( ',' ), static_cast<int>( '+' ),
+           static_cast<int>( WXK_NUMPAD_ADD ), shiftR, static_cast<int>( WXK_TAB ) } )
+    {
+        // Only macOS under the Altium-style profile keeps a bare key from the menu's key equivalents
+        BOOST_CHECK( !INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID::ALTIUM, bareKey, true ) );
+        BOOST_CHECK( INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID::ALTIUM, bareKey, false ) );
+        BOOST_CHECK( INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID::STOCK, bareKey, true ) );
+        BOOST_CHECK( INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID::STOCK, bareKey, false ) );
+    }
+
+    // A key with Cmd (MD_CTRL), Option (MD_ALT) or another modifier beside it is not typed mid-command, and is native
+    for( int key : { MD_CTRL + 'L', MD_ALT + 'W', MD_CTRL + MD_SHIFT + 'G', MD_SUPER + 'A' } )
+        BOOST_CHECK( INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID::ALTIUM, key, true ) );
+
+    // No key at all is no accelerator to keep
+    BOOST_CHECK( !INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID::ALTIUM, 0, true ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

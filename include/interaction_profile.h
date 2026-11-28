@@ -185,6 +185,18 @@ public:
                                         bool aIsAltHeld );
 
     /**
+     * Whether a menu item may carry \a aHotKey as a native accelerator (a key equivalent). On macOS a native key
+     * equivalent runs its menu item before the key reaches KiCad's own dispatch, so a bare key (no Cmd, Ctrl or Alt;
+     * Shift alone does not count) would run its global action even where the profile gives that key another meaning
+     * while a command runs (a context alias) or only when no command runs (a hotkey condition). Under the Altium-style
+     * profile such a key is therefore only shown in the label, and always reaches `ACTION_MANAGER::RunHotKey`. Other
+     * platforms, the stock profile, and every key with Cmd, Ctrl or Alt keep their native accelerators.
+     *
+     * @param aIsMacOS whether this is macOS; the callers pass the platform they were built for.
+     */
+    static bool IsNativeMenuAccelerator( INTERACTION_PROFILE_ID aProfile, int aHotKey, bool aIsMacOS );
+
+    /**
      * Whether closing the 3D viewer hides it, so that its camera is still there when it is shown again, rather than
      * destroying it. The Altium-style profile hides it when the user closes it (\a aCanVeto, the close event allows
      * a veto); the PCB editor closing, which forces the close, always destroys it, and so does the stock profile.

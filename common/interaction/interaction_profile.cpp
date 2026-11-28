@@ -18,6 +18,7 @@
  */
 
 #include <interaction_profile.h>
+#include <tool/tool_event.h>
 #include <increment.h>
 
 #include <hotkeys_basic.h>
@@ -131,6 +132,18 @@ bool INTERACTION_PROFILE::DoesClickAttemptFinish( INTERACTION_PROFILE_ID aProfil
                                                   bool aIsAltHeld )
 {
     return aProfile == INTERACTION_PROFILE_ID::ALTIUM && aIsCtrlHeld && !aIsShiftHeld && !aIsAltHeld;
+}
+
+
+bool INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID aProfile, int aHotKey, bool aIsMacOS )
+{
+    if( !aIsMacOS || aProfile != INTERACTION_PROFILE_ID::ALTIUM )
+        return true;
+
+    // Shift is not enough to keep a key from being typed in the middle of a command
+    constexpr int nonBareModifiers = MD_CTRL | MD_ALT | MD_SUPER | MD_META | MD_ALTGR;
+
+    return ( aHotKey & nonBareModifiers ) != 0;
 }
 
 

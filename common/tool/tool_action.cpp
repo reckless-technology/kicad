@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <bitmaps.h>
 #include <hotkeys_basic.h>
+#include <interaction_profile.h>
 
 #include <core/wx_stl_compat.h>
 #include <wx/string.h>
@@ -176,6 +177,17 @@ wxString TOOL_ACTION::GetMenuItem() const
 {
     wxString label = GetMenuLabel();
     label.Replace( wxS( "&" ), wxS( "&&" ) );
+
+#ifdef __WXMAC__
+    constexpr bool isMacOS = true;
+#else
+    constexpr bool isMacOS = false;
+#endif
+
+    // A key that must reach RunHotKey is shown in the label and is not a native key equivalent
+    if( !INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE::Active(), m_hotKey, isMacOS ) )
+        return AddHotkeyName( label, m_hotKey, IS_COMMENT );
+
     return AddHotkeyName( label, m_hotKey, IS_HOTKEY );
 }
 
