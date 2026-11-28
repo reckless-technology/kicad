@@ -214,7 +214,7 @@ never do it silently**, which is also what Altium users arriving from KiCad woul
 base directories to the list `GetPreviousVersionPaths` builds (`:741-770`, which already adds extra bases for
 Flatpak), label them "KiCad", and let the user choose. The offer is one-way and a copy; Kictium never writes to
 KiCad's directory. Because the migration copies the files of one version, it must refuse a KiCad directory whose
-version is newer than the base (the existing comparison does that). Whether to offer it at all is question 4.
+version is newer than the base (the existing comparison does that). It is offered (section 8, decision 4).
 
 ## 5. Versioning
 
@@ -289,7 +289,7 @@ them apart, and it must be applied in both directions (5.3).
 ### 5.4 Tags
 
 - A mark is an annotated tag `vMAJOR.MINOR` (`v1.0`) on `reckless/main`; the release workflow adds `vX.Y.Z`.
-  Proposal: a prefix is not used, since upstream's tags have none. Alternative `kictium-v1.0`: question 3.
+  No prefix is used, since upstream's tags have none (section 8, decision 3).
 - **A rebase breaks a tag.** `reckless/main` is rebased onto upstream (`RECKLESS.md`, "Keeping up with upstream"; the
   `pre-rebase/2026-11-23` tag exists for the last one). A mark on a commit that is later rebased is no longer an
   ancestor of the new head, so `git describe` stops finding it and the build number resets. Therefore a release is cut
