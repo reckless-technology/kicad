@@ -29,6 +29,7 @@
 #include <eda_3d_viewer_settings.h>
 #include <settings/settings_manager.h>
 #include <id.h>
+#include <interaction_profile.h>
 #include <kiface_base.h>
 #include <tools/eda_3d_controller.h>
 #include <tools/eda_3d_actions.h>
@@ -348,11 +349,16 @@ int EDA_3D_CONTROLLER::ZoomFitScreen( const TOOL_EVENT& aEvent [[maybe_unused]] 
 int EDA_3D_CONTROLLER::ShowPcbEditor( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     // The viewer is a window of the editor that opened it. Raising that editor changes nothing in either view: the
-    // 2D view stays where it was, and the viewer stays open behind it.
+    // 2D view stays where it was. Where closing the viewer hides it (the Altium-style profile), 2 is the inverse of 3
+    // and hides it the same way, camera kept; left open, the viewer stayed ordered in over the editor on macOS, and
+    // the editor's canvas then missed pointer motion.
     EDA_BASE_FRAME* frame = dynamic_cast<EDA_BASE_FRAME*>( m_toolMgr->GetToolHolder() );
 
     if( !frame || frame->GetFrameType() != FRAME_PCB_DISPLAY3D )
         return 0;
+
+    if( INTERACTION_PROFILE::ShouldHide3DViewerOnClose( INTERACTION_PROFILE::Active(), true ) )
+        frame->Hide();
 
     if( wxWindow* editor = frame->GetParent() )
     {
