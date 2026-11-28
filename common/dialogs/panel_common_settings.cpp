@@ -76,6 +76,13 @@ PANEL_COMMON_SETTINGS::PANEL_COMMON_SETTINGS( wxWindow* aParent ) :
 
     m_canvasType->SetSelection( 0 );
 
+    // The choices differ from the ones the panel was laid out with, so the control's size is measured again;
+    // otherwise it keeps the width of its first label and truncates the longer ones
+    m_canvasType->InvalidateBestSize();
+    m_canvasType->SetMinSize( wxDefaultSize );
+    m_canvasType->SetMinSize( m_canvasType->GetBestSize() );
+    Layout();
+
     ShowFileManagerWidgets( ADVANCED_CFG::GetCfg().m_EnableLibDir );
 
     m_textEditorBtn->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
