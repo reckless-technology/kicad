@@ -135,6 +135,17 @@ bool INTERACTION_PROFILE::DoesClickAttemptFinish( INTERACTION_PROFILE_ID aProfil
 }
 
 
+wxString INTERACTION_PROFILE::MenuLabelWithKeyText( const wxString& aPlainLabel, const wxString& aKeyName )
+{
+    const wxString label = aPlainLabel.BeforeFirst( '\t' );
+
+    if( aKeyName.IsEmpty() )
+        return label;
+
+    return label + wxS( " (" ) + aKeyName + wxS( ")" );
+}
+
+
 bool INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID aProfile, int aHotKey, bool aIsMacOS )
 {
     if( !aIsMacOS || aProfile != INTERACTION_PROFILE_ID::ALTIUM )

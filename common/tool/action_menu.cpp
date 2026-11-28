@@ -32,6 +32,7 @@
 #include <bitmaps.h>
 #include <eda_base_frame.h>
 #include <functional>
+#include <hotkeys_basic.h>
 #include <id.h>
 #include <kiface_base.h>
 #include <tool/actions.h>
@@ -282,6 +283,7 @@ void ACTION_MENU::Clear()
         Destroy( FindItemByPosition( i ) );
 
     m_toolActions.clear();
+    m_plainLabels.clear();
     m_submenus.clear();
 
     wxASSERT( GetMenuItemCount() == 0 );
@@ -403,6 +405,20 @@ void ACTION_MENU::updateHotKeys()
 
                 wxAcceleratorEntry accel( flags, key, id, item );
                 item->SetAccel( &accel );
+            }
+        }
+        else if( wxMenuItem* item = FindChildItem( id ) )
+        {
+            // The key is shown as text only (macOS, a bare key), so it can never act as a key equivalent. The plain
+            // label is kept so a changed or removed key replaces the old text rather than adding to it.
+            if( key > 0 || m_plainLabels.count( id ) )
+            {
+                auto [it, isNew] = m_plainLabels.try_emplace( id, item->GetItemLabel().BeforeFirst( '\t' ) );
+                const wxString keyName = key > 0 ? KeyNameFromKeyCode( toolMgr->GetHotKey( action ) ) : wxString();
+                const wxString label = INTERACTION_PROFILE::MenuLabelWithKeyText( it->second, keyName );
+
+                if( item->GetItemLabel() != label )
+                    item->SetItemLabel( label );
             }
         }
     }

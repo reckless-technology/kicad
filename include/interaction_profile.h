@@ -197,6 +197,13 @@ public:
     static bool IsNativeMenuAccelerator( INTERACTION_PROFILE_ID aProfile, int aHotKey, bool aIsMacOS );
 
     /**
+     * The label of a menu item whose key is shown as text rather than as a native accelerator: \a aPlainLabel with
+     * any accelerator part (after a tab) removed, then the key's name in parentheses, as "3D Viewer (3)". An empty
+     * \a aKeyName gives the plain label alone.
+     */
+    static wxString MenuLabelWithKeyText( const wxString& aPlainLabel, const wxString& aKeyName );
+
+    /**
      * Whether closing the 3D viewer hides it, so that its camera is still there when it is shown again, rather than
      * destroying it. The Altium-style profile hides it when the user closes it (\a aCanVeto, the close event allows
      * a veto); the PCB editor closing, which forces the close, always destroys it, and so does the stock profile.

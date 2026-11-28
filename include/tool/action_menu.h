@@ -281,6 +281,9 @@ protected:
     /// Associates tool actions with menu item IDs. Non-owning.
     std::map<int, const TOOL_ACTION*> m_toolActions;
 
+    /// The label each item had before a key was added to it as text (macOS, see updateHotKeys()), by item ID.
+    std::map<int, wxString> m_plainLabels;
+
     /// List of submenus.
     std::list<ACTION_MENU*> m_submenus;
 

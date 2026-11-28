@@ -116,4 +116,19 @@ BOOST_AUTO_TEST_CASE( ABareKeyIsNotANativeMenuAcceleratorOnMacOSUnderTheAltiumSt
     BOOST_CHECK( !INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE_ID::ALTIUM, 0, true ) );
 }
 
+
+BOOST_AUTO_TEST_CASE( AKeyShownAsTextFollowsTheLabelAndReplacesAnAccelerator )
+{
+    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::MenuLabelWithKeyText( wxS( "3D Viewer" ), wxS( "3" ) ),
+                       wxString( wxS( "3D Viewer (3)" ) ) );
+
+    // The accelerator part of a label is dropped, so the key can never act as a key equivalent
+    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::MenuLabelWithKeyText( wxS( "&3D Viewer\tAlt+3" ), wxS( "3" ) ),
+                       wxString( wxS( "&3D Viewer (3)" ) ) );
+
+    // A removed key leaves the plain label
+    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::MenuLabelWithKeyText( wxS( "3D Viewer" ), wxString() ),
+                       wxString( wxS( "3D Viewer" ) ) );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

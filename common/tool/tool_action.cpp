@@ -184,9 +184,10 @@ wxString TOOL_ACTION::GetMenuItem() const
     constexpr bool isMacOS = false;
 #endif
 
-    // A key that must reach RunHotKey is shown in the label and is not a native key equivalent
+    // A key that must reach RunHotKey is not a native key equivalent: ACTION_MENU::updateHotKeys() adds it to the
+    // label as text, from the key in use rather than this default
     if( !INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE::Active(), m_hotKey, isMacOS ) )
-        return AddHotkeyName( label, m_hotKey, IS_COMMENT );
+        return label;
 
     return AddHotkeyName( label, m_hotKey, IS_HOTKEY );
 }
