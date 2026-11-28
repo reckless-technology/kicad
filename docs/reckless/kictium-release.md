@@ -14,7 +14,7 @@ the owner says so. The repository stays `reckless-technology/kicad` until releas
 ## 2. Inventory
 
 "Becomes" is what the item turns into under Kictium branding. Kind of change: **rename** (a Kictium name), **keep**
-(stays KiCad, see section 3), **decide** (open question, section 8).
+(stays KiCad, see section 3), **decide** (decided in section 8).
 
 ### 2.1 User-facing product strings
 
@@ -44,7 +44,8 @@ the owner says so. The repository stays `reckless-technology/kicad` until releas
 - **Help and menu links.** 12 `https://go.kicad.org` and 2 `https://docs.kicad.org` URLs in `.cpp`/`.h`;
   `common/startwizard/startwizard.cpp:114` and `common/tool/common_control.cpp:299` append `GetMajorMinorVersion()` to
   the documentation URL. Becomes: keep the documentation links (KiCad's docs are correct for the base version);
-  relabel menu text; decide the donate and "report a bug" links.
+  relabel menu text; remove the donate link and point "Report a Bug" at this repository's issues
+  (section 8, decision 8).
 - **Plugin and Content Manager.** `include/settings/kicad_settings.h:27` default repository
   `https://repository.kicad.org/repository.json`; `kicad/pcm/pcm.cpp:64` and `:708-712` gate packages on the base
   version. Becomes: keep the repository and the gating; the base version, not Kictium's, must feed them.
@@ -293,7 +294,7 @@ them apart, and it must be applied in both directions (5.3).
   `pre-rebase/2026-11-23` tag exists for the last one). A mark on a commit that is later rebased is no longer an
   ancestor of the new head, so `git describe` stops finding it and the build number resets. Therefore a release is cut
   from a release branch (`kictium/1.0`) that is **not** rebased, or the fork stops rebasing across a release.
-  Question 1.
+  Decided: no rebasing after the first release (section 8, decision 1).
 - `v1.0` on the head gives `1.0.0`; the count of commits since a mark is only meaningful on a linear history, which
   the repository's rebase-only rule provides.
 
@@ -313,7 +314,7 @@ and `AUTHORS.txt`. The renaming work never edits them. A script that touches str
 - Each modified file keeps its header; a file we add carries the same GPL header (`copyright.h`) with our copyright
   line, and we do not add a header to files we did not otherwise change. The git history is the per-file record of
   changes; `NOTICE` points to it.
-- A notice that the fork is not endorsed by the KiCad project stays (trademark: question 5).
+- A notice that the fork is not endorsed by the KiCad project stays.
 - The whole work is licensed under GPLv3 or later as a whole (section 5(c)); `LICENSE.README` already states it.
 
 **Section 6, conveying object code:** every binary is accompanied by the corresponding source, by one of:
@@ -380,17 +381,27 @@ rename trivial; (c) leave the msgid and substitute at display time, which would 
 (b), applied by a script that rewrites source and `.po` together, and a test that fails if a user-facing string
 contains a literal product name.
 
-## 8. Open questions for the owner
+## 8. Decisions (owner, 2026-11-28)
 
-1. Release branch (a not-rebased `kictium/1.0`) or stop rebasing at a release? A rebased mark loses its commit count.
-2. Which executables are renamed: only `kictium` and `kictium-cli`, or `eeschema`, `pcbnew`, `gerbview` too?
-3. Tag names: `v1.0` as in the other products, or `kictium-v1.0`, safer beside upstream's tags?
-4. Offer the one-way import of KiCad's settings on first run, or leave that to the user?
-5. Reverse-domain and bundle id for macOS and Linux (`com.recklesstechnology.kictium`?), and does "KiCad" in
-   "based on KiCad" need anything from the KiCad project (trademark permission) before release?
-6. The update check: off, or served from our own releases feed?
-7. In exported files (Gerber, drill, ODB++, STEP, XML netlist) should the generator say Kictium or stay KiCad where a
-   downstream tool matches on it?
-8. Does the Kictium Help menu keep the KiCad donate and bug-report links, or point to ours?
-9. Does the package bundle KiCad's libraries, and are the file-type icons rebranded or neutral?
-10. A first release number: `v1.0`, or start below it?
+1. **No rebasing after the first release.** `reckless/main` is never rebased onto upstream again once `v1.0` is
+   tagged, so a release tag and the commit count that follows it stay valid. Anything wanted from upstream after
+   that is merged or cherry-picked.
+2. **Every executable is renamed** with a `kictium` prefix: `kictium`, `kictium-cli`, and the sub-programs
+   (`kictium-eeschema`, `kictium-pcbnew`, `kictium-gerbview`, `kictium-pl_editor`, `kictium-pcb_calculator`; the
+   exact spellings are settled with the rename). Nothing collides with an installed KiCad's programs.
+3. **Tags are `v1.0`**, as in the other Reckless products. Upstream's tags are bare numbers (`10.0.8`, `10.99.0`),
+   and the base version's `git describe` is filtered to them (section 5).
+4. **The one-way import of KiCad's settings is offered on first run**, through the start wizard's existing migration
+   (section 4). Nothing is ever written to KiCad's directory.
+5. **The application identifier is `com.recklesstechnology.kictium`** (macOS bundle identifier, Linux desktop entry
+   and AppStream identifier).
+6. **The GPL is what is required, and it is respected.** Kictium is a derived work of KiCad, published under the same
+   license with its source public; no other permission is sought. The repository stays public, the downloads are on
+   the Reckless website, and the update check reads the Reckless releases feed, as the other Reckless programs do.
+7. **Exported files name Kictium as their generator**, in the form "Kictium (based on KiCad <base version>)", so a
+   downstream tool that looks for "KiCad" still finds it.
+8. **The Help menu's donate link is removed**, and "Report a Bug" goes to this repository's issues.
+9. **The packages bundle KiCad's stock symbol, footprint and 3D-model libraries**, with the credit their CC-BY-SA 4.0
+   license asks for. **Kictium has its own file-type icons**, original artwork in a style much closer to Altium's
+   document icons than to KiCad's (a document page with a short type badge), not copies of anyone's artwork.
+10. **The first release is `v1.0`**, cut when the product changes are finished.
