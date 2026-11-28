@@ -102,6 +102,10 @@ MENU_DEF SchAltiumContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSele
     const SELECTION_CONDITION wireOrBus = S::Count( 1 ) && S::OnlyTypes( connectedLineTypes );
     const SELECTION_CONDITION anyWireOrBus = S::HasTypes( connectedLineTypes );
     const SELECTION_CONDITION lines = S::MoreThan( 0 ) && S::OnlyTypes( { SCH_LINE_T } );
+    // The same condition KiCad's own menu puts on Unfold from Bus. It is also what keeps the selection: the submenu
+    // looks for a bus under the cursor each time the menu is evaluated, and drops from the selection everything that
+    // is not one, so a submenu shown for a wire emptied the selection and the menu opened as if nothing was there
+    const SELECTION_CONDITION bus = S::MoreThan( 0 ) && S::OnlyTypes( { SCH_ITEM_LOCATE_BUS_T } );
     const SELECTION_CONDITION connected = S::MoreThan( 0 ) && S::OnlyTypes( connectedTypes );
     const SELECTION_CONDITION sheet = S::Count( 1 ) && S::OnlyTypes( sheetTypes );
     const SELECTION_CONDITION label = S::HasTypes( labelTypes );
@@ -192,7 +196,7 @@ MENU_DEF SchAltiumContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSele
                             M::Item( _( "Add Port" ), SCH_ACTIONS::placeHierLabel, wireOrBus && idle ),
                             M::Item( _( "Break Wire" ), SCH_ACTIONS::breakWire, lines && idle ),
                             M::Item( _( "Slice Wire" ), SCH_ACTIONS::slice, lines && idle ),
-                            slotOf( SCH_CONTEXT_SLOT::BUS_UNFOLD, S::MoreThan( 0 ) && idle ),
+                            slotOf( SCH_CONTEXT_SLOT::BUS_UNFOLD, bus && idle ),
                             M::Item( _( "Select Connection" ), SCH_ACTIONS::selectConnection, idle ),
                             M::Item( _( "Assign Netclass" ), SCH_ACTIONS::assignNetclass, connected && idle ),
                             M::Item( _( "Find Net in Inspector" ), SCH_ACTIONS::findNetInInspector, connected && idle ),

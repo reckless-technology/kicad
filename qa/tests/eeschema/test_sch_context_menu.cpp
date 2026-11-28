@@ -93,6 +93,27 @@ const std::vector<MENU_DROP>& reachedByShared()
 
     return shared;
 }
+
+
+/// Stands in for the submenu the line tool builds for Unfold from Bus, which looks for a bus under the cursor each time
+/// it is updated and, on finding the selection holds something else, empties the selection. This one only counts.
+class UPDATE_COUNTING_MENU : public ACTION_MENU
+{
+public:
+    UPDATE_COUNTING_MENU( int* aUpdateCount ) :
+            ACTION_MENU( false ),
+            m_updateCount( aUpdateCount )
+    {
+    }
+
+protected:
+    ACTION_MENU* create() const override { return new UPDATE_COUNTING_MENU( m_updateCount ); }
+
+    void update() override { ++*m_updateCount; }
+
+private:
+    int* m_updateCount;
+};
 } // namespace
 
 
@@ -224,6 +245,55 @@ BOOST_AUTO_TEST_CASE( TheSubmenusAppearForTheirKindOfObject )
     BOOST_CHECK( HasAction( *wireActions, SCH_ACTIONS::breakWire ) );
     BOOST_CHECK( HasAction( *menu, SCH_ACTIONS::drawWire ) );
     BOOST_CHECK( !Submenu( *menu, "Sheet Symbol Actions" ) );
+}
+
+
+/**
+ * A right-click on a wire emptied the selection, so the menu came up as the empty sheet's: the Unfold from Bus submenu
+ * was shown for any wire, and updating it trims the selection to buses. It is shown, and so updated, for a bus only.
+ */
+BOOST_AUTO_TEST_CASE( UnfoldFromBusIsUpdatedForABusAndNeverForAWire )
+{
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
+    ACTION_MANAGER actionManager( nullptr );
+
+    int                  updateCount = 0;
+    UPDATE_COUNTING_MENU unfoldMenu( &updateCount );
+    unfoldMenu.SetTitle( wxGetTranslation( wxString::FromUTF8( SCH_CONTEXT_SLOT::BUS_UNFOLD ) ) );
+
+    CONDITIONAL_SLOT_FILLER fillSlot = [&]( const MENU_DEF& aSlot ) -> ACTION_MENU*
+    {
+        return aSlot.m_label == unfoldMenu.GetTitle() ? &unfoldMenu : nullptr;
+    };
+
+    std::unique_ptr<CONDITIONAL_MENU> menu(
+            BuildConditionalMenu( SchAltiumContextMenu( nullptr, nullptr ), nullptr, fillSlot ) );
+
+    SCH_LINE wire( VECTOR2I( 0, 0 ), LAYER_WIRE );
+    SCH_LINE bus( VECTOR2I( 0, 0 ), LAYER_BUS );
+
+    // What showing the menu does: evaluate it for the selection, then update every submenu
+    auto show = [&]( EDA_ITEM& aItem )
+    {
+        SCH_SELECTION selection;
+        selection.Add( &aItem );
+        menu->Evaluate( selection );
+        menu->UpdateAll();
+    };
+
+    show( wire );
+    BOOST_CHECK_EQUAL( updateCount, 0 );
+    BOOST_CHECK( Submenu( *menu, "Wire Actions" ) );
+
+    show( bus );
+    BOOST_CHECK_GT( updateCount, 0 );
 }
 
 
