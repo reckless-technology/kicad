@@ -212,6 +212,23 @@ if( KICAD_HOUSE_FONTS )
     add_compile_definitions( KICAD_HOUSE_FONTS )
 endif()
 
+# Kictium: the name this fork is released under (docs/reckless/kictium-release.md). Off, a build is KiCad as it was:
+# every string, version and file name a user sees is unchanged. On, the programs call themselves Kictium and carry the
+# Kictium version beside the KiCad base version. It is independent of KICAD_VERSION_EXTRA. C++ sees it as the
+# definition KICTIUM_BRANDING, which exists only when the option is on.
+option( KICTIUM_BRANDING
+    "Build as Kictium: the product name, the Kictium version and the notices that go with them"
+    OFF )
+
+if( KICTIUM_BRANDING )
+    add_compile_definitions( KICTIUM_BRANDING )
+
+    # Say at configure time what the Kictium version is. The header that carries it is written at every build.
+    set( SRC_PATH ${PROJECT_SOURCE_DIR} )
+    include( ${KICAD_CMAKE_MODULE_PATH}/KictiumVersion.cmake )
+    unset( SRC_PATH )
+endif()
+
 # Options to build with flatpak platform defaults (only on Linux)
 cmake_dependent_option( KICAD_BUILD_FLATPAK
     "Build KiCad with metadata, launchers, icons, and MIME info following flatpak conventions"
@@ -1191,6 +1208,12 @@ add_custom_target( uninstall
 include( CTest )
 enable_testing()
 list( APPEND CMAKE_CTEST_ARGUMENTS "--output-on-failure" )
+
+# Kictium: the version of the product comes out apart from KiCad's, and no user-facing string spells the product name.
+# Both need git and only the Python interpreter, so they run in every build, with the option on or off.
+add_test( NAME reckless_kictium_version
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_version.py
+        --cmake ${CMAKE_COMMAND} --source ${PROJECT_SOURCE_DIR} )
 
 #================================================
 # Let CMake look in these directories for nested

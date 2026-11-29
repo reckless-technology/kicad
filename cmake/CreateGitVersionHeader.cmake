@@ -28,10 +28,11 @@ macro( create_git_version_header _git_src_path )
         set( _Git_SAVED_LC_ALL "$ENV{LC_ALL}" )
         set( ENV{LC_ALL} C )
 
-        # Use `git describe --dirty` to create the KiCad version string.
+        # Use `git describe --dirty` to create the KiCad version string. Only upstream's tags count (10.99.0, with
+        # no leading v), so a Kictium mark such as v1.0 never replaces the KiCad base version.
         execute_process(
             COMMAND
-            ${GIT_EXECUTABLE} describe --dirty
+            ${GIT_EXECUTABLE} describe --dirty --match "[0-9]*" --exclude "v*"
             WORKING_DIRECTORY ${_git_src_path}
             OUTPUT_VARIABLE _git_DESCRIBE
             ERROR_VARIABLE _git_describe_error

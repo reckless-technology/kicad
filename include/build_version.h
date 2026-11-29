@@ -101,6 +101,76 @@ KICOMMON_API const std::tuple<int, int, int>& GetMajorMinorPatchTuple();
 KICOMMON_API bool IsNightlyVersion();
 
 /**
+ * Check if this build is Kictium, that is, built with the CMake option KICTIUM_BRANDING.
+ *
+ * @return true if the programs call themselves Kictium
+ */
+KICOMMON_API bool IsKictiumBranding();
+
+/**
+ * Get the name of the product the user is running: "Kictium" in a build with KICTIUM_BRANDING, otherwise "KiCad".
+ * This is the name that replaces the {product} token in a translated string (see SubstituteProductName()). It is not
+ * the name of the file formats, libraries or interfaces, which stay KiCad's.
+ *
+ * @return the product name
+ */
+KICOMMON_API wxString GetProductName();
+
+/**
+ * Get the Kictium version, major.minor.build, such as 1.0.57. It comes from the newest vMAJOR.MINOR tag and the number
+ * of commits since it (cmake/KictiumVersion.cmake). It is kept apart from the KiCad base version, which every
+ * file-format, settings and package-compatibility use still takes from GetMajorMinorVersion() and the like.
+ *
+ * @return the Kictium version, or an empty string if this is not a Kictium build
+ */
+KICOMMON_API wxString GetKictiumVersion();
+
+/**
+ * Get the Kictium major and minor version as major.minor, such as 1.0.
+ *
+ * @return the major.minor version, or an empty string if this is not a Kictium build
+ */
+KICOMMON_API wxString GetKictiumMajorMinorVersion();
+
+/**
+ * Get the Kictium version with the KiCad base version it is built from, such as
+ * "Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)".
+ *
+ * @return the full Kictium version string, or an empty string if this is not a Kictium build
+ */
+KICOMMON_API wxString GetKictiumVersionFull();
+
+/**
+ * Get the major.minor version the user knows the product by: the Kictium one (1.0) in a Kictium build, and the KiCad
+ * one (GetMajorMinorVersion(), for example 10.99) otherwise. Use it where a window or a message names the product
+ * and its version. A file format, a settings directory or a package check must keep using GetMajorMinorVersion().
+ *
+ * @return the product's major.minor version
+ */
+KICOMMON_API wxString GetProductMajorMinorVersion();
+
+/**
+ * Get the version string for the product the user is running, as About and bug reports show it: the full Kictium
+ * version in a Kictium build, and GetBuildVersion() otherwise.
+ *
+ * @return the product's build version string
+ */
+KICOMMON_API wxString GetProductBuildVersion();
+
+/**
+ * Get the sentence that credits KiCad, "Based on KiCad 10.99.0-7145-g61340fa14e", that a modified version must carry
+ * (GNU GPL version 3, section 5).
+ *
+ * @return the notice, or an empty string if this is not a Kictium build
+ */
+KICOMMON_API wxString GetBasedOnKiCadNotice();
+
+/**
+ * The public home of the source of this program and of every release of it, as the written source offer names it.
+ */
+KICOMMON_API wxString GetSourceCodeUrl();
+
+/**
  * A setter for OpenGL info when it's initialized.
  */
 KICOMMON_API void SetOpenGLInfo( const char* aRenderer, const char* aVendor, const char* aVersion );

@@ -100,6 +100,70 @@ wxString GetBaseVersion()
 }
 
 
+bool IsKictiumBranding()
+{
+#ifdef KICTIUM_BRANDING
+    return true;
+#else
+    return false;
+#endif
+}
+
+
+wxString GetProductName()
+{
+    return IsKictiumBranding() ? wxS( "Kictium" ) : wxS( "KiCad" );
+}
+
+
+wxString GetKictiumVersion()
+{
+    return wxString::FromUTF8( KICTIUM_VERSION );
+}
+
+
+wxString GetKictiumMajorMinorVersion()
+{
+    if( !IsKictiumBranding() )
+        return wxEmptyString;
+
+    return wxString::FromUTF8( KICTIUM_VERSION_MAJOR ) + wxS( "." ) + wxString::FromUTF8( KICTIUM_VERSION_MINOR );
+}
+
+
+wxString GetKictiumVersionFull()
+{
+    return wxString::FromUTF8( KICTIUM_VERSION_FULL );
+}
+
+
+wxString GetProductMajorMinorVersion()
+{
+    return IsKictiumBranding() ? GetKictiumMajorMinorVersion() : GetMajorMinorVersion();
+}
+
+
+wxString GetProductBuildVersion()
+{
+    return IsKictiumBranding() ? GetKictiumVersionFull() : GetBuildVersion();
+}
+
+
+wxString GetBasedOnKiCadNotice()
+{
+    if( !IsKictiumBranding() )
+        return wxEmptyString;
+
+    return wxS( "Based on KiCad " ) + GetBaseVersion();
+}
+
+
+wxString GetSourceCodeUrl()
+{
+    return wxS( "https://github.com/reckless-technology/kicad" );
+}
+
+
 wxString GetBuildDate()
 {
     wxString msg = wxString::Format( wxT( "%s %s" ), wxT( __DATE__ ), wxT( __TIME__ ) );
@@ -158,7 +222,7 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
 
     wxString version;
     version << ( KIPLATFORM::APP::IsOperatingSystemUnsupported() ? wxString( wxS( "(UNSUPPORTED)" ) )
-                                                                 : GetBuildVersion() )
+                                                                 : GetProductBuildVersion() )
 #ifdef DEBUG
             << ", debug"
 #else

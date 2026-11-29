@@ -22,6 +22,19 @@
 include( ${KICAD_CMAKE_MODULE_PATH}/KiCadVersion.cmake )
 include( ${KICAD_CMAKE_MODULE_PATH}/KiCadFullVersion.cmake )
 
+# The Kictium product version, which is kept apart from the KiCad base version above. It is only worked out when the
+# build is a Kictium one, and is empty otherwise.
+if( KICTIUM_BRANDING )
+    include( ${KICAD_CMAKE_MODULE_PATH}/KictiumVersion.cmake )
+    set( KICTIUM_VERSION_FULL "Kictium ${KICTIUM_VERSION} (based on KiCad ${KICAD_VERSION})" )
+else()
+    set( KICTIUM_VERSION_MAJOR "0" )
+    set( KICTIUM_VERSION_MINOR "0" )
+    set( KICTIUM_VERSION_BUILD "0" )
+    set( KICTIUM_VERSION "" )
+    set( KICTIUM_VERSION_FULL "" )
+endif()
+
 # Extract the major and minor build version as a string
 string( REGEX MATCH
         "([0-9]+)\\.([0-9]+)\\.([0-9]+).*"
@@ -82,6 +95,13 @@ set( _wvh_new_version_text
 #define KICAD_WIN32_RC_PRODVER_STR      \"${KICAD_WIN32_RC_PRODVER_STR}\"
 #define KICAD_WIN32_RC_FILEVER          ${KICAD_WIN32_RC_FILEVER}
 #define KICAD_WIN32_RC_FILEVER_STR      \"${KICAD_WIN32_RC_FILEVER_STR}\"
+
+/* The Kictium version: empty unless the build has KICTIUM_BRANDING on. */
+#define KICTIUM_VERSION                 \"${KICTIUM_VERSION}\"
+#define KICTIUM_VERSION_FULL            \"${KICTIUM_VERSION_FULL}\"
+#define KICTIUM_VERSION_MAJOR           \"${KICTIUM_VERSION_MAJOR}\"
+#define KICTIUM_VERSION_MINOR           \"${KICTIUM_VERSION_MINOR}\"
+#define KICTIUM_VERSION_BUILD           \"${KICTIUM_VERSION_BUILD}\"
 
 #endif  /* __KICAD_VERSION_H__ */
 " )
