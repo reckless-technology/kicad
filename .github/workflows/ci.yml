@@ -296,6 +296,8 @@ jobs:
             "-DCMAKE_PREFIX_PATH=$prefixes" \
             -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
             -DNGSPICE_LIB_NAME=libngspice.dylib \
+            "-DOCC_INCLUDE_DIR=$(brew --prefix opencascade)/include/opencascade" \
+            "-DOCC_LIBRARY_DIR=$(brew --prefix opencascade)/lib" \
             -DKICAD_BUILD_QA_TESTS=ON
 
       - name: Build
