@@ -24,6 +24,7 @@
 
 #include <interaction_profile.h>
 #include <layer_ids.h>
+#include <lseq.h>
 
 /**
  * The draw order that follows the board's layer stack (interaction-profile note, 5.7), as Altium draws it: the overlays
