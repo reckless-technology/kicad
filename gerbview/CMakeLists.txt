@@ -87,14 +87,14 @@ endif()
 
 if( APPLE )
     # setup bundle
-    set( GERBVIEW_RESOURCES gerbview.icns gerbview_doc.icns )
-    set_source_files_properties( "${CMAKE_CURRENT_SOURCE_DIR}/gerbview.icns" PROPERTIES
+    set( GERBVIEW_RESOURCES ${KICAD_ICNS_FILE_gerbview} gerbview_doc.icns )
+    set_source_files_properties( "${KICAD_ICNS_FILE_gerbview}" PROPERTIES
         MACOSX_PACKAGE_LOCATION Resources
         )
     set_source_files_properties( "${CMAKE_CURRENT_SOURCE_DIR}/gerbview_doc.icns" PROPERTIES
         MACOSX_PACKAGE_LOCATION Resources
         )
-    set( MACOSX_BUNDLE_ICON_FILE gerbview.icns )
+    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_gerbview} )
     set( MACOSX_BUNDLE_GUI_IDENTIFIER org.kicad.kicad )
     set( MACOSX_BUNDLE_NAME gerbview )
 endif()

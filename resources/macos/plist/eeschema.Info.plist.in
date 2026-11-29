@@ -29,7 +29,7 @@
     <key>CFBundleDevelopmentRegion</key>            <string>English</string>
     <key>CFBundleExecutable</key>                   <string>eeschema</string>
     <key>CFBundleGetInfoString</key>                <string></string>
-    <key>CFBundleIconFile</key>                     <string>eeschema.icns</string>
+    <key>CFBundleIconFile</key>                     <string>@KICAD_ICNS_NAME_eeschema@</string>
     <key>CFBundleIdentifier</key>                   <string>org.kicad.eeschema</string>
     <key>CFBundleInfoDictionaryVersion</key>        <string>6.0</string>
     <key>CFBundleLongVersionString</key>            <string>@KICAD_VERSION_FULL@</string>

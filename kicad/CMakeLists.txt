@@ -122,14 +122,14 @@ endif()
 
 if( APPLE )
     # The application icon is Kictium's when KICTIUM_BRANDING is on (see the top-level CMakeLists.txt).
-    set( KICAD_RESOURCES ${KICAD_APP_ICON_SOURCE_DIRECTORY}/${KICAD_APP_ICON_FILE} kicad_doc.icns )
-    set_source_files_properties( "${KICAD_APP_ICON_SOURCE_DIRECTORY}/${KICAD_APP_ICON_FILE}" PROPERTIES
+    set( KICAD_RESOURCES ${KICAD_ICNS_FILE_kicad} kicad_doc.icns )
+    set_source_files_properties( "${KICAD_ICNS_FILE_kicad}" PROPERTIES
         MACOSX_PACKAGE_LOCATION Resources
         )
     set_source_files_properties( "${CMAKE_CURRENT_SOURCE_DIR}/kicad_doc.icns"  PROPERTIES
         MACOSX_PACKAGE_LOCATION Resources
         )
-    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_APP_ICON_FILE} )
+    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_kicad} )
     set( MACOSX_BUNDLE_GUI_IDENTIFIER ${KICAD_BUNDLE_ID} )
     set( MACOSX_BUNDLE_NAME kicad )
 endif()
