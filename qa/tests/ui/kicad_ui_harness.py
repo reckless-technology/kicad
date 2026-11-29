@@ -1,0 +1,620 @@
+#!/usr/bin/env python3
+# This program source code file is part of KiCad, a free EDA CAD application.
+#
+# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#
+# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <http://www.gnu.org/licenses/>.
+
+"""
+A small harness that drives the real KiCad editors under a private Xvfb display, for the UI smoke suite.
+
+A case is a Python script that builds a UiSession, drives the editor with keys and clicks, and checks what it sees,
+either as state (the window title, a saved file, a settings file) or as pixels (a screenshot compared against a stored
+reference). See README.md in this directory.
+
+Exit codes follow ctest: 0 passed, 1 failed, 77 skipped (the SKIP_RETURN_CODE the CMake file sets).
+"""
+
+import argparse
+import json
+import os
+import platform
+import re
+import select
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+EXIT_PASS = 0
+EXIT_FAIL = 1
+EXIT_SKIP = 77
+
+SCREEN_WIDTH = 1600
+SCREEN_HEIGHT = 1000
+SCREEN_DEPTH = 24
+
+HERE = os.path.dirname( os.path.abspath( __file__ ) )
+REFERENCE_DIR = os.path.join( HERE, 'references' )
+
+# The tools a case needs. A machine without them skips every case, so that plain `ctest` still passes there.
+REQUIRED_TOOLS = ( 'Xvfb', 'xdotool', 'import', 'compare', 'convert' )
+
+
+class Skip( Exception ):
+    """Raised when the machine cannot run the suite (missing tool, not Linux, editor not built)."""
+
+
+class CaseFailure( Exception ):
+    """Raised when a check of a case does not hold."""
+
+
+def check_prerequisites():
+    """Raise Skip unless this is Linux and every tool the suite needs is on the PATH."""
+    if platform.system() != 'Linux':
+        raise Skip( 'the UI smoke suite runs on Linux only' )
+
+    missing = [ tool for tool in REQUIRED_TOOLS if shutil.which( tool ) is None ]
+
+    if missing:
+        raise Skip( 'missing tools: ' + ', '.join( missing ) )
+
+
+def wait_for( condition, timeout, description, interval = 0.1 ):
+    """Poll condition() until it returns something truthy, and return that. Raise CaseFailure after timeout seconds."""
+    deadline = time.monotonic() + timeout
+    value = condition()
+
+    while not value:
+        if time.monotonic() > deadline:
+            raise CaseFailure( 'timed out after %.0f s waiting for %s' % ( timeout, description ) )
+
+        time.sleep( interval )
+        value = condition()
+
+    return value
+
+
+def _stop_process( process, timeout = 5.0 ):
+    """Stop exactly the process we started, by pid: SIGTERM, then SIGKILL if it is still there after timeout."""
+    if process is None or process.poll() is not None:
+        return
+
+    try:
+        process.terminate()
+        process.wait( timeout )
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+    except ProcessLookupError:
+        pass
+
+
+class UiSession:
+    """
+    One scratch environment: a private Xvfb, a scratch configuration and a copy of a demo project, and (after
+    launch) one running editor. Use it as a context manager so that cleanup always runs.
+    """
+
+    # The editor name maps to the program, the window title that shows it is up, and the demo file it opens.
+    EDITORS = {
+        'pcbnew': ( 'pcbnew', r'PCB Editor', 'pic_programmer.kicad_pcb' ),
+        'eeschema': ( 'eeschema', r'Schematic Editor', 'pic_programmer.kicad_sch' ),
+    }
+
+    def __init__( self, case_name, build_dir, source_dir, output_dir = None, demo = 'pic_programmer' ):
+        self.case_name = case_name
+        self.build_dir = os.path.abspath( build_dir )
+        self.source_dir = os.path.abspath( source_dir )
+        self.demo = demo
+        self.output_dir = os.path.abspath( output_dir or os.path.join( self.build_dir, 'qa', 'tests', 'ui', 'output' ) )
+        self.update_references = os.environ.get( 'KICAD_UI_UPDATE_REFERENCES', '' ) not in ( '', '0' )
+        self.xvfb = None
+        self.editor = None
+        self.window_id = None
+        self.display = None
+        self.work_dir = None
+        self.env = None
+        self.captures = []
+
+    # -- lifecycle ------------------------------------------------------------------------------------------------
+
+    def __enter__( self ):
+        check_prerequisites()
+        os.makedirs( self.output_dir, exist_ok = True )
+        self.work_dir = tempfile.mkdtemp( prefix = 'kicad-ui-%s-' % self.case_name )
+        self._start_xvfb()
+        self._build_environment()
+        return self
+
+    def __exit__( self, exc_type, exc, traceback ):
+        if exc_type is not None and getattr( self, 'editor_log', None ) and os.path.exists( self.editor_log ):
+            kept = os.path.join( self.output_dir, self.case_name + '.editor.log' )
+            shutil.copyfile( self.editor_log, kept )
+            print( 'editor log: ' + kept )
+
+        self.cleanup()
+        return False
+
+    def cleanup( self ):
+        """Kill the editor and the Xvfb this session started, by pid, and remove the scratch directory."""
+        _stop_process( self.editor )
+        _stop_process( self.xvfb )
+        self.editor = None
+        self.xvfb = None
+
+        if self.work_dir and os.path.isdir( self.work_dir ):
+            shutil.rmtree( self.work_dir, ignore_errors = True )
+
+    def _start_xvfb( self ):
+        read_end, write_end = os.pipe()
+        command = [ 'Xvfb', '-displayfd', str( write_end ), '-screen', '0',
+                    '%dx%dx%d' % ( SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_DEPTH ),
+                    '-nolisten', 'tcp', '-noreset', '+extension', 'GLX' ]
+
+        self.xvfb = subprocess.Popen( command, pass_fds = ( write_end, ), stdin = subprocess.DEVNULL,
+                                      stdout = subprocess.DEVNULL, stderr = subprocess.DEVNULL )
+        os.close( write_end )
+
+        try:
+            # Xvfb picks a free display number itself and writes it, with a newline, once it is ready to accept clients.
+            ready, _, _ = select.select( [ read_end ], [], [], 20 )
+
+            if not ready:
+                raise CaseFailure( 'Xvfb did not report a display within 20 s' )
+
+            line = os.read( read_end, 32 ).decode().strip()
+        finally:
+            os.close( read_end )
+
+        if not line.isdigit():
+            raise CaseFailure( 'Xvfb reported no display number (%r), exit code %s' % ( line, self.xvfb.poll() ) )
+
+        self.display = ':' + line
+
+    def _build_environment( self ):
+        home = os.path.join( self.work_dir, 'home' )
+        self.config_home = os.path.join( self.work_dir, 'config' )
+        self.documents_home = os.path.join( self.work_dir, 'documents' )
+        cache_home = os.path.join( self.work_dir, 'cache' )
+        data_home = os.path.join( self.work_dir, 'data' )
+
+        for path in ( home, self.config_home, self.documents_home, cache_home, data_home ):
+            os.makedirs( path, exist_ok = True )
+
+        env = {}
+
+        # Keep only what the toolkits need to find their libraries, then point everything else into the scratch tree.
+        # DISPLAY and WAYLAND_DISPLAY are never inherited: the suite never touches the real display.
+        for name in ( 'PATH', 'LD_LIBRARY_PATH', 'TMPDIR' ):
+            if name in os.environ:
+                env[name] = os.environ[name]
+
+        env.update( {
+            'DISPLAY': self.display,
+            'HOME': home,
+            'XDG_CONFIG_HOME': os.path.join( home, '.config' ),
+            'XDG_DATA_HOME': data_home,
+            'XDG_CACHE_HOME': cache_home,
+            'XDG_RUNTIME_DIR': home,
+            'KICAD_CONFIG_HOME': self.config_home,
+            'KICAD_DOCUMENTS_HOME': self.documents_home,
+            'KICAD_CACHE_HOME': cache_home,
+            'KICAD_USER_TEMPLATE_DIR': os.path.join( data_home, 'templates' ),
+            # software OpenGL, and the Mesa GLX even where a vendor driver is installed
+            'LIBGL_ALWAYS_SOFTWARE': '1',
+            'GALLIUM_DRIVER': 'llvmpipe',
+            '__GLX_VENDOR_LIBRARY_NAME': 'mesa',
+            # a fixed toolkit look and locale
+            'GDK_BACKEND': 'x11',
+            'GTK_THEME': 'Adwaita',
+            'GTK_OVERLAY_SCROLLING': '0',
+            'GSETTINGS_BACKEND': 'memory',
+            'NO_AT_BRIDGE': '1',
+            'LANG': 'C.UTF-8',
+            'LC_ALL': 'C.UTF-8',
+            'LANGUAGE': 'en',
+        } )
+
+        self.env = env
+
+    # -- scratch configuration and project ------------------------------------------------------------------------
+
+    def _version_directory( self ):
+        header = os.path.join( self.build_dir, 'kicad_build_version.h' )
+
+        with open( header, 'r' ) as handle:
+            match = re.search( r'#define\s+KICAD_MAJOR_MINOR_VERSION\s+"([^"]+)"', handle.read() )
+
+        if not match:
+            raise CaseFailure( 'no KICAD_MAJOR_MINOR_VERSION in ' + header )
+
+        return match.group( 1 )
+
+    PROFILES = { 'stock': 0, 'altium': 1 }
+
+    # Where the "created by an older version of KiCad" bar's close button is, in each editor at the fixed window size.
+    # The demo files are in an older format, so the bar always shows, and it would shift the canvas.
+    INFOBAR_CLOSE = { 'pcbnew': ( 1315, 116 ), 'eeschema': ( 1556, 77 ) }
+
+    ZOOM_FIT_BUTTON = { 'pcbnew': ( 481, 45 ), 'eeschema': ( 553, 45 ) }
+
+    def write_settings( self, profile, extra_common = None, extra_editor = None, editor = None ):
+        """
+        Write the fixed kicad_common.json (and the editor's own settings file with a fixed window), so that every run
+        starts from the same state: the first-run questions are off, the profile is the one asked for, the window is
+        full screen size at the origin.
+        """
+        version_directory = os.path.join( self.config_home, self._version_directory() )
+        os.makedirs( version_directory, exist_ok = True )
+
+        common = {
+            'appearance': { 'use_icons_in_menus': True },
+            'do_not_show_again': {
+                'data_collection_prompt': True,
+                'env_var_overwrite_warning': True,
+                'migrate_wrl_prompt': True,
+                'scaled_3d_models_warning': True,
+                'update_check_prompt': True,
+                'zone_fill_warning': True,
+            },
+            'input': { 'interaction_profile': self.PROFILES[profile] },
+            'system': { 'language': 'English', 'local_history_debounce': 0 },
+            'auto_backup': { 'enabled': False },
+            'session': { 'remember_open_files': False },
+        }
+
+        if extra_common:
+            _merge( common, extra_common )
+
+        with open( os.path.join( version_directory, 'kicad_common.json' ), 'w' ) as handle:
+            json.dump( common, handle, indent = 2 )
+
+        # Empty but valid global library tables, or the first-run wizard opens over the editor.
+        for table_file, table_type in ( ( 'sym-lib-table', 'sym_lib_table' ), ( 'fp-lib-table', 'fp_lib_table' ),
+                                        ( 'design-block-lib-table', 'design_block_lib_table' ) ):
+            with open( os.path.join( version_directory, table_file ), 'w' ) as handle:
+                handle.write( '(%s\n  (version 7)\n)\n' % table_type )
+
+        if editor:
+            settings = { 'window': { 'maximized': False, 'size_x': SCREEN_WIDTH, 'size_y': SCREEN_HEIGHT,
+                                     'pos_x': 0, 'pos_y': 0 } }
+
+            if extra_editor:
+                _merge( settings, extra_editor )
+
+            with open( os.path.join( version_directory, editor + '.json' ), 'w' ) as handle:
+                json.dump( settings, handle, indent = 2 )
+
+        self.settings_directory = version_directory
+
+    def read_common_settings( self ):
+        with open( os.path.join( self.settings_directory, 'kicad_common.json' ), 'r' ) as handle:
+            return json.load( handle )
+
+    def read_editor_settings( self, editor ):
+        with open( os.path.join( self.settings_directory, editor + '.json' ), 'r' ) as handle:
+            return json.load( handle )
+
+    def copy_demo( self ):
+        """Copy the demo project into the scratch tree and return its directory. The original is never opened."""
+        source = os.path.join( self.source_dir, 'demos', self.demo )
+        destination = os.path.join( self.work_dir, 'project', self.demo )
+        shutil.copytree( source, destination )
+        return destination
+
+    # -- launching ------------------------------------------------------------------------------------------------
+
+    def launch( self, editor, profile, extra_common = None, extra_editor = None, project_file = None ):
+        """Write the configuration, copy the demo, start the editor on its demo file and wait for its window."""
+        program, title_pattern, demo_file = self.EDITORS[editor]
+        executable = os.path.join( self.build_dir, editor, program )
+
+        if not os.access( executable, os.X_OK ):
+            raise Skip( editor + ' is not built in ' + self.build_dir )
+
+        self.editor_name = editor
+        self.write_settings( profile, extra_common, extra_editor, editor )
+        self.project_directory = self.copy_demo()
+        self.project_path = os.path.join( self.project_directory, project_file or demo_file )
+
+        log = open( os.path.join( self.work_dir, editor + '.log' ), 'wb' )
+        self.editor = subprocess.Popen( [ executable, self.project_path ], env = self.env, stdin = subprocess.DEVNULL,
+                                        stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory )
+        self.editor_log = log.name
+
+        self.window_id = wait_for( lambda: self._find_main_window( title_pattern ), 90, 'the %s window' % editor )
+        self.wait_idle()
+        return self.window_id
+
+    def start_editor( self, editor, profile, **kwargs ):
+        """
+        Launch an editor and bring it to a known state: the old-format bar closed, the pointer over the canvas, and the
+        drawing zoomed to fit (so a click at a fixed position lands on the same thing in every run).
+        """
+        self.launch( editor, profile, **kwargs )
+        self.click( *self.INFOBAR_CLOSE[editor] )
+        self.wait_idle()
+        # Zoom to fit with the toolbar's own button: the key for it differs between the profiles (Home pans to the
+        # cursor under the Altium-style profile)
+        self.click( *self.ZOOM_FIT_BUTTON[editor] )
+        self.move( 800, 500 )
+        self.wait_idle()
+
+    def _find_main_window( self, title_pattern ):
+        if self.editor.poll() is not None:
+            raise CaseFailure( 'the editor exited with code %s before its window appeared' % self.editor.returncode )
+
+        for window in self.search_windows( title_pattern ):
+            width, height = self.window_size( window )
+
+            if width >= 800 and height >= 600:
+                return window
+
+        return None
+
+    def wait_idle( self, region = None, timeout = 60, interval = 0.5, equal_captures = 3 ):
+        """
+        Wait until the screen (or a region of it) is the same over several captures in a row, a short interval apart.
+        A panel can fill in a moment after the canvas has stopped moving, so one equal pair is not enough.
+        """
+        history = []
+
+        def is_stable():
+            history.append( self.grab( region ) )
+            del history[:-equal_captures]
+            return len( history ) == equal_captures and all( picture == history[0] for picture in history )
+
+        wait_for( is_stable, timeout, 'the screen to stop changing', interval = interval )
+
+    # -- xdotool --------------------------------------------------------------------------------------------------
+
+    def _run( self, command, check = True, timeout = 30 ):
+        result = subprocess.run( command, env = self.env, stdin = subprocess.DEVNULL, stdout = subprocess.PIPE,
+                                 stderr = subprocess.PIPE, timeout = timeout )
+
+        if check and result.returncode != 0:
+            raise CaseFailure( '%s failed (%d): %s' % ( ' '.join( command ), result.returncode,
+                                                         result.stderr.decode( errors = 'replace' ).strip() ) )
+
+        return result
+
+    def search_windows( self, title_pattern ):
+        """Ids of the mapped windows whose title matches the regular expression."""
+        result = self._run( [ 'xdotool', 'search', '--onlyvisible', '--name', title_pattern ], check = False )
+        return [ int( line ) for line in result.stdout.decode().split() ]
+
+    def window_size( self, window ):
+        result = self._run( [ 'xdotool', 'getwindowgeometry', '--shell', str( window ) ], check = False )
+        values = dict( line.split( '=', 1 ) for line in result.stdout.decode().split() if '=' in line )
+        return int( values.get( 'WIDTH', 0 ) ), int( values.get( 'HEIGHT', 0 ) )
+
+    def window_title( self, window = None ):
+        result = self._run( [ 'xdotool', 'getwindowname', str( window or self.window_id ) ], check = False )
+        return result.stdout.decode( errors = 'replace' ).strip()
+
+    def mapped_windows( self ):
+        """Every mapped top-level window as ( id, title, x, y, width, height ), in stacking order."""
+        windows = []
+
+        for window in self.search_windows( '' ):
+            geometry = self._run( [ 'xdotool', 'getwindowgeometry', '--shell', str( window ) ], check = False )
+            values = dict( line.split( '=', 1 ) for line in geometry.stdout.decode().split() if '=' in line )
+
+            if values:
+                windows.append( ( window, self.window_title( window ), int( values['X'] ), int( values['Y'] ),
+                                  int( values['WIDTH'] ), int( values['HEIGHT'] ) ) )
+
+        return windows
+
+    def focus( self, window = None ):
+        self._run( [ 'xdotool', 'windowfocus', '--sync', str( window or self.window_id ) ], check = False )
+
+    def key( self, *keys, delay_ms = 25, window = None ):
+        """Press keys one after the other, with delay_ms between them (a fast typist is about 25)."""
+        self.focus( window )
+        self._run( [ 'xdotool', 'key', '--clearmodifiers', '--delay', str( delay_ms ) ] + list( keys ) )
+
+    def move( self, x, y ):
+        self._run( [ 'xdotool', 'mousemove', '--sync', str( x ), str( y ) ] )
+
+    def click( self, x, y, button = 1 ):
+        """Click at a screen position. The window sits at the origin, so these are also window coordinates."""
+        self.move( x, y )
+        self._run( [ 'xdotool', 'click', str( button ) ] )
+
+    def drag( self, x0, y0, x1, y1, button = 1, steps = 8, modifier = None ):
+        """Press at ( x0, y0 ), move to ( x1, y1 ) in steps, and release. A modifier key, such as 'shift', is held."""
+        self.move( x0, y0 )
+
+        if modifier:
+            self._run( [ 'xdotool', 'keydown', modifier ] )
+
+        try:
+            self._run( [ 'xdotool', 'mousedown', str( button ) ] )
+
+            for step in range( 1, steps + 1 ):
+                self.move( x0 + ( x1 - x0 ) * step // steps, y0 + ( y1 - y0 ) * step // steps )
+                time.sleep( 0.03 )
+
+            self._run( [ 'xdotool', 'mouseup', str( button ) ] )
+        finally:
+            if modifier:
+                self._run( [ 'xdotool', 'keyup', modifier ] )
+
+    # -- pictures -------------------------------------------------------------------------------------------------
+
+    def grab( self, region = None ):
+        """The screen (or the region ( x, y, width, height ) of it) as PNG bytes. The screen is the Xvfb framebuffer."""
+        command = [ 'import', '-window', 'root' ]
+
+        if region:
+            x, y, width, height = region
+            command += [ '-crop', '%dx%d+%d+%d' % ( width, height, x, y ), '+repage' ]
+
+        # Strip the creation date and the like, so equal pictures are equal bytes.
+        command += [ '-strip', 'png:-' ]
+        return self._run( command ).stdout
+
+    def capture( self, name, region = None, settle = 0.0 ):
+        """Wait for the screen to be stable, then save the region as <output>/<case>.<name>.actual.png and return it."""
+        self.wait_idle( region )
+
+        if settle:
+            time.sleep( settle )
+
+        path = os.path.join( self.output_dir, '%s.%s.actual.png' % ( self.case_name, name ) )
+
+        with open( path, 'wb' ) as handle:
+            handle.write( self.grab( region ) )
+
+        self.captures.append( path )
+        return path
+
+    def compare_files( self, actual, reference, fuzz = 2.0, threshold = 0, masks = (), diff = None ):
+        """
+        Count the pixels that differ by more than fuzz percent between two PNGs of the same size, ignoring the mask
+        rectangles ( x, y, width, height ). Returns the count; raises CaseFailure if the sizes differ.
+        """
+        if masks:
+            actual_masked = os.path.join( self.work_dir, os.path.basename( actual ) + '.masked.png' )
+            reference_masked = os.path.join( self.work_dir, os.path.basename( reference ) + '.masked.png' )
+            draws = []
+
+            for x, y, width, height in masks:
+                draws += [ '-draw', 'rectangle %d,%d %d,%d' % ( x, y, x + width - 1, y + height - 1 ) ]
+
+            for source, target in ( ( actual, actual_masked ), ( reference, reference_masked ) ):
+                self._run( [ 'convert', source, '-fill', 'black' ] + draws + [ target ] )
+
+            actual, reference = actual_masked, reference_masked
+
+        command = [ 'compare', '-metric', 'AE', '-fuzz', '%s%%' % fuzz, actual, reference, diff or 'null:' ]
+        result = self._run( command, check = False )
+
+        # compare exits 0 for equal, 1 for different and 2 for an error (differing sizes among them)
+        if result.returncode == 2:
+            message = result.stderr.decode( errors = 'replace' ).strip()
+            raise CaseFailure( 'cannot compare %s with %s: %s' % ( actual, reference, message ) )
+
+        text = result.stderr.decode().split()
+        return int( float( text[0] ) ) if text else 0
+
+    def check_picture( self, name, region = None, fuzz = 2.0, threshold = 0, masks = () ):
+        """
+        Capture a region and compare it with references/<case>.<name>.png: at most `threshold` pixels may differ by
+        more than `fuzz` percent. With KICAD_UI_UPDATE_REFERENCES=1 the reference is rewritten instead.
+        On failure the actual picture and a diff picture stay beside the test output and their paths are printed.
+        """
+        actual = self.capture( name, region )
+        reference = os.path.join( REFERENCE_DIR, '%s.%s.png' % ( self.case_name, name ) )
+
+        if self.update_references:
+            os.makedirs( REFERENCE_DIR, exist_ok = True )
+            self._run( [ 'convert', actual, '-strip', '-define', 'png:compression-level=9', reference ] )
+            print( 'updated reference ' + reference )
+            return
+
+        if not os.path.exists( reference ):
+            raise CaseFailure( 'no reference %s (generate it with KICAD_UI_UPDATE_REFERENCES=1)' % reference )
+
+        diff = os.path.join( self.output_dir, '%s.%s.diff.png' % ( self.case_name, name ) )
+        differing = self.compare_files( actual, reference, fuzz, threshold, masks, diff )
+
+        if differing > threshold:
+            raise CaseFailure( '%s differs from its reference in %d pixels (allowed %d, fuzz %s%%)\n'
+                               '  actual:    %s\n  reference: %s\n  diff:      %s'
+                               % ( name, differing, threshold, fuzz, actual, reference, diff ) )
+
+        for leftover in ( diff, actual ):
+            if os.path.exists( leftover ):
+                os.remove( leftover )
+
+        print( 'picture %s matches (%d pixels differ, allowed %d)' % ( name, differing, threshold ) )
+
+    def wait_for_change( self, region, baseline, timeout = 15, fuzz = 2.0 ):
+        """Wait until the region no longer looks like the baseline picture (a path from capture())."""
+        probe = os.path.join( self.work_dir, 'probe.png' )
+
+        def has_changed():
+            with open( probe, 'wb' ) as handle:
+                handle.write( self.grab( region ) )
+
+            return self.compare_files( probe, baseline, fuzz ) > 0
+
+        wait_for( has_changed, timeout, 'the picture to change', interval = 0.2 )
+
+    def pictures_differ( self, first, second, fuzz = 2.0, threshold = 0, masks = () ):
+        """True if two captures made in this run differ in more than `threshold` pixels."""
+        return self.compare_files( first, second, fuzz, threshold, masks ) > threshold
+
+    # -- checks ---------------------------------------------------------------------------------------------------
+
+    def check( self, condition, message ):
+        if not condition:
+            raise CaseFailure( message )
+
+    def wait_title( self, pattern, timeout = 15, window = None ):
+        """Wait until the window's title matches the regular expression and return the title."""
+        return wait_for( lambda: re.search( pattern, self.window_title( window ) ) and self.window_title( window ),
+                         timeout, 'a title matching %r (last: %r)' % ( pattern, self.window_title( window ) ) )
+
+    def wait_no_title( self, pattern, timeout = 15, window = None ):
+        wait_for( lambda: not re.search( pattern, self.window_title( window ) ), timeout,
+                  'a title not matching %r (last: %r)' % ( pattern, self.window_title( window ) ) )
+
+
+def _merge( target, source ):
+    for key, value in source.items():
+        if isinstance( value, dict ) and isinstance( target.get( key ), dict ):
+            _merge( target[key], value )
+        else:
+            target[key] = value
+
+
+def run_case( case_function, case_name, extra_arguments = None ):
+    """
+    The entry point of a case script. Parses the standard arguments, runs case_function( UiSession, arguments ) and
+    turns the outcome into ctest's exit codes: 0 passed, 1 failed, 77 skipped.
+    """
+    parser = argparse.ArgumentParser()
+    parser.add_argument( '--build-dir', required = True )
+    parser.add_argument( '--source-dir', required = True )
+    parser.add_argument( '--output-dir' )
+
+    if extra_arguments:
+        extra_arguments( parser )
+
+    arguments = parser.parse_args()
+    suffix = ''.join( '-' + str( value ) for key, value in sorted( vars( arguments ).items() )
+                      if key not in ( 'build_dir', 'source_dir', 'output_dir' ) and isinstance( value, str ) )
+    full_name = case_name + suffix
+
+    def interrupted( signum, frame ):
+        raise CaseFailure( 'interrupted by signal %d' % signum )
+
+    signal.signal( signal.SIGTERM, interrupted )
+
+    try:
+        with UiSession( full_name, arguments.build_dir, arguments.source_dir, arguments.output_dir ) as session:
+            case_function( session, arguments )
+    except Skip as reason:
+        print( 'SKIP: %s' % reason )
+        return EXIT_SKIP
+    except ( CaseFailure, subprocess.TimeoutExpired ) as failure:
+        print( 'FAIL: %s' % failure )
+        return EXIT_FAIL
+
+    print( 'PASS: ' + full_name )
+    return EXIT_PASS

@@ -1,0 +1,61 @@
+# This program source code file is part of KiCad, a free EDA CAD application.
+#
+# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#
+# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+
+# The UI smoke suite: each case starts a real editor from the build tree in a private Xvfb display, drives it with
+# xdotool and compares screenshots (see README.md). Linux only. A case exits with 77, which ctest reports as skipped,
+# when Xvfb, xdotool or ImageMagick is missing, so a machine without them still passes `ctest`.
+#
+#   ctest -L ui                                       run the suite
+#   KICAD_UI_UPDATE_REFERENCES=1 ctest -L ui          rewrite the reference pictures
+
+if( NOT UNIX OR APPLE )
+    return()
+endif()
+
+if( NOT PYTHON_EXECUTABLE )
+    find_program( PYTHON_EXECUTABLE NAMES python3 python )
+endif()
+
+if( NOT PYTHON_EXECUTABLE )
+    message( STATUS "No Python interpreter found: the UI smoke suite (ctest -L ui) is not registered" )
+    return()
+endif()
+
+# A case is a script and its arguments; its name is the test's name.
+function( kicad_add_ui_test aName aScript )
+    add_test( NAME ${aName}
+              COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/${aScript}
+                      --build-dir ${CMAKE_BINARY_DIR} --source-dir ${CMAKE_SOURCE_DIR}
+                      --output-dir ${CMAKE_CURRENT_BINARY_DIR}/output ${ARGN} )
+
+    set_tests_properties( ${aName} PROPERTIES
+        LABELS ui
+        TIMEOUT 300
+        SKIP_RETURN_CODE 77
+        # a case runs one editor in its own Xvfb, but the editors and the 3D viewer are heavy: do not run them in
+        # parallel with each other under `ctest -j`
+        RESOURCE_LOCK kicad_ui_display )
+endfunction()
+
+kicad_add_ui_test( ui_startup_pcbnew_altium    case_startup.py --editor pcbnew   --profile altium )
+kicad_add_ui_test( ui_startup_pcbnew_stock     case_startup.py --editor pcbnew   --profile stock )
+kicad_add_ui_test( ui_startup_eeschema_altium  case_startup.py --editor eeschema --profile altium )
+kicad_add_ui_test( ui_startup_eeschema_stock   case_startup.py --editor eeschema --profile stock )
+kicad_add_ui_test( ui_key_sequence_route       case_key_sequence.py )
+kicad_add_ui_test( ui_3d_viewer_keys           case_3d_viewer.py )
+kicad_add_ui_test( ui_layer_tab_bar            case_layer_tab_bar.py )
+kicad_add_ui_test( ui_heads_up_display         case_heads_up_display.py )
+kicad_add_ui_test( ui_schematic_wire_menu      case_wire_menu.py )
+kicad_add_ui_test( ui_schematic_nudge          case_nudge.py )

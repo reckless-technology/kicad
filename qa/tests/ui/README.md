@@ -1,0 +1,115 @@
+# UI smoke suite
+
+A small suite that starts the real editors (pcbnew, eeschema) from the build tree in a private Xvfb display, drives them
+with `xdotool`, and checks what they show: state where it can be read without pixels (the window title, a saved file,
+the settings), and screenshots compared with stored references where it cannot. It is written for the Altium-style
+interaction profile (`docs/reckless/interaction-profile.md`), so that a regression in it shows up in the next pull
+request instead of in a hand check. It runs in `ctest` on Linux.
+
+```sh
+ctest --test-dir build/clang20 -L ui                       # the suite (two to two and a half minutes on a busy 32-thread machine)
+ctest --test-dir build/clang20 -L ui -R ui_layer_tab_bar   # one case
+KICAD_UI_UPDATE_REFERENCES=1 ctest --test-dir build/clang20 -L ui   # rewrite the reference pictures
+```
+
+A plain `ctest` runs it too. The editors must be built (`ninja` builds them with the rest of the tree); a case that
+cannot find them skips.
+
+## What it needs
+
+`Xvfb`, `xdotool` and ImageMagick (`import`, `compare`, `convert`), and Python 3. On Debian or Ubuntu:
+`apt install xvfb xdotool imagemagick`. When any of them is missing, or the platform is not Linux, every case exits
+with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a machine without them still passes.
+
+## How a case runs (what makes it deterministic)
+
+- **Its own display.** The case starts `Xvfb -displayfd` (1600x1000x24, so the server picks a free display number)
+  and kills exactly that pid, and the editor's pid, in a cleanup that always runs. It never uses the real display
+  (`DISPLAY` and `WAYLAND_DISPLAY` are not passed on) and never kills by name. There is no window manager: windows
+  sit where their settings put them.
+- **Software OpenGL** (`LIBGL_ALWAYS_SOFTWARE`, llvmpipe, Mesa's GLX even where a vendor driver is installed).
+- **A scratch home.** `HOME`, the XDG directories, `KICAD_CONFIG_HOME`, `KICAD_DOCUMENTS_HOME` and
+  `KICAD_CACHE_HOME` are all in a temporary directory that is deleted afterwards. A fixed `kicad_common.json` sets the
+  profile (`altium`, or `stock` for a comparison case) and turns the first-run questions off, empty global library
+  tables stop the first-run wizard, and the editor's own settings file fixes the window at 1600x1000 at the origin.
+  Fixed locale and language (`C.UTF-8`, English) and a fixed GTK theme (Adwaita).
+- **A copy of a demo project**, never the original: `demos/pic_programmer`. The fixed view comes from zoom-to-fit
+  (the toolbar button, since the key for it differs between profiles) after the "older version" bar is closed, so a
+  click at a fixed position lands on the same object every time.
+- **Waits on conditions.** The editor's window by title and size, the screen being the same over three captures
+  half a second apart, a window appearing or going away, a title changing (`*` for modified). There is no bare sleep.
+  A panel can fill in a moment after the canvas has stopped moving, which is why one equal pair of captures is not
+  enough.
+- **The house fonts as built.** The editors run from the build tree and read its fonts.
+
+## Checking
+
+`UiSession.check_picture( name, region )` captures a region of the screen (a screenshot of the Xvfb framebuffer, so
+popup menus and GL canvases are included), compares it with `references/<case>.<name>.png` using
+`compare -metric AE -fuzz <n>%`, and fails when more than `threshold` pixels differ. Each call can pass `fuzz`,
+`threshold` and `masks` (rectangles painted black on both pictures first, for a clock or a version string). On a
+failure the actual picture, a diff picture and the editor's log are left in
+`<build>/qa/tests/ui/output/`, and their paths are printed.
+
+A picture that depends on the GL driver (the 3D viewer) is compared with another taken in the same run, never with a
+stored one.
+
+References are PNGs cropped to the region that matters, each well under 150 KB. **When a reference changes, review the
+new picture in the pull request as an image**, and only commit references made from the demo projects in `demos/`.
+They are generated on Linux under Mesa software rendering with the fonts the build ships; the UI font of the toolkit
+(the menu bar's text) comes from the system, so a machine with different fonts installed may need its own references or
+a masked region. Update them with `KICAD_UI_UPDATE_REFERENCES=1`.
+
+## The cases
+
+| Test | What it checks |
+|---|---|
+| `ui_startup_{pcbnew,eeschema}_{altium,stock}` | The editor starts with the profile in `kicad_common.json`, the title names the project, and the menu bar and the toolbars (top, left, right) match their references. |
+| `ui_key_sequence_route` | In pcbnew a fast `P` `T` starts Route Single Track (status bar and message panel match the reference), and two presses of Esc end the route and then the tool. |
+| `ui_3d_viewer_keys` | `3` opens the 3D viewer, a Shift+right-button drag changes the 3D picture, `2` hides the viewer and shows the editor, and `3` shows the same orbited picture again. |
+| `ui_layer_tab_bar` | The tab bar is there under the profile, a click on the B.Cu tab makes it active (tab, toolbar layer box and heads-up display). |
+| `ui_heads_up_display` | `Shift+H` toggles the heads-up display, captured on, off and on again. |
+| `ui_schematic_wire_menu` | A right-click on a wire in `pic_programmer` selects it (Properties panel) and opens a context menu with Wire Actions, found as a new window at the pointer and captured. |
+| `ui_schematic_nudge` | Select a symbol, press `Ctrl+Right`: the Properties panel shows X moved by 50 mils, the title shows it modified, and after a save exactly one symbol in the file moved, by 1.27 mm in X. |
+
+## Writing a case
+
+Copy a small one (`case_heads_up_display.py`). A case is a script that calls `harness.run_case( case, name )`, where
+`case( session, arguments )` uses a `UiSession`:
+
+```python
+session.start_editor( 'pcbnew', 'altium' )       # launches, closes the format bar, zooms to fit
+session.key( 'p', 't' )                          # xdotool key, 25 ms apart
+session.click( x, y, button = 3 )                # screen coordinates (the window is at the origin)
+session.drag( x0, y0, x1, y1, button = 3, modifier = 'shift' )
+session.check_picture( 'name', ( x, y, width, height ) )
+session.capture( 'name', region )                # a picture to compare with another from the same run
+session.wait_title( r'^\*' )                     # state, where it can be read
+```
+
+Then register it in `CMakeLists.txt` with `kicad_add_ui_test( name script.py [arguments] )` and make its references
+with `KICAD_UI_UPDATE_REFERENCES=1`. A case that is meant to guard a behavior should be shown to fail with the behavior
+broken (a scratch copy of `common/interaction/altium.hotkeys` with a binding changed, or the profile flipped to
+`stock`), and never commit that.
+
+## Cases to add when each of these lands
+
+Not on `reckless/main` when the suite was written, so not covered:
+
+- **#171, the stack draw order:** the board from above and flipped, one reference each (the order the layers draw in).
+- **#185, the Kictium 2D presets:** Standard 2D and Transparent 2D, selected from the preset box, one picture each.
+- **#186, panels and toolbars:** the new panel layout and toolbars of both editors, as `ui_startup_*` references for the
+  new defaults (those four references will change with it, and are to be regenerated and reviewed).
+- **#189, in-place editing:** Enter, Esc and undo on a text or a reference, checked through the saved file and the title.
+- **#193, the Kictium name:** the title, the About box and the window title under the new name (the `ui_startup_*`
+  title checks, which look for the project name now, gain the product name).
+- Also named in issue #195 and to be added when they are on main: `F4`, `F12` and `Shift+F5`.
+
+## What cannot be made exact
+
+- The menu bar's text depends on the system UI font, so references are tied to a machine type (above).
+- The editors draw the build's version, with the commit hash, in the schematic's title block: no picture of a whole
+  schematic sheet is taken, only of panels, toolbars and menus.
+- The 3D viewer's picture depends on the GL driver; it is only compared within a run.
+- `xdotool` key and click events are real X events delivered to the focused window; the suite sets focus explicitly
+  because there is no window manager.

@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+# This program source code file is part of KiCad, a free EDA CAD application.
+#
+# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#
+# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <http://www.gnu.org/licenses/>.
+"""
+The schematic wire right-click: in eeschema under the Altium-style profile, a right-click on a wire of pic_programmer
+selects it and shows a context menu with Wire Actions.
+
+The menu is a window of its own; it is found through the window list (a new top-level window at the pointer) as well as
+captured. The capture of a menu under Xvfb works because it is taken from the screen, not from the menu's own window.
+"""
+
+import os
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+
+# a point on the long vertical wire that leaves the VPP_ON net, at the fixed zoom
+WIRE_POINT = ( 592, 330 )
+PROPERTIES_REGION = ( 0, 66, 282, 215 )
+MENU_REGION = ( 540, 300, 360, 680 )
+
+
+def case( session, arguments ):
+    session.start_editor( 'eeschema', 'altium' )
+    before = { window[0] for window in session.mapped_windows() }
+
+    session.click( *WIRE_POINT, button = 3 )
+
+    def menu_windows():
+        return [ window for window in session.mapped_windows()
+                 if window[0] not in before and window[4] > 100 and window[5] > 100 ]
+
+    popup = harness.wait_for( menu_windows, 10, 'the context menu window' )
+    session.check( abs( popup[0][2] - WIRE_POINT[0] ) <= 4 and abs( popup[0][3] - WIRE_POINT[1] ) <= 4,
+                   'the context menu is not at the pointer: %r' % ( popup[0], ) )
+
+    session.check_picture( 'selected_wire', PROPERTIES_REGION )
+    session.check_picture( 'menu', MENU_REGION )
+
+    session.key( 'Escape' )
+    harness.wait_for( lambda: not menu_windows(), 10, 'the context menu to close' )
+
+
+if __name__ == '__main__':
+    sys.exit( harness.run_case( case, 'wire_menu' ) )
