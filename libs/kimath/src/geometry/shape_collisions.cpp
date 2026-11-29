@@ -351,7 +351,7 @@ static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_SEGMENT& aSeg, i
 
 
 static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHAIN_BASE& aB,
-                            int aClearance, int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            int aClearance, int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
                                            aA.TypeName(),
@@ -731,7 +731,7 @@ static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_LINE_CHAIN_BASE& a
 
 
 static inline bool Collide( const SHAPE_SEGMENT& aA, const SHAPE_SEGMENT& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
                                            aA.TypeName(),
@@ -747,7 +747,7 @@ static inline bool Collide( const SHAPE_SEGMENT& aA, const SHAPE_SEGMENT& aB, in
 
 
 static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_SEGMENT& aB,
-                            int aClearance, int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            int aClearance, int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
                                            aA.TypeName(),
@@ -838,7 +838,7 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_CIRCLE& aB, int aCl
 
 
 static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
                                            aA.TypeName(),
@@ -1137,7 +1137,7 @@ inline bool CollCaseReversed ( const SHAPE* aA, const SHAPE* aB, int aClearance,
 
 
 static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_SEGMENT& aSeg, int aClearance, int* aActual,
-                            VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxT( "MTV not implemented for SHAPE_ELLIPSE collisions" ) );
 
@@ -1161,7 +1161,7 @@ static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_SEGMENT& aSeg, 
 
 
 static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_CIRCLE& aB, int aClearance, int* aActual,
-                            VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxT( "MTV not implemented for SHAPE_ELLIPSE collisions" ) );
 
@@ -1188,7 +1188,7 @@ static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_CIRCLE& aB, int
 
 
 static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_RECT& aB, int aClearance, int* aActual,
-                            VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxT( "MTV not implemented for SHAPE_ELLIPSE collisions" ) );
     return collideEllipseVsSegments(
@@ -1202,7 +1202,7 @@ static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_RECT& aB, int a
 
 
 static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_LINE_CHAIN_BASE& aB, int aClearance, int* aActual,
-                            VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxT( "MTV not implemented for SHAPE_ELLIPSE collisions" ) );
     return collideEllipseVsSegments(
@@ -1216,7 +1216,7 @@ static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_LINE_CHAIN_BASE
 
 
 static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_ARC& aB, int aClearance, int* aActual,
-                            VECTOR2I* aLocation, VECTOR2I* aMTV )
+                            VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
     wxASSERT_MSG( !aMTV, wxT( "MTV not implemented for SHAPE_ELLIPSE collisions" ) );
 

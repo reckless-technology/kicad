@@ -78,7 +78,7 @@ jobs:
 
       - name: Build
         run: |
-          cmake --build build
+          cmake --build build -- -k 0
           ccache --show-stats
 
       - name: Save ccache
@@ -222,7 +222,7 @@ jobs:
 
       - name: Build
         run: |
-          cmake --build build
+          cmake --build build -- -k 0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ccache --show-stats
 
@@ -302,7 +302,7 @@ jobs:
 
       - name: Build
         run: |
-          cmake --build build
+          cmake --build build -- -k 0
           ccache --show-stats
 
       - name: Save ccache
