@@ -28,28 +28,27 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-# a point on the long vertical wire that leaves the VPP_ON net, at the fixed zoom
-WIRE_POINT = ( 592, 330 )
-PROPERTIES_REGION = ( 0, 66, 282, 215 )
-MENU_REGION = ( 540, 300, 360, 680 )
 
 
 def case( session, arguments ):
     session.start_editor( 'eeschema', 'altium' )
     before = { window[0] for window in session.mapped_windows() }
 
-    session.click( *WIRE_POINT, button = 3 )
+    # a point on the long vertical wire that leaves the VPP_ON net, at the fixed zoom
+    wire_point = session.position( 'eeschema', 'wire_point' )
+    session.click( *wire_point, button = 3 )
 
     def menu_windows():
         return [ window for window in session.mapped_windows()
                  if window[0] not in before and window[4] > 100 and window[5] > 100 ]
 
     popup = harness.wait_for( menu_windows, 10, 'the context menu window' )
-    session.check( abs( popup[0][2] - WIRE_POINT[0] ) <= 4 and abs( popup[0][3] - WIRE_POINT[1] ) <= 4,
+    session.check( abs( popup[0][2] - wire_point[0] ) <= 4 and abs( popup[0][3] - wire_point[1] ) <= 4,
                    'the context menu is not at the pointer: %r' % ( popup[0], ) )
 
-    session.check_picture( 'selected_wire', PROPERTIES_REGION )
-    session.check_picture( 'menu', MENU_REGION )
+    session.check_picture( 'selected_wire', session.region( 'properties' ) )
+    # the menu opens at the pointer and runs down and to the right of it
+    session.check_picture( 'menu', ( wire_point[0] - 50, wire_point[1] - 60, 360, 680 ) )
 
     session.key( 'Escape' )
     harness.wait_for( lambda: not menu_windows(), 10, 'the context menu to close' )

@@ -25,24 +25,23 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-TAB_BAR_REGION = ( 340, 906, 985, 36 )
-HUD_REGION = ( 346, 112, 440, 84 )
 LAYER_BOX_REGION = ( 706, 66, 190, 36 )
 
-# the B.Cu tab ("bottom_layer": the demo board names its copper layers)
-BOTTOM_COPPER_TAB = ( 560, 923 )
 
 
 def case( session, arguments ):
     session.start_editor( 'pcbnew', 'altium' )
-    session.check_picture( 'tabs', TAB_BAR_REGION )
+    tab_bar_region = session.region( 'pcbnew_tab_bar' )
+    hud_region = session.region( 'pcbnew_hud' )
+    session.check_picture( 'tabs', tab_bar_region )
 
-    session.click( *BOTTOM_COPPER_TAB )
-    session.move( 800, 500 )
+    # the B.Cu tab ("bottom_layer": the demo board names its copper layers)
+    session.click( *session.position( 'pcbnew', 'bottom_copper_tab' ) )
+    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
     session.wait_idle()
-    session.check_picture( 'tabs_bottom_active', TAB_BAR_REGION )
+    session.check_picture( 'tabs_bottom_active', tab_bar_region )
     session.check_picture( 'layer_box_bottom', LAYER_BOX_REGION )
-    session.check_picture( 'hud_bottom', HUD_REGION )
+    session.check_picture( 'hud_bottom', hud_region )
 
 
 if __name__ == '__main__':

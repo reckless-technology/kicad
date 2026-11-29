@@ -27,10 +27,6 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-PROPERTIES_REGION = ( 0, 66, 282, 215 )
-
-# the body of U2A, the first 74HC125 buffer, at the fixed zoom
-SYMBOL_CLICK = ( 762, 258 )
 
 SYMBOL_PATTERN = re.compile( r'\(symbol\s+\(lib_id\s+"([^"]+)"\)\s+\(at\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\)' )
 
@@ -47,12 +43,15 @@ def case( session, arguments ):
     original = placed_symbols( session.project_path )
     session.check( original, 'found no placed symbols in the demo schematic' )
 
-    session.click( *SYMBOL_CLICK )
-    session.check_picture( 'selected', PROPERTIES_REGION )
+    properties_region = session.region( 'properties' )
+
+    # the body of U2A, the first 74HC125 buffer, at the fixed zoom
+    session.click( *session.position( 'eeschema', 'symbol_click' ) )
+    session.check_picture( 'selected', properties_region )
 
     session.key( 'ctrl+Right' )
     session.wait_title( r'^\*', 10 )
-    session.check_picture( 'nudged', PROPERTIES_REGION )
+    session.check_picture( 'nudged', properties_region )
 
     session.key( 'ctrl+s' )
     session.wait_no_title( r'^\*', 20 )

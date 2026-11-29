@@ -24,11 +24,9 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-HUD_REGION = ( 346, 112, 440, 84 )
-
-
 def case( session, arguments ):
     session.start_editor( 'pcbnew', 'altium' )
+    HUD_REGION = session.region( 'pcbnew_hud' )
     session.check_picture( 'on', HUD_REGION )
 
     session.key( 'shift+h' )

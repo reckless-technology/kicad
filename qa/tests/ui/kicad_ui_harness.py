@@ -244,11 +244,56 @@ class UiSession:
 
     PROFILES = { 'stock': 0, 'altium': 1 }
 
-    # Where the "created by an older version of KiCad" bar's close button is, in each editor at the fixed window size.
-    # The demo files are in an older format, so the bar always shows, and it would shift the canvas.
-    INFOBAR_CLOSE = { 'pcbnew': ( 1315, 116 ), 'eeschema': ( 1556, 77 ) }
+    # The one table of screen positions the cases depend on. It assumes the Altium-style layout of the 1600x1000 window
+    # (docs/reckless/interaction-profile.md): the Properties panel docked on the right edge (and the Appearance panel
+    # beside it in pcbnew, the Schematic Hierarchy on the left in eeschema), the toolbars along the top, and the
+    # "created by an older version of KiCad" bar across the top of the canvas, because the demo files are in an older
+    # format. The child widgets are not X windows, so their geometry cannot be asked of the server; what can follow
+    # the layout does: a position given as an offset from the right or bottom edge is resolved against the window's
+    # real size by position(). A change of layout is a change to this table and nowhere else.
+    #
+    # name: ( x, y ) from the left and top edge, or a negative x or y counted back from the right or bottom edge.
+    POSITIONS = {
+        'pcbnew': {
+            'infobar_close': ( -590, 116 ),    # the red button at the right end of the bar
+            'infobar_close_stock': ( 1315, 116 ),   # the same under the stock layout, with no panel on the right
+            'zoom_fit': ( 481, 45 ),           # the main toolbar's zoom-to-fit button
+            'canvas_center': ( 800, 500 ),     # a point over the canvas, clear of the panels
+            'bottom_copper_tab': ( 255, 923 ),  # the B.Cu tab of the layer tab bar under the canvas
+            'search_box': ( 500, 821 ),         # the text box of the Search panel, docked under the canvas
+        },
+        'eeschema': {
+            'infobar_close': ( -351, 77 ),
+            'infobar_close_stock': ( 1556, 77 ),
+            'zoom_fit': ( 553, 45 ),
+            'canvas_center': ( 800, 500 ),
+            'wire_point': ( 450, 360 ),        # on the long vertical wire at the left end of the VPP_ON net, zoomed to fit
+            'symbol_click': ( 591, 299 ),      # on the body of op-amp U2A, zoomed to fit
+        },
+    }
 
-    ZOOM_FIT_BUTTON = { 'pcbnew': ( 481, 45 ), 'eeschema': ( 553, 45 ) }
+    # Regions ( x, y, width, height ) of the panels, resolved the same way; a negative x or y is the distance of the
+    # region's far edge from the window's right or bottom edge.
+    REGIONS = {
+        'properties': ( -302, 66, 302, 215 ),   # the Properties panel's top, docked on the right
+        'pcbnew_hud': ( 38, 110, 400, 100 ),     # the heads-up display, at the canvas's top left
+        'pcbnew_tab_bar': ( 36, 906, 984, 36 ),  # the layer tab bar under the canvas
+        'pcbnew_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
+        'pcbnew_search_box': ( 35, 804, 955, 36 ),      # the Search panel's text box, docked under the canvas
+        'pcbnew_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
+    }
+
+    def position( self, editor, name ):
+        """A point of POSITIONS, with a negative coordinate counted back from the window's right or bottom edge."""
+        x, y = self.POSITIONS[editor][name]
+        width, height = self.window_size( self.window_id )
+        return ( x + width if x < 0 else x ), ( y + height if y < 0 else y )
+
+    def region( self, name ):
+        """A region of REGIONS, resolved against the window's size (a negative x or y counts from the far edge)."""
+        x, y, width, height = self.REGIONS[name]
+        window_width, window_height = self.window_size( self.window_id )
+        return ( x + window_width if x < 0 else x ), ( y + window_height if y < 0 else y ), width, height
 
     def write_settings( self, profile, extra_common = None, extra_editor = None, editor = None ):
         """
@@ -344,12 +389,12 @@ class UiSession:
         drawing zoomed to fit (so a click at a fixed position lands on the same thing in every run).
         """
         self.launch( editor, profile, **kwargs )
-        self.click( *self.INFOBAR_CLOSE[editor] )
+        self.click( *self.position( editor, 'infobar_close' if profile == 'altium' else 'infobar_close_stock' ) )
         self.wait_idle()
         # Zoom to fit with the toolbar's own button: the key for it differs between the profiles (Home pans to the
         # cursor under the Altium-style profile)
-        self.click( *self.ZOOM_FIT_BUTTON[editor] )
-        self.move( 800, 500 )
+        self.click( *self.position( editor, 'zoom_fit' ) )
+        self.move( *self.position( editor, 'canvas_center' ) )
         self.wait_idle()
 
     def _find_main_window( self, title_pattern ):
