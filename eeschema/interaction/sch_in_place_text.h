@@ -76,6 +76,16 @@ public:
      */
     static bool IsEditable( const EDA_ITEM* aItem );
 
+    /**
+     * The field F2 edits in place when \a aItem, the only item selected, is a symbol: its value field. The symbol is
+     * selected, not the field, whenever the value is drawn inside its body, and the click that selects it cannot name
+     * the field.
+     *
+     * @return the value field, or nullptr when \a aItem is not a symbol, or its value field is hidden, empty or not
+     *         edited in place, so that there is no text on the canvas to put the box over.
+     */
+    static SCH_FIELD* ValueFieldToEdit( EDA_ITEM* aItem );
+
     /// The text the editor starts with: what the item's dialog shows for it.
     static wxString InitialText( const SCH_ITEM* aItem );
 

@@ -283,6 +283,8 @@ class UiSession:
         'pcbnew_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
         'pcbnew_search_box': ( 35, 804, 955, 36 ),      # the Search panel's text box, docked under the canvas
         'pcbnew_board_pours': ( 60, 215, 500, 320 ),    # the board's top left, where copper, pours and silkscreen meet
+        'eeschema_symbol_value': ( 520, 270, 200, 60 ),   # the value "74HC125" of U2A, drawn inside its body
+        'eeschema_status_bar': ( 0, -24, 700, 24 ),       # the left of the status bar, where the messages are
         'pcbnew_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
     }
 

@@ -187,6 +187,33 @@ BOOST_FIXTURE_TEST_CASE( TheItemsThatAreEditedInPlaceAreTheSingleLineOnes, IN_PL
 }
 
 
+BOOST_FIXTURE_TEST_CASE( F2OnASymbolEditsItsVisibleValue, IN_PLACE_FIXTURE )
+{
+    SCH_FIELD* valueField = m_unitA->GetField( FIELD_T::VALUE );
+
+    valueField->SetVisible( true );
+    BOOST_CHECK( SCH_IN_PLACE_TEXT::ValueFieldToEdit( m_unitA ) == valueField );
+
+    // Another unit of the package has a value field of its own
+    BOOST_CHECK( SCH_IN_PLACE_TEXT::ValueFieldToEdit( m_unitB ) == m_unitB->GetField( FIELD_T::VALUE ) );
+
+    // A hidden value is not on the canvas to put the box over
+    valueField->SetVisible( false );
+    BOOST_CHECK( SCH_IN_PLACE_TEXT::ValueFieldToEdit( m_unitA ) == nullptr );
+
+    // Nor is an empty one
+    valueField->SetVisible( true );
+    valueField->SetText( wxEmptyString );
+    BOOST_CHECK( SCH_IN_PLACE_TEXT::ValueFieldToEdit( m_unitA ) == nullptr );
+
+    // Only a symbol has a value to choose
+    BOOST_CHECK( SCH_IN_PLACE_TEXT::ValueFieldToEdit( m_label ) == nullptr );
+    BOOST_CHECK( SCH_IN_PLACE_TEXT::ValueFieldToEdit( m_text ) == nullptr );
+    BOOST_CHECK( SCH_IN_PLACE_TEXT::ValueFieldToEdit( m_unitB->GetField( FIELD_T::VALUE ) ) == nullptr );
+    BOOST_CHECK( SCH_IN_PLACE_TEXT::ValueFieldToEdit( nullptr ) == nullptr );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( AFieldOfAPowerSymbolIsEditedButItsFootprintIsNot, IN_PLACE_FIXTURE )
 {
     LIB_SYMBOL powerSymbol( "GND", nullptr );
