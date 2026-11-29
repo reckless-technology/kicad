@@ -25,6 +25,7 @@
 #include <kiplatform/app.h>
 #include <font/version_info.h>
 #include <build_version.h>
+#include <i18n_utility.h>
 
 #include <tuple>
 #include <mutex>
@@ -161,6 +162,19 @@ wxString GetBasedOnKiCadNotice()
 wxString GetSourceCodeUrl()
 {
     return wxS( "https://github.com/reckless-technology/kicad" );
+}
+
+
+wxString SubstituteProductName( const wxString& aText )
+{
+    const wxString token = wxS( "{product}" );
+
+    if( aText.Find( token ) == wxNOT_FOUND )
+        return aText;
+
+    wxString text = aText;
+    text.Replace( token, GetProductName() );
+    return text;
 }
 
 

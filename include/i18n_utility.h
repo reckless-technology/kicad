@@ -25,6 +25,9 @@
 #ifndef  I18N_UTILITY_H
 #define  I18N_UTILITY_H
 
+#include <wx/string.h>
+#include <kicommon.h>
+
 // A define to allow translation of strings which must be stored in English (for instance
 // because they are used both as keywords and as messages in dialogs
 // We do not want to use the _( x ) usual macro from wxWidgets, which calls wxGetTranslation(),
@@ -33,5 +36,23 @@
 // Therefore translation tools have to use the "_" and the "_HKI" prefix to extract
 // strings to translate
 #define _HKI( x ) wxT( x )
+
+/**
+ * Replace the {product} token in a translated string with the product name (GetProductName(): "KiCad" or "Kictium").
+ *
+ * @return aText with every {product} replaced, or aText itself when it has none
+ */
+KICOMMON_API wxString SubstituteProductName( const wxString& aText );
+
+/**
+ * Translate a string that names the program the user is running, which is written with {product} where the name goes.
+ * The token is part of the message id, so a translation keeps it, and the name is put in after the lookup. Do not
+ * write the product name itself in a user-facing string: tools/reckless/product_names.py checks that.
+ *
+ * This header does not include <wx/intl.h>, which defines the macro _(): a header that is included widely must not
+ * define _() before every file that has a template parameter of that name (Boost.Test's data sets) is through.
+ * A file that uses _PRODUCT() has _() from wx, as it would for _().
+ */
+#define _PRODUCT( x ) SubstituteProductName( _( x ) )
 
 #endif // I18N_UTILITY_H
