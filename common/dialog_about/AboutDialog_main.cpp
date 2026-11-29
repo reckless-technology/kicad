@@ -1082,6 +1082,12 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
                                          GetBaseVersion() )
                     << wxT( "</p>" );
 
+        // Not a legal requirement: a courtesy
+        description << wxT( "<p>" )
+                    << _( "Kictium is derived from KiCad. Many thanks to the KiCad developers and community, whose "
+                          "work makes Kictium possible." )
+                    << wxT( "</p>" );
+
         description << wxT( "<p>" ) << _( "Source code - " ) << HtmlHyperlink( GetSourceCodeUrl() ) << wxT( "</p>" );
     }
 
@@ -1116,9 +1122,7 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
 
     // bullet-ed list with some http links
     description << wxT( "<ul>" );
-    description << wxT( "<li>" )
-                << _( "Report or examine bugs - " )
-                << HtmlHyperlink( wxS( "https://go.kicad.org/bugs" ) )
+    description << wxT( "<li>" ) << _( "Report or examine bugs - " ) << HtmlHyperlink( GetBugTrackerUrl() )
                 << wxT( "</li>" );
     description << wxT( "</ul></p>" );
 

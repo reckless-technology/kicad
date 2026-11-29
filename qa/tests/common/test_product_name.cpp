@@ -96,4 +96,32 @@ BOOST_AUTO_TEST_CASE( ProductVersionFollowsTheOption )
 }
 
 
+BOOST_AUTO_TEST_CASE( BugTrackerFollowsTheOption )
+{
+#ifdef KICTIUM_BRANDING
+    BOOST_CHECK_EQUAL( GetBugTrackerUrl(), wxString( wxS( "https://github.com/reckless-technology/kicad/issues" ) ) );
+    BOOST_CHECK_EQUAL( GetBugReportUrl( wxS( "a%20b" ) ),
+                       wxString( wxS( "https://github.com/reckless-technology/kicad/issues/new?body=a%20b" ) ) );
+    BOOST_CHECK( GetBugReportUrl( wxEmptyString ).StartsWith( GetBugTrackerUrl() + wxS( "/new?body=" ) ) );
+#else
+    BOOST_CHECK_EQUAL( GetBugTrackerUrl(), wxString( wxS( "https://go.kicad.org/bugs" ) ) );
+    BOOST_CHECK_EQUAL( GetBugReportUrl( wxS( "a%20b" ) ),
+                       wxString( wxS( "https://gitlab.com/kicad/code/kicad/-/issues/new?issuable_template=bare"
+                                      "&issue[description]=a%20b" ) ) );
+#endif
+}
+
+
+BOOST_AUTO_TEST_CASE( BugReportBodyCarriesBothVersions )
+{
+    // The text that fills a bug report names the build; a Kictium build names its own and the KiCad base version.
+    const wxString report = GetVersionInfoData( wxS( "Test" ), false, true );
+
+    BOOST_CHECK_MESSAGE( report.Contains( GetBaseVersion() ), report );
+#ifdef KICTIUM_BRANDING
+    BOOST_CHECK_MESSAGE( report.Contains( wxS( "Kictium " ) + GetKictiumVersion() ), report );
+#endif
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
