@@ -68,7 +68,6 @@ private:
     /// Pointer to the currently used edit frame.
     EDA_BASE_FRAME* m_frame;
 
-    static wxString m_bugReportUrl;
     static wxString m_bugReportTemplate;
 };
 

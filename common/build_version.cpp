@@ -165,6 +165,27 @@ wxString GetSourceCodeUrl()
 }
 
 
+wxString GetBugTrackerUrl()
+{
+    // The one place the bug tracker is named. Kictium's is this repository's issues; if the repository is renamed
+    // (step 7 of docs/reckless/kictium-release.md), this line and GetSourceCodeUrl() are the ones that change.
+    if( IsKictiumBranding() )
+        return wxS( "https://github.com/reckless-technology/kicad/issues" );
+
+    return wxS( "https://go.kicad.org/bugs" );
+}
+
+
+wxString GetBugReportUrl( const wxString& aEscapedBody )
+{
+    if( IsKictiumBranding() )
+        return GetBugTrackerUrl() + wxS( "/new?body=" ) + aEscapedBody;
+
+    return wxS( "https://gitlab.com/kicad/code/kicad/-/issues/new?issuable_template=bare&issue[description]=" )
+           + aEscapedBody;
+}
+
+
 wxString SubstituteProductName( const wxString& aText )
 {
     const wxString token = wxS( "{product}" );

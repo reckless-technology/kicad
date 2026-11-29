@@ -480,6 +480,20 @@ The plan's option (b), with a token that is looked up before it is replaced:
 - **`NOTICE`** at the top level says the program is a modified version of KiCad, the date of the first modification,
   the license, where the source is, and what "KiCad" names. It is true with the option on or off.
 
+### 9.2a Donate and bug links (decision 8)
+
+Issue #194. With the option on, the Help menu has no donate item (`EDA_BASE_FRAME::AddStandardHelpMenu()`) and the
+About box's Donate button is hidden (`DIALOG_ABOUT`; hidden, not destroyed, because the generated base class
+disconnects it in its destructor). Report Bug (the About box button and Help > Report Bug, one action),
+and the About box's "Bug tracker" link, go through `GetBugTrackerUrl()` and `GetBugReportUrl()` in `build_version.cpp`,
+the one place the address is written: `https://github.com/reckless-technology/kicad/issues`, and the prefilled report is
+`.../issues/new?body=<escaped text>`. The text is `GetVersionInfoData()`, whose Version line is the full Kictium string
+and so carries the KiCad base version too. "KiCad on the web" stays as credit, and the About box's description thanks KiCad in a paragraph after the "Based on
+KiCad" notice ("Kictium is derived from KiCad. Many thanks to the KiCad developers and community, whose work makes
+Kictium possible."): a courtesy, not a license requirement. That text is built inside `buildKicadAboutBanner()`, which
+needs a frame, so no unit test reaches it. Step 7's rename changes that line and
+`GetSourceCodeUrl()`. The `ACTIONS::donate` action itself stays defined (nothing triggers it with the option on).
+
 ### 9.3 What is not done
 
 Steps 3 to 7 are untouched: the settings directory, `KICAD_PATH_STR`, `SetVendorName`, the macOS and Windows identities,

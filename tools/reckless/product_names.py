@@ -60,7 +60,7 @@ KEEP_BEFORE = re.compile(
               [Nn]on[-\s] | [Oo]lder\s | [Nn]ewer\s | [Cc]urrent\s | [Ll]egacy\s | [Pp]revious\s
             | (?:older|newer|recent|previous|later|earlier)\s+versions?\s+of\s
             | [Dd]onate\s+to\s | [Bb]ased\s+on\s | involved\s+with\s | Started\s+(?:with|in)\s | Contribute\s+to\s | [Oo]fficial\s
-            | librarian | maintained\s+by\s+the\s
+            | librarian | maintained\s+by\s+the\s | derived\s+from\s | thanks\s+to\s+the\s
             )$""", re.X )
 
 # Whole strings whose mentions all stay KiCad, for the cases the two rules above cannot say. The bare name is a

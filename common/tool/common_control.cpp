@@ -56,12 +56,6 @@
 #define URL_DOCUMENTATION wxS( "https://go.kicad.org/docs/" )
 
 
-/// URL to launch a new issue with pre-populated description
-wxString COMMON_CONTROL::m_bugReportUrl =
-        wxS( "https://gitlab.com/kicad/code/kicad/-/issues/new?issuable_template=bare&issue"
-             "[description]=%s" );
-
-
 /// Issue template to use for reporting bugs (this should not be translated)
 wxString COMMON_CONTROL::m_bugReportTemplate = wxS(
         "```\n"
@@ -420,10 +414,8 @@ int COMMON_CONTROL::ReportBug( const TOOL_EVENT& aEvent [[maybe_unused]] )
     message.Printf( m_bugReportTemplate, version );
 
     KICAD_CURL_EASY kcurl;
-    wxString url_string;
-    url_string.Printf( m_bugReportUrl, kcurl.Escape( std::string( message.utf8_str() ) ) );
 
-    wxLaunchDefaultBrowser( url_string );
+    wxLaunchDefaultBrowser( GetBugReportUrl( kcurl.Escape( std::string( message.utf8_str() ) ) ) );
 
     return 0;
 }

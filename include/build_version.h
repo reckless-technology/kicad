@@ -181,6 +181,23 @@ KICOMMON_API void SetOpenGLInfo( const char* aRenderer, const char* aVendor, con
 KICOMMON_API void SetOpenGLBackendInfo( wxString aBackend );
 
 /**
+ * Get the address of the bug tracker: this repository's issues in a build with KICTIUM_BRANDING, otherwise KiCad's
+ * own bug address. It is the only place the address is written, so a repository rename changes one line.
+ *
+ * @return the bug tracker address
+ */
+KICOMMON_API wxString GetBugTrackerUrl();
+
+/**
+ * Get the address that opens a new bug report with its description filled in.
+ *
+ * @param aEscapedBody is the report text, already percent-escaped
+ * @return a new-issue address on this repository's GitHub issues form (issues/new?body=) in a build with
+ *         KICTIUM_BRANDING, otherwise KiCad's GitLab new-issue address
+ */
+KICOMMON_API wxString GetBugReportUrl( const wxString& aEscapedBody );
+
+/**
  * Create a version info string for bug reports and the about dialog
  * @param aTitle is the application title to include at the top of the report
  * @param aBrief = true to condense information for the bug report URL

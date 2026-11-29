@@ -30,6 +30,7 @@
 #include <api/api_plugin_manager.h>
 #include <api/api_server.h>
 #include <bitmaps.h>
+#include <build_version.h>
 #include <bitmap_store.h>
 #include <dialog_shim.h>
 #include <dialogs/dialog_autosave_recovery.h>
@@ -1046,7 +1047,11 @@ void EDA_BASE_FRAME::AddStandardHelpMenu( wxMenuBar* aMenuBar )
     helpMenu->Add( ACTIONS::gettingStarted );
     helpMenu->Add( ACTIONS::listHotKeys );
     helpMenu->Add( ACTIONS::getInvolved );
-    helpMenu->Add( ACTIONS::donate );
+
+    // Kictium does not ask for donations to KiCad
+    if( !IsKictiumBranding() )
+        helpMenu->Add( ACTIONS::donate );
+
     helpMenu->Add( ACTIONS::reportBug );
 
     helpMenu->AppendSeparator();
