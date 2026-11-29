@@ -33,6 +33,7 @@
 #include <libraries/library_table.h>
 #include <lockfile.h>
 #include <macros.h>
+#include <paths.h>
 #include <git/kicad_git_common.h>
 #include <git/kigit_ssh_keys.h>
 #include <git/project_git_utils.h>
@@ -409,7 +410,7 @@ const wxString PROJECT::libTableName( const wxString& aLibTableName ) const
 #endif
 
 #if defined( __WINDOWS__ )
-        fn.AppendDir( wxT( "kicad" ) );
+        fn.AppendDir( PATHS::GetConfigDirectoryName() );
 #endif
 
         /*

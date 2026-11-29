@@ -75,7 +75,9 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
     // According to wxWidgets documentation:
     // Unix: ~/.appname
     // Windows: C:\Documents and Settings\username\Application Data\appname
+#ifndef KICTIUM_BRANDING
     maybe.AddPaths( KIPLATFORM::ENV::GetDocumentsPath() );
+#endif
 
     {
         // Should be full path to this program executable.
@@ -163,6 +165,16 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
         aSearchStack->AddPaths( fn.GetPath() );     // add maybe[i]/share/kicad
 #endif
     }
+
+#ifdef KICTIUM_BRANDING
+    // The user's own program data directory, which is Kictium's and not KiCad's: the loop above would have looked for
+    // "kicad" under the platform's data directory, which is where an installed KiCad keeps its user files.
+#ifndef __WXMAC__
+    wxFileName ownUserData( KIPLATFORM::ENV::GetDocumentsPath(), wxEmptyString );
+    ownUserData.AppendDir( KICAD_PATH_STR );
+    aSearchStack->AddPaths( ownUserData.GetPath() );
+#endif
+#endif
 
 #if defined(DEBUG) && 0
     // final results:

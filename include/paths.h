@@ -33,11 +33,21 @@
 #define WIN_STRING_DIR_SEP wxT( "\\" )
 
 
-// lowercase or pretty case depending on platform
+// lowercase or pretty case depending on platform.  A Kictium build (KICTIUM_BRANDING) keeps its cache and documents
+// apart from an installed KiCad's, so it has its own name here; the configuration directory's name is
+// KICAD_CONFIG_DIR, which CMake sets to "kictium" in the same case.
+#if defined( KICTIUM_BRANDING )
+#if defined( __WXMAC__ ) || defined( __WXMSW__ )
+#define KICAD_PATH_STR wxT( "Kictium" )
+#else
+#define KICAD_PATH_STR wxT( "kictium" )
+#endif
+#else
 #if defined( __WXMAC__ ) || defined( __WXMSW__ )
 #define KICAD_PATH_STR wxT( "KiCad" )
 #else
 #define KICAD_PATH_STR  wxT( "kicad" )
+#endif
 #endif
 
 /**
@@ -244,6 +254,41 @@ public:
      * @return A string containing the config path for Kicad
      */
     static wxString CalculateUserSettingsPath( bool aIncludeVer = true, bool aUseEnv = true );
+
+    /**
+     * Read one of the variables that override a location: KICAD_CONFIG_HOME, KICAD_CACHE_HOME,
+     * KICAD_DOCUMENTS_HOME or KICAD_STOCK_DATA_HOME.
+     *
+     * A Kictium build looks for the variable of the same name with the prefix KICTIUM_ first, so that one program
+     * can be redirected without the other, and then for the KiCad one, which keeps working for scripts and
+     * portable setups.  A build without KICTIUM_BRANDING reads only the KiCad name.
+     *
+     * @param aKiCadName is the KiCad name, such as KICAD_CONFIG_HOME.
+     * @param aValue receives the value when the variable is set; may be null.
+     * @return true if a variable was found (even when its value is empty).
+     */
+    static bool GetLocationOverride( const wxString& aKiCadName, wxString* aValue );
+
+    /**
+     * The name of the directory under the platform's configuration directory that holds the user settings: the
+     * compiled-in KICAD_CONFIG_DIR ("kicad", or "kictium" in a Kictium build).
+     */
+    static wxString GetConfigDirectoryName();
+
+    /**
+     * The documents directory of an installed KiCad (user libraries, templates, 3rd party packages), which a Kictium
+     * build never writes to.
+     */
+    static wxString CalculateKiCadDocumentsPath();
+
+    /**
+     * The settings directory of an installed KiCad, which a Kictium build reads and never writes, when it offers to
+     * import KiCad's settings.
+     *
+     * @param aConfigRoot is the platform's user configuration directory (KIPLATFORM::ENV::GetUserConfigPath()).
+     * @param aIncludeVer appends this build's KiCad base version (10.99), where the settings are kept.
+     */
+    static wxString CalculateKiCadSettingsPath( const wxString& aConfigRoot, bool aIncludeVer = true );
 
     static const wxString& GetExecutablePath();
 
