@@ -30,7 +30,8 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
-      CCACHE_MAXSIZE: 1500M
+      CCACHE_MAXSIZE: 3G
+      CCACHE_SLOPPINESS: pch_defines,time_macros
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -77,9 +78,10 @@ jobs:
             -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
 
       - name: Build
+        timeout-minutes: 200
         run: |
           cmake --build build -- -k 0
-          ccache --show-stats
+          ccache --show-stats -vv
 
       - name: Save ccache
         if: always() && steps.ccache.outcome == 'success'
@@ -126,7 +128,8 @@ jobs:
     env:
       VCPKG_BINARY_SOURCES: clear;files,C:\vcpkg-archives,readwrite
       CCACHE_DIR: C:\ccache
-      CCACHE_MAXSIZE: 1500M
+      CCACHE_MAXSIZE: 3G
+      CCACHE_SLOPPINESS: pch_defines,time_macros
     steps:
       - name: Keep line endings as committed
         run: git config --global core.autocrlf false
@@ -176,9 +179,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: C:\vcpkg-archives
-          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**') }}-${{ github.run_id }}
+          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**', '.github/vcpkg-triplets/**') }}-${{ github.run_id }}
           restore-keys: |
-            vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**') }}-
+            vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**', '.github/vcpkg-triplets/**') }}-
             vcpkg-windows-
 
       - name: Count restored archives
@@ -191,7 +194,7 @@ jobs:
       # The dependencies build here, inside the configure. The step has its own limit, below the job's, so that the
       # archives of the ports that did finish are still saved when a cold build runs out of time.
       - name: Configure (builds the vcpkg dependencies)
-        timeout-minutes: 330
+        timeout-minutes: 210
         run: |
           # Records the compiler the run used (the house build is MSVC 14.52)
           cl 2>&1 | Select-Object -First 1
@@ -225,13 +228,14 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: C:\vcpkg-archives
-          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**') }}-${{ github.run_id }}
+          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**', '.github/vcpkg-triplets/**') }}-${{ github.run_id }}
 
       - name: Build
+        timeout-minutes: 120
         run: |
           cmake --build build -- -k 0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ccache --show-stats
+          ccache --show-stats -vv
 
       - name: Save ccache
         if: always() && steps.ccache.outcome == 'success'
@@ -272,7 +276,8 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
-      CCACHE_MAXSIZE: 1500M
+      CCACHE_MAXSIZE: 3G
+      CCACHE_SLOPPINESS: pch_defines,time_macros
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
       # kicad-mac-builder builds KiCad's own wxWidgets fork and ngspice for the house macOS build; it is used here for
@@ -375,9 +380,10 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
+        timeout-minutes: 270
         run: |
           cmake --build build -- -k 0
-          ccache --show-stats
+          ccache --show-stats -vv
 
       - name: Save ccache
         if: always() && steps.ccache.outcome == 'success'
