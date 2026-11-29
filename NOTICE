@@ -1,0 +1,24 @@
+NOTICE: this is a modified version of KiCad
+
+This program is a modified version of KiCad (https://www.kicad.org), the electronic design automation suite written
+by the KiCad Developers. It is maintained by Reckless Technology, which distributes it as Kictium, and a build made
+with the CMake option KICTIUM_BRANDING calls itself by that name. A build made without the option calls itself KiCad,
+with the suffix -reckless when it is built with KICAD_VERSION_EXTRA set to reckless. It is not an official KiCad
+release, and the KiCad project does not endorse it.
+
+Modified: the first modification was made on 2026-11-22. Every change since is a separate commit in this repository,
+listed by `git log upstream/master..reckless/main`, and the date of each is in that history. The modifications are
+described in RECKLESS.md and in the documents under docs/reckless/.
+
+License: unchanged. This work and KiCad are licensed under the GNU General Public License, version 3 or (at your
+option) any later version, as a whole. The license texts are in the files named LICENSE*, and LICENSE.README says
+which license applies to which part of the tree. Copyright notices in the source files, and the list of KiCad's
+authors in AUTHORS.txt, are kept as they were.
+
+Source code: the complete corresponding source of this program, and of every release of it, is public at
+https://github.com/reckless-technology/kicad. A release is the commit its tag names, and the tag is given on the
+release's page.
+
+Names: "KiCad" is the name of the KiCad project. Where this program is called Kictium it is this modified version, and
+"KiCad" names the original program, its version, and the file formats, libraries and interfaces that this program
+reads and writes unchanged.
