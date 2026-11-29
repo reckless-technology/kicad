@@ -9,9 +9,9 @@ This is a modified version of [KiCad](https://www.kicad.org), maintained by Reck
   only when we choose to; every change is a separate commit, listed by `git log upstream/master..reckless/main`.
 - **License:** unchanged, GNU GPL version 3 or later (see `LICENSE` and `LICENSE.README`), as for KiCad itself.
 - **Builds** identify themselves with a `-reckless` suffix in Help > About.
-- **Kictium:** the name this build will be released under. The CMake option `KICTIUM_BRANDING` (off by default) makes
-  the programs call themselves Kictium and print the Kictium version beside the KiCad one; see `NOTICE` and
-  `docs/reckless/kictium-release.md`.
+- **Kictium:** the name this build will be released under. The CMake option `KICTIUM_BRANDING` (on by default since
+  2026-11-29) makes the programs call themselves Kictium and print the Kictium version beside the KiCad one;
+  `-DKICTIUM_BRANDING=OFF` gives the stock KiCad-named build. See `NOTICE` and `docs/reckless/kictium-release.md`.
 
 ## What we change and why
 

@@ -212,13 +212,14 @@ if( KICAD_HOUSE_FONTS )
     add_compile_definitions( KICAD_HOUSE_FONTS )
 endif()
 
-# Kictium: the name this fork is released under (docs/reckless/kictium-release.md). Off, a build is KiCad as it was:
-# every string, version and file name a user sees is unchanged. On, the programs call themselves Kictium and carry the
-# Kictium version beside the KiCad base version. It is independent of KICAD_VERSION_EXTRA. C++ sees it as the
-# definition KICTIUM_BRANDING, which exists only when the option is on.
+# Kictium: the name this fork is released under (docs/reckless/kictium-release.md). On, the default since 2026-11-29,
+# the programs call themselves Kictium and carry the Kictium version beside the KiCad base version. Off
+# (-DKICTIUM_BRANDING=OFF), a build is KiCad as it was: every string, version and file name a user sees is unchanged.
+# It is independent of KICAD_VERSION_EXTRA. C++ sees it as the definition KICTIUM_BRANDING, which exists only when the
+# option is on.
 option( KICTIUM_BRANDING
     "Build as Kictium: the product name, the Kictium version and the notices that go with them"
-    OFF )
+    ON )
 
 if( KICTIUM_BRANDING )
     add_compile_definitions( KICTIUM_BRANDING )

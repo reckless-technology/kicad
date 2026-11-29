@@ -346,8 +346,9 @@ if Kictium bundles them, their license text is in the package and they are named
 
 ## 7. Order of work
 
-Everything in steps 1 to 5 is built behind one CMake option, `KICTIUM_BRANDING`, **off by default**, so a normal
-build, every upstream rebase, and the existing `-reckless` builds are unchanged until the owner says go.
+Everything in steps 1 to 5 is built behind one CMake option, `KICTIUM_BRANDING`. It was off by default while the work
+was built, so a normal build and every upstream rebase were unchanged; **since 2026-11-29 it is ON by default** (section
+8, decision 11), and `-DKICTIUM_BRANDING=OFF` still gives the stock KiCad-named build, which stays tested.
 
 - **Step 0.** This plan, merged. Without the option: docs only.
 - **Step 1.** `KICTIUM_BRANDING` option; `KictiumVersion.cmake` and the new version macros and functions (5.3). Tests:
@@ -365,7 +366,8 @@ build, every upstream rebase, and the existing `-reckless` builds are unchanged 
   build. The update check retargeted or disabled. Without the option: only when ON.
 - **Step 6.** An install test per platform from the CI packages: starts, About shows both versions, opens a KiCad
   file, saves it, KiCad opens it, no file outside the Kictium directories changed. Without the option: CI.
-- **Step 7.** Release, on the owner's word only: turn the option on by default (or make it the build), cut the release
+- **Step 7.** Release, on the owner's word only: (the option is already on by default, since 2026-11-29; section 8,
+  decision 11) cut the release
   branch, tag `v1.0`, build, sign, publish with the source offer, **then rename the repository** `kicad` to `kictium`
   (GitHub keeps redirects; update the remote URLs, the clone paths in our docs and `NOTICE`'s source URL). Without the
   option: release.
@@ -406,10 +408,14 @@ contains a literal product name.
    license asks for. **Kictium has its own file-type icons**, original artwork in a style much closer to Altium's
    document icons than to KiCad's (a document page with a short type badge), not copies of anyone's artwork.
 10. **The first release is `v1.0`**, cut when the product changes are finished.
+11. **The fork builds as Kictium by default** (owner, 2026-11-29). `KICTIUM_BRANDING` is ON unless a configure passes
+    `-DKICTIUM_BRANDING=OFF`, which is kept working and tested. This brings forward only the first half of step 7;
+    tagging, the release and the repository rename still wait for the owner's word.
 
 ## 9. As built (steps 1 and 2)
 
-Issue #192. Everything here is behind `KICTIUM_BRANDING`, which is off by default; with it off a build's strings, titles
+Issue #192. Everything here is behind `KICTIUM_BRANDING`, which was off by default when it was built and has been on
+by default since 2026-11-29 (issue #201); with it off a build's strings, titles
 and versions are what they were (checked by building both ways, and the one change that applies to both is the version
 filter below).
 
