@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="kictiumTitle kictiumDesc">
+  <title id="kictiumTitle">Kictium App Icon (Kt)</title>
+  <desc id="kictiumDesc">High-resolution vector icon for Kictium: a gold hexagon with a blue inner badge carrying faint circuit traces, a bold white Kt monogram and an orange dot.</desc>
+
+  <defs>
+    
+    <filter id="iconShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0A122A" flood-opacity="0.32" />
+    </filter>
+
+    
+    <filter id="letterShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0D1840" flood-opacity="0.42" />
+    </filter>
+
+    
+    <filter id="dotShadow" x="-25%" y="-25%" width="150%" height="155%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#0B1330" flood-opacity="0.42" />
+    </filter>
+
+    <clipPath id="outerHexClip">
+      <path d="M 498.00,64.08 Q 512.00,56.00 526.00,64.08 L 892.91,275.92 Q 906.91,284.00 906.91,300.17 L 906.91,723.83 Q 906.91,740.00 892.91,748.08 L 526.00,959.92 Q 512.00,968.00 498.00,959.92 L 131.09,748.08 Q 117.09,740.00 117.09,723.83 L 117.09,300.17 Q 117.09,284.00 131.09,275.92 Z" />
+    </clipPath>
+
+    <clipPath id="innerHexClip">
+      <path d="M 503.00,183.20 Q 512.00,178.00 521.00,183.20 L 792.25,339.80 Q 801.25,345.00 801.25,355.39 L 801.25,668.61 Q 801.25,679.00 792.25,684.20 L 521.00,840.80 Q 512.00,846.00 503.00,840.80 L 231.75,684.20 Q 222.75,679.00 222.75,668.61 L 222.75,355.39 Q 222.75,345.00 231.75,339.80 Z" />
+    </clipPath>
+
+    
+    <linearGradient id="goldTopRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1DDA0" />
+      <stop offset="50%" stop-color="#D7BD76" />
+      <stop offset="100%" stop-color="#C0A35A" />
+    </linearGradient>
+
+    <linearGradient id="goldRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CCB068" />
+      <stop offset="55%" stop-color="#B79A52" />
+      <stop offset="100%" stop-color="#9C803E" />
+    </linearGradient>
+
+    <linearGradient id="goldBottomRight" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A88C47" />
+      <stop offset="55%" stop-color="#8F7434" />
+      <stop offset="100%" stop-color="#765E27" />
+    </linearGradient>
+
+    <linearGradient id="goldBottomLeft" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#876D31" />
+      <stop offset="48%" stop-color="#B59851" />
+      <stop offset="100%" stop-color="#DEC47E" />
+    </linearGradient>
+
+    <linearGradient id="goldLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7D652D" />
+      <stop offset="18%" stop-color="#B59952" />
+      <stop offset="50%" stop-color="#E1C884" />
+      <stop offset="82%" stop-color="#C0A35B" />
+      <stop offset="100%" stop-color="#846B31" />
+    </linearGradient>
+
+    <linearGradient id="goldTopLeft" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9AD66" />
+      <stop offset="50%" stop-color="#E0C783" />
+      <stop offset="100%" stop-color="#F3E0A2" />
+    </linearGradient>
+
+    
+    <linearGradient id="kicadBlue" x1="18%" y1="10%" x2="82%" y2="92%">
+      <stop offset="0%" stop-color="#3B5CD1" />
+      <stop offset="52%" stop-color="#2B48B0" />
+      <stop offset="100%" stop-color="#1C3080" />
+    </linearGradient>
+
+    <linearGradient id="innerRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15235A" />
+      <stop offset="50%" stop-color="#1F327A" />
+      <stop offset="100%" stop-color="#0F1B47" />
+    </linearGradient>
+
+    <linearGradient id="pcbTraceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6E8FF7" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#4A6CE0" stop-opacity="0.09" />
+    </linearGradient>
+
+    
+    <radialGradient id="kicadOrange" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#FF9624" />
+      <stop offset="55%" stop-color="#FF7700" />
+      <stop offset="100%" stop-color="#E05F00" />
+    </radialGradient>
+  </defs>
+
+  
+  <g filter="url(#iconShadow)">
+
+    
+    <g clip-path="url(#outerHexClip)">
+      <polygon points="512.00,56.00 906.91,284.00 801.25,345.00 512.00,178.00" fill="url(#goldTopRight)" />
+      <polygon points="906.91,284.00 906.91,740.00 801.25,679.00 801.25,345.00" fill="url(#goldRight)" />
+      <polygon points="906.91,740.00 512.00,968.00 512.00,846.00 801.25,679.00" fill="url(#goldBottomRight)" />
+      <polygon points="512.00,968.00 117.09,740.00 222.75,679.00 512.00,846.00" fill="url(#goldBottomLeft)" />
+      <polygon points="117.09,740.00 117.09,284.00 222.75,345.00 222.75,679.00" fill="url(#goldLeft)" />
+      <polygon points="117.09,284.00 512.00,56.00 512.00,178.00 222.75,345.00" fill="url(#goldTopLeft)" />
+
+      
+      <g stroke="#FFF6D6" stroke-opacity="0.34" stroke-width="2.5">
+        <line x1="512.00" y1="56.00" x2="512.00" y2="178.00" />
+        <line x1="906.91" y1="284.00" x2="801.25" y2="345.00" />
+        <line x1="117.09" y1="284.00" x2="222.75" y2="345.00" />
+      </g>
+      <g stroke="#4D3B12" stroke-opacity="0.30" stroke-width="2.5">
+        <line x1="906.91" y1="740.00" x2="801.25" y2="679.00" />
+        <line x1="512.00" y1="968.00" x2="512.00" y2="846.00" />
+        <line x1="117.09" y1="740.00" x2="222.75" y2="679.00" />
+      </g>
+
+      
+      <path d="M 498.00,64.08 Q 512.00,56.00 526.00,64.08 L 892.91,275.92 Q 906.91,284.00 906.91,300.17 L 906.91,723.83 Q 906.91,740.00 892.91,748.08 L 526.00,959.92 Q 512.00,968.00 498.00,959.92 L 131.09,748.08 Q 117.09,740.00 117.09,723.83 L 117.09,300.17 Q 117.09,284.00 131.09,275.92 Z" fill="none" stroke="#FFF3C8" stroke-opacity="0.38" stroke-width="6" />
+    </g>
+
+    
+    <g>
+      <path d="M 503.00,183.20 Q 512.00,178.00 521.00,183.20 L 792.25,339.80 Q 801.25,345.00 801.25,355.39 L 801.25,668.61 Q 801.25,679.00 792.25,684.20 L 521.00,840.80 Q 512.00,846.00 503.00,840.80 L 231.75,684.20 Q 222.75,679.00 222.75,668.61 L 222.75,355.39 Q 222.75,345.00 231.75,339.80 Z" fill="url(#innerRimGrad)" />
+      <path d="M 505.00,192.04 Q 512.00,188.00 519.00,192.04 L 785.59,345.96 Q 792.59,350.00 792.59,358.08 L 792.59,665.92 Q 792.59,674.00 785.59,678.04 L 519.00,831.96 Q 512.00,836.00 505.00,831.96 L 238.41,678.04 Q 231.41,674.00 231.41,665.92 L 231.41,358.08 Q 231.41,350.00 238.41,345.96 Z" fill="url(#kicadBlue)" />
+
+      
+      <g clip-path="url(#innerHexClip)" fill="none" stroke="url(#pcbTraceGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="200,380 285,380 345,320 455,320 495,280" />
+        <circle cx="495" cy="280" r="13" fill="#2A46AD" stroke="#6E8FF7" stroke-opacity="0.28" stroke-width="6.5" />
+        <polyline points="420,180 420,255 450,285" />
+        <circle cx="450" cy="285" r="10" fill="#2A46AD" stroke="#6E8FF7" stroke-opacity="0.24" stroke-width="5.5" />
+
+        <polyline points="820,645 725,645 665,705 555,705 512,748" />
+        <circle cx="512" cy="748" r="13" fill="#1F358A" stroke="#6E8FF7" stroke-opacity="0.24" stroke-width="6.5" />
+        <polyline points="355,840 355,760 390,725" />
+        <circle cx="390" cy="725" r="10" fill="#1F358A" stroke="#6E8FF7" stroke-opacity="0.20" stroke-width="5.5" />
+      </g>
+
+      <path d="M 505.00,192.04 Q 512.00,188.00 519.00,192.04 L 785.59,345.96 Q 792.59,350.00 792.59,358.08 L 792.59,665.92 Q 792.59,674.00 785.59,678.04 L 519.00,831.96 Q 512.00,836.00 505.00,831.96 L 238.41,678.04 Q 231.41,674.00 231.41,665.92 L 231.41,358.08 Q 231.41,350.00 238.41,345.96 Z" fill="none" stroke="#6E8EF7" stroke-opacity="0.25" stroke-width="4" />
+    </g>
+
+    
+    <g fill="#FFFFFF" filter="url(#letterShadow)">
+      
+      <path d="M 268,358 L 402,358 L 402,384 Q 378,386 374,404 L 374,496 L 458,402 Q 470,388 448,384 L 448,358 L 554,358 L 554,384 Q 530,388 510,408 L 424,500 L 524,642 Q 538,662 560,664 L 560,690 L 440,690 L 440,664 Q 460,662 450,644 L 374,534 L 374,646 Q 378,662 402,664 L 402,690 L 268,690 L 268,664 Q 292,662 296,646 L 296,404 Q 292,386 268,384 Z" />
+
+      
+      <path d="M 672,392 L 672,456 L 738,456 L 738,496 L 672,496 L 672,610 C 672,638 684,650 704,650 C 718,650 730,645 742,638 L 754,668 C 730,686 704,696 672,696 C 622,696 596,670 596,616 L 596,496 L 566,496 L 566,464 C 596,450 622,424 638,392 Z" />
+    </g>
+
+    
+    <g filter="url(#dotShadow)">
+      <circle cx="692" cy="284" r="68" fill="#182766" />
+      <circle cx="692" cy="284" r="60" fill="url(#kicadOrange)" />
+    </g>
+
+  </g>
+</svg>
