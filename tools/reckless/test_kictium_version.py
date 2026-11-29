@@ -41,9 +41,10 @@ def versions( cmake, source, repo, branding ):
     header = out / 'kicad_build_version.h'
     header.unlink( missing_ok = True )
     subprocess.run( [ cmake, '-DKICAD_VERSION_EXTRA=reckless', '-DKICTIUM_BRANDING=' + ( 'ON' if branding else 'OFF' ),
-                      '-DOUTPUT_FILE=' + str( header ), '-DTEXT_OUTPUT_FILE=' + str( out / 'v.txt' ),
-                      '-DSRC_PATH=' + str( repo ), '-DKICAD_CMAKE_MODULE_PATH=' + str( source / 'cmake' ), '-P',
-                      str( source / 'cmake' / 'BuildSteps' / 'WriteVersionHeader.cmake' ) ],
+                      '-DOUTPUT_FILE=' + header.as_posix(), '-DTEXT_OUTPUT_FILE=' + ( out / 'v.txt' ).as_posix(),
+                      '-DSRC_PATH=' + repo.as_posix(),
+                      '-DKICAD_CMAKE_MODULE_PATH=' + ( source / 'cmake' ).as_posix(), '-P',
+                      ( source / 'cmake' / 'BuildSteps' / 'WriteVersionHeader.cmake' ).as_posix() ],
                    check = True, env = ENV, capture_output = True )
     return dict( re.findall( r'#define (\w+)\s+(.*)', header.read_text() ) ), repo
 
