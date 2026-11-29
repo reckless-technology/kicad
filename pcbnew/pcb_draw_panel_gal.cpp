@@ -42,6 +42,7 @@
 #include <pcb_stack_draw_order.h>
 #include <interaction_profile.h>
 #include <algorithm>
+#include <set>
 #include <lset.h>
 #include <ratsnest/ratsnest_data.h>
 #include <ratsnest/ratsnest_view_item.h>
@@ -586,16 +587,46 @@ int PCB_DRAW_PANEL_GAL::applyStackDrawOrder( PCB_LAYER_ID aActiveLayer )
     if( order.empty() )
         return 0;
 
-    // The layers take the slots they hold now, so everything else keeps its place around them
+    // Take the layers of the table, nearest first, and lift the stack's layers out of it. They go back together where
+    // the front copper's pad net names were, so everything the table puts ahead of the copper (footprint text, the
+    // ratsnest, the through-hole layers) stays ahead of the whole stack, and the rest keeps its place. The layers then
+    // take the slots the table had.
+    std::vector<int> tableLayers;
+
+    for( int layer : GAL_LAYER_ORDER )
+    {
+        if( layer < LAYER_BITMAP_START || layer >= LAYER_BITMAP_END )
+            tableLayers.push_back( layer );
+    }
+
+    std::sort( tableLayers.begin(), tableLayers.end(),
+               [&]( int aLeft, int aRight )
+               {
+                   return m_view->GetLayerOrder( aLeft ) < m_view->GetLayerOrder( aRight );
+               } );
+
     std::vector<int> slots;
 
-    for( int layer : order )
+    for( int layer : tableLayers )
         slots.push_back( m_view->GetLayerOrder( layer ) );
 
-    std::sort( slots.begin(), slots.end() );
+    const std::set<int> stackLayers( order.begin(), order.end() );
+    std::vector<int>    newOrder;
 
-    for( size_t i = 0; i < order.size(); ++i )
-        m_view->SetLayerOrder( order[i], slots[i], false );
+    for( int layer : tableLayers )
+    {
+        if( layer == LAYER_PAD_FR_NETNAMES )
+            newOrder.insert( newOrder.end(), order.begin(), order.end() );
+
+        if( !stackLayers.count( layer ) )
+            newOrder.push_back( layer );
+    }
+
+    // Only layers the table holds can be seated
+    wxASSERT( newOrder.size() == tableLayers.size() );
+
+    for( size_t i = 0; i < newOrder.size() && i < slots.size(); ++i )
+        m_view->SetLayerOrder( newOrder[i], slots[i], false );
 
     // Drill symbols draw with the layer that owns them
     for( int i = 0; i < PCB_LAYER_ID_COUNT; ++i )

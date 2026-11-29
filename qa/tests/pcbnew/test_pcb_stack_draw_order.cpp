@@ -41,34 +41,74 @@ int positionOf( const std::vector<int>& aOrder, int aViewLayer )
 BOOST_AUTO_TEST_SUITE( PcbStackDrawOrder )
 
 
+/// The layers every order ends with: Edge.Cuts and the margin, then the mechanical, comment, user and Eco layers
+std::vector<PCB_LAYER_ID> userLayersTail()
+{
+    std::vector<PCB_LAYER_ID> tail = { Edge_Cuts, Margin, Dwgs_User, Cmts_User, Eco1_User, Eco2_User };
+
+    for( int i = 0; i < 45; ++i )
+        tail.push_back( static_cast<PCB_LAYER_ID>( User_1 + 2 * i ) );
+
+    return tail;
+}
+
+
+std::vector<PCB_LAYER_ID> concatenated( std::vector<PCB_LAYER_ID> aFirst, const std::vector<PCB_LAYER_ID>& aSecond )
+{
+    aFirst.insert( aFirst.end(), aSecond.begin(), aSecond.end() );
+    return aFirst;
+}
+
+
 BOOST_AUTO_TEST_CASE( TwoLayerFromAboveWithFrontCopperActive )
 {
-    const std::vector<PCB_LAYER_ID> expected = { F_SilkS, B_SilkS, F_Mask,  B_Mask,  F_Paste, B_Paste, F_Cu,
-                                                 B_Cu,    F_Fab,   F_CrtYd, F_Adhes, B_Fab,   B_CrtYd, B_Adhes };
+    const std::vector<PCB_LAYER_ID> head = { F_SilkS, B_SilkS, F_Cu,    B_Cu,    F_Paste, B_Paste, F_Mask,
+                                             B_Mask,  F_Fab,   F_CrtYd, F_Adhes, B_Fab,   B_CrtYd, B_Adhes };
 
-    BOOST_CHECK( StackLayersNearestFirst( 2, F_Cu, false ) == expected );
+    BOOST_CHECK( StackLayersNearestFirst( 2, F_Cu, false ) == concatenated( head, userLayersTail() ) );
 }
 
 
 BOOST_AUTO_TEST_CASE( FourLayerFromAboveWithAnInnerLayerActive )
 {
-    const std::vector<PCB_LAYER_ID> expected = {
-        F_SilkS, B_SilkS, F_Mask, B_Mask,  F_Paste, B_Paste, In1_Cu,  F_Cu,
-        In2_Cu,  B_Cu,    F_Fab,  F_CrtYd, F_Adhes, B_Fab,   B_CrtYd, B_Adhes
-    };
+    const std::vector<PCB_LAYER_ID> head = { F_SilkS, B_SilkS, In1_Cu, F_Cu,    In2_Cu,  B_Cu,  F_Paste, B_Paste,
+                                             F_Mask,  B_Mask,  F_Fab,  F_CrtYd, F_Adhes, B_Fab, B_CrtYd, B_Adhes };
 
-    BOOST_CHECK( StackLayersNearestFirst( 4, In1_Cu, false ) == expected );
+    BOOST_CHECK( StackLayersNearestFirst( 4, In1_Cu, false ) == concatenated( head, userLayersTail() ) );
 }
 
 
 BOOST_AUTO_TEST_CASE( SixLayerFlippedWithBackCopperActive )
 {
     // Flipped, the back side is the viewing side and the copper runs from the bottom up
-    const std::vector<PCB_LAYER_ID> expected = { B_SilkS, F_SilkS, B_Mask,  F_Mask, B_Paste, F_Paste,
-                                                 B_Cu,    In4_Cu,  In3_Cu,  In2_Cu, In1_Cu,  F_Cu,
-                                                 B_Fab,   B_CrtYd, B_Adhes, F_Fab,  F_CrtYd, F_Adhes };
+    const std::vector<PCB_LAYER_ID> head = { B_SilkS, F_SilkS, B_Cu,    In4_Cu,  In3_Cu,  In2_Cu,
+                                             In1_Cu,  F_Cu,    B_Paste, F_Paste, B_Mask,  F_Mask,
+                                             B_Fab,   B_CrtYd, B_Adhes, F_Fab,   F_CrtYd, F_Adhes };
 
-    BOOST_CHECK( StackLayersNearestFirst( 6, B_Cu, true ) == expected );
+    BOOST_CHECK( StackLayersNearestFirst( 6, B_Cu, true ) == concatenated( head, userLayersTail() ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnActiveSilkscreenStaysAmongTheOverlays )
+{
+    const std::vector<PCB_LAYER_ID> order = StackLayersNearestFirst( 4, B_SilkS, false );
+
+    BOOST_CHECK_EQUAL( order[0], F_SilkS );
+    BOOST_CHECK_EQUAL( order[1], B_SilkS );
+    BOOST_CHECK_EQUAL( order[2], F_Cu );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnActiveNonCopperLayerLeadsTheCopper )
+{
+    for( PCB_LAYER_ID active : { F_Mask, B_Paste, F_Fab, Edge_Cuts, Dwgs_User, User_3 } )
+    {
+        const std::vector<PCB_LAYER_ID> order = StackLayersNearestFirst( 4, active, false );
+
+        BOOST_CHECK_EQUAL( order[2], active );
+        BOOST_CHECK_EQUAL( order[3], F_Cu );
+        BOOST_CHECK_EQUAL( std::count( order.begin(), order.end(), active ), 1 );
+    }
 }
 
 
@@ -80,27 +120,31 @@ BOOST_AUTO_TEST_CASE( FlippedRunsTheCopperBottomUpAndSwapsTheSides )
         const std::vector<PCB_LAYER_ID> flipped = StackLayersNearestFirst( copperLayerCount, UNDEFINED_LAYER, true );
 
         BOOST_CHECK_EQUAL( above.size(), flipped.size() );
-        BOOST_CHECK_EQUAL( above.size(), static_cast<size_t>( 12 + copperLayerCount ) );
+        BOOST_CHECK_EQUAL( above.size(), static_cast<size_t>( 12 + copperLayerCount + 51 ) );
 
-        // The overlays, then the mask, then the paste lead, whichever side is viewed
         BOOST_CHECK_EQUAL( above[0], F_SilkS );
         BOOST_CHECK_EQUAL( flipped[0], B_SilkS );
-        BOOST_CHECK_EQUAL( above[2], F_Mask );
-        BOOST_CHECK_EQUAL( flipped[2], B_Mask );
 
-        // The copper follows them and is reversed
-        const std::vector<PCB_LAYER_ID> aboveCopper( above.begin() + 6, above.begin() + 6 + copperLayerCount );
-        std::vector<PCB_LAYER_ID>       flippedCopper( flipped.begin() + 6, flipped.begin() + 6 + copperLayerCount );
+        const std::vector<PCB_LAYER_ID> aboveCopper( above.begin() + 2, above.begin() + 2 + copperLayerCount );
+        std::vector<PCB_LAYER_ID>       flippedCopper( flipped.begin() + 2, flipped.begin() + 2 + copperLayerCount );
 
         std::reverse( flippedCopper.begin(), flippedCopper.end() );
         BOOST_CHECK( aboveCopper == flippedCopper );
         BOOST_CHECK_EQUAL( aboveCopper.front(), F_Cu );
         BOOST_CHECK_EQUAL( aboveCopper.back(), B_Cu );
+
+        // Paste, then mask, the viewing side first, come after the copper
+        const size_t afterCopper = 2 + copperLayerCount;
+
+        BOOST_CHECK_EQUAL( above[afterCopper], F_Paste );
+        BOOST_CHECK_EQUAL( above[afterCopper + 2], F_Mask );
+        BOOST_CHECK_EQUAL( flipped[afterCopper], B_Paste );
+        BOOST_CHECK_EQUAL( flipped[afterCopper + 2], B_Mask );
     }
 }
 
 
-BOOST_AUTO_TEST_CASE( OverlaysAndMaskDrawOverTheActiveCopperLayer )
+BOOST_AUTO_TEST_CASE( OverlaysDrawOverTheActiveCopperLayerAndMaskAndPasteUnderIt )
 {
     for( int copperLayerCount : { 2, 4, 6 } )
     {
@@ -118,14 +162,21 @@ BOOST_AUTO_TEST_CASE( OverlaysAndMaskDrawOverTheActiveCopperLayer )
                 {
                     const int activePosition = positionOf( order, active );
 
-                    for( PCB_LAYER_ID above : { F_SilkS, B_SilkS, F_Mask, B_Mask, F_Paste, B_Paste } )
+                    for( PCB_LAYER_ID above : { F_SilkS, B_SilkS } )
                         BOOST_CHECK_LT( positionOf( order, above ), activePosition );
 
-                    // The active layer is in front of the other copper, and the documentation layers are behind it
-                    for( PCB_LAYER_ID layer : { F_Cu, B_Cu, F_Fab, B_CrtYd } )
+                    // The other copper, the paste, the mask and the documentation layers are behind it
+                    for( PCB_LAYER_ID layer : { F_Cu, B_Cu, F_Paste, B_Paste, F_Mask, B_Mask, F_Fab, B_CrtYd } )
                     {
                         if( layer != active )
                             BOOST_CHECK_LT( activePosition, positionOf( order, layer ) );
+                    }
+
+                    // All the copper is over the paste and the mask
+                    for( PCB_LAYER_ID copper : { F_Cu, B_Cu } )
+                    {
+                        BOOST_CHECK_LT( positionOf( order, copper ), positionOf( order, F_Paste ) );
+                        BOOST_CHECK_LT( positionOf( order, copper ), positionOf( order, B_Mask ) );
                     }
                 }
             }
@@ -145,8 +196,8 @@ BOOST_AUTO_TEST_CASE( TheActiveGroupLeadsTheCopper )
         BOOST_REQUIRE_GE( start, 0 );
         BOOST_CHECK( std::equal( group.begin(), group.end(), order.begin() + start ) );
 
-        // Six overlay, mask and paste layers with a zone sub-layer each come before it
-        BOOST_CHECK_EQUAL( start, 12 );
+        // The two silkscreen layers, with a zone sub-layer each, come before it
+        BOOST_CHECK_EQUAL( start, 4 );
     }
 }
 
@@ -163,10 +214,7 @@ BOOST_AUTO_TEST_CASE( EveryLayerOfTheStackAppearsOnce )
             size_t expectedSize = 0;
 
             for( PCB_LAYER_ID layer : StackLayersNearestFirst( copperLayerCount, F_Cu, isFlipped ) )
-            {
-                BOOST_CHECK( layer != Edge_Cuts && layer != Margin && layer != Dwgs_User );
                 expectedSize += StackLayerGroup( layer ).size();
-            }
 
             BOOST_CHECK_EQUAL( order.size(), expectedSize );
 

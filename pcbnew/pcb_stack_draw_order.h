@@ -46,14 +46,15 @@ enum STACK_DRAW_ORDER_SETTING
 bool IsStackDrawOrderOn( int aSetting, INTERACTION_PROFILE_ID aProfile );
 
 /**
- * The board layers of the draw order, nearest the viewer first (Altium, observed 2026-11-28): the silkscreen layers, the
- * viewing side's first; then the mask layers and then the paste layers, the viewing side's first; then the active layer
- * when it is a copper layer; then the other copper layers in stack order from the viewing side (the top down, or the
- * bottom up when flipped); then, below the copper, the viewing side's fabrication, courtyard and adhesive layers and the
- * other side's. Edge.Cuts, the margin and the user layers are not part of it.
+ * The board layers of the draw order, nearest the viewer first, from Altium's shipped Layer Drawing Order (read from
+ * Altium 21.7.2 on 2026-11-28): the silkscreen layers, the viewing side's first; the active layer, whatever it is
+ * (Altium's Current Layer), unless it is a silkscreen; the other copper layers in stack order from the viewing side (the
+ * top down, the bottom up when flipped; Altium lists its signal layers as one entry); the paste layers and then the mask
+ * layers, the viewing side's first in each pair; the viewing side's fabrication, courtyard and adhesive layers and the
+ * other side's; Edge.Cuts and the margin (Altium's Keep Out); and the mechanical, comment, user and Eco layers.
  *
  * @param aCopperLayerCount the board's copper layer count, 2 or more.
- * @param aActiveLayer the layer being edited; only a copper layer changes the order.
+ * @param aActiveLayer the layer being edited.
  * @param aIsFlipped the board is viewed from the bottom.
  */
 std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, PCB_LAYER_ID aActiveLayer, bool aIsFlipped );

@@ -39,19 +39,12 @@ bool IsStackDrawOrderOn( int aSetting, INTERACTION_PROFILE_ID aProfile )
 
 std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, PCB_LAYER_ID aActiveLayer, bool aIsFlipped )
 {
-    // Altium, observed 2026-11-28: the overlays draw over everything, then the solder mask (with the paste), then the
-    // current copper layer, then the other copper layers in stack order from the viewing side. What is left (fabrication,
-    // courtyard, adhesive) goes below the copper, the viewing side's first.
-    const bool isFlippedView = aIsFlipped;
-
-    const PCB_LAYER_ID viewSilk = isFlippedView ? B_SilkS : F_SilkS;
-    const PCB_LAYER_ID otherSilk = isFlippedView ? F_SilkS : B_SilkS;
-    const PCB_LAYER_ID viewMask = isFlippedView ? B_Mask : F_Mask;
-    const PCB_LAYER_ID otherMask = isFlippedView ? F_Mask : B_Mask;
-    const PCB_LAYER_ID viewPaste = isFlippedView ? B_Paste : F_Paste;
-    const PCB_LAYER_ID otherPaste = isFlippedView ? F_Paste : B_Paste;
-
-    std::vector<PCB_LAYER_ID> stack = { viewSilk, otherSilk, viewMask, otherMask, viewPaste, otherPaste };
+    // Altium's shipped Layer Drawing Order (Preferences > PCB Editor > Display, Altium 21.7.2, read 2026-11-28), nearest
+    // first: Multi Layer, Top Overlay, Bottom Overlay, Connect Layer, Current Layer, Signal Layers, Top Paste, Bottom
+    // Paste, Top Solder Mask, Bottom Solder Mask, Internal Plane Layers, Drill Guide, Keep Out Layer, Mechanical Layers,
+    // Drill Drawing, Visible Grids. KiCad's always-on-top layers cover Multi Layer and Connect Layer.
+    const PCB_LAYER_ID viewSilk = aIsFlipped ? B_SilkS : F_SilkS;
+    const PCB_LAYER_ID otherSilk = aIsFlipped ? F_SilkS : B_SilkS;
 
     std::vector<PCB_LAYER_ID> copper;
 
@@ -61,7 +54,34 @@ std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, PCB_LA
     if( aIsFlipped )
         std::reverse( copper.begin(), copper.end() );
 
-    if( IsCopperLayer( aActiveLayer ) && std::find( copper.begin(), copper.end(), aActiveLayer ) != copper.end() )
+    std::vector<PCB_LAYER_ID> rest = { aIsFlipped ? B_Paste : F_Paste,
+                                       aIsFlipped ? F_Paste : B_Paste,
+                                       aIsFlipped ? B_Mask : F_Mask,
+                                       aIsFlipped ? F_Mask : B_Mask,
+                                       aIsFlipped ? B_Fab : F_Fab,
+                                       aIsFlipped ? B_CrtYd : F_CrtYd,
+                                       aIsFlipped ? B_Adhes : F_Adhes,
+                                       aIsFlipped ? F_Fab : B_Fab,
+                                       aIsFlipped ? F_CrtYd : B_CrtYd,
+                                       aIsFlipped ? F_Adhes : B_Adhes,
+                                       Edge_Cuts,
+                                       Margin,
+                                       Dwgs_User,
+                                       Cmts_User,
+                                       Eco1_User,
+                                       Eco2_User };
+
+    for( int i = 0; i < 45; ++i )
+        rest.push_back( static_cast<PCB_LAYER_ID>( User_1 + 2 * i ) );
+
+    std::vector<PCB_LAYER_ID> stack = { viewSilk, otherSilk };
+
+    // The current layer goes above the signal layers, whatever it is, except that the overlays stay above it
+    const bool isActiveInStack = aActiveLayer != viewSilk && aActiveLayer != otherSilk
+                                 && ( std::find( copper.begin(), copper.end(), aActiveLayer ) != copper.end()
+                                      || std::find( rest.begin(), rest.end(), aActiveLayer ) != rest.end() );
+
+    if( isActiveInStack )
         stack.push_back( aActiveLayer );
 
     for( PCB_LAYER_ID layer : copper )
@@ -70,13 +90,11 @@ std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, PCB_LA
             stack.push_back( layer );
     }
 
-    const PCB_LAYER_ID viewLayers[] = { isFlippedView ? B_Fab : F_Fab, isFlippedView ? B_CrtYd : F_CrtYd,
-                                        isFlippedView ? B_Adhes : F_Adhes };
-    const PCB_LAYER_ID otherLayers[] = { isFlippedView ? F_Fab : B_Fab, isFlippedView ? F_CrtYd : B_CrtYd,
-                                         isFlippedView ? F_Adhes : B_Adhes };
-
-    stack.insert( stack.end(), std::begin( viewLayers ), std::end( viewLayers ) );
-    stack.insert( stack.end(), std::begin( otherLayers ), std::end( otherLayers ) );
+    for( PCB_LAYER_ID layer : rest )
+    {
+        if( layer != aActiveLayer )
+            stack.push_back( layer );
+    }
 
     return stack;
 }
@@ -85,7 +103,16 @@ std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, PCB_LA
 std::vector<int> StackLayerGroup( PCB_LAYER_ID aLayer )
 {
     if( !IsCopperLayer( aLayer ) )
+    {
+        // The user layers, Edge.Cuts and the margin carry a point sub-layer as well
+        const bool isUserLayer = aLayer == Edge_Cuts || aLayer == Margin || aLayer == Dwgs_User || aLayer == Cmts_User
+                                 || aLayer == Eco1_User || aLayer == Eco2_User || aLayer >= User_1;
+
+        if( isUserLayer )
+            return { aLayer, ZONE_LAYER_FOR( aLayer ), POINT_LAYER_FOR( aLayer ) };
+
         return { aLayer, ZONE_LAYER_FOR( aLayer ) };
+    }
 
     std::vector<int> group;
 
