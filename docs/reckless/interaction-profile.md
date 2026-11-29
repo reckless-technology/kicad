@@ -917,7 +917,10 @@ slow second click on it, opens a borderless single-line box over the text. Nothi
   or while another tool runs, it does nothing. The slow second click is `INTERACTION_PROFILE::IsSlowSecondClick`: the
   click lands on the only selected item, later than the system double-click time and within 3 s of the click before, the
   pointer within the drag threshold; `SCH_SELECTION_TOOL` asks it after a plain click's selection, so double-click,
-  Ctrl+drag and the disambiguation menu are untouched.
+  Ctrl+drag and the disambiguation menu are untouched. With a single symbol selected, `F2` edits its value field in place
+  (`SCH_IN_PLACE_TEXT::ValueFieldToEdit`), since a value drawn inside the symbol's body cannot be clicked on by itself; a
+  symbol whose value field is hidden or empty gets a status bar message and no box. The slow second click does not do
+  this: it leaves a symbol alone.
 - *Setting.* `input.in_place_editing` in the schematic settings is an int: -1 follows the profile (on under the Altium-style
   profile, off in stock), 0 off, 1 on. Preferences > Schematic Editor > Editing Options has "Enable in-place
   editing", which writes 0 or 1 only when the user changes it. It gates both ways of starting.

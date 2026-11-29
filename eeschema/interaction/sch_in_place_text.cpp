@@ -121,6 +121,20 @@ bool SCH_IN_PLACE_TEXT::IsEditable( const EDA_ITEM* aItem )
 }
 
 
+SCH_FIELD* SCH_IN_PLACE_TEXT::ValueFieldToEdit( EDA_ITEM* aItem )
+{
+    if( !aItem || aItem->Type() != SCH_SYMBOL_T )
+        return nullptr;
+
+    SCH_FIELD* valueField = static_cast<SCH_SYMBOL*>( aItem )->GetField( FIELD_T::VALUE );
+
+    if( !valueField || !valueField->IsVisible() || InitialText( valueField ).IsEmpty() || !IsEditable( valueField ) )
+        return nullptr;
+
+    return valueField;
+}
+
+
 wxString SCH_IN_PLACE_TEXT::InitialText( const SCH_ITEM* aItem )
 {
     const SCHEMATIC* schematic = aItem->Schematic();
