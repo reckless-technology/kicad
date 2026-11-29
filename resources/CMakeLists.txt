@@ -118,6 +118,19 @@ elseif( UNIX )
           PATTERN "*.svg"
           )
 
+    if( KICTIUM_BRANDING )
+        # Kictium's project manager icon goes in under the name the launcher asks for, over KiCad's, so the .desktop
+        # file and the flatpak renaming below need no change. The editors' icons stay KiCad's.
+        foreach( _KICTIUM_SIZE 16 24 32 48 64 128 256 512 )
+            configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/png/kictium-kicad-${_KICTIUM_SIZE}.png
+                            ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/apps/kicad.png
+                            COPYONLY )
+        endforeach()
+        configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/kictium-svg11.svg
+                        ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/scalable/apps/kicad.svg
+                        COPYONLY )
+    endif()
+
     if( KICAD_BUILD_FLATPAK )
         # Rename all icons to start with KICAD_ICON_PREFIX
         file( GLOB_RECURSE _ALL_ICONS

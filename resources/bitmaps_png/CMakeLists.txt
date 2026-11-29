@@ -1113,14 +1113,35 @@ add_custom_target( bitmap_archive_bundle ALL )
 
 # We use a custom command here because it will avoid running the command
 # on every cmake build if there are no depends changes
-add_custom_command(
-    OUTPUT ${BITMAP_ARCHIVE_PATH}
-    COMMAND ${TAR} ${TAR_LOCAL_FLAG} ${TAR_EXCLUDE} ${TARFLAGS} "${TAR_OUTPUT_FILE}" .
-    DEPENDS bitmap_archive_bundle ${ALL_PNGS}
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/png
-    COMMENT "Creating image archive ${TAR_OUTPUT_FILE}"
-    VERBATIM
-    )
+if( KICTIUM_BRANDING )
+    # The archive is made from a staged copy of png/ with the Kictium icon and splash laid over the KiCad ones, so the
+    # KiCad files stay in the source tree and a build with the option off archives them untouched.
+    set( KICTIUM_BITMAP_STAGE_DIR ${CMAKE_CURRENT_BINARY_DIR}/kictium-png )
+    file( GLOB KICTIUM_BITMAP_ART ${PROJECT_SOURCE_DIR}/resources/kictium/png/*.png )
+
+    add_custom_command(
+        OUTPUT ${BITMAP_ARCHIVE_PATH}
+        COMMAND ${CMAKE_COMMAND} -DBITMAP_DIR=${CMAKE_CURRENT_SOURCE_DIR}/png
+                -DKICTIUM_PNG_DIR=${PROJECT_SOURCE_DIR}/resources/kictium/png
+                -DSTAGE_DIR=${KICTIUM_BITMAP_STAGE_DIR}
+                -P ${PROJECT_SOURCE_DIR}/cmake/BuildSteps/KictiumBitmaps.cmake
+        COMMAND ${TAR} ${TAR_LOCAL_FLAG} ${TAR_EXCLUDE} ${TARFLAGS} "${TAR_OUTPUT_FILE}" -C ${KICTIUM_BITMAP_STAGE_DIR} .
+        DEPENDS bitmap_archive_bundle ${ALL_PNGS} ${KICTIUM_BITMAP_ART}
+                ${PROJECT_SOURCE_DIR}/cmake/BuildSteps/KictiumBitmaps.cmake
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        COMMENT "Creating image archive ${TAR_OUTPUT_FILE} with the Kictium icons"
+        VERBATIM
+        )
+else()
+    add_custom_command(
+        OUTPUT ${BITMAP_ARCHIVE_PATH}
+        COMMAND ${TAR} ${TAR_LOCAL_FLAG} ${TAR_EXCLUDE} ${TARFLAGS} "${TAR_OUTPUT_FILE}" .
+        DEPENDS bitmap_archive_bundle ${ALL_PNGS}
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/png
+        COMMENT "Creating image archive ${TAR_OUTPUT_FILE}"
+        VERBATIM
+        )
+endif()
 
 # This is the second target we need to require the custom_command to generate and potentially run
 add_custom_target( bitmap_archive_build ALL

@@ -3,7 +3,9 @@
 
 #include "resource.h"
 
-#if KICAD_IS_NIGHTLY
+#ifdef KICTIUM_BRANDING
+IDI_APP_KICAD_ICON ICON "../resources/kictium/windows/kictium-kicad.ico"
+#elif KICAD_IS_NIGHTLY
 IDI_APP_KICAD_ICON ICON "../resources/bitmaps_png/icons/icon_kicad_nightly.ico"
 #else
 IDI_APP_KICAD_ICON ICON "../resources/bitmaps_png/icons/icon_kicad.ico"
