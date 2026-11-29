@@ -27,10 +27,15 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import kicad_ui_harness as harness
 
 
-# the menu bar with the toolbars along the top, then the toolbar columns down each side, per editor
+# the menu bar with the toolbars along the top, then the toolbar columns down each side, per editor and profile; the
+# Altium-style profile also has its panels (Properties, Appearance, the selection filter, the schematic hierarchy)
 REGIONS = {
-    'pcbnew': { 'top': ( 0, 0, 1600, 104 ), 'left': ( 304, 104, 38, 640 ), 'right': ( 1324, 104, 40, 830 ) },
-    'eeschema': { 'top': ( 0, 0, 1600, 66 ), 'left': ( 306, 66, 40, 330 ), 'right': ( 1564, 66, 36, 800 ) },
+    ( 'pcbnew', 'altium' ): { 'top': ( 0, 0, 1600, 104 ), 'left': ( 0, 104, 36, 640 ), 'right': ( 1020, 104, 38, 830 ),
+                              'panels': ( 1058, 66, 542, 872 ) },
+    ( 'pcbnew', 'stock' ): { 'top': ( 0, 0, 1600, 104 ), 'left': ( 304, 104, 38, 640 ), 'right': ( 1324, 104, 40, 830 ) },
+    ( 'eeschema', 'altium' ): { 'top': ( 0, 0, 1600, 66 ), 'left': ( 206, 66, 38, 330 ), 'right': ( 1260, 66, 36, 640 ),
+                                'hierarchy': ( 0, 66, 204, 872 ), 'panels': ( 1296, 66, 304, 872 ) },
+    ( 'eeschema', 'stock' ): { 'top': ( 0, 0, 1600, 66 ), 'left': ( 306, 66, 40, 330 ), 'right': ( 1564, 66, 36, 800 ) },
 }
 
 
@@ -43,7 +48,7 @@ def case( session, arguments ):
     session.check( session.read_common_settings()['input']['interaction_profile']
                    == session.PROFILES[arguments.profile], 'the profile was not kept in kicad_common.json' )
 
-    for name, region in REGIONS[arguments.editor].items():
+    for name, region in REGIONS[( arguments.editor, arguments.profile )].items():
         session.check_picture( name, region )
 
 
