@@ -55,14 +55,14 @@ endif()
 
 if( APPLE )
     # setup bundle
-    set( PL_EDITOR_RESOURCES pagelayout_editor.icns pagelayout_editor_doc.icns )
-    set_source_files_properties( "${CMAKE_CURRENT_SOURCE_DIR}/pagelayout_editor.icns" PROPERTIES
+    set( PL_EDITOR_RESOURCES ${KICAD_ICNS_FILE_pagelayout_editor} pagelayout_editor_doc.icns )
+    set_source_files_properties( "${KICAD_ICNS_FILE_pagelayout_editor}" PROPERTIES
         MACOSX_PACKAGE_LOCATION Resources
         )
     set_source_files_properties( "${CMAKE_CURRENT_SOURCE_DIR}/pagelayout_editor_doc.icns" PROPERTIES
         MACOSX_PACKAGE_LOCATION Resources
         )
-    set( MACOSX_BUNDLE_ICON_FILE pagelayout_editor.icns )
+    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_pagelayout_editor} )
     set( MACOSX_BUNDLE_GUI_IDENTIFIER org.kicad.kicad )
     set( MACOSX_BUNDLE_NAME pl_editor )
 endif()

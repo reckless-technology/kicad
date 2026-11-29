@@ -706,15 +706,15 @@ set_source_files_properties(dialogs/dialog_tablecell_properties.cpp
 
 if( APPLE )
 #setup bundle
-    set( PCBNEW_RESOURCES pcbnew.icns pcbnew_doc.icns fpedit.icns fpedit_doc.icns )
+    set( PCBNEW_RESOURCES ${KICAD_ICNS_FILE_pcbnew} pcbnew_doc.icns ${KICAD_ICNS_FILE_fpedit} fpedit_doc.icns )
     set_source_files_properties(
-        "${CMAKE_CURRENT_SOURCE_DIR}/pcbnew.icns"
+        "${KICAD_ICNS_FILE_pcbnew}"
         "${CMAKE_CURRENT_SOURCE_DIR}/pcbnew_doc.icns"
-        "${CMAKE_CURRENT_SOURCE_DIR}/fpedit.icns"
+        "${KICAD_ICNS_FILE_fpedit}"
         "${CMAKE_CURRENT_SOURCE_DIR}/fpedit_doc.icns"
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources
         )
-    set( MACOSX_BUNDLE_ICON_FILE pcbnew.icns )
+    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_pcbnew} )
     set( MACOSX_BUNDLE_GUI_IDENTIFIER org.kicad.kicad )
     set( MACOSX_BUNDLE_NAME pcbnew )
 endif()

@@ -342,7 +342,7 @@ def main():
         return 0
     folder = arguments.contact_sheet.resolve()
     png_folder = build(identifiers, folder)
-    contact_sheet(folder / "contact-sheet-editors.png", identifiers, png_folder, [256, 48, 24, 16])
+    contact_sheet(folder / "contact-sheet-final.png", identifiers, png_folder, [256, 48, 24, 16])
     contact_sheet(folder / "contact-sheet.png", identifiers[:1], png_folder, [512, 256, 128, 64, 48, 32, 24, 16])
     return 0
 
