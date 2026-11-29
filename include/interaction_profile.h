@@ -41,8 +41,8 @@ class COMMON_SETTINGS;
  */
 enum class VIEW_PRESET_2D
 {
-    STANDARD,
-    TRANSPARENT
+    STANDARD_2D,
+    TRANSPARENT_2D
 };
 
 /**

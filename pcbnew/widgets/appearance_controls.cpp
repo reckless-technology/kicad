@@ -546,8 +546,8 @@ APPEARANCE_CONTROLS::APPEARANCE_CONTROLS( PCB_BASE_FRAME* aParent, wxWindow* aFo
         presetsSizer->Add( m_viewPresetsLabel, 0, wxTOP | wxRIGHT | wxLEFT, 2 );
 
         m_cbViewPresets = new wxChoice( m_cbLayerPresets->GetParent(), wxID_ANY );
-        m_cbViewPresets->Append( INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::STANDARD ) );
-        m_cbViewPresets->Append( INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::TRANSPARENT ) );
+        m_cbViewPresets->Append( INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::STANDARD_2D ) );
+        m_cbViewPresets->Append( INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::TRANSPARENT_2D ) );
         m_cbViewPresets->SetToolTip( _( "Set the color theme and the opacity of tracks, vias, pads, zones and "
                                         "filled shapes in one step." ) );
         m_cbViewPresets->Bind( wxEVT_CHOICE, &APPEARANCE_CONTROLS::onViewPresetChanged, this );
@@ -1330,9 +1330,9 @@ void APPEARANCE_CONTROLS::syncViewPresetSelection()
     APP_SETTINGS_BASE* cfg = m_frame->config();
     const wxString     theme = cfg ? COLOR_SETTINGS::MigratedThemeId( cfg->m_ColorTheme ) : wxString();
 
-    if( theme == INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D::STANDARD ) )
+    if( theme == INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D::STANDARD_2D ) )
         m_cbViewPresets->SetSelection( 0 );
-    else if( theme == INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D::TRANSPARENT ) )
+    else if( theme == INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D::TRANSPARENT_2D ) )
         m_cbViewPresets->SetSelection( 1 );
     else
         m_cbViewPresets->SetSelection( wxNOT_FOUND );
@@ -1341,7 +1341,7 @@ void APPEARANCE_CONTROLS::syncViewPresetSelection()
 
 void APPEARANCE_CONTROLS::onViewPresetChanged( wxCommandEvent& aEvent )
 {
-    ApplyViewPreset( aEvent.GetSelection() == 0 ? VIEW_PRESET_2D::STANDARD : VIEW_PRESET_2D::TRANSPARENT );
+    ApplyViewPreset( aEvent.GetSelection() == 0 ? VIEW_PRESET_2D::STANDARD_2D : VIEW_PRESET_2D::TRANSPARENT_2D );
     passOnFocus();
 }
 

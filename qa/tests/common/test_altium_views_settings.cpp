@@ -123,8 +123,8 @@ BOOST_AUTO_TEST_CASE( TheKictiumThemesAreBuiltInAndReadOnlyBesideTheOthers )
     BOOST_CHECK( transparent->IsReadOnly() );
 
     // The theme names are the presets' names
-    BOOST_CHECK_EQUAL( standard->GetName(), INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::STANDARD ) );
-    BOOST_CHECK_EQUAL( transparent->GetName(), INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::TRANSPARENT ) );
+    BOOST_CHECK_EQUAL( standard->GetName(), INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::STANDARD_2D ) );
+    BOOST_CHECK_EQUAL( transparent->GetName(), INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::TRANSPARENT_2D ) );
 
     BOOST_CHECK( builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT ) );
     BOOST_CHECK( builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_CLASSIC ) );
@@ -324,7 +324,7 @@ BOOST_AUTO_TEST_CASE( ANewProjectOpensInStockOpacitiesUnderStockAndInTransparent
     settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
 
     const BOARD_OPACITY_DEFAULTS look = settings.GetNewProjectOpacities();
-    const BOARD_OPACITY_DEFAULTS preset = INTERACTION_PROFILE::ViewPresetOpacities( VIEW_PRESET_2D::TRANSPARENT );
+    const BOARD_OPACITY_DEFAULTS preset = INTERACTION_PROFILE::ViewPresetOpacities( VIEW_PRESET_2D::TRANSPARENT_2D );
 
     BOOST_CHECK_EQUAL( look.m_TrackOpacity, preset.m_TrackOpacity );
     BOOST_CHECK_EQUAL( look.m_ViaOpacity, preset.m_ViaOpacity );
@@ -343,7 +343,7 @@ BOOST_AUTO_TEST_CASE( ChoosingAPresetSetsTheThemeAndAllFiveOpacities )
     options.m_ImageOpacity = 0.3;
     options.m_OutsideGroupOpacity = 0.4;
 
-    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::TRANSPARENT ) );
+    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::TRANSPARENT_2D ) );
 
     BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
     BOOST_CHECK_EQUAL( options.m_TrackOpacity, 0.85 );
@@ -356,7 +356,7 @@ BOOST_AUTO_TEST_CASE( ChoosingAPresetSetsTheThemeAndAllFiveOpacities )
     BOOST_CHECK_EQUAL( options.m_ImageOpacity, 0.3 );
     BOOST_CHECK_EQUAL( options.m_OutsideGroupOpacity, 0.4 );
 
-    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::STANDARD ) );
+    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::STANDARD_2D ) );
 
     BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D );
     BOOST_CHECK_EQUAL( options.m_TrackOpacity, 1.0 );

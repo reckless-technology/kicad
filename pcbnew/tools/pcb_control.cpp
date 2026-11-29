@@ -696,8 +696,8 @@ int PCB_CONTROL::ChooseViewPreset( const TOOL_EVENT& aEvent )
         return 0;
 
     frame->GetAppearancePanel()->ApplyViewPreset( aEvent.IsAction( &PCB_ACTIONS::viewPresetStandard2D )
-                                                          ? VIEW_PRESET_2D::STANDARD
-                                                          : VIEW_PRESET_2D::TRANSPARENT );
+                                                          ? VIEW_PRESET_2D::STANDARD_2D
+                                                          : VIEW_PRESET_2D::TRANSPARENT_2D );
     return 0;
 }
 
