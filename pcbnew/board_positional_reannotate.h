@@ -23,7 +23,9 @@
 #include <set>
 #include <vector>
 
+#include <kiid.h>
 #include <math/vector2d.h>
+#include <ref_suffix_split.h>
 #include <wx/string.h>
 
 class BOARD;
@@ -88,6 +90,19 @@ struct POSITIONAL_PART
     bool     isTop = true;
     bool     isLocked = false;
     bool     isSelected = false;
+
+    /// The sheet suffix of a copy on a reused sheet (`_M2`), kept after the new number. Empty for other parts.
+    wxString suffix;
+
+    /// Copies on reused sheets that share one number form a group, numbered from the copy this index names, so that
+    /// every copy ends with the same base. Equal to the part's own index for a part that is not shared.
+    size_t representative = 0;
+
+    /// One of the copies on reused sheets that share a base
+    bool isShared = false;
+
+    /// Text follows the number and no known suffix accounts for it, so the designator is not touched
+    bool hasUnknownSuffix = false;
 };
 
 
@@ -117,8 +132,13 @@ std::string PositionalReannotateRecordText( const std::vector<POSITIONAL_CHANGE>
 wxString WritePositionalReannotateRecord( const wxString& aDirectory, const wxString& aBoardName,
                                           const wxDateTime& aTime, const std::vector<POSITIONAL_CHANGE>& aChanges );
 
-/// Describe the board's footprints for ComputePositionalReannotation(). Footprint i is part i.
-std::vector<POSITIONAL_PART> CollectPositionalParts( const BOARD& aBoard, const std::set<const FOOTPRINT*>& aSelected );
+/**
+ * Describe the board's footprints for ComputePositionalReannotation(). Footprint i is part i.
+ *
+ * @param aSplits are the footprints' sheet suffixes from SplitRefSuffixes(); with none, no part is on a reused sheet.
+ */
+std::vector<POSITIONAL_PART> CollectPositionalParts( const BOARD& aBoard, const std::set<const FOOTPRINT*>& aSelected,
+                                                     const std::map<KIID, FOOTPRINT_REF_SPLIT>& aSplits = {} );
 
 /// The origin for Name from Position: the lower left of the board outline (the whole board when it has none).
 VECTOR2I PositionalReannotateLowerLeft( const BOARD& aBoard );

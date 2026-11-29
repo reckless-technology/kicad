@@ -147,23 +147,91 @@ std::vector<size_t> orderSide( const std::vector<POSITIONAL_PART>& aParts, const
 std::vector<POSITIONAL_CHANGE> ComputePositionalReannotation( const std::vector<POSITIONAL_PART>&  aParts,
                                                               const POSITIONAL_REANNOTATE_OPTIONS& aOptions )
 {
-    std::vector<size_t> topParts;
-    std::vector<size_t> bottomParts;
-    std::set<wxString>  reserved; // designators nothing else may take: protected locked parts and parts out of scope
+    // A part is held when it must keep its designator whatever else happens: locked and protected
+    auto isHeld = [&]( const POSITIONAL_PART& aPart )
+    {
+        return aOptions.isProtectingLocked && aPart.isLocked;
+    };
+
+    auto isRepresentative = [&]( size_t aIndex )
+    {
+        return !aParts[aIndex].isShared || aParts[aIndex].representative == aIndex;
+    };
+
+    // Copies on reused sheets share one base, so any copy in scope renumbers all of them and a held copy holds the
+    // whole group
+    std::set<size_t> scopedGroups;
+    std::set<size_t> heldGroups;
 
     for( size_t index = 0; index < aParts.size(); ++index )
     {
         const POSITIONAL_PART& part = aParts[index];
 
-        if( !isRenumberable( part.reference ) )
+        if( !part.isShared || !isRenumberable( part.reference ) )
             continue;
 
-        if( !isInScope( part, aOptions.scope ) || ( aOptions.isProtectingLocked && part.isLocked ) )
-            reserved.insert( part.reference );
-        else if( part.isTop )
-            topParts.push_back( index );
+        if( isHeld( part ) )
+            heldGroups.insert( part.representative );
+        else if( isInScope( part, aOptions.scope ) && !part.hasUnknownSuffix )
+            scopedGroups.insert( part.representative );
+    }
+
+    std::vector<bool>   isUpdated( aParts.size(), false );
+    std::vector<size_t> topParts;
+    std::vector<size_t> bottomParts;
+
+    for( size_t index = 0; index < aParts.size(); ++index )
+    {
+        const POSITIONAL_PART& part = aParts[index];
+
+        if( !isRenumberable( part.reference ) || part.hasUnknownSuffix )
+            continue;
+
+        if( part.isShared )
+            isUpdated[index] = !heldGroups.count( part.representative ) && scopedGroups.count( part.representative );
         else
-            bottomParts.push_back( index );
+            isUpdated[index] = isInScope( part, aOptions.scope ) && !isHeld( part );
+    }
+
+    // Designators nothing else may take: the numbers of the parts that keep theirs, and those designators whole. A
+    // suffix that ends in a digit makes R1 with suffix 2 read as R12, so suffixed and bare ones are compared whole.
+    std::map<wxString, std::set<long>> reservedNumbers;
+    std::set<wxString>                 takenReferences;
+    std::set<wxString>                 suffixedReferences;
+
+    for( size_t index = 0; index < aParts.size(); ++index )
+    {
+        const POSITIONAL_PART& part = aParts[index];
+
+        if( isUpdated[index] || !isRenumberable( part.reference ) )
+            continue;
+
+        takenReferences.insert( part.reference );
+
+        if( !part.suffix.IsEmpty() || part.hasUnknownSuffix )
+            suffixedReferences.insert( part.reference );
+
+        // The digits after the prefix, whatever follows them
+        size_t firstDigit = part.reference.find_first_of( wxS( "0123456789" ) );
+        long   number = -1;
+
+        if( firstDigit != wxString::npos
+            && part.reference
+                       .Mid( firstDigit,
+                             part.reference.find_first_not_of( wxS( "0123456789" ), firstDigit ) - firstDigit )
+                       .ToLong( &number, 10 ) )
+        {
+            reservedNumbers[PositionalReannotatePrefix( part.reference )].insert( number );
+        }
+    }
+
+    // Only a group's representative is placed in the order: the other copies follow it
+    for( size_t index = 0; index < aParts.size(); ++index )
+    {
+        if( !isUpdated[index] || !isRepresentative( index ) )
+            continue;
+
+        ( aParts[index].isTop ? topParts : bottomParts ).push_back( index );
     }
 
     std::vector<size_t> processing;
@@ -184,12 +252,13 @@ std::vector<POSITIONAL_CHANGE> ComputePositionalReannotation( const std::vector<
 
     std::map<wxString, long>       nextNumber;
     std::vector<POSITIONAL_CHANGE> changes;
+    std::map<size_t, wxString>     newBases; // by representative
 
     for( size_t index : processing )
     {
         const POSITIONAL_PART& part = aParts[index];
         wxString               prefix = PositionalReannotatePrefix( part.reference );
-        wxString               newReference;
+        wxString               base;
 
         if( aOptions.order == POSITIONAL_ORDER::NAME_FROM_POSITION )
         {
@@ -198,8 +267,8 @@ std::vector<POSITIONAL_CHANGE> ComputePositionalReannotation( const std::vector<
             long long columnCount = std::llround( double( part.position.x - aOptions.lowerLeft.x ) / double( step ) );
             long long rowCount = std::llround( double( aOptions.lowerLeft.y - part.position.y ) / double( step ) );
 
-            newReference = wxString::Format( wxS( "%s%03lld_%03lld" ), prefix, std::max( 0LL, columnCount ),
-                                             std::max( 0LL, rowCount ) );
+            base = wxString::Format( wxS( "%s%03lld_%03lld" ), prefix, std::max( 0LL, columnCount ),
+                                     std::max( 0LL, rowCount ) );
         }
         else
         {
@@ -212,15 +281,70 @@ std::vector<POSITIONAL_CHANGE> ComputePositionalReannotation( const std::vector<
                 next = nextNumber.emplace( prefix, start ).first;
             }
 
-            while( reserved.count( wxString::Format( wxS( "%s%ld" ), prefix, next->second ) ) )
+            // The suffixes this number will carry: every copy's, for a group
+            std::vector<wxString> suffixes = { part.suffix };
+
+            if( part.isShared )
+            {
+                suffixes.clear();
+
+                for( size_t member = 0; member < aParts.size(); ++member )
+                {
+                    if( aParts[member].isShared && aParts[member].representative == index && isUpdated[member] )
+                        suffixes.push_back( aParts[member].suffix );
+                }
+            }
+
+            auto isTaken = [&]( long aNumber )
+            {
+                if( reservedNumbers[prefix].count( aNumber ) )
+                    return true;
+
+                for( const wxString& suffix : suffixes )
+                {
+                    wxString candidate = wxString::Format( wxS( "%s%ld" ), prefix, aNumber ) + suffix;
+
+                    if( ( suffix.IsEmpty() ? suffixedReferences : takenReferences ).count( candidate ) )
+                        return true;
+                }
+
+                return false;
+            };
+
+            while( isTaken( next->second ) )
                 ++next->second;
 
-            newReference = wxString::Format( wxS( "%s%ld" ), prefix, next->second );
+            base = wxString::Format( wxS( "%s%ld" ), prefix, next->second );
             ++next->second;
+
+            for( const wxString& suffix : suffixes )
+            {
+                takenReferences.insert( base + suffix );
+
+                if( !suffix.IsEmpty() )
+                    suffixedReferences.insert( base + suffix );
+            }
         }
 
-        if( newReference != part.reference )
-            changes.push_back( { index, part.reference, newReference } );
+        newBases[index] = base;
+    }
+
+    // Report the changes in processing order, the copies of a group right after their representative
+    for( size_t index : processing )
+    {
+        for( size_t member = 0; member < aParts.size(); ++member )
+        {
+            bool isFollower = aParts[member].isShared && member != index && aParts[member].representative == index
+                              && isUpdated[member];
+
+            if( member != index && !isFollower )
+                continue;
+
+            wxString newReference = newBases[index] + aParts[member].suffix;
+
+            if( newReference != aParts[member].reference )
+                changes.push_back( { member, aParts[member].reference, newReference } );
+        }
     }
 
     return changes;
@@ -298,9 +422,14 @@ wxString WritePositionalReannotateRecord( const wxString& aDirectory, const wxSt
 }
 
 
-std::vector<POSITIONAL_PART> CollectPositionalParts( const BOARD& aBoard, const std::set<const FOOTPRINT*>& aSelected )
+std::vector<POSITIONAL_PART> CollectPositionalParts( const BOARD& aBoard, const std::set<const FOOTPRINT*>& aSelected,
+                                                     const std::map<KIID, FOOTPRINT_REF_SPLIT>& aSplits )
 {
     std::vector<POSITIONAL_PART> parts;
+    std::map<KIID, size_t>       indexOf;
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+        indexOf[footprint->m_Uuid] = indexOf.size();
 
     for( const FOOTPRINT* footprint : aBoard.Footprints() )
     {
@@ -311,6 +440,18 @@ std::vector<POSITIONAL_PART> CollectPositionalParts( const BOARD& aBoard, const 
         part.isTop = !footprint->IsFlipped();
         part.isLocked = footprint->IsLocked();
         part.isSelected = aSelected.count( footprint ) > 0;
+        part.representative = parts.size();
+
+        if( auto split = aSplits.find( footprint->m_Uuid ); split != aSplits.end() )
+        {
+            part.suffix = split->second.Suffix;
+            part.isShared = split->second.Shared;
+            part.hasUnknownSuffix = split->second.Unknown;
+
+            if( auto representative = indexOf.find( split->second.Representative ); representative != indexOf.end() )
+                part.representative = representative->second;
+        }
+
         parts.push_back( part );
     }
 
