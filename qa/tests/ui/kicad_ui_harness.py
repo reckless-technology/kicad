@@ -269,6 +269,7 @@ class UiSession:
             'canvas_center': ( 800, 500 ),
             'wire_point': ( 450, 360 ),        # on the long vertical wire at the left end of the VPP_ON net, zoomed to fit
             'symbol_click': ( 591, 299 ),      # on the body of op-amp U2A, zoomed to fit
+            'value_click': ( 648, 430 ),       # on the value text "74HC125" of U2B, under its body, zoomed to fit
         },
     }
 
@@ -466,9 +467,15 @@ class UiSession:
     def focus( self, window = None ):
         self._run( [ 'xdotool', 'windowfocus', '--sync', str( window or self.window_id ) ], check = False )
 
-    def key( self, *keys, delay_ms = 25, window = None ):
-        """Press keys one after the other, with delay_ms between them (a fast typist is about 25)."""
-        self.focus( window )
+    def key( self, *keys, delay_ms = 25, window = None, refocus = True ):
+        """
+        Press keys one after the other, with delay_ms between them (a fast typist is about 25). The window is given the
+        focus first; pass refocus = False to type into a child window that has taken it (the in-place edit box), which
+        a focus on the main window would take it back from.
+        """
+        if refocus:
+            self.focus( window )
+
         self._run( [ 'xdotool', 'key', '--clearmodifiers', '--delay', str( delay_ms ) ] + list( keys ) )
 
     def move( self, x, y ):

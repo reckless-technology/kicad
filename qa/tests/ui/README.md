@@ -73,6 +73,7 @@ a masked region. Update them with `KICAD_UI_UPDATE_REFERENCES=1`.
 | `ui_panel_focus` | `Shift+F12` opens Search; a click in its box, a click on the canvas, `Shift+F5` and "R1" fill the box. A second `Shift+F5` and `Q` toggle the units (the status bar) and leave the box reading "R1". |
 | `ui_schematic_wire_menu` | A right-click on a wire in `pic_programmer` selects it (Properties panel) and opens a context menu with Wire Actions, found as a new window at the pointer and captured. |
 | `ui_schematic_nudge` | Select a symbol, press `Ctrl+Right`: the Properties panel shows X moved by 50 mils, the title shows it modified, and after a save exactly one symbol in the file moved, by 1.27 mm in X. |
+| `ui_in_place_editing` | Select U2B's value in `pic_programmer`, press `F2`, type a suffix and press Enter: the title shows it modified and the saved file has the new value, in no other field (the units of U2 share it). One undo restores it (a second save). `F2` and Esc leave the value unchanged. Checked through the saved file and the title, no pictures. |
 
 ## Where things are on the screen
 
@@ -108,7 +109,6 @@ Not on `reckless/main` when the suite was written, so not covered:
 
 - **#171, the stack draw order:** the board from above and flipped, one reference each (the order the layers draw in).
 - **#185, the Kictium 2D presets:** Standard 2D and Transparent 2D, selected from the preset box, one picture each.
-- **#189, in-place editing:** Enter, Esc and undo on a text or a reference, checked through the saved file and the title.
 - **#193, the Kictium name:** the title, the About box and the window title under the new name (the `ui_startup_*`
   title checks, which look for the project name now, gain the product name).
 
