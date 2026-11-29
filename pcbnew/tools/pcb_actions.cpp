@@ -2891,8 +2891,8 @@ TOOL_ACTION PCB_ACTIONS::showFootprintAssociations( TOOL_ACTION_ARGS()
 TOOL_ACTION PCB_ACTIONS::boardReannotate( TOOL_ACTION_ARGS()
         .Name( "pcbnew.ReannotateTool.ShowReannotateDialog" )
         .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Geographical Reannotate..." ) )
-        .Tooltip( _( "Reannotate PCB in geographical order" ) )
+        .FriendlyName( _( "Positional Re-Annotate..." ) )
+        .Tooltip( _( "Renumber the footprints by their positions" ) )
         .Icon( BITMAPS::annotate ) );
 
 TOOL_ACTION PCB_ACTIONS::repairBoard( TOOL_ACTION_ARGS()

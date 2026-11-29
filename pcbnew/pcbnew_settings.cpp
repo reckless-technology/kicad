@@ -359,6 +359,19 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "export_d356.doNotExportUnconnectedPads",
             &m_ExportD356.doNotExportUnconnectedPads, false ) );
 
+    m_params.emplace_back( new PARAM<int>( "positional_reannotate.order", &m_PositionalReannotate.order, 0, 0, 4 ) );
+
+    m_params.emplace_back( new PARAM<int>( "positional_reannotate.scope", &m_PositionalReannotate.scope, 0, 0, 3 ) );
+
+    m_params.emplace_back( new PARAM<bool>( "positional_reannotate.protect_locked",
+                                            &m_PositionalReannotate.is_protecting_locked, true ) );
+
+    m_params.emplace_back( new PARAM<int>( "positional_reannotate.comparison_threshold",
+                                           &m_PositionalReannotate.comparison_threshold, 0, 0, 1000000000 ) );
+
+    m_params.emplace_back(
+            new PARAM<int>( "positional_reannotate.start_index", &m_PositionalReannotate.start_index, 1, 0, 1000000 ) );
+
     addParamsForWindow( &m_FootprintViewer, "footprint_viewer" );
 
     m_params.emplace_back( new PARAM<double>( "footprint_viewer.zoom",
