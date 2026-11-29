@@ -2543,8 +2543,9 @@ PullResult LIBGIT_BACKEND::handleFastForward( GIT_PULL_HANDLER* aHandler )
     git_checkout_options checkoutOptions;
     git_checkout_init_options( &checkoutOptions, GIT_CHECKOUT_OPTIONS_VERSION );
     auto notify_cb =
-            []( git_checkout_notify_t why, const char* path, const git_diff_file* baseline [[maybe_unused]],
-                const git_diff_file* target [[maybe_unused]], const git_diff_file* workdir [[maybe_unused]], void* payload [[maybe_unused]] ) -> int
+            []( git_checkout_notify_t why, const char* path [[maybe_unused]],
+                const git_diff_file* baseline [[maybe_unused]], const git_diff_file* target [[maybe_unused]],
+                const git_diff_file* workdir [[maybe_unused]], void* payload [[maybe_unused]] ) -> int
             {
                 switch( why )
                 {

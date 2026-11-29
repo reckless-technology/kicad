@@ -248,7 +248,7 @@ SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr,
     if( nullptr == aFileName || aFileName[0] == 0 )
         return nullptr;
 
-    wxString ofile = wxString::FromUTF8Unchecked( aFileName );
+    [[maybe_unused]] wxString ofile = wxString::FromUTF8Unchecked( aFileName );
 
     if( !wxFileName::FileExists( aFileName ) )
     {

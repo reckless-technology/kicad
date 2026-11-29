@@ -728,7 +728,7 @@ private:
     VERTEX* removeNullTriangles( VERTEX* aStart )
     {
         VERTEX* retval = nullptr;
-        size_t count = 0;
+        [[maybe_unused]] size_t count = 0;
 
         if( ( retval = simplifyList( aStart ) ) )
             aStart = retval;

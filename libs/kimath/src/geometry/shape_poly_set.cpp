@@ -724,7 +724,7 @@ void SHAPE_POLY_SET::RebuildHolesFromContours()
 
                 for( int pathId : path )
                 {
-                    int erased = relParents.erase( pathId );
+                    [[maybe_unused]] int erased = relParents.erase( pathId );
                     wxASSERT( erased > 0 );
                 }
 
@@ -1593,7 +1593,8 @@ private:
         m_heads[aHead] = static_cast<uint32_t>( m_nodes.size() - 1 );
     }
 
-    static void logAccepted( size_t aEdges, size_t aHoles, uint32_t aStripes, size_t aBytes )
+    static void logAccepted( size_t aEdges [[maybe_unused]], size_t aHoles [[maybe_unused]],
+                             uint32_t aStripes [[maybe_unused]], size_t aBytes [[maybe_unused]] )
     {
         wxLogTrace( wxS( "KICAD_FRACTURE_INDEX" ),
                     wxS( "Using fracture edge index: edges=%zu, holes=%zu, stripes=%u, allocated=%zu bytes" ),
@@ -3319,7 +3320,7 @@ SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToPolygon( const SEG& aSegment, int a
 }
 
 
-SEG::ecoord SHAPE_POLY_SET::SquaredDistance( const VECTOR2I& aPoint, bool aOutlineOnly,
+SEG::ecoord SHAPE_POLY_SET::SquaredDistance( const VECTOR2I& aPoint, bool aOutlineOnly [[maybe_unused]],
                                              VECTOR2I* aNearest ) const
 {
     wxASSERT_MSG( !aOutlineOnly, wxT( "Warning: SHAPE_POLY_SET::SquaredDistance does not yet "
