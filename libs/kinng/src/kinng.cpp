@@ -28,7 +28,7 @@
  * Trace nng server debug output
  * @ingroup trace_env_vars
  */
-static const wxChar TraceNng[] = wxT( "KINNG" );
+[[maybe_unused]] static const wxChar TraceNng[] = wxT( "KINNG" );
 
 
 KINNG_REQUEST_SERVER::KINNG_REQUEST_SERVER( const std::string& aSocketUrl ) :
