@@ -251,7 +251,7 @@ namespace
         session->SyncRemoteUrl( wxString::FromUTF8( aUrl ) );
 
         // The configured remote URL may embed a password. Keep it out of the trace log.
-        wxString safeUrl = StripEmbeddedUserinfo( wxString::FromUTF8( aUrl ) );
+        [[maybe_unused]] wxString safeUrl = StripEmbeddedUserinfo( wxString::FromUTF8( aUrl ) );
 
         wxLogTrace( traceKigit, "Credentials callback for %s, testing %d", safeUrl, aAllowedTypes );
 
@@ -320,7 +320,7 @@ namespace
     }
 
 
-    extern "C" int certificateCb( git_cert* aCert, int aValid, const char* aHost, void* aPayload )
+    extern "C" int certificateCb( git_cert* aCert, int aValid [[maybe_unused]], const char* aHost, void* aPayload )
     {
         if( !aCert || !aHost || !aPayload || aCert->cert_type != GIT_CERT_HOSTKEY_LIBSSH2 )
             return GIT_PASSTHROUGH;

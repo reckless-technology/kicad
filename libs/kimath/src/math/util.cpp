@@ -52,9 +52,9 @@ void kimathLogDebug( const char* aFormatString, ... )
 }
 
 
-void kimathLogOverflow( double v, const char* aTypeName )
+void kimathLogOverflow( double v [[maybe_unused]], const char* aTypeName )
 {
-    wxString typeName( aTypeName );
+    [[maybe_unused]] wxString typeName( aTypeName );
     wxFAIL_MSG( wxString::Format( wxT( "\n\nOverflow converting value %f to %s." ), v, typeName ) );
 }
 

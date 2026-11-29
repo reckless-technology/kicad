@@ -231,7 +231,7 @@ void RENDER_THREAD::recreateSwapchainAfterOutOfDate( WINDOW_STATE& aWS, bool aSu
 }
 
 
-bool RENDER_THREAD::EnsureSwapchain( WINDOW_STATE& aWS, const char* aReason )
+bool RENDER_THREAD::EnsureSwapchain( WINDOW_STATE& aWS, const char* aReason [[maybe_unused]] )
 {
     if( !m_device || aWS.swapchain
         || aWS.backingWidth == 0 || aWS.backingHeight == 0 )

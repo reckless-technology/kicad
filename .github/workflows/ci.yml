@@ -266,8 +266,25 @@ jobs:
 
       - name: Install dependencies
         run: |
-          brew install boost cairo ccache gettext glm harfbuzz icu4c libgit2 libngspice ninja nng opencascade \
+          brew install boost cairo ccache gettext glm harfbuzz icu4c libgit2 libngspice ninja opencascade \
             pixman protobuf sqlite swig unixodbc wxwidgets zstd glslang spirv-tools spirv-cross
+
+      # Homebrew's nng is 2.x, which no longer ships the protocol headers kinng includes, so nng 1.x is built here.
+      - name: Restore nng 1.x
+        id: nng
+        uses: actions/cache@v4
+        with:
+          path: ~/nng-1.12.5
+          key: nng-1.12.5-macos-arm64
+
+      - name: Build nng 1.x
+        if: steps.nng.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch v1.12.5 https://github.com/nanomsg/nng.git "$RUNNER_TEMP/nng"
+          cmake -S "$RUNNER_TEMP/nng" -B "$RUNNER_TEMP/nng-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON -DNNG_TESTS=OFF -DNNG_TOOLS=OFF -DCMAKE_INSTALL_PREFIX="$HOME/nng-1.12.5"
+          cmake --build "$RUNNER_TEMP/nng-build"
+          cmake --install "$RUNNER_TEMP/nng-build"
 
       - name: Python environment for qa_cli
         run: |
@@ -296,6 +313,7 @@ jobs:
             "-DCMAKE_PREFIX_PATH=$prefixes" \
             -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
             -DNGSPICE_LIB_NAME=libngspice.dylib \
+            "-DNNG_INCLUDE_DIR=$HOME/nng-1.12.5/include" "-DNNG_LIBRARY=$HOME/nng-1.12.5/lib/libnng.dylib" \
             "-DOCC_INCLUDE_DIR=$(brew --prefix opencascade)/include/opencascade" \
             "-DOCC_LIBRARY_DIR=$(brew --prefix opencascade)/lib" \
             -DKICAD_BUILD_QA_TESTS=ON
