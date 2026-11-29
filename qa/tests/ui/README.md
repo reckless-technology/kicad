@@ -64,13 +64,23 @@ a masked region. Update them with `KICAD_UI_UPDATE_REFERENCES=1`.
 
 | Test | What it checks |
 |---|---|
-| `ui_startup_{pcbnew,eeschema}_{altium,stock}` | The editor starts with the profile in `kicad_common.json`, the title names the project, and the menu bar and the toolbars (top, left, right) match their references. |
+| `ui_startup_{pcbnew,eeschema}_{altium,stock}` | The editor starts with the profile in `kicad_common.json`, the title names the project, and the menu bar and the toolbars (top, left, right) match their references, and under the Altium-style profile the panels (and the schematic hierarchy) too. |
 | `ui_key_sequence_route` | In pcbnew a fast `P` `T` starts Route Single Track (status bar and message panel match the reference), and two presses of Esc end the route and then the tool. |
 | `ui_3d_viewer_keys` | `3` opens the 3D viewer, a Shift+right-button drag changes the 3D picture, `2` hides the viewer and shows the editor, and `3` shows the same orbited picture again. |
 | `ui_layer_tab_bar` | The tab bar is there under the profile, a click on the B.Cu tab makes it active (tab, toolbar layer box and heads-up display). |
 | `ui_heads_up_display` | `Shift+H` toggles the heads-up display, captured on, off and on again. |
+| `ui_panel_keys` | `F12` hides and shows the selection filter, `F4` hides every pane and shows them again, the panel column captured each time. |
+| `ui_panel_focus` | `Shift+F12` opens Search; a click in its box, a click on the canvas, `Shift+F5` and "R1" fill the box. A second `Shift+F5` and `Q` toggle the units (the status bar) and leave the box reading "R1". |
 | `ui_schematic_wire_menu` | A right-click on a wire in `pic_programmer` selects it (Properties panel) and opens a context menu with Wire Actions, found as a new window at the pointer and captured. |
 | `ui_schematic_nudge` | Select a symbol, press `Ctrl+Right`: the Properties panel shows X moved by 50 mils, the title shows it modified, and after a save exactly one symbol in the file moved, by 1.27 mm in X. |
+
+## Where things are on the screen
+
+The screen positions and regions the cases use are in two tables in `kicad_ui_harness.py` (`UiSession.POSITIONS` and
+`UiSession.REGIONS`), read through `session.position( editor, name )` and `session.region( name )` (the start-up toolbar and panel regions are the exception, in `case_startup.py`).
+They assume the Altium-style layout of the 1600x1000 window; a negative coordinate counts back from the window's right
+or bottom edge, so a panel docked on an edge follows the window. The child widgets are not X windows, so the rest
+cannot be found from the server: a change of layout is a change to those tables, and the references that follow it.
 
 ## Writing a case
 
@@ -98,12 +108,9 @@ Not on `reckless/main` when the suite was written, so not covered:
 
 - **#171, the stack draw order:** the board from above and flipped, one reference each (the order the layers draw in).
 - **#185, the Kictium 2D presets:** Standard 2D and Transparent 2D, selected from the preset box, one picture each.
-- **#186, panels and toolbars:** the new panel layout and toolbars of both editors, as `ui_startup_*` references for the
-  new defaults (those four references will change with it, and are to be regenerated and reviewed).
 - **#189, in-place editing:** Enter, Esc and undo on a text or a reference, checked through the saved file and the title.
 - **#193, the Kictium name:** the title, the About box and the window title under the new name (the `ui_startup_*`
   title checks, which look for the project name now, gain the product name).
-- Also named in issue #195 and to be added when they are on main: `F4`, `F12` and `Shift+F5`.
 
 ## What cannot be made exact
 
