@@ -2535,7 +2535,7 @@ void SCH_EDIT_TOOL::editFieldText( SCH_FIELD* aField )
 }
 
 
-int SCH_EDIT_TOOL::EditTextInPlace( const TOOL_EVENT& aEvent [[maybe_unused]] )
+int SCH_EDIT_TOOL::EditTextInPlace( const TOOL_EVENT& aEvent )
 {
     EESCHEMA_SETTINGS* settings = m_frame->eeconfig();
 
@@ -2547,7 +2547,24 @@ int SCH_EDIT_TOOL::EditTextInPlace( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     const SCH_SELECTION& selection = m_selectionTool->GetSelection();
 
-    if( selection.GetSize() != 1 || !SCH_IN_PLACE_TEXT::IsEditable( selection.Front() ) )
+    if( selection.GetSize() != 1 )
+        return 0;
+
+    // F2 on a symbol edits its value, which is the text a symbol is most often edited for. A slow second click does
+    // not: it passes false, and keeps leaving a symbol alone.
+    const bool isSymbolAllowed = aEvent.ParameterIf<bool>().value_or( true );
+
+    if( isSymbolAllowed && selection.Front()->Type() == SCH_SYMBOL_T )
+    {
+        if( SCH_FIELD* valueField = SCH_IN_PLACE_TEXT::ValueFieldToEdit( selection.Front() ) )
+            openInPlaceEditor( valueField );
+        else
+            m_frame->SetStatusText( _( "The selected symbol has no visible value to edit in place." ), 0 );
+
+        return 0;
+    }
+
+    if( !SCH_IN_PLACE_TEXT::IsEditable( selection.Front() ) )
         return 0;
 
     openInPlaceEditor( static_cast<SCH_ITEM*>( selection.Front() ) );

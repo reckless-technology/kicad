@@ -1851,7 +1851,7 @@ void SCH_SELECTION_TOOL::startInPlaceEditOnSlowClick( const VECTOR2I& aPosition,
     {
         // This click has been used: the next one starts the wait again
         m_hasLastClick = false;
-        m_toolMgr->PostAction( SCH_ACTIONS::editTextInPlace );
+        m_toolMgr->PostAction( SCH_ACTIONS::editTextInPlace, false );
     }
 }
 
