@@ -41,6 +41,22 @@ def opacities( session ):
     return { name: stored[name] for name in TRANSPARENT_OPACITIES }
 
 
+def open_view_presets_menu( session ):
+    """Open View > 2D View Presets; the submenu opens beside the entry."""
+    session.click( *session.position( 'pcbnew', 'menu_view' ) )
+    session.wait_idle()
+    session.click( *session.position( 'pcbnew', 'menu_view_presets' ) )
+    session.key( 'Right', refocus = False )
+    session.wait_idle()
+
+
+def close_menus( session ):
+    """Escape closes the submenu and then the menu."""
+    session.key( 'Escape' )
+    session.key( 'Escape' )
+    session.wait_idle()
+
+
 def case( session, arguments ):
     session.start_editor( 'pcbnew', 'altium' )
     BOARD_REGION = session.region( 'pcbnew_board_pours' )
@@ -49,6 +65,11 @@ def case( session, arguments ):
     session.check( session.read_editor_settings( 'pcbnew' )['appearance']['color_theme'] == '_builtin_kictium_transparent_2d',
                    'a new profile did not start in Kictium Transparent 2D' )
     session.check_picture( 'transparent', BOARD_REGION )
+
+    # The View menu checks the active preset
+    open_view_presets_menu( session )
+    session.check_picture( 'menu_transparent', session.region( 'pcbnew_view_presets_menu' ) )
+    close_menus( session )
 
     # The View selector: open its list and take the entry above the current one (the first)
     baseline = session.capture( 'before_switch', BOARD_REGION )
@@ -61,6 +82,11 @@ def case( session, arguments ):
 
     session.check( session.read_editor_settings( 'pcbnew' )['appearance']['color_theme'] == '_builtin_kictium_standard_2d',
                    'the settings file does not name Kictium Standard 2D after the switch' )
+
+    # The change was made in the panel, and the menu follows it
+    open_view_presets_menu( session )
+    session.check_picture( 'menu_standard', session.region( 'pcbnew_view_presets_menu' ) )
+    close_menus( session )
 
     # Closing the editor writes the project's local settings
     session.key( 'ctrl+q' )
