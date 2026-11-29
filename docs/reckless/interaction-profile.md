@@ -626,7 +626,7 @@ retired theme lifted; these themes use it as Altium draws it, and the full contr
 (`StackDrawOrder` of the copper layer count, the active layer, whether the board is flipped, the setting and the
 profile), and `PCB_DRAW_PANEL_GAL::applyStackDrawOrder` applies it inside `SetTopLayer`.
 
-- **The order.** It is Altium's, observed directly (Altium 21.7.2 on the owner's board, from above and flipped, with each
+- **The order.** It is Altium's, observed directly (Altium 21.7.2 on a real board, from above and flipped, with each
   copper layer current; observed 2026-11-28), not a guess. Nearest the viewer first: pad, via and net-name text (KiCad's
   always-on-top layers already do this); the silkscreen layers, the viewing side's nearer (Altium showed both over all
   copper, the current layer included, but not which of top and bottom is nearer); the solder mask layers, then the paste
