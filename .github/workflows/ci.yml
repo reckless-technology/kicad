@@ -39,7 +39,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            clang-20 ccache ninja-build cmake pkg-config gettext swig protobuf-compiler glslc \
+            clang-20 ccache ninja-build cmake pkg-config gettext swig protobuf-compiler glslc glslang-tools spirv-tools \
             libboost-dev libboost-filesystem-dev libboost-locale-dev libboost-program-options-dev \
             libboost-stacktrace-dev libboost-test-dev libboost-system-dev libboost-thread-dev \
             libcairo2-dev libcurl4-openssl-dev libfontconfig-dev libfreetype-dev libgit2-dev libglm-dev \
@@ -267,7 +267,7 @@ jobs:
       - name: Install dependencies
         run: |
           brew install boost cairo ccache gettext glm harfbuzz icu4c libgit2 libngspice ninja nng opencascade \
-            pixman protobuf sqlite swig unixodbc wxwidgets zstd
+            pixman protobuf sqlite swig unixodbc wxwidgets zstd glslang spirv-tools spirv-cross
 
       - name: Python environment for qa_cli
         run: |
