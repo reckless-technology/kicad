@@ -262,6 +262,8 @@ class UiSession:
             'bottom_copper_tab': ( 255, 923 ),  # the B.Cu tab of the layer tab bar under the canvas
             'search_box': ( 500, 821 ),         # the text box of the Search panel, docked under the canvas
             'view_selector': ( 1176, 666 ),     # the View choice (Kictium 2D presets) in the Appearance panel
+            'menu_view': ( 103, 14 ),           # the View menu in the menu bar
+            'menu_view_presets': ( 150, 475 ),  # the 2D View Presets entry of the View menu (Altium-style profile)
         },
         'eeschema': {
             'infobar_close': ( -351, 77 ),
@@ -283,6 +285,7 @@ class UiSession:
         'pcbnew_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
         'pcbnew_search_box': ( 35, 804, 955, 36 ),      # the Search panel's text box, docked under the canvas
         'pcbnew_board_pours': ( 60, 215, 500, 320 ),    # the board's top left, where copper, pours and silkscreen meet
+        'pcbnew_view_presets_menu': ( 80, 440, 400, 80 ),  # the View menu's 2D View Presets entry and its submenu
         'pcbnew_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
     }
 
