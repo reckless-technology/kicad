@@ -1214,6 +1214,8 @@ list( APPEND CMAKE_CTEST_ARGUMENTS "--output-on-failure" )
 add_test( NAME reckless_kictium_version
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_version.py
         --cmake ${CMAKE_COMMAND} --source ${PROJECT_SOURCE_DIR} )
+add_test( NAME reckless_product_names
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
 
 #================================================
 # Let CMake look in these directories for nested
