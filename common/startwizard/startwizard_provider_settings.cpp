@@ -23,6 +23,7 @@
 #include <dialogs/panel_startwizard_settings_base.h>
 #include "startwizard_provider_settings.h"
 
+#include <algorithm>
 #include <bitmaps/bitmap_types.h>
 #include <bitmaps/bitmaps_list.h>
 #include <settings/common_settings.h>
@@ -85,6 +86,14 @@ public:
                     m_cbPath->Append( path );
 
                 m_cbPath->SetSelection( 0 );
+
+#ifdef KICTIUM_BRANDING
+                // Say that the offer includes an installed KiCad's settings, which are copied and never changed
+                if( std::ranges::any_of( paths, &SETTINGS_MANAGER::IsKiCadSettingsPath ) )
+                {
+                    m_btnPrevVer->SetLabelText( _( "Import a copy of settings from KiCad or a previous version:" ) );
+                }
+#endif
             }
 
             // SetValue does not fire the "OnRadioButton" event, so have to fabricate this

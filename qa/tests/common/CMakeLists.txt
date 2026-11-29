@@ -131,6 +131,7 @@ set( QA_COMMON_SRCS
     test_grid_helper.cpp
     test_priority_thread_pool_task.cpp
     test_product_name.cpp
+    test_kictium_paths.cpp
     test_snapping_options.cpp
     test_string_any_map.cpp
     test_string_utils.cpp

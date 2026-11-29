@@ -455,6 +455,14 @@ link_directories( ${LINK_DIRECTORIES_PATH} )
 
 set( KICAD_CONFIG_DIR "kicad" CACHE STRING "Location of user specific KiCad config files" )
 mark_as_advanced( KICAD_CONFIG_DIR )
+
+# A Kictium build keeps its settings apart from an installed KiCad's: it uses the directory "kictium" unless the cache
+# value was changed from the default.  The cache entry itself is left alone, so turning the option off again gives the
+# stock "kicad" without a reconfigure by hand.
+if( KICTIUM_BRANDING AND KICAD_CONFIG_DIR STREQUAL "kicad" )
+    set( KICAD_CONFIG_DIR "kictium" )
+endif()
+
 add_compile_definitions( KICAD_CONFIG_DIR=${KICAD_CONFIG_DIR} )
 
 # Set default data file path to CMAKE_INSTALL_PREFIX if it wasn't specified during the
