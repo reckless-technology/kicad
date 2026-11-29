@@ -20,6 +20,9 @@
 
 #include "dialog_board_reannotate.h"
 
+#include <algorithm>
+#include <optional>
+#include <cmath>
 #include <set>
 
 #include <wx/checkbox.h>
@@ -32,14 +35,18 @@
 #include <wx/textctrl.h>
 #include <wx/valtext.h>
 
-#include <bitmaps.h>
 #include <board_commit.h>
 #include <confirm.h>
 #include <eda_units.h>
 #include <footprint.h>
+#include <frame_type.h>
+#include <kiway.h>
+#include <mail_type.h>
 #include <pcb_edit_frame.h>
 #include <pcb_group.h>
 #include <pcbnew_settings.h>
+#include <project/project_file.h>
+#include <ref_suffix_split.h>
 #include <tool/tool_manager.h>
 #include <tools/pcb_selection_tool.h>
 #include <wx/datetime.h>
@@ -55,19 +62,103 @@ struct ORDER_ROW
 {
     POSITIONAL_ORDER order;
     const wxChar*    label;
-    BITMAPS          picture; ///< Unused for Name from Position, which draws its own
 };
 
-const ORDER_ROW ORDER_ROWS[] = { { POSITIONAL_ORDER::X_ASCENDING_THEN_Y_ASCENDING,
-                                   wxT( "Ascending X Then Ascending Y" ), BITMAPS::reannotate_up_right },
-                                 { POSITIONAL_ORDER::X_ASCENDING_THEN_Y_DESCENDING,
-                                   wxT( "Ascending X Then Descending Y" ), BITMAPS::reannotate_down_right },
-                                 { POSITIONAL_ORDER::Y_ASCENDING_THEN_X_ASCENDING,
-                                   wxT( "Ascending Y Then Ascending X" ), BITMAPS::reannotate_right_up },
-                                 { POSITIONAL_ORDER::Y_DESCENDING_THEN_X_ASCENDING,
-                                   wxT( "Descending Y Then Ascending X" ), BITMAPS::reannotate_right_down },
-                                 { POSITIONAL_ORDER::NAME_FROM_POSITION, wxT( "Name From Position" ),
-                                   BITMAPS::reannotate_up_right } };
+const ORDER_ROW ORDER_ROWS[] = {
+    { POSITIONAL_ORDER::X_ASCENDING_THEN_Y_ASCENDING, wxT( "Ascending X Then Ascending Y" ) },
+    { POSITIONAL_ORDER::X_ASCENDING_THEN_Y_DESCENDING, wxT( "Ascending X Then Descending Y" ) },
+    { POSITIONAL_ORDER::Y_ASCENDING_THEN_X_ASCENDING, wxT( "Ascending Y Then Ascending X" ) },
+    { POSITIONAL_ORDER::Y_DESCENDING_THEN_X_ASCENDING, wxT( "Descending Y Then Ascending X" ) },
+    { POSITIONAL_ORDER::NAME_FROM_POSITION, wxT( "Name From Position" ) }
+};
+
+
+/// A color between the ink and the paper, for the helping lines
+wxColour fadedInk( const wxColour& aInk, const wxColour& aPaper )
+{
+    return wxColour( ( aInk.Red() + aPaper.Red() * 3 ) / 4, ( aInk.Green() + aPaper.Green() * 3 ) / 4,
+                     ( aInk.Blue() + aPaper.Blue() * 3 ) / 4 );
+}
+
+
+/// An arrow from the tail to the head with a filled head
+void drawArrow( wxDC& aDc, wxPoint aTail, wxPoint aHead )
+{
+    const double headLength = 7.0;
+    const double headHalfWidth = 3.5;
+    double       dx = aHead.x - aTail.x;
+    double       dy = aHead.y - aTail.y;
+    double       length = std::hypot( dx, dy );
+    double       ux = dx / length;
+    double       uy = dy / length;
+    wxPoint      base( aHead.x - wxRound( ux * headLength ), aHead.y - wxRound( uy * headLength ) );
+    wxPoint head[3] = { aHead,
+                        wxPoint( base.x - wxRound( uy * headHalfWidth ), base.y + wxRound( ux * headHalfWidth ) ),
+                        wxPoint( base.x + wxRound( uy * headHalfWidth ), base.y - wxRound( ux * headHalfWidth ) ) };
+
+    aDc.DrawLine( aTail, base );
+    aDc.DrawPolygon( 3, head );
+}
+
+
+/// The picture of a processing order: three columns or rows, each an arrow that starts at the same end, in the order
+/// the option visits them. A dashed line shows where the next one starts, and a dot marks where the first one does.
+wxBitmap drawOrderPicture( wxWindow* aWindow, POSITIONAL_ORDER aOrder )
+{
+    wxBitmap   bitmap( PICTURE_SIZE, PICTURE_SIZE );
+    wxMemoryDC dc( bitmap );
+    wxColour   ink = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWTEXT );
+    wxColour   paper = aWindow->GetBackgroundColour();
+
+    dc.SetBackground( wxBrush( paper ) );
+    dc.Clear();
+
+    const int low = 8;
+    const int high = PICTURE_SIZE - 8;
+    const int lines[3] = { 12, 24, 36 };
+
+    // The arrows run along the second axis; the lines are visited along the first. Columns: X ascending is left to
+    // right, and Y ascending is up the board. Rows: Y ascending is up the board, so the first row is the lowest.
+    bool isColumns = aOrder == POSITIONAL_ORDER::X_ASCENDING_THEN_Y_ASCENDING
+                     || aOrder == POSITIONAL_ORDER::X_ASCENDING_THEN_Y_DESCENDING;
+    bool isArrowTowardsHigh = aOrder == POSITIONAL_ORDER::X_ASCENDING_THEN_Y_DESCENDING; // columns: downwards
+    bool isFirstLineLow = aOrder == POSITIONAL_ORDER::Y_ASCENDING_THEN_X_ASCENDING;      // rows: from the bottom up
+
+    std::vector<std::pair<wxPoint, wxPoint>> arrows; // tail and head, in the order visited
+
+    for( int ii = 0; ii < 3; ++ii )
+    {
+        if( isColumns )
+        {
+            int x = lines[ii];
+
+            arrows.push_back( isArrowTowardsHigh ? std::make_pair( wxPoint( x, low ), wxPoint( x, high ) )
+                                                 : std::make_pair( wxPoint( x, high ), wxPoint( x, low ) ) );
+        }
+        else
+        {
+            int y = isFirstLineLow ? lines[2 - ii] : lines[ii];
+
+            arrows.push_back( std::make_pair( wxPoint( low, y ), wxPoint( high, y ) ) );
+        }
+    }
+
+    dc.SetPen( wxPen( fadedInk( ink, paper ), 1, wxPENSTYLE_SHORT_DASH ) );
+
+    for( int ii = 0; ii < 2; ++ii )
+        dc.DrawLine( arrows[ii].second, arrows[ii + 1].first );
+
+    dc.SetPen( wxPen( ink, 2 ) );
+    dc.SetBrush( wxBrush( ink ) );
+
+    for( const auto& [tail, head] : arrows )
+        drawArrow( dc, tail, head );
+
+    dc.DrawCircle( arrows[0].first, 2 );
+
+    dc.SelectObject( wxNullBitmap );
+    return bitmap;
+}
 
 
 /// The picture of Name from Position: a grid of 100 mil steps with the axes, a part on it and its name. Drawn here
@@ -170,7 +261,7 @@ DIALOG_BOARD_REANNOTATE::DIALOG_BOARD_REANNOTATE( PCB_EDIT_FRAME* aParentFrame )
         if( ORDER_ROWS[row].order == POSITIONAL_ORDER::NAME_FROM_POSITION )
             picture->SetBitmap( drawNameFromPositionPicture( orderBox ) );
         else
-            picture->SetBitmap( KiBitmapBundle( ORDER_ROWS[row].picture, PICTURE_SIZE ) );
+            picture->SetBitmap( drawOrderPicture( orderBox, ORDER_ROWS[row].order ) );
 
         orderGrid->Add( m_orderButtons[row], 1, wxALIGN_CENTER_VERTICAL );
         orderGrid->Add( picture, 0, wxALIGN_CENTER_VERTICAL );
@@ -317,12 +408,46 @@ bool DIALOG_BOARD_REANNOTATE::reannotate( const POSITIONAL_REANNOTATE_OPTIONS& a
 
     options.lowerLeft = PositionalReannotateLowerLeft( *board );
 
-    std::vector<POSITIONAL_PART>   parts = CollectPositionalParts( *board, selectedFootprints( m_frame ) );
+    // Copies on reused sheets keep their sheet suffix and share a number. A standalone board has no schematic to
+    // name the suffixes, so suffixed designators stay as they are.
+    std::optional<SHEET_REF_SUFFIXES> suffixes;
+
+    if( m_frame->Kiway().Player( FRAME_SCH, false ) )
+    {
+        std::string payload;
+        m_frame->Kiway().ExpressMail( FRAME_SCH, MAIL_SCH_GET_REF_SUFFIXES, payload, this );
+        suffixes = ParseRefSuffixes( payload );
+    }
+
+    // Mirrors SCHEMATIC_SETTINGS::m_AnnotateReusedSheetSuffixes, which pcbnew cannot reach
+    const bool isSuffixMode =
+            m_frame->Prj().GetProjectFile().Get<bool>( "schematic.annotation.reused_sheet_suffixes" ).value_or( false );
+    std::map<KIID, FOOTPRINT_REF_SPLIT> splits =
+            SplitRefSuffixes( board->Footprints(), suffixes ? &*suffixes : nullptr, isSuffixMode );
+
+    std::vector<POSITIONAL_PART>   parts = CollectPositionalParts( *board, selectedFootprints( m_frame ), splits );
     std::vector<POSITIONAL_CHANGE> changes = ComputePositionalReannotation( parts, options );
+
+    int unknownSuffixes = (int) std::count_if( parts.begin(), parts.end(),
+                                               []( const POSITIONAL_PART& aPart )
+                                               {
+                                                   return aPart.hasUnknownSuffix;
+                                               } );
+
+    wxString unknownNote;
+
+    if( unknownSuffixes > 0 )
+    {
+        unknownNote = wxT( "\n\n" )
+                      + wxString::Format( _( "%d footprints keep their designators because their sheet suffixes "
+                                             "could not be determined. Open the schematic editor and update the PCB "
+                                             "from it if needed before renumbering them." ),
+                                          unknownSuffixes );
+    }
 
     if( changes.empty() )
     {
-        DisplayInfoMessage( m_frame, _( "No designators needed to change." ) );
+        DisplayInfoMessage( m_frame, _( "No designators needed to change." ) + unknownNote );
         return true;
     }
 
@@ -359,6 +484,6 @@ bool DIALOG_BOARD_REANNOTATE::reannotate( const POSITIONAL_REANNOTATE_OPTIONS& a
     // Update Schematic from PCB
     message += wxT( "\n\n" ) + _( "Send the new designators to the schematic with \"Update Schematic from PCB\"." );
 
-    DisplayInfoMessage( m_frame, message );
+    DisplayInfoMessage( m_frame, message + unknownNote );
     return true;
 }
