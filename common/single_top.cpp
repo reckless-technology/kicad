@@ -406,7 +406,7 @@ bool PGM_SINGLE_TOP::OnPgmInit()
     App().SetTopWindow( frame );      // wxApp gets a face.
     App().SetAppDisplayName( frame->GetAboutTitle() );
 
-    wxString relaunchDisplayName = frame->GetAboutTitle() + " " + GetMajorMinorVersion();
+    wxString relaunchDisplayName = frame->GetAboutTitle() + " " + GetProductMajorMinorVersion();
     KIPLATFORM::ENV::SetAppDetailsForWindow( frame, PATHS::GetExecutablePath(), relaunchDisplayName );
 
     // Allocate a slice of time to show the frame and update wxWidgets widgets

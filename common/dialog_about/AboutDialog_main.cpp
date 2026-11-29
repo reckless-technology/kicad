@@ -1019,10 +1019,10 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
     /* Set title */
     aInfo.SetAppName( Pgm().App().GetAppName() );
 
-    /* KiCad build version */
+    /* Product build version: Kictium's, with the KiCad base version it is built from, or KiCad's */
     wxString version;
     version << ( KIPLATFORM::APP::IsOperatingSystemUnsupported() ? wxString( wxS( "(UNSUPPORTED)" ) )
-                                                                 : GetBuildVersion() )
+                                                                 : GetProductBuildVersion() )
 #ifdef DEBUG
             << wxT( ", debug" )
 #else
@@ -1072,6 +1072,18 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
                 << _PRODUCT( "The {product} EDA Suite is a set of open source applications for the "
                              "creation of electronic schematics and printed circuit boards." )
                 << wxT( "</p>" );
+
+    // A modified version must say so, and where its source is (GNU GPL version 3, sections 5 and 6)
+    if( IsKictiumBranding() )
+    {
+        description << wxT( "<p>" )
+                    << wxString::Format( _( "Based on KiCad %s. This is a modified version, and the KiCad project "
+                                            "does not endorse it." ),
+                                         GetBaseVersion() )
+                    << wxT( "</p>" );
+
+        description << wxT( "<p>" ) << _( "Source code - " ) << HtmlHyperlink( GetSourceCodeUrl() ) << wxT( "</p>" );
+    }
 
     description << wxT( "</p>" );
 

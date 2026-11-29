@@ -412,7 +412,7 @@ void DIALOG_BOM::OnHelp( wxCommandEvent& event [[maybe_unused]] )
     m_helpWindow->SetDialogSizeInDU( 500, 350 );
 
     wxString html_txt;
-    ConvertMarkdown2Html( wxGetTranslation( s_bomHelpInfo ), html_txt );
+    ConvertMarkdown2Html( SubstituteProductName( wxGetTranslation( s_bomHelpInfo ) ), html_txt );
 
     m_helpWindow->AddHTML_Text( html_txt );
     m_helpWindow->ShowModeless();

@@ -43,6 +43,7 @@
 #include <layer_ids.h>
 #include <frame_type.h>
 #include <hotkeys_basic.h>
+#include <i18n_utility.h>
 #include <kiway_holder.h>
 #include <tool/tools_holder.h>
 #include <widgets/ui_common.h>
@@ -575,9 +576,9 @@ public:
      */
     virtual void ProjectChanged() {}
 
-    wxString GetAboutTitle() const { return wxGetTranslation( m_aboutTitle ); }
+    wxString GetAboutTitle() const { return SubstituteProductName( wxGetTranslation( m_aboutTitle ) ); }
 
-    const wxString& GetUntranslatedAboutTitle() const { return m_aboutTitle; }
+    wxString GetUntranslatedAboutTitle() const { return SubstituteProductName( m_aboutTitle ); }
 
     /**
      * Get if the contents of the frame have been modified since the last save.

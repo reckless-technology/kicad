@@ -32,6 +32,7 @@
 #include <wx/cmdline.h>
 
 #include <api/api_server.h>
+#include <build_version.h>
 #include <common.h>
 #include <env_vars.h>
 #include <file_history.h>
@@ -101,7 +102,7 @@ PGM_KICAD& PgmTop()
 
 bool PGM_KICAD::OnPgmInit()
 {
-    App().SetAppDisplayName( wxT( "KiCad" ) );
+    App().SetAppDisplayName( GetProductName() );
 
 #if defined(DEBUG)
     wxString absoluteArgv0 = wxStandardPaths::Get().GetExecutablePath();
@@ -301,7 +302,7 @@ bool PGM_KICAD::OnPgmInit()
     }
     else if( appType == KICAD_MAIN_FRAME_T )
     {
-        managerFrame = new KICAD_MANAGER_FRAME( nullptr, wxT( "KiCad" ), wxDefaultPosition,
+        managerFrame = new KICAD_MANAGER_FRAME( nullptr, GetProductName(), wxDefaultPosition,
                                                 wxWindow::FromDIP( wxSize( 775, -1 ), NULL ) );
         frame = managerFrame;
 

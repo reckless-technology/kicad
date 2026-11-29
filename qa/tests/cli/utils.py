@@ -44,15 +44,18 @@ def kicad_cli() -> str:
 
 def _get_kicad_major_version() -> int:
     """Get the major version from kicad-cli so library env vars match the running binary."""
-    try:
-        proc = subprocess.run( [kicad_cli(), 'version', '--format', 'plain'],
-                               capture_output=True, text=True, timeout=10 )
+    # The 'base' format is the KiCad version, which the KICAD<major>_ variables are named after. The plain version is
+    # the product's, which in a Kictium build is Kictium's own (1.0.57), so it comes second, for a kicad-cli without it.
+    for version_format in ( 'base', 'plain' ):
+        try:
+            proc = subprocess.run( [kicad_cli(), 'version', '--format', version_format],
+                                   capture_output=True, text=True, timeout=10 )
 
-        if proc.returncode == 0 and proc.stdout.strip():
-            major = proc.stdout.strip().split( '.' )[0]
-            return int( major )
-    except Exception:
-        pass
+            if proc.returncode == 0 and proc.stdout.strip():
+                major = proc.stdout.strip().split( '.' )[0]
+                return int( major )
+        except Exception:
+            pass
 
     logger.warning( "Could not determine kicad-cli version, defaulting to 10" )
     return 10

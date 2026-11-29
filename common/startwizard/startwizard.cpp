@@ -95,7 +95,7 @@ public:
         m_mainSizer = new wxBoxSizer( wxVERTICAL );
 
         wxStaticText* pageTitle = new wxStaticText(
-                this, -1, wxString::Format( _PRODUCT( "Welcome to {product} %s" ), GetMajorMinorVersion() ) );
+                this, -1, wxString::Format( _PRODUCT( "Welcome to {product} %s" ), GetProductMajorMinorVersion() ) );
         pageTitle->SetFont(
                 wxFont( 14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD ) );
         m_mainSizer->Add( pageTitle, 0, wxALIGN_CENTRE | wxALL, 5 );

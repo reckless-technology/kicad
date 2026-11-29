@@ -22,6 +22,7 @@
 
 #include <settings/common_settings.h>
 #include <advanced_config.h>
+#include <build_version.h>
 #include <bitmaps.h>
 #include <file_history.h>
 #include <kiplatform/policy.h>
@@ -183,7 +184,7 @@ void KICAD_MANAGER_FRAME::doReCreateMenuBar()
     fileMenu->Add( KICAD_MANAGER_ACTIONS::unarchiveProject );
 
     fileMenu->AppendSeparator();
-    fileMenu->AddQuitOrClose( nullptr, wxS( "KiCad" ) );
+    fileMenu->AddQuitOrClose( nullptr, GetProductName() );
 
     //-- Edit menu -----------------------------------------------------------
     //

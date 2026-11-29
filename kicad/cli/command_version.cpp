@@ -36,7 +36,26 @@ CLI::VERSION_COMMAND::VERSION_COMMAND() : COMMAND( "version" )
 
     m_argParser.add_argument( ARG_FORMAT )
             .default_value( std::string( "plain" ) )
-            .help( UTF8STDSTR( _( "version info format (plain, commit, about)" ) ) );
+            .help( UTF8STDSTR( _( "version info format (plain, commit, about, base)" ) ) );
+}
+
+
+/**
+ * Print the version a script reads. In a Kictium build it is the Kictium version, and a second line credits KiCad with
+ * the base version this is built from, as a modified version must (GNU GPL version 3, section 5). Otherwise it is
+ * KiCad's major.minor.patch, as it always was.
+ */
+static void printPlainVersion()
+{
+    if( IsKictiumBranding() )
+    {
+        wxPrintf( "%s\n", GetKictiumVersion() );
+        wxPrintf( "%s\n", GetBasedOnKiCadNotice() );
+    }
+    else
+    {
+        wxPrintf( "%s\n", GetMajorMinorPatchVersion() );
+    }
 }
 
 
@@ -48,13 +67,19 @@ int CLI::VERSION_COMMAND::doPerform( KIWAY& aKiway [[maybe_unused]] )
         // m_argParser override for bool() returns false if we didnt parse any args normally
         // we need to exit here early because it'll exception in the later arg handling code
         // if we don't no arg provided also ends up here on the version command
-        wxPrintf( "%s\n", GetMajorMinorPatchVersion() );
+        printPlainVersion();
         return EXIT_CODES::OK;
     }
 
     wxString format = From_UTF8( m_argParser.get<std::string>( ARG_FORMAT ).c_str() );
     if( format == wxS( "plain" ) )
     {
+        printPlainVersion();
+    }
+    else if( format == wxS( "base" ) )
+    {
+        // The KiCad version this is built from, which the library and settings names go by (KICAD10_SYMBOL_DIR). A
+        // Kictium build's plain version is its own, so a script that needs KiCad's reads it here.
         wxPrintf( "%s\n", GetMajorMinorPatchVersion() );
     }
     else if( format == wxS( "commit" ) )
