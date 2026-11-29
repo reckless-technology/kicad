@@ -1,0 +1,293 @@
+# Build and test the Reckless fork on GitHub's hosted runners (issue #207, docs in RECKLESS.md, section "CI").
+#
+# Three jobs, named for their platform so that a ruleset can require `linux`, `windows` and `macos`:
+#   linux    Ubuntu 24.04, clang 20, ccache. Builds with warnings as errors, runs every ctest test except the UI suite
+#            (qa_common, qa_eeschema, qa_pcbnew, qa_cli through pytest, the version and product-name checks), then runs
+#            the UI smoke suite under Xvfb as a report-only step.
+#   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), sccache.
+#   macos    macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache.
+name: CI
+
+on:
+  pull_request:
+    branches: [ reckless/main ]
+  push:
+    branches: [ reckless/main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_MAXSIZE: 1500M
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang-20 ccache ninja-build cmake pkg-config gettext swig protobuf-compiler glslc \
+            libboost-dev libboost-filesystem-dev libboost-locale-dev libboost-program-options-dev \
+            libboost-stacktrace-dev libboost-test-dev libboost-system-dev libboost-thread-dev \
+            libcairo2-dev libcurl4-openssl-dev libfontconfig-dev libfreetype-dev libgit2-dev libglm-dev \
+            libglu1-mesa-dev libgl1-mesa-dev libgtk-3-dev libharfbuzz-dev libicu-dev liblzma-dev libngspice0-dev \
+            libnng-dev libocct-data-exchange-dev libocct-foundation-dev libocct-modeling-algorithms-dev \
+            libocct-modeling-data-dev libocct-ocaf-dev libocct-visualization-dev libpixman-1-dev libpng-dev \
+            libprotobuf-dev libpython3-dev libsecret-1-dev libspnav-dev libsqlite3-dev libssl-dev libvulkan-dev \
+            libwxgtk3.2-dev libwxgtk-webview3.2-dev libxml2-dev libzstd-dev python3-dev python3-venv unixodbc-dev \
+            zlib1g-dev xvfb xdotool imagemagick
+
+      - name: Python environment for qa_cli
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -r qa/tests/requirements.txt pytest-xdist
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Restore ccache
+        id: ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-linux-${{ github.run_id }}
+          restore-keys: ccache-linux-
+
+      - name: Configure
+        run: |
+          ccache --zero-stats
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DKICAD_VERSION_EXTRA=reckless \
+            -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
+            -DKICAD_BUILD_QA_TESTS=ON \
+            -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
+
+      - name: Build
+        run: |
+          cmake --build build
+          ccache --show-stats
+
+      - name: Save ccache
+        if: always() && steps.ccache.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-linux-${{ github.run_id }}
+
+      - name: Test
+        run: ctest --test-dir build -LE ui -j "$(nproc)" --output-on-failure --output-log build/ctest.log
+
+      # Report-only: the stored reference pictures were made on one machine with its own fonts and rendering, so a
+      # hosted runner may differ. The references are never regenerated to the runner; the diffs are uploaded instead.
+      - name: UI smoke suite (report only)
+        continue-on-error: true
+        run: xvfb-run -a ctest --test-dir build -L ui --output-on-failure --output-log build/ctest-ui.log
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-test-logs
+          if-no-files-found: ignore
+          path: |
+            build/ctest.log
+            build/ctest-ui.log
+            build/Testing/Temporary/LastTest.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
+
+      - name: Upload UI differences
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-ui-output
+          if-no-files-found: ignore
+          path: build/qa/tests/ui/output/
+
+  windows:
+    name: windows
+    runs-on: windows-2025
+    timeout-minutes: 360
+    env:
+      VCPKG_BINARY_SOURCES: clear;files,C:\vcpkg-archives,readwrite
+      SCCACHE_GHA_ENABLED: 'true'
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up the MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1.13.0
+        with:
+          arch: x64
+
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Python environment for qa_cli
+        run: |
+          python -m venv "$env:RUNNER_TEMP\venv"
+          & "$env:RUNNER_TEMP\venv\Scripts\python.exe" -m pip install -r qa/tests/requirements.txt pytest-xdist
+          "$env:RUNNER_TEMP\venv\Scripts" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Restore vcpkg binary archives
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\vcpkg-archives
+          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**') }}-${{ github.run_id }}
+          restore-keys: |
+            vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**') }}-
+            vcpkg-windows-
+
+      - name: Count restored archives
+        run: |
+          New-Item -ItemType Directory -Force C:\vcpkg-archives | Out-Null
+          $count = (Get-ChildItem C:\vcpkg-archives -Recurse -File).Count
+          "ARCHIVES_RESTORED=$count" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "Restored $count vcpkg archives"
+
+      # The dependencies build here, inside the configure. The step has its own limit, below the job's, so that the
+      # archives of the ports that did finish are still saved when a cold build runs out of time.
+      - name: Configure (builds the vcpkg dependencies)
+        timeout-minutes: 330
+        run: |
+          cmake -S . -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DKICAD_VERSION_EXTRA=reckless `
+            -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
+            -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_BUILD_TYPE=release `
+            "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/tools/custom_vcpkg_triplets" `
+            "-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb" `
+            "-DPYTHON_EXECUTABLE=$env:RUNNER_TEMP\venv\Scripts\python.exe" `
+            -DKICAD_USE_OCC=ON -DKICAD_USE_PCH=OFF `
+            -DKICAD_BUILD_QA_TESTS=ON `
+            -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Save vcpkg binary archives
+        if: always() && steps.vcpkg-cache.outcome == 'success'
+        run: |
+          $count = (Get-ChildItem C:\vcpkg-archives -Recurse -File).Count
+          "ARCHIVES_NOW=$count" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "Archives now: $count, restored: $env:ARCHIVES_RESTORED"
+
+      - name: Store vcpkg binary archives
+        if: always() && steps.vcpkg-cache.outcome == 'success' && env.ARCHIVES_NOW != env.ARCHIVES_RESTORED
+        uses: actions/cache/save@v4
+        with:
+          path: C:\vcpkg-archives
+          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**') }}-${{ github.run_id }}
+
+      - name: Build
+        run: |
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          sccache --show-stats
+
+      - name: Test
+        run: |
+          ctest --test-dir build -j 4 --output-on-failure --output-log build/ctest.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-logs
+          if-no-files-found: ignore
+          path: |
+            build/ctest.log
+            build/Testing/Temporary/LastTest.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
+            C:/vb/**/*.log
+
+  macos:
+    name: macos
+    runs-on: macos-15
+    timeout-minutes: 360
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_MAXSIZE: 1500M
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          brew install boost cairo ccache gettext glm harfbuzz icu4c libgit2 libngspice ninja nng opencascade \
+            pixman protobuf sqlite swig unixodbc wxwidgets zstd
+
+      - name: Python environment for qa_cli
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -r qa/tests/requirements.txt pytest-xdist
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Restore ccache
+        id: ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-macos-${{ github.run_id }}
+          restore-keys: ccache-macos-
+
+      - name: Configure
+        run: |
+          ccache --zero-stats
+          # Homebrew's keg-only formulae (gettext, icu4c, sqlite) are found through the prefix path.
+          prefixes="$(brew --prefix)"
+          for formula in gettext icu4c sqlite; do prefixes="$prefixes;$(brew --prefix $formula)"; done
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DKICAD_VERSION_EXTRA=reckless \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            "-DCMAKE_PREFIX_PATH=$prefixes" \
+            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
+            -DKICAD_BUILD_QA_TESTS=ON
+
+      - name: Build
+        run: |
+          cmake --build build
+          ccache --show-stats
+
+      - name: Save ccache
+        if: always() && steps.ccache.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-macos-${{ github.run_id }}
+
+      - name: Test
+        run: ctest --test-dir build -j 3 --output-on-failure --output-log build/ctest.log
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-test-logs
+          if-no-files-found: ignore
+          path: |
+            build/ctest.log
+            build/Testing/Temporary/LastTest.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
