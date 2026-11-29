@@ -195,8 +195,8 @@ jobs:
         run: |
           # Records the compiler the run used (the house build is MSVC 14.52)
           cl 2>&1 | Select-Object -First 1
-          # vcpkg builds release libraries only (VCPKG_BUILD_TYPE), which halves a cold dependency build; the product's own
-          # flags are the house build's
+          # The vcpkg triplet is the repository's own plus release libraries only (.github/vcpkg-triplets), which halves a
+          # cold dependency build and the disk it needs; the product's own flags are the house build's
           # /Z7 instead of /Zi (the CMP0141 and MSVC_DEBUG_INFORMATION_FORMAT lines) so that ccache can cache objects
           cmake -S . -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=RelWithDebInfo `
@@ -204,9 +204,8 @@ jobs:
             -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
-            -DVCPKG_BUILD_TYPE=release `
-            "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/tools/custom_vcpkg_triplets" `
-            "-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb" `
+            "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/.github/vcpkg-triplets" `
+            "-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb;--clean-buildtrees-after-build" `
             "-DPYTHON_EXECUTABLE=$env:RUNNER_TEMP\venv\Scripts\python.exe" `
             -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded `
             -DKICAD_USE_OCC=ON -DKICAD_USE_PCH=OFF `
@@ -246,6 +245,13 @@ jobs:
           ctest --test-dir build -j 4 --output-on-failure --output-log build/ctest.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Collect vcpkg build logs
+        if: always()
+        run: |
+          New-Item -ItemType Directory -Force vcpkg-logs | Out-Null
+          Get-ChildItem C:\vb -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object {
+            Copy-Item $_.FullName ("vcpkg-logs\" + $_.Directory.Name + "-" + $_.Name) }
+
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -256,7 +262,8 @@ jobs:
             build/ctest.log
             build/Testing/Temporary/LastTest.log
             build/CMakeFiles/CMakeConfigureLog.yaml
-            C:/vb/**/*.log
+            build/vcpkg-manifest-install.log
+            vcpkg-logs/
 
   macos:
     name: macos
