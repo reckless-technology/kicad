@@ -50,6 +50,7 @@ class PANEL_EESCHEMA_EDITING_OPTIONS_BASE : public RESETTABLE_PANEL
 		wxCheckBox* m_checkAutoAnnotate;
 		wxCheckBox* m_checkAutoPlaceSheetPins;
 		wxCheckBox* m_checkAllowUnconstrainedPinSwaps;
+		wxCheckBox* m_checkInPlaceEditing;
 		wxStaticText* m_staticText26;
 		wxStaticLine* m_staticline4;
 		wxStaticText* m_borderColorLabel;

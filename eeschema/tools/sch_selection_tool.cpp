@@ -36,7 +36,9 @@
 #include <symbol_edit_frame.h>
 #include <symbol_viewer_frame.h>
 #include <math/util.h>
+#include <algorithm>
 #include <deque>
+#include <limits>
 #include <unordered_set>
 #include <geometry/geometry_utils.h>
 #include <geometry/shape_rect.h>
@@ -67,6 +69,7 @@
 #include <view/view.h>
 #include <view/view_controls.h>
 #include <wx/log.h>
+#include <wx/settings.h>
 #include <interaction_profile.h>
 #include <interaction/sch_context_menu_altium.h>
 #include <menu_def.h>
@@ -1033,8 +1036,13 @@ int SCH_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
                 if( collector.GetCount() == 0 && preFilterCount > 0 )
                     m_frame->HighlightSelectionFilter( rejected );
 
+                EDA_ITEM* soleSelectedBefore = m_selection.GetSize() == 1 ? m_selection.Front() : nullptr;
+
                 selectPoint( collector, evt->Position(), nullptr, nullptr, m_additive, m_subtractive, m_exclusive_or );
                 m_selection.SetIsHover( false );
+
+                if( !m_isSymbolEditor && !m_isSymbolViewer && !hasModifier() )
+                    startInPlaceEditOnSlowClick( evt->Position(), soleSelectedBefore );
             }
         }
         else if( evt->IsClick( BUT_RIGHT ) )
@@ -1078,6 +1086,7 @@ int SCH_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
         else if( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             m_disambiguateTimer.Stop();
+            m_hasLastClick = false;
 
             // double click? Display the properties window
             if( SCH_EDIT_FRAME* schframe = dynamic_cast<SCH_EDIT_FRAME*>( m_frame ) )
@@ -1795,6 +1804,55 @@ OPT_TOOL_EVENT SCH_SELECTION_TOOL::autostartEvent( TOOL_EVENT* aEvent, EE_GRID_H
     }
 
     return OPT_TOOL_EVENT();
+}
+
+
+void SCH_SELECTION_TOOL::startInPlaceEditOnSlowClick( const VECTOR2I& aPosition, const EDA_ITEM* aSoleSelectedBefore )
+{
+    const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+
+    // How long ago the click before was, and how far the pointer is from it, on the screen
+    int    millisecondsSinceLastClick = -1;
+    double motionPixels = 0.0;
+
+    if( m_hasLastClick )
+    {
+        millisecondsSinceLastClick = static_cast<int>( std::min<long long>(
+                std::chrono::duration_cast<std::chrono::milliseconds>( now - m_lastClickTime ).count(),
+                std::numeric_limits<int>::max() ) );
+        motionPixels = ( aPosition - m_lastClickPosition ).EuclideanNorm() * getView()->GetScale();
+    }
+
+    CLICK_SELECTION_STATE state = CLICK_SELECTION_STATE::NOT_SELECTED;
+
+    if( m_selection.GetSize() == 1 && aSoleSelectedBefore && m_selection.Front() == aSoleSelectedBefore )
+        state = CLICK_SELECTION_STATE::ONLY_SELECTED;
+    else if( m_selection.GetSize() > 1 )
+        state = CLICK_SELECTION_STATE::SELECTED_WITH_OTHERS;
+
+    m_lastClickTime = now;
+    m_lastClickPosition = aPosition;
+    m_hasLastClick = true;
+
+    int doubleClickMilliseconds = wxSystemSettings::GetMetric( wxSYS_DCLICK_MSEC );
+    int dragThresholdPixels = wxSystemSettings::GetMetric( wxSYS_DRAG_X );
+
+    if( doubleClickMilliseconds <= 0 )
+        doubleClickMilliseconds = 500;
+
+    if( dragThresholdPixels <= 0 )
+        dragThresholdPixels = 4;
+
+    EESCHEMA_SETTINGS* settings = m_frame->eeconfig();
+
+    if( settings && settings->IsInPlaceEditingEnabled()
+        && INTERACTION_PROFILE::IsSlowSecondClick( millisecondsSinceLastClick, doubleClickMilliseconds, motionPixels,
+                                                   dragThresholdPixels, state ) )
+    {
+        // This click has been used: the next one starts the wait again
+        m_hasLastClick = false;
+        m_toolMgr->PostAction( SCH_ACTIONS::editTextInPlace );
+    }
 }
 
 

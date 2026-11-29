@@ -188,6 +188,35 @@ bool INTERACTION_PROFILE::IsLabelRepeated( INTERACTION_PROFILE_ID aProfile, bool
 }
 
 
+bool INTERACTION_PROFILE::IsInPlaceEditingEnabled( int aSetting, INTERACTION_PROFILE_ID aProfile )
+{
+    if( aSetting == 0 )
+        return false;
+
+    if( aSetting == 1 )
+        return true;
+
+    return aProfile == INTERACTION_PROFILE_ID::ALTIUM;
+}
+
+
+bool INTERACTION_PROFILE::IsSlowSecondClick( int aMillisecondsSinceLastClick, int aDoubleClickMilliseconds,
+                                             double aMotionPixels, double aDragThresholdPixels,
+                                             CLICK_SELECTION_STATE aSelectionState )
+{
+    if( aSelectionState != CLICK_SELECTION_STATE::ONLY_SELECTED || aMillisecondsSinceLastClick < 0 )
+        return false;
+
+    if( aMillisecondsSinceLastClick <= aDoubleClickMilliseconds
+        || aMillisecondsSinceLastClick > SLOW_CLICK_LIMIT_MILLISECONDS )
+    {
+        return false;
+    }
+
+    return aMotionPixels <= aDragThresholdPixels;
+}
+
+
 wxString INTERACTION_PROFILE::NextRepeatedLabelText( const wxString& aPreviousText, int aIncrement )
 {
     wxString text = aPreviousText;

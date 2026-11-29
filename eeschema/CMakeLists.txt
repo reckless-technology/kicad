@@ -469,6 +469,8 @@ set( EESCHEMA_SRCS
     import_local_symbol_libs.cpp
     import_net_map.cpp
     interaction/sch_context_menu_altium.cpp
+    interaction/sch_in_place_editor.cpp
+    interaction/sch_in_place_text.cpp
     interaction/sch_menus_altium.cpp
     interaction/sch_toolbar_altium.cpp
     junction_helpers.cpp

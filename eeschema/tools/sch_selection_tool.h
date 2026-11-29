@@ -21,6 +21,7 @@
 #ifndef SCH_SELECTION_TOOL_H
 #define SCH_SELECTION_TOOL_H
 
+#include <chrono>
 #include <memory>
 
 #include <project/sch_project_settings.h>
@@ -396,6 +397,14 @@ private:
 
 private:
     /**
+     * Start editing the text of the one selected item in place if the click that has just selected at \a aPosition is
+     * the slow second click on it (INTERACTION_PROFILE::IsSlowSecondClick), and remember the click for the next one.
+     *
+     * @param aSoleSelectedBefore is the one item that was selected before the click, or null.
+     */
+    void startInPlaceEditOnSlowClick( const VECTOR2I& aPosition, const EDA_ITEM* aSoleSelectedBefore );
+
+    /**
      * The menu to show in place of KiCad's own on a right-click, or null for KiCad's own: the interaction profile's
      * tree in the schematic editor under the Altium-style profile. The profile is read on each call, so a switch
      * needs no tool re-initialization.
@@ -424,6 +433,11 @@ private:
 
     /// Snap helper kept across #Main runs; Reset() clears it on every reset except REDRAW.
     std::unique_ptr<EE_GRID_HELPER> m_grid;
+
+    /// The last left click that selected, for the slow second click that edits text in place (see #Main)
+    std::chrono::steady_clock::time_point m_lastClickTime;
+    VECTOR2I                              m_lastClickPosition;
+    bool                                  m_hasLastClick = false;
 
     /// The idle context menu of the Altium-style interaction profile, made from its tree the first time it is shown.
     std::unique_ptr<CONDITIONAL_MENU> m_altiumContextMenu;

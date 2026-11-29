@@ -20,15 +20,20 @@
 
 #pragma once
 
+#include <memory>
+
 #include <tools/sch_tool_base.h>
 #include <sch_base_frame.h>
+
+class KIID;
+class SCH_IN_PLACE_EDITOR;
 
 
 class SCH_EDIT_TOOL : public SCH_TOOL_BASE<SCH_EDIT_FRAME>
 {
 public:
     SCH_EDIT_TOOL();
-    ~SCH_EDIT_TOOL() = default;
+    ~SCH_EDIT_TOOL();
 
     static const std::vector<KICAD_T> RotatableItems;
     static const std::vector<KICAD_T> SwappableItems;
@@ -47,6 +52,13 @@ public:
 
     int Properties( const TOOL_EVENT& aEvent );
     int EditField( const TOOL_EVENT& aEvent );
+
+    /**
+     * Open the in-place text editor over the one selected item, if the setting is on and the item is one whose text is
+     * edited in place (SCH_IN_PLACE_TEXT::IsEditable). Does nothing otherwise: with nothing selected, with several
+     * items, or while another tool runs.
+     */
+    int EditTextInPlace( const TOOL_EVENT& aEvent );
     int AutoplaceFields( const TOOL_EVENT& aEvent );
     int ChangeSymbols( const TOOL_EVENT& aEvent );
     int SetVariantSymbol( const TOOL_EVENT& aEvent );
@@ -97,6 +109,18 @@ public:
 
 private:
     void editFieldText( SCH_FIELD* aField );
+
+    /// Open the in-place editor over \a aItem
+    void openInPlaceEditor( SCH_ITEM* aItem );
+
+    /// What the in-place editor does with the text it ends with: commit it as one undo step. False refuses it.
+    bool commitInPlaceText( const KIID& aItemId, const wxString& aText );
+
+    /// What follows the in-place editor ending: Esc, which Altium takes as clearing the selection too.
+    void onInPlaceEditorClosed( bool aIsAbandoned );
+
+    /// The text box on the canvas while an item's text is edited in place, else null or closed
+    std::unique_ptr<SCH_IN_PLACE_EDITOR> m_inPlaceEditor;
 
     void collectUnits( const SCH_SELECTION& aSelection,
                        std::set<std::pair<SCH_SYMBOL*, SCH_SCREEN*>>& aCollectedUnits );

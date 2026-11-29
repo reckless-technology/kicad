@@ -39,6 +39,7 @@
 #include <sch_commit.h>
 #include <dialog_field_properties.h>
 #include <sch_text.h>
+#include <interaction/sch_in_place_text.h>
 #include <scintilla_tricks.h>
 #include <wildcards_and_files_ext.h>
 
@@ -637,8 +638,6 @@ void DIALOG_FIELD_PROPERTIES::UpdateField( SCH_COMMIT* aCommit, SCH_FIELD* aFiel
     SCH_EDIT_FRAME* editFrame = dynamic_cast<SCH_EDIT_FRAME*>( GetParent() );
     SCH_ITEM*       parent = dynamic_cast<SCH_ITEM*>( aField->GetParent() );
     bool            fieldTextSet = false;
-    SCH_SHEET_PATH  sheetPath;
-    wxString        variantName;
 
     // convert any text variable cross-references to their UUIDs
     m_text = aField->Schematic()->ConvertRefsToKIIDs( m_text );
@@ -651,22 +650,12 @@ void DIALOG_FIELD_PROPERTIES::UpdateField( SCH_COMMIT* aCommit, SCH_FIELD* aFiel
             m_text = ConvertPathToFileUri( m_text, &parentFrame->Prj() );
     }
 
-    if( aField->Schematic() )
-    {
-        sheetPath = aField->Schematic()->CurrentSheet();
-        variantName = aField->Schematic()->GetCurrentVariant();
-    }
+    // The text goes to a symbol's or a sheet's field as the in-place editor sends it
+    fieldTextSet = SCH_IN_PLACE_TEXT::SetFieldTextOnParent( aField, m_text, aSheetPath );
 
     if( parent && parent->Type() == SCH_SYMBOL_T )
     {
         SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( parent );
-
-        if( m_fieldId == FIELD_T::REFERENCE )
-            symbol->SetUserRef( *aSheetPath, m_text );
-        else
-            symbol->SetFieldText( aField->GetName(), m_text, &sheetPath, variantName );
-
-        fieldTextSet = true;
 
         // Set the unit selection in multiple units per package
         if( m_unitChoice->IsShown() )
@@ -674,16 +663,6 @@ void DIALOG_FIELD_PROPERTIES::UpdateField( SCH_COMMIT* aCommit, SCH_FIELD* aFiel
             int unit_selection = m_unitChoice->IsEnabled() ? m_unitChoice->GetSelection() + 1 : 1;
             symbol->SetUnitSelection( aSheetPath, unit_selection );
             symbol->SetUnit( unit_selection );
-        }
-    }
-    else if( parent && parent->Type() == SCH_SHEET_T )
-    {
-        SCH_SHEET* sheet = static_cast<SCH_SHEET*>( parent );
-
-        if( !aField->IsMandatory() )
-        {
-            sheet->SetFieldText( aField->GetName(), m_text, &sheetPath, variantName );
-            fieldTextSet = true;
         }
     }
     else if( parent && parent->Type() == SCH_GLOBAL_LABEL_T )
@@ -740,36 +719,8 @@ void DIALOG_FIELD_PROPERTIES::UpdateField( SCH_COMMIT* aCommit, SCH_FIELD* aFiel
     if( aField->IsVertJustifyFlipped() )
         aField->SetVertJustify( EDA_TEXT::MapVertJustify( -m_verticalJustification ) );
 
-    // The value, footprint and datasheet fields should be kept in sync in multi-unit parts.
-    // Of course the symbol must be annotated to collect other units.
-    if( editFrame && parent && parent->Type() == SCH_SYMBOL_T )
-    {
-        SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( parent );
-
-        if( symbol->IsAnnotated( aSheetPath ) && ( m_fieldId == FIELD_T::VALUE
-                                                || m_fieldId == FIELD_T::FOOTPRINT
-                                                || m_fieldId == FIELD_T::DATASHEET ) )
-        {
-            wxString ref = symbol->GetRef( aSheetPath );
-            int      unit = symbol->GetUnit();
-            LIB_ID   libId = symbol->GetLibId();
-
-            for( SCH_SHEET_PATH& sheet : editFrame->Schematic().Hierarchy() )
-            {
-                SCH_SCREEN*              screen = sheet.LastScreen();
-                std::vector<SCH_SYMBOL*> otherUnits;
-
-                CollectOtherUnits( ref, unit, libId, sheet, &otherUnits );
-
-                for( SCH_SYMBOL* otherUnit : otherUnits )
-                {
-                    aCommit->Modify( otherUnit, screen );
-                    otherUnit->GetField( m_fieldId )->SetText( m_text, &sheet, variantName );
-                    editFrame->UpdateItem( otherUnit, false, true );
-                }
-            }
-        }
-    }
+    // The value, footprint and datasheet fields are kept in sync in multi-unit parts
+    SCH_IN_PLACE_TEXT::SyncOtherUnits( aCommit, editFrame, aField, m_text, aSheetPath );
 
     if( positioningModified && parent )
         parent->SetFieldsAutoplaced( AUTOPLACE_NONE );

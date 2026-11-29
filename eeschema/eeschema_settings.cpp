@@ -30,6 +30,7 @@
 #include <layer_ids.h>
 #include <symbol_editor_settings.h>
 #include <string_utils.h>
+#include <interaction_profile.h>
 #include <pgm_base.h>
 #include <settings/common_settings.h>
 #include <settings/json_settings_internals.h>
@@ -498,6 +499,9 @@ EESCHEMA_SETTINGS::EESCHEMA_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "input.esc_clears_net_highlight",
             &m_Input.esc_clears_net_highlight, true ) );
 
+    // -1 follows the profile (on in the Altium-style one, off in stock), 0 is off, 1 is on
+    m_params.emplace_back( new PARAM<int>( "input.in_place_editing", &m_Input.in_place_editing, -1, -1, 1 ) );
+
     m_params.emplace_back( new PARAM<int>( "selection.thickness",
             &m_Selection.selection_thickness, 3 ) );
 
@@ -793,6 +797,12 @@ bool EESCHEMA_SETTINGS::migrateFieldNameTemplates()
         At( "drawing" ).erase( "field_names" );
 
     return true;
+}
+
+
+bool EESCHEMA_SETTINGS::IsInPlaceEditingEnabled() const
+{
+    return INTERACTION_PROFILE::IsInPlaceEditingEnabled( m_Input.in_place_editing, INTERACTION_PROFILE::Active() );
 }
 
 

@@ -1088,6 +1088,12 @@ TOOL_ACTION SCH_ACTIONS::editFootprint( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Edit Footprint..." ) )
         .Icon( BITMAPS::edit_comp_footprint ) );
 
+TOOL_ACTION SCH_ACTIONS::editTextInPlace( TOOL_ACTION_ARGS()
+        .Name( "eeschema.InteractiveEdit.editTextInPlace" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Edit Text in Place" ) )
+        .Tooltip( _( "Edit the text of the selected field, label or text on the canvas" ) ) );
+
 TOOL_ACTION SCH_ACTIONS::autoplaceFields( TOOL_ACTION_ARGS()
         .Name( "eeschema.InteractiveEdit.autoplaceFields" )
         .Scope( AS_GLOBAL )

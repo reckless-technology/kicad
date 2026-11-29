@@ -81,6 +81,7 @@ set( QA_COMMON_SRCS
     test_altium_views_settings.cpp
     test_interaction_profile_actions.cpp
     test_schematic_behaviors.cpp
+    test_in_place_editing.cpp
     test_key_sequence.cpp
     test_key_sequence_rows.cpp
     test_menu_def.cpp

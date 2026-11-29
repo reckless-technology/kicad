@@ -95,6 +95,11 @@ eeschema.InteractiveDrawing.propertiesWhilePlacing	Tab
 # Tab held "next net item" in KiCad; here it is properties, and the command is in Edit > Select (E S N)
 eeschema.EditorControl.nextNetItem	
 #
+# In-place text editing (5.9, step 11): F2 opens the box over the text of the one selected field, label or text. It was
+# Zoom Out in stock KiCad, which this table has on PgDn, so it is free; it does nothing with nothing selected, with
+# several items, or with an item whose text has a dialog of its own, and the setting input.in_place_editing gates it.
+eeschema.InteractiveEdit.editTextInPlace	F2
+#
 # PCB editor (6.4)
 pcbnew.EditorControl.clearHighlight	Shift+C
 pcbnew.Control.flipBoard	Ctrl+F

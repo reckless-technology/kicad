@@ -84,6 +84,11 @@ PANEL_EESCHEMA_EDITING_OPTIONS_BASE::PANEL_EESCHEMA_EDITING_OPTIONS_BASE( wxWind
 
 	bSizer5->Add( m_checkAllowUnconstrainedPinSwaps, 0, wxALL, 5 );
 
+	m_checkInPlaceEditing = new wxCheckBox( this, wxID_ANY, _("Enable in-place editing"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_checkInPlaceEditing->SetToolTip( _("Edit the text of a selected field, label or text where it is on the canvas, with F2 or a second slow click on it") );
+
+	bSizer5->Add( m_checkInPlaceEditing, 0, wxALL, 5 );
+
 
 	bLeftColumn->Add( bSizer5, 0, wxEXPAND|wxTOP|wxLEFT, 5 );
 

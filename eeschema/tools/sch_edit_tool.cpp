@@ -86,6 +86,8 @@
 #include <symbol_library_common.h>
 #include <variant_symbol_utils.h>
 #include <tools/sch_tool_utils.h>
+#include <interaction/sch_in_place_editor.h>
+#include <interaction/sch_in_place_text.h>
 
 
 class SYMBOL_UNIT_MENU : public ACTION_MENU
@@ -308,6 +310,9 @@ SCH_EDIT_TOOL::SCH_EDIT_TOOL() :
 {
     m_pickerItem = nullptr;
 }
+
+
+SCH_EDIT_TOOL::~SCH_EDIT_TOOL() = default;
 
 
 using S_C = SCH_CONDITIONS;
@@ -2530,6 +2535,125 @@ void SCH_EDIT_TOOL::editFieldText( SCH_FIELD* aField )
 }
 
 
+int SCH_EDIT_TOOL::EditTextInPlace( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    EESCHEMA_SETTINGS* settings = m_frame->eeconfig();
+
+    if( !settings || !settings->IsInPlaceEditingEnabled() || !m_frame->ToolStackIsEmpty() )
+        return 0;
+
+    if( m_inPlaceEditor && m_inPlaceEditor->IsOpen() )
+        return 0;
+
+    const SCH_SELECTION& selection = m_selectionTool->GetSelection();
+
+    if( selection.GetSize() != 1 || !SCH_IN_PLACE_TEXT::IsEditable( selection.Front() ) )
+        return 0;
+
+    openInPlaceEditor( static_cast<SCH_ITEM*>( selection.Front() ) );
+    return 0;
+}
+
+
+void SCH_EDIT_TOOL::openInPlaceEditor( SCH_ITEM* aItem )
+{
+    KIGFX::VIEW* view = getView();
+
+    // Where the item's text is on the canvas, and how tall, as the box is made to fit it
+    const BOX2I box = aItem->GetBoundingBox();
+    VECTOR2D    corner = view->ToScreen( VECTOR2D( box.GetOrigin() ) );
+    VECTOR2D    oppositeCorner = view->ToScreen( VECTOR2D( box.GetEnd() ) );
+    wxRect      itemRectangle( wxPoint( KiROUND( std::min( corner.x, oppositeCorner.x ) ),
+                                        KiROUND( std::min( corner.y, oppositeCorner.y ) ) ),
+                               wxSize( KiROUND( std::abs( oppositeCorner.x - corner.x ) ),
+                                       KiROUND( std::abs( oppositeCorner.y - corner.y ) ) ) );
+    int         textHeight = 0;
+    bool        isVertical = false;
+
+    if( const EDA_TEXT* text = dynamic_cast<const EDA_TEXT*>( aItem ) )
+    {
+        textHeight = KiROUND( view->ToScreen( static_cast<double>( text->GetTextHeight() ) ) );
+        isVertical = text->GetTextAngle().IsVertical();
+    }
+
+    const KIID itemId = aItem->m_Uuid;
+
+    // A closed editor is only waiting to be dropped, which is done once its own callbacks have returned
+    m_inPlaceEditor = std::make_unique<SCH_IN_PLACE_EDITOR>(
+            m_frame->GetCanvas(), itemRectangle, isVertical, textHeight, SCH_IN_PLACE_TEXT::InitialText( aItem ),
+            [this, itemId]( const wxString& aText )
+            {
+                return commitInPlaceText( itemId, aText );
+            },
+            [this]( bool aIsAbandoned )
+            {
+                onInPlaceEditorClosed( aIsAbandoned );
+            } );
+}
+
+
+bool SCH_EDIT_TOOL::commitInPlaceText( const KIID& aItemId, const wxString& aText )
+{
+    SCH_ITEM* item = m_frame->Schematic().ResolveItem( aItemId, nullptr, true );
+
+    // Gone while the box was open, as by an undo: nothing to commit to
+    if( !item || !SCH_IN_PLACE_TEXT::IsEditable( item ) )
+        return true;
+
+    SCH_COMMIT commit( m_toolMgr );
+    wxString   error;
+
+    switch( SCH_IN_PLACE_TEXT::Apply( commit, m_frame->GetScreen(), item, aText, &m_frame->GetCurrentSheet(), m_frame,
+                                      &error ) )
+    {
+    case IN_PLACE_TEXT_RESULT::UNCHANGED: return true;
+
+    case IN_PLACE_TEXT_RESULT::REJECTED: DisplayError( m_frame, error ); return false;
+
+    case IN_PLACE_TEXT_RESULT::CHANGED: break;
+    }
+
+    // What the field dialog's edit does after its text is set
+    if( item->Type() == SCH_FIELD_T )
+    {
+        SCH_FIELD* field = static_cast<SCH_FIELD*>( item );
+        SCH_ITEM*  parent = static_cast<SCH_ITEM*>( field->GetParent() );
+
+        if( parent->Type() == SCH_SYMBOL_T && field->GetId() == FIELD_T::REFERENCE )
+            parent->SetConnectivityDirty();
+
+        if( m_frame->eeconfig()->m_AutoplaceFields.enable || parent->Type() == SCH_SHEET_T )
+        {
+            AUTOPLACE_ALGO fieldsAutoplaced = parent->GetFieldsAutoplaced();
+
+            if( fieldsAutoplaced == AUTOPLACE_AUTO || fieldsAutoplaced == AUTOPLACE_MANUAL )
+                parent->AutoplaceFields( m_frame->GetScreen(), fieldsAutoplaced );
+        }
+    }
+
+    // One commit, so one undo step
+    commit.Push( SCH_IN_PLACE_TEXT::Caption( item ) );
+    updateItem( item, false );
+    return true;
+}
+
+
+void SCH_EDIT_TOOL::onInPlaceEditorClosed( bool aIsAbandoned )
+{
+    // Esc leaves nothing selected, as it does in Altium
+    if( aIsAbandoned )
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+    // The editor that is calling is dropped when it has returned
+    m_frame->CallAfter(
+            [this]()
+            {
+                if( m_inPlaceEditor && !m_inPlaceEditor->IsOpen() )
+                    m_inPlaceEditor.reset();
+            } );
+}
+
+
 int SCH_EDIT_TOOL::EditField( const TOOL_EVENT& aEvent )
 {
     SCH_SELECTION sel = m_selectionTool->RequestSelection( { SCH_FIELD_T, SCH_SYMBOL_T, SCH_PIN_T } );
@@ -4271,6 +4395,7 @@ void SCH_EDIT_TOOL::setTransitions()
     Go( &SCH_EDIT_TOOL::Increment,          ACTIONS::decrementSecondary.MakeEvent() );
 
     Go( &SCH_EDIT_TOOL::Properties,         SCH_ACTIONS::properties.MakeEvent() );
+    Go( &SCH_EDIT_TOOL::EditTextInPlace,    SCH_ACTIONS::editTextInPlace.MakeEvent() );
     Go( &SCH_EDIT_TOOL::EditField,          SCH_ACTIONS::editReference.MakeEvent() );
     Go( &SCH_EDIT_TOOL::EditField,          SCH_ACTIONS::editValue.MakeEvent() );
     Go( &SCH_EDIT_TOOL::EditField,          SCH_ACTIONS::editFootprint.MakeEvent() );

@@ -776,6 +776,39 @@ stock profile gives the same answers as before for all of them.
   translates the selection like Move Exactly, without rubber-banding. Only a selection is nudged; an item merely under
   the pointer is not. No key of 6.2, 6.4 or 6.7 was in conflict; the conflict tests in `qa_common` check the table.
 
+**As built (step 11).** In the schematic editor, `F2` on the one selected field, label, sheet pin or single-line text, or a
+slow second click on it, opens a borderless single-line box over the text. Nothing is in the PCB editor.
+
+- *Model.* `SCH_IN_PLACE_TEXT` (`eeschema/interaction/`) decides what is edited (`KindOfType`, `IsEditable`), gives the
+  starting text and stages the edit in a `SCH_COMMIT` the tool pushes once, so one edit is one undo step; Esc never calls
+  it. It follows each dialog's own conversions: a field goes through `GetFieldValidationErrorMessage` and the
+  reference's `BaseRefFromUser`, text variables are converted, a label or sheet pin is escaped and may not be empty
+  (the dialog's messages), and the value, footprint and datasheet of the other units of a package follow. That text
+  setting and the unit sync are now two functions the field dialog calls as well, so the two paths cannot drift.
+  Edited: symbol, sheet and label fields (not a sheet's file name, a global label's intersheet references, or a power
+  symbol's footprint), local, global and hierarchical labels, sheet pins, `SCH_TEXT`. Multi-line text, text boxes and
+  directive labels keep their dialog. A power symbol's value is its net name and is edited like any value, as the
+  "edit value" command already allows.
+- *Keys and ending.* `Enter` commits; `Esc` abandons, adds nothing to the undo list and clears the selection, as Altium
+  does; `Tab` does nothing; a click on the canvas or losing the focus commits. Unlike Altium, which adds an empty undo
+  step, an unchanged text commits nothing. A refused text (empty reference or label) shows the dialog's message and
+  the box stays open. The focus returns to the canvas whichever way it ends.
+- *The box.* `SCH_IN_PLACE_EDITOR`. It does not follow pan and zoom: **any change of the view's center or scale closes
+  it, committing.** It is a borderless window of its own over the canvas, not a child of it: the canvas draws in a
+  native OpenGL surface that a child control is not drawn over (seen on Linux/GTK). Font height is the text's on-screen
+  height held between 16 and 40 pixels; width covers the text with room for a few more characters; colors are the
+  system text-entry colors, replaced by black on white or white on black when their luminance differs by less than 0.45.
+- *Starting.* New action `eeschema.InteractiveEdit.editTextInPlace`, no stock key, `F2` in `altium.hotkeys` (stock KiCad has
+  `F2` on Zoom Out, which the profile moves to `PgDn`; on macOS it was free). With nothing or several items selected,
+  or while another tool runs, it does nothing. The slow second click is `INTERACTION_PROFILE::IsSlowSecondClick`: the
+  click lands on the only selected item, later than the system double-click time and within 3 s of the click before, the
+  pointer within the drag threshold; `SCH_SELECTION_TOOL` asks it after a plain click's selection, so double-click,
+  Ctrl+drag and the disambiguation menu are untouched.
+- *Setting.* `input.in_place_editing` in the schematic settings is an int: -1 follows the profile (on under the Altium-style
+  profile, off in stock), 0 off, 1 on. Preferences > Schematic Editor > Editing Options has "Enable in-place
+  editing", which writes 0 or 1 only when the user changes it. It gates both ways of starting.
+- *Open.* The action is in no menu. `F2` on a whole symbol does nothing. High-DPI placement was not tried.
+
 ### 5.10 3D
 
 Step 1, small: `3` in the PCB editor shows the 3D viewer and `2` in the viewer raises the PCB editor (new action
