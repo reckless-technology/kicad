@@ -38,7 +38,8 @@ namespace
 {
 const int MIL = pcbIUScale.MilsToIU( 1 );
 
-/// A part at a position in mils, Y pointing down as on the board
+/// A part at a position in mils, Y pointing down as on the board: a larger Y is lower on the screen. The orders use
+/// Altium's sense, in which ascending Y is up the board as seen, so the tests give lower parts a larger Y.
 POSITIONAL_PART part( const wxString& aReference, int aXMils, int aYMils, bool aIsTop = true, bool aIsLocked = false )
 {
     POSITIONAL_PART result;
@@ -47,6 +48,19 @@ POSITIONAL_PART part( const wxString& aReference, int aXMils, int aYMils, bool a
     result.position = VECTOR2I( aXMils * MIL, aYMils * MIL );
     result.isTop = aIsTop;
     result.isLocked = aIsLocked;
+    return result;
+}
+
+
+/// A copy of a symbol on a reused sheet: its sheet suffix, and the index of the copy that numbers the shared base
+POSITIONAL_PART sharedPart( const wxString& aReference, int aXMils, const wxString& aSuffix, size_t aRepresentative,
+                            bool aIsTop = true, bool aIsLocked = false )
+{
+    POSITIONAL_PART result = part( aReference, aXMils, 0, aIsTop, aIsLocked );
+
+    result.suffix = aSuffix;
+    result.isShared = true;
+    result.representative = aRepresentative;
     return result;
 }
 
@@ -227,6 +241,58 @@ BOOST_AUTO_TEST_CASE( LockedPartsKeepTheirDesignatorsWhenProtected )
     protectedRun.isProtectingLocked = false;
     BOOST_CHECK( resulting( parts, protectedRun )
                  == ( std::vector<wxString>{ wxT( "R6" ), wxT( "R7" ), wxT( "R8" ) } ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( CopiesOnReusedSheetsKeepTheirSuffixAndShareANumber )
+{
+    // Two instances (_A and _B) of a sheet with a resistor 7 and a resistor 3 each, and one resistor on its own. The
+    // copies on _A are on the first page, so they are the representatives and place the numbers.
+    std::vector<POSITIONAL_PART> parts = { sharedPart( wxT( "R7_A" ), 100, wxT( "_A" ), 0 ),
+                                           sharedPart( wxT( "R7_B" ), 500, wxT( "_B" ), 0 ),
+                                           sharedPart( wxT( "R3_A" ), 0, wxT( "_A" ), 2 ),
+                                           sharedPart( wxT( "R3_B" ), 400, wxT( "_B" ), 2 ),
+                                           part( wxT( "R9" ), 200, 0 ) };
+
+    POSITIONAL_REANNOTATE_OPTIONS run = options( POSITIONAL_ORDER::X_ASCENDING_THEN_Y_ASCENDING );
+
+    // Left to right by the representatives alone: R3_A first (R1), then R7_A (R2), then R9 (R3). Each copy keeps its
+    // suffix and both copies of a symbol take the same number, whatever the second one's own position.
+    BOOST_CHECK(
+            resulting( parts, run )
+            == ( std::vector<wxString>{ wxT( "R2_A" ), wxT( "R2_B" ), wxT( "R1_A" ), wxT( "R1_B" ), wxT( "R3" ) } ) );
+
+    // A locked copy holds its whole group, whose number nothing else takes
+    parts[1].isLocked = true;
+    BOOST_CHECK(
+            resulting( parts, run )
+            == ( std::vector<wxString>{ wxT( "R7_A" ), wxT( "R7_B" ), wxT( "R1_A" ), wxT( "R1_B" ), wxT( "R2" ) } ) );
+    parts[1].isLocked = false;
+
+    // One copy in scope renumbers the group, though the other is on the other side
+    parts[1].isTop = false;
+    run.scope = POSITIONAL_SCOPE::BOTTOM_ONLY;
+    BOOST_CHECK(
+            resulting( parts, run )
+            == ( std::vector<wxString>{ wxT( "R1_A" ), wxT( "R1_B" ), wxT( "R3_A" ), wxT( "R3_B" ), wxT( "R9" ) } ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( SuffixedAndUnknownDesignatorsAreNotTakenByOthers )
+{
+    // A designator with text after its number that no sheet accounts for is left alone, and its number is not given
+    // out to another part
+    std::vector<POSITIONAL_PART> parts = { part( wxT( "R5" ), 0, 0 ), part( wxT( "R4A" ), 100, 0 ),
+                                           sharedPart( wxT( "R9_2" ), 200, wxT( "_2" ), 2 ) };
+
+    parts[1].hasUnknownSuffix = true;
+
+    POSITIONAL_REANNOTATE_OPTIONS run = options( POSITIONAL_ORDER::X_ASCENDING_THEN_Y_ASCENDING );
+
+    run.startIndex = 4;
+
+    // Counting from 4, the R5 is first and skips 4 for R4A, so it stays R5, and the suffixed copy takes R6
+    BOOST_CHECK( resulting( parts, run ) == ( std::vector<wxString>{ wxT( "R5" ), wxT( "R4A" ), wxT( "R6_2" ) } ) );
 }
 
 
