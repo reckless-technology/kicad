@@ -261,6 +261,7 @@ class UiSession:
             'canvas_center': ( 800, 500 ),     # a point over the canvas, clear of the panels
             'bottom_copper_tab': ( 255, 923 ),  # the B.Cu tab of the layer tab bar under the canvas
             'search_box': ( 500, 821 ),         # the text box of the Search panel, docked under the canvas
+            'view_selector': ( 1176, 666 ),     # the View choice (Kictium 2D presets) in the Appearance panel
         },
         'eeschema': {
             'infobar_close': ( -351, 77 ),
@@ -281,6 +282,7 @@ class UiSession:
         'pcbnew_tab_bar': ( 36, 906, 984, 36 ),  # the layer tab bar under the canvas
         'pcbnew_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
         'pcbnew_search_box': ( 35, 804, 955, 36 ),      # the Search panel's text box, docked under the canvas
+        'pcbnew_board_pours': ( 60, 215, 500, 320 ),    # the board's top left, where copper, pours and silkscreen meet
         'pcbnew_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
     }
 
