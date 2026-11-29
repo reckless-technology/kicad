@@ -69,7 +69,7 @@ jobs:
           ccache --zero-stats
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-            -DKICAD_VERSION_EXTRA=reckless \
+            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON \
             -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
@@ -191,10 +191,14 @@ jobs:
       - name: Configure (builds the vcpkg dependencies)
         timeout-minutes: 330
         run: |
+          # Records the compiler the run used (the house build is MSVC 14.52)
+          cl 2>&1 | Select-Object -First 1
+          # vcpkg builds release libraries only (VCPKG_BUILD_TYPE), which halves a cold dependency build; the product's own
+          # flags are the house build's
           # /Z7 instead of /Zi (the CMP0141 and MSVC_DEBUG_INFORMATION_FORMAT lines) so that ccache can cache objects
           cmake -S . -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=RelWithDebInfo `
-            -DKICAD_VERSION_EXTRA=reckless `
+            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON -DKICAD_DRC_PROTO=ON `
             -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
@@ -310,7 +314,7 @@ jobs:
           for formula in gettext icu4c sqlite; do prefixes="$prefixes;$(brew --prefix $formula)"; done
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-            -DKICAD_VERSION_EXTRA=reckless \
+            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             "-DCMAKE_PREFIX_PATH=$prefixes" \
             -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
