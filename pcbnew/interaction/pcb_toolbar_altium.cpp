@@ -24,6 +24,7 @@
 #include <tool/action_menu.h>
 #include <tool/actions.h>
 #include <tool/tool_manager.h>
+#include <tool/ui/toolbar_group_collapse.h>
 #include <tools/pcb_actions.h>
 #include <tools/pcb_selection_tool.h>
 #include <wx/translation.h>
@@ -183,5 +184,9 @@ TOOLBAR_CONFIGURATION PcbAltiumDrawingToolbar()
           .AppendAction( ACTIONS::measureTool );
 
     // clang-format on
+
+    // A group of one action would show a drop-down corner with nothing to drop down
+    CollapseSmallToolbarGroups( config );
+
     return config;
 }

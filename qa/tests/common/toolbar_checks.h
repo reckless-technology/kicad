@@ -139,6 +139,18 @@ inline void CheckProfileToolbar( const TOOLBAR_CONFIGURATION& aStock, const TOOL
     }
 }
 
+/// No group has fewer than two actions: a group of one shows the drop-down corner with nothing to drop down
+inline void CheckNoSmallGroups( const TOOLBAR_CONFIGURATION& aConfig )
+{
+    for( const TOOLBAR_ITEM& item : aConfig.GetToolbarItems() )
+    {
+        if( item.m_Type == TOOLBAR_ITEM_TYPE::TB_GROUP )
+            BOOST_CHECK_MESSAGE( item.m_GroupItems.size() >= 2, "the group " << item.m_GroupName.ToStdString()
+                                                                             << " has " << item.m_GroupItems.size()
+                                                                             << " action(s)" );
+    }
+}
+
 } // namespace TOOLBAR_CHECKS
 
 #endif // TOOLBAR_CHECKS_H

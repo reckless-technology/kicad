@@ -216,6 +216,12 @@ BOOST_AUTO_TEST_CASE( NoStockActionIsLostAndEveryButtonHasAnIcon )
 }
 
 
+BOOST_AUTO_TEST_CASE( NoGroupHasFewerThanTwoActions )
+{
+    TOOLBAR_CHECKS::CheckNoSmallGroups( drawingToolbar( INTERACTION_PROFILE_ID::ALTIUM ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( ASavedToolbarWinsOverTheProfileDefault )
 {
     PROFILE_SCOPE             scope( INTERACTION_PROFILE_ID::ALTIUM );

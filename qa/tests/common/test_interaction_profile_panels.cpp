@@ -27,6 +27,7 @@
 #include <interaction_profile.h>
 #include <tool/actions.h>
 #include <tool/tool_event.h>
+#include <tool/ui/toolbar_group_collapse.h>
 
 // The panel keys of the Altium-style profile and its default layout (interaction-profile note, 5.11, step 12).
 
@@ -115,6 +116,25 @@ BOOST_AUTO_TEST_CASE( PropertiesDocksOnTheRightOfANewLayoutUnderTheAltiumProfile
 {
     BOOST_CHECK( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE_ID::ALTIUM ) );
     BOOST_CHECK( !INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE_ID::STOCK ) );
+}
+
+BOOST_AUTO_TEST_CASE( AGroupOfFewerThanTwoActionsBecomesAPlainButton )
+{
+    TOOLBAR_CONFIGURATION config;
+    config.AppendGroup( TOOLBAR_GROUP_CONFIG( wxS( "One" ) ).AddAction( ACTIONS::selectAll ) );
+    config.AppendGroup( TOOLBAR_GROUP_CONFIG( wxS( "None" ) ) );
+    config.AppendGroup(
+            TOOLBAR_GROUP_CONFIG( wxS( "Two" ) ).AddAction( ACTIONS::selectAll ).AddAction( ACTIONS::unselectAll ) );
+
+    CollapseSmallToolbarGroups( config );
+
+    std::vector<TOOLBAR_ITEM> items = config.GetToolbarItems();
+
+    BOOST_REQUIRE_EQUAL( items.size(), 2u );
+    BOOST_CHECK( items[0].m_Type == TOOLBAR_ITEM_TYPE::TOOL );
+    BOOST_CHECK_EQUAL( items[0].m_ActionName, ACTIONS::selectAll.GetName() );
+    BOOST_CHECK( items[1].m_Type == TOOLBAR_ITEM_TYPE::TB_GROUP );
+    BOOST_CHECK_EQUAL( items[1].m_GroupItems.size(), 2u );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -21,6 +21,7 @@
 
 #include <tools/sch_actions.h>
 #include <tool/actions.h>
+#include <tool/ui/toolbar_group_collapse.h>
 #include <wx/translation.h>
 
 
@@ -107,5 +108,9 @@ TOOLBAR_CONFIGURATION SchAltiumDrawingToolbar()
           .AppendAction( ACTIONS::deleteTool );
 
     // clang-format on
+
+    // A group of one action would show a drop-down corner with nothing to drop down
+    CollapseSmallToolbarGroups( config );
+
     return config;
 }
