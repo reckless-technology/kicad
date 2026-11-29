@@ -13,9 +13,19 @@ The Kictium application icon (chosen 2026-11-28, issue #182).
 - `png/`, `windows/`, `macos/`: the renders the build uses, made by `tools/reckless/kictium_icons.py` and committed so a
   build needs no Inkscape. Regenerate with `python3 tools/reckless/kictium_icons.py` (Inkscape 1.x and Pillow).
 
-With `KICTIUM_BRANDING` on, the project manager's icon is Kictium's on every platform: the hicolor PNGs and scalable
-SVG (installed as `kicad`, the name the launcher asks for), `windows/kictium-kicad.ico` through `resources/msw/kicad.rc`,
-`macos/kictium-kicad.icns` through the bundle's `Info.plist`, and the in-app icon, About-box logo and splash through
-the image archive (`cmake/BuildSteps/KictiumBitmaps.cmake` lays the Kictium renders over `icon_kicad*` and `splash*` in
-a staged copy, so the KiCad files stay in the tree). With it off, every KiCad icon is used as before. The editors'
-icons are still KiCad's.
+With `KICTIUM_BRANDING` on, every program with an icon slot has its own Kictium icon: the same hexagon, badge and dot
+with the Kt replaced by a two-letter mark (Sc schematic editor, Sy symbol editor, Pc PCB editor, Fp footprint editor,
+Gb Gerber viewer, Ca calculator, Ds drawing sheet editor, Fa footprint assignment, 3d 3D viewer, Pm plugin and content
+manager). `tools/reckless/kictium_icons.py --editors` makes them from the master with the mark as a parameter, into
+`variants/` (the SVGs), `png/`, `windows/` and `macos/`, each named `kictium-<id>` where `<id>` is the KiCad bitmap name
+without `icon_`.
+
+- Linux: the hicolor PNGs (16 to 512 px) and scalable SVGs install under the names the launchers ask for (`kicad`,
+  `eeschema`, `pcbnew`, `gerbview`, `pcbcalculator`).
+- Windows: each program's `.rc` names its Kictium `.ico`. macOS: the top-level `CMakeLists.txt` picks each bundle's
+  `.icns` and the Info.plists name it.
+- In the programs (frame icons, About-box logo, launcher buttons, splash): the image archive is made from a staged copy
+  of `png/` with the Kictium renders laid over every program's `icon_*` bitmaps and over `splash*`
+  (`cmake/BuildSteps/KictiumBitmaps.cmake`), so the KiCad files stay in the tree.
+
+With the option off, every KiCad icon is used as before. File-type and document icons are separate (#204).

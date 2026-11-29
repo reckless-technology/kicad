@@ -5,7 +5,7 @@
     <key>CFBundleDocumentTypes</key>           <array/>
     <key>CFBundleExecutable</key>              <string>pcb_calculator</string>
     <key>CFBundleGetInfoString</key>           <string></string>
-    <key>CFBundleIconFile</key>                <string>pcb_calculator.icns</string>
+    <key>CFBundleIconFile</key>                <string>@KICAD_ICNS_NAME_pcb_calculator@</string>
     <key>CFBundleIdentifier</key>              <string>org.kicad.pcb_calculator</string>
     <key>CFBundleInfoDictionaryVersion</key>   <string>6.0</string>
     <key>CFBundleLongVersionString</key>       <string>@KICAD_VERSION_FULL@</string>

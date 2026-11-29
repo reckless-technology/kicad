@@ -221,15 +221,37 @@ option( KICTIUM_BRANDING
     "Build as Kictium: the product name, the Kictium version and the notices that go with them"
     ON )
 
-# The project manager's macOS icon file. Kictium has its own, so the KiCad one still resolves when the option is off.
-set( KICAD_APP_ICON_FILE "kicad.icns" )
-set( KICAD_APP_ICON_SOURCE_DIRECTORY "${PROJECT_SOURCE_DIR}/kicad" )
+# The programs' macOS application icons, as "name|directory|Kictium icon". For each, KICAD_ICNS_FILE_<name> is the
+# file to bundle and KICAD_ICNS_NAME_<name> its name in the bundle (the Info.plist's CFBundleIconFile). Kictium has its
+# own files, so the KiCad ones still resolve when the option is off. The document icons are not among them.
+set( KICAD_APP_ICNS
+    "kicad|kicad|kicad"
+    "eeschema|eeschema|eeschema"
+    "libedit|eeschema|libedit"
+    "pcbnew|pcbnew|pcbnew"
+    "fpedit|pcbnew|modedit"
+    "gerbview|gerbview|gerbview"
+    "pcb_calculator|pcb_calculator|pcbcalculator"
+    "pagelayout_editor|pagelayout_editor|pagelayout_editor"
+    )
+
+foreach( _ENTRY ${KICAD_APP_ICNS} )
+    string( REPLACE "|" ";" _ENTRY ${_ENTRY} )
+    list( GET _ENTRY 0 _NAME )
+    list( GET _ENTRY 1 _DIRECTORY )
+    list( GET _ENTRY 2 _KICTIUM_ICON )
+
+    if( KICTIUM_BRANDING )
+        set( KICAD_ICNS_NAME_${_NAME} "kictium-${_KICTIUM_ICON}.icns" )
+        set( KICAD_ICNS_FILE_${_NAME} "${PROJECT_SOURCE_DIR}/resources/kictium/macos/kictium-${_KICTIUM_ICON}.icns" )
+    else()
+        set( KICAD_ICNS_NAME_${_NAME} "${_NAME}.icns" )
+        set( KICAD_ICNS_FILE_${_NAME} "${PROJECT_SOURCE_DIR}/${_DIRECTORY}/${_NAME}.icns" )
+    endif()
+endforeach()
 
 if( KICTIUM_BRANDING )
     add_compile_definitions( KICTIUM_BRANDING )
-
-    set( KICAD_APP_ICON_FILE "kictium-kicad.icns" )
-    set( KICAD_APP_ICON_SOURCE_DIRECTORY "${PROJECT_SOURCE_DIR}/resources/kictium/macos" )
 
     # Say at configure time what the Kictium version is. The header that carries it is written at every build.
     set( SRC_PATH ${PROJECT_SOURCE_DIR} )

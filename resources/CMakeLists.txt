@@ -119,16 +119,26 @@ elseif( UNIX )
           )
 
     if( KICTIUM_BRANDING )
-        # Kictium's project manager icon goes in under the name the launcher asks for, over KiCad's, so the .desktop
-        # file and the flatpak renaming below need no change. The editors' icons stay KiCad's.
-        foreach( _KICTIUM_SIZE 16 24 32 48 64 128 256 512 )
-            configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/png/kictium-kicad-${_KICTIUM_SIZE}.png
-                            ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/apps/kicad.png
+        # Kictium's icons go in under the names the launchers ask for, over KiCad's, so the .desktop files and the
+        # flatpak renaming below need no change. Each is the program's own: the project manager's Kt, the schematic
+        # editor's Sc, and so on.
+        foreach( _KICTIUM_PROGRAM kicad eeschema pcbnew gerbview pcbcalculator )
+            foreach( _KICTIUM_SIZE 16 24 32 48 64 128 256 512 )
+                configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/png/kictium-${_KICTIUM_PROGRAM}-${_KICTIUM_SIZE}.png
+                                ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/apps/${_KICTIUM_PROGRAM}.png
+                                COPYONLY )
+            endforeach()
+
+            if( _KICTIUM_PROGRAM STREQUAL "kicad" )
+                set( _KICTIUM_SVG ${PROJECT_SOURCE_DIR}/resources/kictium/kictium-svg11.svg )
+            else()
+                set( _KICTIUM_SVG ${PROJECT_SOURCE_DIR}/resources/kictium/variants/kictium-${_KICTIUM_PROGRAM}.svg )
+            endif()
+
+            configure_file( ${_KICTIUM_SVG}
+                            ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/scalable/apps/${_KICTIUM_PROGRAM}.svg
                             COPYONLY )
         endforeach()
-        configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/kictium-svg11.svg
-                        ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/scalable/apps/kicad.svg
-                        COPYONLY )
     endif()
 
     if( KICAD_BUILD_FLATPAK )
