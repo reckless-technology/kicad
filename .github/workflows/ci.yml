@@ -44,7 +44,7 @@ jobs:
             libboost-stacktrace-dev libboost-test-dev libboost-system-dev libboost-thread-dev \
             libcairo2-dev libcurl4-openssl-dev libfontconfig-dev libfreetype-dev libgit2-dev libglm-dev \
             libglu1-mesa-dev libgl1-mesa-dev libgtk-3-dev libharfbuzz-dev libicu-dev liblzma-dev libngspice0-dev \
-            libnng-dev libocct-data-exchange-dev libocct-foundation-dev libocct-modeling-algorithms-dev \
+            libnng-dev ngspice libocct-data-exchange-dev libocct-foundation-dev libocct-modeling-algorithms-dev \
             libocct-modeling-data-dev libocct-ocaf-dev libocct-visualization-dev libpixman-1-dev libpng-dev \
             libprotobuf-dev libpython3-dev libsecret-1-dev libspnav-dev libsqlite3-dev libssl-dev libvulkan-dev \
             libpoppler-glib-dev libwxgtk3.2-dev libwxgtk-webview3.2-dev libegl-dev libwayland-dev libxkbcommon-dev libdbus-1-dev libxtst-dev libepoxy-dev libxml2-dev libzstd-dev python3-dev python3-venv unixodbc-dev \
@@ -89,11 +89,13 @@ jobs:
           key: ccache-linux-${{ github.run_id }}
 
       - name: Test
-        run: ctest --test-dir build -LE ui -j "$(nproc)" --output-on-failure --output-log build/ctest.log
+        # qa_kiplatform needs a display connection, so the tests run under Xvfb
+        run: xvfb-run -a ctest --test-dir build -LE ui -j "$(nproc)" --output-on-failure --output-log build/ctest.log
 
       # Report-only: the stored reference pictures were made on one machine with its own fonts and rendering, so a
       # hosted runner may differ. The references are never regenerated to the runner; the diffs are uploaded instead.
       - name: UI smoke suite (report only)
+        if: always()
         continue-on-error: true
         run: xvfb-run -a ctest --test-dir build -L ui --output-on-failure --output-log build/ctest-ui.log
 
@@ -308,7 +310,7 @@ jobs:
 
       - name: Restore wxWidgets and ngspice
         id: wx
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/kmb-build/wxwidgets-dest
@@ -330,6 +332,15 @@ jobs:
             make -j"$(sysctl -n hw.ncpu)" wxwidgets ngspice
           fi
           cat "$HOME/kmb/toolchain/kicad-mac-builder.cmake"
+
+      - name: Save wxWidgets and ngspice
+        if: steps.wx.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/kmb-build/wxwidgets-dest
+            ~/kmb-build/ngspice-dest
+          key: kmb-wx-${{ steps.kmb.outputs.wx_commit }}-ngspice47-${{ env.KICAD_MAC_BUILDER_COMMIT }}-macos15
 
       - name: Python environment for qa_cli
         run: |
