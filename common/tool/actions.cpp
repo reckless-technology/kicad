@@ -1544,6 +1544,31 @@ TOOL_ACTION ACTIONS::showProperties( TOOL_ACTION_ARGS()
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
         .Icon( BITMAPS::tools ) );
 
+// The panel actions of the Altium-style profile (interaction-profile note, 5.11). They have no key of their own: the
+// profile table binds them.
+TOOL_ACTION ACTIONS::showSelectionFilter( TOOL_ACTION_ARGS()
+                                                  .Name( "common.Control.showSelectionFilter" )
+                                                  .Scope( AS_GLOBAL )
+                                                  .FriendlyName( _( "Selection Filter" ) )
+                                                  .Tooltip( _( "Show/hide the selection filter" ) )
+                                                  .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                  .Icon( BITMAPS::filter ) );
+
+TOOL_ACTION
+        ACTIONS::toggleAllPanes( TOOL_ACTION_ARGS()
+                                         .Name( "common.Control.toggleAllPanes" )
+                                         .Scope( AS_GLOBAL )
+                                         .FriendlyName( _( "Hide/Show All Panels" ) )
+                                         .Tooltip( _( "Hide every panel, or show the ones the last hide put away" ) ) );
+
+TOOL_ACTION ACTIONS::switchPanelFocus(
+        TOOL_ACTION_ARGS()
+                .Name( "common.Control.switchPanelFocus" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Switch Focus Between Panel and Canvas" ) )
+                .Tooltip( _(
+                        "Move the keyboard focus from the canvas to the last panel used, or back to the canvas" ) ) );
+
 TOOL_ACTION ACTIONS::showGitCommitPane( TOOL_ACTION_ARGS()
                                                 .Name( "common.Control.showGitCommitPane" )
                                                 .Scope( AS_GLOBAL )

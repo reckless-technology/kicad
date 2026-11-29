@@ -25,6 +25,7 @@
 #include <eda_draw_frame.h>
 #include <font/fontconfig.h>
 #include <font/kicad_font_name.h>
+#include <interaction_profile.h>
 #include <eeschema_settings.h>
 #include <layer_ids.h>
 #include <symbol_editor_settings.h>
@@ -95,7 +96,12 @@ const wxAuiPaneInfo& defaultPropertiesPaneInfo( wxWindow* aWindow )
             .Caption( _( "Properties" ) )
             .CaptionVisible( true )
             .PaneBorder( true )
-            .Left().Layer( 3 ).Position( 2 )
+            // KiCad docks it on the left, the Altium-style profile on the right edge
+            .Direction( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() )
+                                ? wxAUI_DOCK_RIGHT
+                                : wxAUI_DOCK_LEFT )
+            .Layer( 3 )
+            .Position( 2 )
             .TopDockable( false )
             .BottomDockable( false )
             .CloseButton( true )
@@ -117,7 +123,12 @@ const wxAuiPaneInfo& defaultSchSelectionFilterPaneInfo( wxWindow* aWindow )
             .Caption( _( "Selection Filter" ) )
             .CaptionVisible( true )
             .PaneBorder( false )
-            .Left().Layer( 3 ).Position( 4 )
+            // With the Properties panel it sits under, wherever the profile docks that
+            .Direction( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() )
+                                ? wxAUI_DOCK_RIGHT
+                                : wxAUI_DOCK_LEFT )
+            .Layer( 3 )
+            .Position( 4 )
             .TopDockable( false )
             .BottomDockable( false )
             .CloseButton( true )

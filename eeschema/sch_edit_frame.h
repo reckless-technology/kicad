@@ -959,6 +959,9 @@ public:
 
     void ToggleProperties() override;
 
+    /// The schematic's filter has no controls of its own otherwise: it shows whenever a docked panel does.
+    void ToggleSelectionFilter() override;
+
     void ToggleLibraryTree() override;
 
     void ToggleRemoteSymbolPanel();
@@ -1246,6 +1249,9 @@ private:
     std::vector<KIID>           m_crossProbeFlashItems;   ///< Items to flash
     bool                        m_crossProbeFlashing = false;
     bool                        m_show_search;
+
+    /// The filter was put away with the Selection Filter key, and stays away until that key brings it back
+    bool                        m_isSelectionFilterHidden = false;
     bool                        m_highlightedConnChanged;
 
     std::vector<wxEvtHandler*>  m_schematicChangeListeners;

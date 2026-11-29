@@ -170,6 +170,12 @@ bool INTERACTION_PROFILE::MayRunIdleKey( INTERACTION_PROFILE_ID aProfile, bool a
 }
 
 
+bool INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE_ID aProfile )
+{
+    return aProfile == INTERACTION_PROFILE_ID::ALTIUM;
+}
+
+
 bool INTERACTION_PROFILE::IsRepeatedPlacementDefault( INTERACTION_PROFILE_ID aProfile )
 {
     return aProfile == INTERACTION_PROFILE_ID::ALTIUM;

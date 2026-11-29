@@ -3089,7 +3089,18 @@ void SCH_EDIT_FRAME::updateSelectionFilterVisbility()
                       || ( netNavigatorPane.IsShown() && netNavigatorPane.IsDocked() )
                       || ( propertiesPane.IsShown() && propertiesPane.IsDocked() );
 
-    selectionFilterPane.Show( showFilter );
+    selectionFilterPane.Show( showFilter && !m_isSelectionFilterHidden );
+}
+
+
+void SCH_EDIT_FRAME::ToggleSelectionFilter()
+{
+    wxAuiPaneInfo& selectionFilterPane = m_auimgr.GetPane( wxS( "SelectionFilter" ) );
+
+    m_isSelectionFilterHidden = selectionFilterPane.IsShown();
+
+    updateSelectionFilterVisbility();
+    m_auimgr.Update();
 }
 
 

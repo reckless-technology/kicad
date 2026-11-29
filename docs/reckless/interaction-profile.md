@@ -831,6 +831,75 @@ power ports, sheet tools, text, graphics; on the PCB: component, route group, vi
 text, graphics), by branching in `DefaultToolbarConfig`. `F11` toggles Properties, `F12` the selection filter,
 `Shift+F12` the Search panel, `F4` hides and shows all panes, `Alt+F5` full screen.
 
+**As built (step 12).** Altium's Active Bars were read from its resource files and its running UI on 2026-11-28; each
+of its buttons is a drop-down that shows its first entry, and the toolbars here are built the same way: a group is one
+button whose menu lists its actions.
+
+*Drawing toolbars.* Under the profile, `DefaultToolbarConfig` of the PCB and schematic editors returns the Active Bar's
+order for the right-hand (drawing) toolbar, from `pcbnew/interaction/pcb_toolbar_altium.cpp` and
+`eeschema/interaction/sch_toolbar_altium.cpp`; stock's code is untouched, and a toolbar the user has customized (stored
+in the toolbar file) still replaces the default, because that is decided before the default is asked for.
+Every action of stock's drawing toolbar is in the profile's, which a test asserts; one with no slot in the Active Bar
+is in the nearest group (the local ratsnest with Select, the router and zone menus kept, the sync-sheet-pins action
+with Sheet symbols, the constraints, origins, points and Measure after the Active Bar's own buttons).
+
+| PCB, in order | KiCad's actions |
+|---|---|
+| Selection Filter | the filter pane (new action, below) |
+| Move | Move, Drag 45 Degree, Drag Free Angle, Break Track, Move Exactly, Move With Reference, Rotate, Flip |
+| Select | rectangle, lasso, Select Connection, Local Ratsnest |
+| Align | left, right, center X, distribute horizontally (centers, gaps), top, bottom, center Y, distribute vertically |
+| Components | Place Footprint |
+| Routing | single track, differential pair (the router settings menu) |
+| Length tuning | single, differential pair, skew, phase skew |
+| Pad/Via | via, via stack, via stitching area |
+| Polygons, Keepout | zone (the fill menu), rule area |
+| Dimensions | aligned, orthogonal, radial, leader, center |
+| String | text, text box, table, barcode |
+| Drawing tools | line, arc group, circle group, rectangle, polygon, Bezier, image, constraints, delete |
+
+| Schematic, in order | KiCad's actions |
+|---|---|
+| Selection Filter | the filter pane |
+| Move | Move, Drag, rotate both ways, mirror both ways |
+| Select | rectangle, lasso, Select Connection, Highlight Net |
+| Align | left, right, center X, top, bottom, center Y, align to grid |
+| Part | Place Symbol |
+| Nets | wire, bus, bus entry, net label, junction |
+| Power ports | Place Power Symbol |
+| Sheet symbols | sheet, sheet pin, sync sheet pins |
+| Connectors | hierarchical label, global label |
+| Directives | class label, no-connect, rule area |
+| Text | text, text box, table |
+| Drawing tools | line, arc group, circle group, rectangle, polygon, Bezier, image, delete |
+
+Left out because KiCad has nothing to put there: Altium's Snap Objects button (KiCad's `magneticSnapToggle` has no
+icon, which a toolbar button needs), Quick Routing, Multi-Routing and ActiveRoute, the room tools, Extruded 3D Body and
+3D Body (note 5.10), the pad (the footprint editor places pads), Cutout and Slice polygons, Ordinate and Baseline and
+Angular dimensions, Toggle Selection and the select-by-kind entries (`selectNet`, `selectUnconnected` and `selectAll`
+have no icon), Bring To Front and Send To Back, and harnesses.
+
+*Panel keys.* Three new `common.` actions, handled by `COMMON_TOOLS` through three methods of `EDA_DRAW_FRAME`, with no
+key in stock: `common.Control.showSelectionFilter` (`F12`), `common.Control.toggleAllPanes` (`F4`) and
+`common.Control.switchPanelFocus` (`Shift+F5`); they are in the View > Panels menu of both editors. `F11` and
+`Shift+F12` were bound by earlier steps. `F4` was Center on Cursor, which the table has on `Home`, and `F12` and
+`Shift+F5` were free, so no stock binding is taken from an action that keeps its place. The filter toggles on its own
+in the PCB editor; the schematic's pane has no controls of its own (it follows the docked panels), so there the key sets
+a flag that keeps it away until the key brings it back. `F4` hides every shown panel (not the toolbars, the canvas or
+the message panel) and the next press shows them again; the hide is not remembered across sessions, so a frame closed
+with its panels away reopens with them away. `Shift+F5` remembers the panel that had the focus and goes back to it.
+`Alt+F5` (full screen) is not built.
+
+*Default layout.* `INTERACTION_PROFILE::IsPropertiesDockedRight` decides the side of a layout built from scratch: the
+Properties pane (and, in the schematic and symbol editors, the selection filter that sits under it) is on the right edge
+under the profile and on the left under stock; a configuration that stored a layout is restored over it and keeps its
+own. The project panels stay on the left.
+
+*Properties with nothing selected.* Not built. The panel lists the properties of `INSPECTABLE` objects, and grid, units
+and snap are settings of the frame, so showing them needs a second property source in `PROPERTIES_PANEL` (rows that read
+and write the frame's grid list, units and snap) and a rule for when it replaces the empty page; that is a piece of
+work for its own ticket.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in

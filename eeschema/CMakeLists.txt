@@ -470,6 +470,7 @@ set( EESCHEMA_SRCS
     import_net_map.cpp
     interaction/sch_context_menu_altium.cpp
     interaction/sch_menus_altium.cpp
+    interaction/sch_toolbar_altium.cpp
     junction_helpers.cpp
     lib_fields_data_model.cpp
     lib_symbol.cpp

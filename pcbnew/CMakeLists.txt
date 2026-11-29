@@ -471,6 +471,7 @@ set( PCBNEW_CLASS_SRCS
     menubar_footprint_editor.cpp
     interaction/pcb_context_menu_altium.cpp
     interaction/pcb_menus_altium.cpp
+    interaction/pcb_toolbar_altium.cpp
     menubar_pcb_editor.cpp
     padstack.cpp
     pcb_base_edit_frame.cpp

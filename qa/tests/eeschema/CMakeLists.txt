@@ -264,6 +264,7 @@ set( QA_EESCHEMA_SRCS
     test_sch_reference_list.cpp
     test_sch_context_menu.cpp
     test_sch_menu_tree.cpp
+    test_sch_toolbar_altium.cpp
     test_sch_screen.cpp
     test_sch_sheet.cpp
     test_issue24972_sheet_pin_constrain.cpp

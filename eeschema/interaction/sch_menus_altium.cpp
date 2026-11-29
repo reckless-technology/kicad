@@ -230,6 +230,9 @@ MENU_DEF SchAltiumMenuBar()
                           { M::CheckItem( _( "&Properties" ), ACTIONS::showProperties ),
                             M::CheckItem( _( "&Git Commit" ), ACTIONS::showGitCommitPane ),
                             M::CheckItem( _( "&Search" ), ACTIONS::showSearch ),
+                            M::Item( _( "Selection &Filter" ), ACTIONS::showSelectionFilter ),
+                            M::Item( _( "&Toggle All Panels" ), ACTIONS::toggleAllPanes ),
+                            M::Item( _( "Panel F&ocus" ), ACTIONS::switchPanelFocus ),
                             M::CheckItem( _( "&Hierarchy" ), SCH_ACTIONS::showHierarchy ),
                             M::CheckItem( _( "&Net Navigator" ), SCH_ACTIONS::showNetNavigator )
                                     .When(

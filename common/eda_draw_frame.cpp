@@ -1338,6 +1338,112 @@ void EDA_DRAW_FRAME::UpdateProperties()
 }
 
 
+bool EDA_DRAW_FRAME::IsPanelPane( const wxAuiPaneInfo& aPane )
+{
+    return aPane.window && !aPane.IsToolbar() && aPane.dock_direction != wxAUI_DOCK_CENTER
+           && aPane.name != wxS( "MsgPanel" );
+}
+
+
+void EDA_DRAW_FRAME::ToggleSelectionFilter()
+{
+    wxAuiPaneInfo& filterPane = m_auimgr.GetPane( wxS( "SelectionFilter" ) );
+
+    if( !filterPane.IsOk() )
+        return;
+
+    filterPane.Show( !filterPane.IsShown() );
+    m_auimgr.Update();
+}
+
+
+void EDA_DRAW_FRAME::ToggleAllPanes()
+{
+    wxAuiPaneInfoArray&   panes = m_auimgr.GetAllPanes();
+    std::vector<wxString> shownPanes;
+
+    for( size_t ii = 0; ii < panes.GetCount(); ++ii )
+    {
+        if( IsPanelPane( panes.Item( ii ) ) && panes.Item( ii ).IsShown() )
+            shownPanes.push_back( panes.Item( ii ).name );
+    }
+
+    if( shownPanes.empty() )
+    {
+        // Everything is away: bring back what the hide put away
+        for( const wxString& name : m_panesHiddenByToggle )
+        {
+            wxAuiPaneInfo& pane = m_auimgr.GetPane( name );
+
+            if( pane.IsOk() )
+                pane.Show();
+        }
+
+        m_panesHiddenByToggle.clear();
+    }
+    else
+    {
+        for( const wxString& name : shownPanes )
+        {
+            m_auimgr.GetPane( name ).Hide();
+            m_panesHiddenByToggle.insert( name );
+        }
+    }
+
+    m_auimgr.Update();
+}
+
+
+void EDA_DRAW_FRAME::SwitchPanelFocus()
+{
+    wxWindow*           focused = wxWindow::FindFocus();
+    wxAuiPaneInfoArray& panes = m_auimgr.GetAllPanes();
+
+    // The focus is in a panel: remember which, and go back to the canvas
+    if( focused && focused != GetCanvas() )
+    {
+        for( size_t ii = 0; ii < panes.GetCount(); ++ii )
+        {
+            const wxAuiPaneInfo& pane = panes.Item( ii );
+
+            if( IsPanelPane( pane ) && pane.IsShown()
+                && ( pane.window == focused || pane.window->IsDescendant( focused ) ) )
+            {
+                m_lastFocusedPaneName = pane.name;
+
+                if( GetCanvas() )
+                    GetCanvas()->SetFocus();
+
+                return;
+            }
+        }
+    }
+
+    // The focus is on the canvas (or elsewhere): go to the last panel used, else Properties, else the first panel
+    wxAuiPaneInfo* target = nullptr;
+
+    for( const wxString& name : { m_lastFocusedPaneName, PropertiesPaneName() } )
+    {
+        wxAuiPaneInfo& pane = m_auimgr.GetPane( name );
+
+        if( pane.IsOk() && IsPanelPane( pane ) && pane.IsShown() )
+        {
+            target = &pane;
+            break;
+        }
+    }
+
+    for( size_t ii = 0; !target && ii < panes.GetCount(); ++ii )
+    {
+        if( IsPanelPane( panes.Item( ii ) ) && panes.Item( ii ).IsShown() )
+            target = &panes.Item( ii );
+    }
+
+    if( target )
+        target->window->SetFocus();
+}
+
+
 bool EDA_DRAW_FRAME::IsGitCommitPaneShown()
 {
     return m_gitCommitPane && m_auimgr.GetPane( GitCommitPaneName() ).IsShown();

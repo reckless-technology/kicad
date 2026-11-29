@@ -24,6 +24,8 @@
 #include <api/api_plugin_manager.h>
 #include <dialogs/dialog_symbol_fields_table.h>
 #include <sch_draw_panel.h>
+#include <interaction/sch_toolbar_altium.h>
+#include <interaction_profile.h>
 #include <sch_edit_frame.h>
 #include <variant_proxy_undo_item.h>
 #include <kiface_base.h>
@@ -56,6 +58,10 @@ ACTION_TOOLBAR_CONTROL SCH_ACTION_TOOLBAR_CONTROLS::currentVariant( "control.cur
 
 std::optional<TOOLBAR_CONFIGURATION> SCH_EDIT_TOOLBAR_SETTINGS::DefaultToolbarConfig( TOOLBAR_LOC aToolbar )
 {
+    // The Altium-style profile has its own order for the drawing toolbar; a toolbar the user customized wins over it
+    if( aToolbar == TOOLBAR_LOC::RIGHT && INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM )
+        return SchAltiumDrawingToolbar();
+
     TOOLBAR_CONFIGURATION config;
 
     // clang-format off

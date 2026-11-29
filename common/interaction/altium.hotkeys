@@ -191,3 +191,11 @@ common.Control.show3DViewer	3
 3DViewer.Control.rotateZ90	9
 3DViewer.Control.viewIsometric	8
 3DViewer.Control.flipView	Ctrl+F
+#
+# Panel keys (5.11, step 12). F11 (Properties) and Shift+F12 (Search) are bound with the common keys above. F12 shows or
+# hides the selection filter, F4 hides every panel or shows them again, and Shift+F5 moves the focus between the last
+# panel used and the canvas. All three are common.* actions, so they are taken in every editor; the editors without a
+# panel to act on do nothing. F4 was Center on Cursor, which this table has on Home, and the others were free.
+common.Control.showSelectionFilter	F12
+common.Control.toggleAllPanes	F4
+common.Control.switchPanelFocus	Shift+F5

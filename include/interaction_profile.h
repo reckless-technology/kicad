@@ -240,6 +240,12 @@ public:
     }
 
     /**
+     * Whether the Properties panel docks on the right edge of a new configuration's layout (the Altium-style
+     * profile's) and not on the left (KiCad's). A configuration that has stored a layout keeps its own.
+     */
+    static bool IsPropertiesDockedRight( INTERACTION_PROFILE_ID aProfile );
+
+    /**
      * Whether the symbol chooser's "Place repeated copies" starts checked: under the Altium-style profile it does, so
      * that a part stays on the cursor for the next click.
      */

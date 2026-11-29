@@ -31,9 +31,11 @@
 #include <eda_text.h>
 #include <footprint.h>
 #include <pcb_field.h>
+#include <interaction_profile.h>
 #include <kiface_base.h>
 #include <kiplatform/ui.h>
 #include <macros.h>
+#include <interaction/pcb_toolbar_altium.h>
 #include <pcb_edit_frame.h>
 #include <pcb_field.h>
 #include <pcb_layer_box_selector.h>
@@ -136,6 +138,10 @@ ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::currentVariant( "control.PCB
 
 std::optional<TOOLBAR_CONFIGURATION> PCB_EDIT_TOOLBAR_SETTINGS::DefaultToolbarConfig( TOOLBAR_LOC aToolbar )
 {
+    // The Altium-style profile has its own order for the drawing toolbar; a toolbar the user customized wins over it
+    if( aToolbar == TOOLBAR_LOC::RIGHT && INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM )
+        return PcbAltiumDrawingToolbar();
+
     TOOLBAR_CONFIGURATION config;
 
     // clang-format off

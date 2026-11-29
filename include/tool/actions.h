@@ -292,6 +292,9 @@ public:
     static TOOL_ACTION updatePcbFromSchematic;
     static TOOL_ACTION updateSchematicFromPcb;
     static TOOL_ACTION showProperties;
+    static TOOL_ACTION showSelectionFilter;
+    static TOOL_ACTION toggleAllPanes;
+    static TOOL_ACTION switchPanelFocus;
     static TOOL_ACTION showGitCommitPane;
     static TOOL_ACTION showDatasheet;
 

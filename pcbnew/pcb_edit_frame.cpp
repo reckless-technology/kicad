@@ -389,13 +389,21 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                       .FloatingPosition( FromDIP( wxPoint( 50, 200 ) ) )
                       .Show( true ) );
 
-    m_auimgr.AddPane( m_propertiesPanel, EDA_PANE().Name( PropertiesPaneName() )
-                      .Left().Layer( 5 )
-                      .Caption( _( "Properties" ) ).PaneBorder( false )
-                      .MinSize( FromDIP( wxSize( 240, 60 ) ) )
-                      .BestSize( FromDIP( wxSize( 300, 200 ) ) )
-                      .FloatingSize( wxSize( 300, 200 ) )
-                      .CloseButton( true ) );
+    m_auimgr.AddPane(
+            m_propertiesPanel,
+            EDA_PANE()
+                    .Name( PropertiesPaneName() )
+                    // KiCad docks it on the left, the Altium-style profile on the right edge
+                    .Direction( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() )
+                                        ? wxAUI_DOCK_RIGHT
+                                        : wxAUI_DOCK_LEFT )
+                    .Layer( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() ) ? 6 : 5 )
+                    .Caption( _( "Properties" ) )
+                    .PaneBorder( false )
+                    .MinSize( FromDIP( wxSize( 240, 60 ) ) )
+                    .BestSize( FromDIP( wxSize( 300, 200 ) ) )
+                    .FloatingSize( wxSize( 300, 200 ) )
+                    .CloseButton( true ) );
 
     // Center
     m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) )

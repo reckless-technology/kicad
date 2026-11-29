@@ -566,6 +566,19 @@ int COMMON_TOOLS::ToggleGrid( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int COMMON_TOOLS::TogglePanels( const TOOL_EVENT& aEvent )
+{
+    if( aEvent.IsAction( &ACTIONS::showSelectionFilter ) )
+        m_frame->ToggleSelectionFilter();
+    else if( aEvent.IsAction( &ACTIONS::toggleAllPanes ) )
+        m_frame->ToggleAllPanes();
+    else if( aEvent.IsAction( &ACTIONS::switchPanelFocus ) )
+        m_frame->SwitchPanelFocus();
+
+    return 0;
+}
+
+
 int COMMON_TOOLS::ToggleGridOverrides( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     m_frame->SetGridOverrides( !m_frame->IsGridOverridden() );
@@ -818,6 +831,9 @@ void COMMON_TOOLS::setTransitions()
     Go( &COMMON_TOOLS::GridFastCycle,       ACTIONS::gridFastCycle.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleGrid,          ACTIONS::toggleGrid.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleGridOverrides, ACTIONS::toggleGridOverrides.MakeEvent() );
+    Go( &COMMON_TOOLS::TogglePanels, ACTIONS::showSelectionFilter.MakeEvent() );
+    Go( &COMMON_TOOLS::TogglePanels, ACTIONS::toggleAllPanes.MakeEvent() );
+    Go( &COMMON_TOOLS::TogglePanels, ACTIONS::switchPanelFocus.MakeEvent() );
     Go( &COMMON_TOOLS::GridProperties,      ACTIONS::gridProperties.MakeEvent() );
     Go( &COMMON_TOOLS::GridOrigin,          ACTIONS::gridOrigin.MakeEvent() );
 

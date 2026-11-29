@@ -449,6 +449,30 @@ public:
 
     virtual void ToggleProperties() {}
 
+    /**
+     * Show or hide the selection filter pane, on its own. The editors without one do nothing.
+     * The Altium-style profile binds it to F12 (interaction-profile note, 5.11).
+     */
+    virtual void ToggleSelectionFilter();
+
+    /**
+     * Hide every panel the frame shows, or show again the ones the last hide put away. The toolbars, the canvas and
+     * the message panel stay. A panel opened since the hide is left as it is.
+     */
+    void ToggleAllPanes();
+
+    /**
+     * Move the keyboard focus from the canvas to the panel last used (the Properties panel the first time), or from
+     * a panel back to the canvas.
+     */
+    void SwitchPanelFocus();
+
+    /**
+     * Whether a pane is one of the panels #ToggleAllPanes hides and #SwitchPanelFocus visits: not a toolbar, the
+     * canvas or the message panel, and with a window.
+     */
+    static bool IsPanelPane( const wxAuiPaneInfo& aPane );
+
     static const wxString PropertiesPaneName() { return wxS( "PropertiesManager" ); }
 
     static const wxString NetInspectorPanelName() { return wxS( "NetInspector" ); }
@@ -693,6 +717,9 @@ private:
     GAL_DISPLAY_OPTIONS_IMPL  m_galDisplayOptions;
 
     int m_lastToolbarIconSize;
+
+    std::set<wxString> m_panesHiddenByToggle; ///< the panels the last #ToggleAllPanes hid, by pane name
+    wxString           m_lastFocusedPaneName; ///< the panel that had the focus when #SwitchPanelFocus left it
 };
 
 #endif  // DRAW_FRAME_H_
