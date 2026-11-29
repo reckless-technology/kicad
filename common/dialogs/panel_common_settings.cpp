@@ -76,13 +76,6 @@ PANEL_COMMON_SETTINGS::PANEL_COMMON_SETTINGS( wxWindow* aParent ) :
 
     m_canvasType->SetSelection( 0 );
 
-    // The choices differ from the ones the panel was laid out with, so the control's size is measured again;
-    // otherwise it keeps the width of its first label and truncates the longer ones
-    m_canvasType->InvalidateBestSize();
-    m_canvasType->SetMinSize( wxDefaultSize );
-    m_canvasType->SetMinSize( m_canvasType->GetBestSize() );
-    Layout();
-
     ShowFileManagerWidgets( ADVANCED_CFG::GetCfg().m_EnableLibDir );
 
     m_textEditorBtn->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
@@ -185,11 +178,32 @@ PANEL_COMMON_SETTINGS::~PANEL_COMMON_SETTINGS()
 }
 
 
+void PANEL_COMMON_SETTINGS::fitCanvasTypeToLabels()
+{
+    // The choice was laid out with one label and then refilled, and its font may have changed since the constructor,
+    // so it is sized here from the widest label: the chrome is what its best size adds to the selected label's text
+    const wxSize bestSize = m_canvasType->GetBestSize();
+    const int    selected = m_canvasType->GetSelection();
+    const int    chromeWidth =
+            bestSize.x
+            - ( selected == wxNOT_FOUND ? 0 : m_canvasType->GetTextExtent( m_canvasType->GetString( selected ) ).x );
+    int widestLabel = 0;
+
+    for( const CANVAS_CHOICE& choice : canvasChoices() )
+        widestLabel = std::max( widestLabel, m_canvasType->GetTextExtent( choice.label ).x );
+
+    m_canvasType->SetMinSize( wxSize( std::max( bestSize.x, widestLabel + chromeWidth ), bestSize.y ) );
+    Layout();
+}
+
+
 bool PANEL_COMMON_SETTINGS::TransferDataToWindow()
 {
     COMMON_SETTINGS* commonSettings = Pgm().GetCommonSettings();
 
     applySettingsToPanel( *commonSettings );
+
+    fitCanvasTypeToLabels();
 
     m_textCtrlFileManager->SetValue( commonSettings->m_System.file_explorer );
 

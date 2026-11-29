@@ -56,6 +56,11 @@ protected:
 
 private:
     /**
+     * Size the renderer choice to its widest label, measured with the font it has now.
+     */
+    void fitCanvasTypeToLabels();
+
+    /**
      * The overlay faces offered: "KiCad Font", then \a aCurrent if the machine lacks it, then the installed families.
      */
     static wxArrayString overlayFontChoices( const wxString& aCurrent );
