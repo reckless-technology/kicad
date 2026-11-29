@@ -52,6 +52,22 @@ public:
                                std::initializer_list<KICAD_T> aTypes );
 
     void UpdateDisplayOptions( const PCB_DISPLAY_OPTIONS& aOptions );
+
+    /**
+     * Name the active layer that GetTopLayer() reports while the stack draw order keeps it out of the top layers.
+     *
+     * Under the stack draw order the active layer sits in the stack instead of being marked top, but the router, the
+     * selection and the inspection tools ask the view for it through GetTopLayer().
+     *
+     * @param aLayer is the active board layer, or UNDEFINED_LAYER (the default) to report the top layers as usual.
+     */
+    void SetStackActiveLayer( int aLayer ) { m_stackActiveLayer = aLayer; }
+
+    /// The stack's active layer when one is named, the view's first top layer otherwise.
+    int GetTopLayer() const override;
+
+private:
+    int m_stackActiveLayer = -1; ///< see SetStackActiveLayer(); a negative value is none
 };
 
 }

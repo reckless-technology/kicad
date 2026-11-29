@@ -650,7 +650,10 @@ void PCB_DRAW_PANEL_GAL::SetTopLayer( PCB_LAYER_ID aLayer )
     m_stackDrawOrderCopperCount = applyStackDrawOrder( aLayer );
     const bool isFollowingStack = m_stackDrawOrderCopperCount > 0;
 
-    // Under the stack order the active layer sits in it (below the overlays and the mask) and is not brought forward
+    // Under the stack order the active layer sits in it (below the overlays and the mask) and is not brought forward.
+    // Tools still ask the view for it through GetTopLayer(), so the view is told which layer that is.
+    static_cast<KIGFX::PCB_VIEW*>( m_view )->SetStackActiveLayer( isFollowingStack ? static_cast<int>( aLayer ) : -1 );
+
     if( !isFollowingStack )
         m_view->SetTopLayer( aLayer );
 

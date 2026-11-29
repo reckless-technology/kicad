@@ -67,6 +67,12 @@ void PCB_VIEW::Add( KIGFX::VIEW_ITEM* aItem, int aDrawPriority )
 }
 
 
+int PCB_VIEW::GetTopLayer() const
+{
+    return m_stackActiveLayer >= 0 ? m_stackActiveLayer : VIEW::GetTopLayer();
+}
+
+
 void PCB_VIEW::Remove( KIGFX::VIEW_ITEM* aItem )
 {
     if( aItem->IsBOARD_ITEM() )
