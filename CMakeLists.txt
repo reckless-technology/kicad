@@ -221,8 +221,15 @@ option( KICTIUM_BRANDING
     "Build as Kictium: the product name, the Kictium version and the notices that go with them"
     ON )
 
+# The project manager's macOS icon file. Kictium has its own, so the KiCad one still resolves when the option is off.
+set( KICAD_APP_ICON_FILE "kicad.icns" )
+set( KICAD_APP_ICON_SOURCE_DIRECTORY "${PROJECT_SOURCE_DIR}/kicad" )
+
 if( KICTIUM_BRANDING )
     add_compile_definitions( KICTIUM_BRANDING )
+
+    set( KICAD_APP_ICON_FILE "kictium-kicad.icns" )
+    set( KICAD_APP_ICON_SOURCE_DIRECTORY "${PROJECT_SOURCE_DIR}/resources/kictium/macos" )
 
     # Say at configure time what the Kictium version is. The header that carries it is written at every build.
     set( SRC_PATH ${PROJECT_SOURCE_DIR} )
@@ -1215,6 +1222,9 @@ list( APPEND CMAKE_CTEST_ARGUMENTS "--output-on-failure" )
 add_test( NAME reckless_kictium_version
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_version.py
         --cmake ${CMAKE_COMMAND} --source ${PROJECT_SOURCE_DIR} )
+add_test( NAME reckless_kictium_icons
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_icons.py
+        --source ${PROJECT_SOURCE_DIR} )
 add_test( NAME reckless_product_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
 
