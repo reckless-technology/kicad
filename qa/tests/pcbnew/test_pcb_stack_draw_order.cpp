@@ -29,11 +29,6 @@ namespace
 const INTERACTION_PROFILE_ID altiumProfile = INTERACTION_PROFILE_ID::ALTIUM;
 const INTERACTION_PROFILE_ID stockProfile = INTERACTION_PROFILE_ID::STOCK;
 
-std::vector<PCB_LAYER_ID> fromAbove( int aCopperLayerCount )
-{
-    return StackLayersNearestFirst( aCopperLayerCount, false );
-}
-
 /// The position of a view layer in an order, or -1
 int positionOf( const std::vector<int>& aOrder, int aViewLayer )
 {
@@ -46,56 +41,139 @@ int positionOf( const std::vector<int>& aOrder, int aViewLayer )
 BOOST_AUTO_TEST_SUITE( PcbStackDrawOrder )
 
 
-BOOST_AUTO_TEST_CASE( TwoLayerStackFromAbove )
+BOOST_AUTO_TEST_CASE( TwoLayerFromAboveWithFrontCopperActive )
 {
-    const std::vector<PCB_LAYER_ID> expected = { F_CrtYd, F_Fab,   F_SilkS, F_Mask, F_Paste, F_Adhes, F_Cu,
-                                                 B_Cu,    B_Adhes, B_Paste, B_Mask, B_SilkS, B_Fab,   B_CrtYd };
+    const std::vector<PCB_LAYER_ID> expected = { F_SilkS, B_SilkS, F_Mask,  B_Mask,  F_Paste, B_Paste, F_Cu,
+                                                 B_Cu,    F_Fab,   F_CrtYd, F_Adhes, B_Fab,   B_CrtYd, B_Adhes };
 
-    BOOST_CHECK( fromAbove( 2 ) == expected );
+    BOOST_CHECK( StackLayersNearestFirst( 2, F_Cu, false ) == expected );
 }
 
 
-BOOST_AUTO_TEST_CASE( FourAndSixLayerStacksHaveTheInnerLayersInOrder )
+BOOST_AUTO_TEST_CASE( FourLayerFromAboveWithAnInnerLayerActive )
 {
-    const std::vector<PCB_LAYER_ID> four = fromAbove( 4 );
-    const std::vector<PCB_LAYER_ID> six = fromAbove( 6 );
+    const std::vector<PCB_LAYER_ID> expected = {
+        F_SilkS, B_SilkS, F_Mask, B_Mask,  F_Paste, B_Paste, In1_Cu,  F_Cu,
+        In2_Cu,  B_Cu,    F_Fab,  F_CrtYd, F_Adhes, B_Fab,   B_CrtYd, B_Adhes
+    };
 
-    BOOST_CHECK_EQUAL( four.size(), 16u );
-    BOOST_CHECK_EQUAL( six.size(), 18u );
-
-    const std::vector<PCB_LAYER_ID> fourCopper( four.begin() + 6, four.begin() + 10 );
-    const std::vector<PCB_LAYER_ID> sixCopper( six.begin() + 6, six.begin() + 12 );
-
-    BOOST_CHECK( fourCopper == ( std::vector<PCB_LAYER_ID>{ F_Cu, In1_Cu, In2_Cu, B_Cu } ) );
-    BOOST_CHECK( sixCopper == ( std::vector<PCB_LAYER_ID>{ F_Cu, In1_Cu, In2_Cu, In3_Cu, In4_Cu, B_Cu } ) );
+    BOOST_CHECK( StackLayersNearestFirst( 4, In1_Cu, false ) == expected );
 }
 
 
-BOOST_AUTO_TEST_CASE( FlippedIsTheReverse )
+BOOST_AUTO_TEST_CASE( SixLayerFlippedWithBackCopperActive )
+{
+    // Flipped, the back side is the viewing side and the copper runs from the bottom up
+    const std::vector<PCB_LAYER_ID> expected = { B_SilkS, F_SilkS, B_Mask,  F_Mask, B_Paste, F_Paste,
+                                                 B_Cu,    In4_Cu,  In3_Cu,  In2_Cu, In1_Cu,  F_Cu,
+                                                 B_Fab,   B_CrtYd, B_Adhes, F_Fab,  F_CrtYd, F_Adhes };
+
+    BOOST_CHECK( StackLayersNearestFirst( 6, B_Cu, true ) == expected );
+}
+
+
+BOOST_AUTO_TEST_CASE( FlippedRunsTheCopperBottomUpAndSwapsTheSides )
 {
     for( int copperLayerCount : { 2, 4, 6 } )
     {
-        std::vector<PCB_LAYER_ID> reversed = fromAbove( copperLayerCount );
-        std::reverse( reversed.begin(), reversed.end() );
+        const std::vector<PCB_LAYER_ID> above = StackLayersNearestFirst( copperLayerCount, UNDEFINED_LAYER, false );
+        const std::vector<PCB_LAYER_ID> flipped = StackLayersNearestFirst( copperLayerCount, UNDEFINED_LAYER, true );
 
-        BOOST_CHECK( StackLayersNearestFirst( copperLayerCount, true ) == reversed );
+        BOOST_CHECK_EQUAL( above.size(), flipped.size() );
+        BOOST_CHECK_EQUAL( above.size(), static_cast<size_t>( 12 + copperLayerCount ) );
+
+        // The overlays, then the mask, then the paste lead, whichever side is viewed
+        BOOST_CHECK_EQUAL( above[0], F_SilkS );
+        BOOST_CHECK_EQUAL( flipped[0], B_SilkS );
+        BOOST_CHECK_EQUAL( above[2], F_Mask );
+        BOOST_CHECK_EQUAL( flipped[2], B_Mask );
+
+        // The copper follows them and is reversed
+        const std::vector<PCB_LAYER_ID> aboveCopper( above.begin() + 6, above.begin() + 6 + copperLayerCount );
+        std::vector<PCB_LAYER_ID>       flippedCopper( flipped.begin() + 6, flipped.begin() + 6 + copperLayerCount );
+
+        std::reverse( flippedCopper.begin(), flippedCopper.end() );
+        BOOST_CHECK( aboveCopper == flippedCopper );
+        BOOST_CHECK_EQUAL( aboveCopper.front(), F_Cu );
+        BOOST_CHECK_EQUAL( aboveCopper.back(), B_Cu );
     }
-
-    const std::vector<PCB_LAYER_ID> flippedFour = StackLayersNearestFirst( 4, true );
-
-    BOOST_CHECK_EQUAL( flippedFour.front(), B_CrtYd );
-    BOOST_CHECK_EQUAL( flippedFour[9], F_Cu );
-    BOOST_CHECK_EQUAL( flippedFour.back(), F_CrtYd );
 }
 
 
-BOOST_AUTO_TEST_CASE( BoardOutlineAndUserLayersAreNotInTheStack )
+BOOST_AUTO_TEST_CASE( OverlaysAndMaskDrawOverTheActiveCopperLayer )
 {
-    for( PCB_LAYER_ID layer : fromAbove( 4 ) )
+    for( int copperLayerCount : { 2, 4, 6 } )
     {
-        BOOST_CHECK( layer != Edge_Cuts );
-        BOOST_CHECK( layer != Margin );
-        BOOST_CHECK( layer != Dwgs_User );
+        for( bool isFlipped : { false, true } )
+        {
+            for( PCB_LAYER_ID active : { F_Cu, B_Cu, In1_Cu } )
+            {
+                if( active == In1_Cu && copperLayerCount == 2 )
+                    continue;
+
+                const std::vector<int> order =
+                        StackDrawOrder( copperLayerCount, active, isFlipped, STACK_DRAW_ORDER_ON, altiumProfile );
+
+                BOOST_TEST_CONTEXT( copperLayerCount << " layers, active " << active << ", flipped " << isFlipped )
+                {
+                    const int activePosition = positionOf( order, active );
+
+                    for( PCB_LAYER_ID above : { F_SilkS, B_SilkS, F_Mask, B_Mask, F_Paste, B_Paste } )
+                        BOOST_CHECK_LT( positionOf( order, above ), activePosition );
+
+                    // The active layer is in front of the other copper, and the documentation layers are behind it
+                    for( PCB_LAYER_ID layer : { F_Cu, B_Cu, F_Fab, B_CrtYd } )
+                    {
+                        if( layer != active )
+                            BOOST_CHECK_LT( activePosition, positionOf( order, layer ) );
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( TheActiveGroupLeadsTheCopper )
+{
+    for( PCB_LAYER_ID active : { F_Cu, In2_Cu, B_Cu } )
+    {
+        const std::vector<int> order = StackDrawOrder( 4, active, false, STACK_DRAW_ORDER_ON, altiumProfile );
+        const std::vector<int> group = StackLayerGroup( active );
+        const int              start = positionOf( order, group.front() );
+
+        BOOST_REQUIRE_GE( start, 0 );
+        BOOST_CHECK( std::equal( group.begin(), group.end(), order.begin() + start ) );
+
+        // Six overlay, mask and paste layers with a zone sub-layer each come before it
+        BOOST_CHECK_EQUAL( start, 12 );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( EveryLayerOfTheStackAppearsOnce )
+{
+    for( int copperLayerCount : { 2, 4, 6 } )
+    {
+        for( bool isFlipped : { false, true } )
+        {
+            const std::vector<int> order =
+                    StackDrawOrder( copperLayerCount, F_Cu, isFlipped, STACK_DRAW_ORDER_ON, altiumProfile );
+
+            size_t expectedSize = 0;
+
+            for( PCB_LAYER_ID layer : StackLayersNearestFirst( copperLayerCount, F_Cu, isFlipped ) )
+            {
+                BOOST_CHECK( layer != Edge_Cuts && layer != Margin && layer != Dwgs_User );
+                expectedSize += StackLayerGroup( layer ).size();
+            }
+
+            BOOST_CHECK_EQUAL( order.size(), expectedSize );
+
+            std::vector<int> sorted = order;
+            std::sort( sorted.begin(), sorted.end() );
+            BOOST_CHECK( std::adjacent_find( sorted.begin(), sorted.end() ) == sorted.end() );
+        }
     }
 }
 
@@ -119,93 +197,6 @@ BOOST_AUTO_TEST_CASE( GroupsHoldEachLayersSublayers )
     BOOST_CHECK( positionOf( StackLayerGroup( F_Cu ), LAYER_PAD_FR_NETNAMES ) >= 0 );
     BOOST_CHECK( positionOf( StackLayerGroup( B_Cu ), LAYER_PAD_BK_NETNAMES ) >= 0 );
     BOOST_CHECK_EQUAL( positionOf( StackLayerGroup( F_Cu ), POINT_LAYER_FOR( F_Cu ) ), -1 );
-}
-
-
-BOOST_AUTO_TEST_CASE( StackOrderDrawsNearestLast )
-{
-    for( int copperLayerCount : { 2, 4, 6 } )
-    {
-        for( bool isFlipped : { false, true } )
-        {
-            // An active layer outside the stack leaves the stack order untouched
-            const std::vector<int> order =
-                    StackDrawOrder( copperLayerCount, Edge_Cuts, isFlipped, STACK_DRAW_ORDER_ON, stockProfile );
-
-            const std::vector<PCB_LAYER_ID> stack = StackLayersNearestFirst( copperLayerCount, isFlipped );
-
-            // Layers nearer the viewer come earlier, which is on top
-            for( size_t i = 0; i + 1 < stack.size(); ++i )
-            {
-                BOOST_CHECK_LT( positionOf( order, stack[i] ), positionOf( order, stack[i + 1] ) );
-                BOOST_CHECK_LT( positionOf( order, ZONE_LAYER_FOR( stack[i] ) ),
-                                positionOf( order, ZONE_LAYER_FOR( stack[i + 1] ) ) );
-            }
-        }
-    }
-}
-
-
-BOOST_AUTO_TEST_CASE( ActiveLayerAndItsSublayersAreFirst )
-{
-    struct CASE
-    {
-        int          copperLayerCount;
-        PCB_LAYER_ID active;
-        bool         isFlipped;
-    };
-
-    const CASE cases[] = { { 2, F_Cu, false },   { 2, B_Cu, true },    { 4, In1_Cu, false }, { 4, In2_Cu, true },
-                           { 4, B_Cu, false },   { 6, In3_Cu, false }, { 6, In4_Cu, true },  { 6, F_SilkS, false },
-                           { 6, B_SilkS, true }, { 4, B_Mask, false }, { 4, F_Fab, true } };
-
-    for( const CASE& test : cases )
-    {
-        const std::vector<int> order = StackDrawOrder( test.copperLayerCount, test.active, test.isFlipped,
-                                                       STACK_DRAW_ORDER_ON, altiumProfile );
-        const std::vector<int> group = StackLayerGroup( test.active );
-
-        BOOST_TEST_CONTEXT( "layers " << test.copperLayerCount << " active " << test.active << " flipped "
-                                      << test.isFlipped )
-        {
-            // The group is the first thing in the order, in its own order
-            BOOST_REQUIRE_GE( order.size(), group.size() );
-            BOOST_CHECK( std::equal( group.begin(), group.end(), order.begin() ) );
-
-            // Every layer of the stack appears exactly once
-            size_t expectedSize = 0;
-
-            for( PCB_LAYER_ID layer : StackLayersNearestFirst( test.copperLayerCount, test.isFlipped ) )
-                expectedSize += StackLayerGroup( layer ).size();
-
-            BOOST_CHECK_EQUAL( order.size(), expectedSize );
-
-            std::vector<int> sorted = order;
-            std::sort( sorted.begin(), sorted.end() );
-            BOOST_CHECK( std::adjacent_find( sorted.begin(), sorted.end() ) == sorted.end() );
-        }
-    }
-}
-
-
-BOOST_AUTO_TEST_CASE( TheRestKeepStackOrderBehindTheActiveLayer )
-{
-    // From above with In1.Cu active: In1, then F.CrtYd ... F.Cu, then In2 and the rest
-    const std::vector<int> order = StackDrawOrder( 4, In1_Cu, false, STACK_DRAW_ORDER_ON, altiumProfile );
-
-    BOOST_CHECK_LT( positionOf( order, In1_Cu ), positionOf( order, F_CrtYd ) );
-    BOOST_CHECK_LT( positionOf( order, F_Cu ), positionOf( order, In2_Cu ) );
-    BOOST_CHECK_LT( positionOf( order, In2_Cu ), positionOf( order, B_Cu ) );
-    BOOST_CHECK_LT( positionOf( order, B_Cu ), positionOf( order, B_CrtYd ) );
-
-    // Flipped with B.Cu active: B.Cu, B technical layers, then In2, In1, F.Cu
-    const std::vector<int> flipped = StackDrawOrder( 4, B_Cu, true, STACK_DRAW_ORDER_ON, altiumProfile );
-
-    BOOST_CHECK_LT( positionOf( flipped, B_Cu ), positionOf( flipped, B_CrtYd ) );
-    BOOST_CHECK_LT( positionOf( flipped, B_Adhes ), positionOf( flipped, In2_Cu ) );
-    BOOST_CHECK_LT( positionOf( flipped, In2_Cu ), positionOf( flipped, In1_Cu ) );
-    BOOST_CHECK_LT( positionOf( flipped, In1_Cu ), positionOf( flipped, F_Cu ) );
-    BOOST_CHECK_LT( positionOf( flipped, F_Cu ), positionOf( flipped, F_CrtYd ) );
 }
 
 

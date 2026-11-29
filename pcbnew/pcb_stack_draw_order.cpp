@@ -37,22 +37,46 @@ bool IsStackDrawOrderOn( int aSetting, INTERACTION_PROFILE_ID aProfile )
 }
 
 
-std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, bool aIsFlipped )
+std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, PCB_LAYER_ID aActiveLayer, bool aIsFlipped )
 {
-    // Seen from above, the documentation layers sit furthest out on each side, then silkscreen, mask, paste and adhesive
-    // close to the copper
-    static const PCB_LAYER_ID frontTechnicalLayers[] = { F_CrtYd, F_Fab, F_SilkS, F_Mask, F_Paste, F_Adhes };
-    static const PCB_LAYER_ID backTechnicalLayers[] = { B_Adhes, B_Paste, B_Mask, B_SilkS, B_Fab, B_CrtYd };
+    // Altium, observed 2026-11-28: the overlays draw over everything, then the solder mask (with the paste), then the
+    // current copper layer, then the other copper layers in stack order from the viewing side. What is left (fabrication,
+    // courtyard, adhesive) goes below the copper, the viewing side's first.
+    const bool isFlippedView = aIsFlipped;
 
-    std::vector<PCB_LAYER_ID> stack( std::begin( frontTechnicalLayers ), std::end( frontTechnicalLayers ) );
+    const PCB_LAYER_ID viewSilk = isFlippedView ? B_SilkS : F_SilkS;
+    const PCB_LAYER_ID otherSilk = isFlippedView ? F_SilkS : B_SilkS;
+    const PCB_LAYER_ID viewMask = isFlippedView ? B_Mask : F_Mask;
+    const PCB_LAYER_ID otherMask = isFlippedView ? F_Mask : B_Mask;
+    const PCB_LAYER_ID viewPaste = isFlippedView ? B_Paste : F_Paste;
+    const PCB_LAYER_ID otherPaste = isFlippedView ? F_Paste : B_Paste;
+
+    std::vector<PCB_LAYER_ID> stack = { viewSilk, otherSilk, viewMask, otherMask, viewPaste, otherPaste };
+
+    std::vector<PCB_LAYER_ID> copper;
 
     for( PCB_LAYER_ID layer : LSET::AllCuMask( std::max( aCopperLayerCount, 2 ) ).CuStack() )
-        stack.push_back( layer );
-
-    stack.insert( stack.end(), std::begin( backTechnicalLayers ), std::end( backTechnicalLayers ) );
+        copper.push_back( layer );
 
     if( aIsFlipped )
-        std::reverse( stack.begin(), stack.end() );
+        std::reverse( copper.begin(), copper.end() );
+
+    if( IsCopperLayer( aActiveLayer ) && std::find( copper.begin(), copper.end(), aActiveLayer ) != copper.end() )
+        stack.push_back( aActiveLayer );
+
+    for( PCB_LAYER_ID layer : copper )
+    {
+        if( layer != aActiveLayer )
+            stack.push_back( layer );
+    }
+
+    const PCB_LAYER_ID viewLayers[] = { isFlippedView ? B_Fab : F_Fab, isFlippedView ? B_CrtYd : F_CrtYd,
+                                        isFlippedView ? B_Adhes : F_Adhes };
+    const PCB_LAYER_ID otherLayers[] = { isFlippedView ? F_Fab : B_Fab, isFlippedView ? F_CrtYd : B_CrtYd,
+                                         isFlippedView ? F_Adhes : B_Adhes };
+
+    stack.insert( stack.end(), std::begin( viewLayers ), std::end( viewLayers ) );
+    stack.insert( stack.end(), std::begin( otherLayers ), std::end( otherLayers ) );
 
     return stack;
 }
@@ -92,22 +116,12 @@ std::vector<int> StackDrawOrder( int aCopperLayerCount, PCB_LAYER_ID aActiveLaye
     if( !IsStackDrawOrderOn( aSetting, aProfile ) )
         return {};
 
-    const std::vector<PCB_LAYER_ID> stack = StackLayersNearestFirst( aCopperLayerCount, aIsFlipped );
-    std::vector<int>                order;
+    std::vector<int> order;
 
-    auto addGroup = [&]( PCB_LAYER_ID aLayer )
+    for( PCB_LAYER_ID layer : StackLayersNearestFirst( aCopperLayerCount, aActiveLayer, aIsFlipped ) )
     {
-        for( int viewLayer : StackLayerGroup( aLayer ) )
+        for( int viewLayer : StackLayerGroup( layer ) )
             order.push_back( viewLayer );
-    };
-
-    if( std::find( stack.begin(), stack.end(), aActiveLayer ) != stack.end() )
-        addGroup( aActiveLayer );
-
-    for( PCB_LAYER_ID layer : stack )
-    {
-        if( layer != aActiveLayer )
-            addGroup( layer );
     }
 
     return order;

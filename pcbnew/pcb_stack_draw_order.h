@@ -26,9 +26,9 @@
 #include <layer_ids.h>
 
 /**
- * The draw order that follows the board's layer stack (interaction-profile note, 5.7): the active layer on top, and
- * every other board layer in physical order as seen from the side being viewed, so that what is nearer the viewer draws
- * over what is further away. It needs no window: it says which view layers go in which order, and the canvas applies it.
+ * The draw order that follows the board's layer stack (interaction-profile note, 5.7), as Altium draws it: the overlays
+ * and the solder mask over the copper, the active copper layer over the other copper layers, which follow in stack order
+ * from the side being viewed. It needs no window: it says which view layers go in which order, and the canvas applies it.
  */
 
 /// The values of the stack draw order setting: it follows the interaction profile, or it is off, or it is on.
@@ -46,15 +46,17 @@ enum STACK_DRAW_ORDER_SETTING
 bool IsStackDrawOrderOn( int aSetting, INTERACTION_PROFILE_ID aProfile );
 
 /**
- * The board layers a physical stack has, from the one nearest a viewer above the board to the one furthest from it:
- * the front documentation layers (courtyard, fabrication), silkscreen, mask, paste and adhesive, then the copper layers
- * from the top down, then the back adhesive, paste, mask, silkscreen, fabrication and courtyard. Flipped, it is that
- * list reversed. Edge.Cuts, the margin and the user layers are not part of a stack and are not in it.
+ * The board layers of the draw order, nearest the viewer first (Altium, observed 2026-11-28): the silkscreen layers, the
+ * viewing side's first; then the mask layers and then the paste layers, the viewing side's first; then the active layer
+ * when it is a copper layer; then the other copper layers in stack order from the viewing side (the top down, or the
+ * bottom up when flipped); then, below the copper, the viewing side's fabrication, courtyard and adhesive layers and the
+ * other side's. Edge.Cuts, the margin and the user layers are not part of it.
  *
  * @param aCopperLayerCount the board's copper layer count, 2 or more.
+ * @param aActiveLayer the layer being edited; only a copper layer changes the order.
  * @param aIsFlipped the board is viewed from the bottom.
  */
-std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, bool aIsFlipped );
+std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, PCB_LAYER_ID aActiveLayer, bool aIsFlipped );
 
 /**
  * The view layers that draw with one board layer in the stack, nearest the viewer first: for copper its net names, pad
@@ -63,15 +65,14 @@ std::vector<PCB_LAYER_ID> StackLayersNearestFirst( int aCopperLayerCount, bool a
 std::vector<int> StackLayerGroup( PCB_LAYER_ID aLayer );
 
 /**
- * The view layers of the stack in drawing order, nearest the viewer first: the active layer's group first when the
- * active layer is part of the stack, then the others in stack order. The caller gives the slots these take in the
- * view's layer table to them in this order.
+ * The view layers of the stack in drawing order, nearest the viewer first, each board layer followed by its sub-layers.
+ * The caller gives the slots these take in the view's layer table to them in this order.
  *
- * Nothing is returned when the setting is off for the profile, so a caller that applies the result applies nothing and
+Nothing is returned when the setting is off for the profile, so a caller that applies the result applies nothing and
  * the canvas keeps KiCad's fixed order.
  *
  * @param aCopperLayerCount the board's copper layer count.
- * @param aActiveLayer the layer being edited; one that is not in the stack changes nothing here.
+ * @param aActiveLayer the layer being edited.
  * @param aIsFlipped the board is viewed from the bottom.
  * @param aSetting the stored stack draw order setting.
  * @param aProfile the interaction profile.

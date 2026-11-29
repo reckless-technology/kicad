@@ -619,7 +619,9 @@ void PCB_DRAW_PANEL_GAL::SetTopLayer( PCB_LAYER_ID aLayer )
     m_stackDrawOrderCopperCount = applyStackDrawOrder( aLayer );
     const bool isFollowingStack = m_stackDrawOrderCopperCount > 0;
 
-    m_view->SetTopLayer( aLayer );
+    // Under the stack order the active layer sits in it (below the overlays and the mask) and is not brought forward
+    if( !isFollowingStack )
+        m_view->SetTopLayer( aLayer );
 
     // Layers that should always have on-top attribute enabled
     const std::vector<int> layers = {
@@ -679,7 +681,7 @@ void PCB_DRAW_PANEL_GAL::SetTopLayer( PCB_LAYER_ID aLayer )
         }
 
         // Move the active layer to the top of the stack but below all the overlay layers
-        if( !IsCopperLayer( aLayer ) )
+        if( !IsCopperLayer( aLayer ) && !isFollowingStack )
         {
             m_view->SetLayerOrder( aLayer, m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 1 );
             m_view->SetLayerOrder( ZONE_LAYER_FOR( aLayer ),
@@ -698,10 +700,13 @@ void PCB_DRAW_PANEL_GAL::SetTopLayer( PCB_LAYER_ID aLayer )
 
     if( IsCopperLayer( aLayer ) )
     {
-        m_view->SetTopLayer( ZONE_LAYER_FOR( aLayer ) );
-        m_view->SetTopLayer( PAD_COPPER_LAYER_FOR( aLayer ) );
-        m_view->SetTopLayer( VIA_COPPER_LAYER_FOR( aLayer ) );
-        m_view->SetTopLayer( CLEARANCE_LAYER_FOR( aLayer ) );
+        if( !isFollowingStack )
+        {
+            m_view->SetTopLayer( ZONE_LAYER_FOR( aLayer ) );
+            m_view->SetTopLayer( PAD_COPPER_LAYER_FOR( aLayer ) );
+            m_view->SetTopLayer( VIA_COPPER_LAYER_FOR( aLayer ) );
+            m_view->SetTopLayer( CLEARANCE_LAYER_FOR( aLayer ) );
+        }
 
         // Display labels for copper layers on the top
         m_view->SetTopLayer( GetNetnameLayer( aLayer ) );

@@ -626,22 +626,25 @@ retired theme lifted; these themes use it as Altium draws it, and the full contr
 (`StackDrawOrder` of the copper layer count, the active layer, whether the board is flipped, the setting and the
 profile), and `PCB_DRAW_PANEL_GAL::applyStackDrawOrder` applies it inside `SetTopLayer`.
 
-- **The order.** Seen from above, nearest first: F.CrtYd, F.Fab, F.SilkS, F.Mask, F.Paste, F.Adhes, then the copper
-  layers from the top down (`LSET::CuStack`, the helper the layer tab bar also uses), then B.Adhes, B.Paste, B.Mask,
-  B.SilkS, B.Fab, B.CrtYd. Flipped, the list is reversed, so B.CrtYd is nearest and F.CrtYd furthest. Silkscreen, mask,
-  paste and adhesive are in the order the notes name them; courtyard and fabrication are documentation, so they sit at
-  the outer edge of their own side (nearest the viewer on that side, furthest when the side is turned away). Edge.Cuts,
-  the margin, the user and mechanical layers, the always-on-top overlay and marker layers and the drawing sheet stay
-  where KiCad puts them.
+- **The order.** It is Altium's, observed directly (Altium 21.7.2 on the owner's board, from above and flipped, with each
+  copper layer current; observed 2026-11-28), not a guess. Nearest the viewer first: pad, via and net-name text (KiCad's
+  always-on-top layers already do this); the silkscreen layers, the viewing side's nearer (Altium showed both over all
+  copper, the current layer included, but not which of top and bottom is nearer); the solder mask layers, then the paste
+  layers, the viewing side's nearer in each; the multi-layer pads and vias with their holes (the always-on-top
+  through-hole layers); the **current copper layer** with its zone, pad, via, clearance and net-name sub-layers; the other
+  copper layers in stack order from the viewing side (the top down, the bottom up when flipped). What Altium did not
+  settle, the remaining technical layers, goes **below all the copper**, the viewing side's first and the other side's
+  after, each side in the order fabrication, courtyard, adhesive: they are documentation or glue, so the copper and the
+  overlays should win over them. Edge.Cuts, the margin, the user and mechanical layers and the overlays KiCad keeps on top
+  stay where KiCad puts them.
 - **How it is applied.** Each board layer travels with its sub-layers (copper: net names, pad and via copper, clearance,
   point and zone; technical: zone), in the order KiCad already gave them within one layer. The stack's layers take, in
   the new order, the slots they hold in the view's layer table, so nothing outside the stack moves. Drill symbols are
   re-seated with the layer that owns them.
-- **The active layer.** It and its sub-layers go first in the order and are also marked top, as KiCad does, so they draw
-  over the whole stack and under the overlays. **The active side's technical layers no longer jump forward** under the
-  setting: Altium shows the current layer on top and leaves the rest in stack order, and a front-side jump would put
-  F.SilkS and F.Mask over an active inner layer, which is the opposite of what the stack says. Through-hole items (vias,
-  plated pad holes and walls, the overlays) stay always-on-top as before.
+- **The active layer** is no longer above everything: it sits in the stack, below the overlays and the mask, and is
+  not marked top, so a front-side silkscreen draws over an active inner layer. Its net names stay on top as they do for
+  every layer. The active side's technical layers do not jump forward either. Through-hole items (vias, plated pad holes
+  and walls, the pad and via net names, the overlays) stay always-on-top as before.
 - **Updates.** `SetTopLayer` runs on an active-layer change and on `SetDisplayOptions`, which a View > Flip Board goes
   through after the view is mirrored, so the flip needed no new call. `SyncLayersVisibility` runs it again when the
   board's copper layer count no longer matches the one the order was made for (a board load, Board Setup).
