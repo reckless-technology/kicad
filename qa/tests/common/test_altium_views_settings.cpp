@@ -367,6 +367,34 @@ BOOST_AUTO_TEST_CASE( ChoosingAPresetSetsTheThemeAndAllFiveOpacities )
 }
 
 
+BOOST_AUTO_TEST_CASE( TheActiveViewPresetIsTheOneWhoseThemeIsSet )
+{
+    APP_SETTINGS_BASE settings( "kictium_preset_active_test", 0 );
+    const auto        isActive = [&]( VIEW_PRESET_2D aPreset )
+    {
+        return INTERACTION_PROFILE::IsViewPresetActive( settings, aPreset );
+    };
+
+    // A stock or custom theme makes neither preset active
+    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT;
+    BOOST_CHECK( !isActive( VIEW_PRESET_2D::STANDARD_2D ) );
+    BOOST_CHECK( !isActive( VIEW_PRESET_2D::TRANSPARENT_2D ) );
+
+    // A change made anywhere, the panel included, only changes the theme, so the condition follows it
+    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D;
+    BOOST_CHECK( isActive( VIEW_PRESET_2D::STANDARD_2D ) );
+    BOOST_CHECK( !isActive( VIEW_PRESET_2D::TRANSPARENT_2D ) );
+
+    INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::TRANSPARENT_2D );
+    BOOST_CHECK( !isActive( VIEW_PRESET_2D::STANDARD_2D ) );
+    BOOST_CHECK( isActive( VIEW_PRESET_2D::TRANSPARENT_2D ) );
+
+    // The retired Altium Classic theme is read as Transparent 2D
+    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED;
+    BOOST_CHECK( isActive( VIEW_PRESET_2D::TRANSPARENT_2D ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( AStoredAltiumClassicThemeMovesToKictiumTransparent2D )
 {
     BOOST_CHECK_EQUAL( COLOR_SETTINGS::MigratedThemeId( COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED ),

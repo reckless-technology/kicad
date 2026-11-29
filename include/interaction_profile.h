@@ -160,6 +160,13 @@ public:
      */
     static BOARD_OPACITY_DEFAULTS ApplyViewPreset( APP_SETTINGS_BASE& aSettings, VIEW_PRESET_2D aPreset );
 
+    /**
+     * Whether \a aPreset is the active one in \a aSettings: whether the color theme is the preset's. A theme that is
+     * neither preset (a custom one, or the stock theme) makes neither active. The View menu's 2D View Presets items
+     * check on this.
+     */
+    static bool IsViewPresetActive( const APP_SETTINGS_BASE& aSettings, VIEW_PRESET_2D aPreset );
+
     /// How far one press of the mask level keys moves `appearance.hicontrast_dimming_factor`.
     static constexpr double DIMMING_FACTOR_STEP = 0.1;
 

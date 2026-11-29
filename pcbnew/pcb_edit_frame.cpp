@@ -1426,6 +1426,21 @@ void PCB_EDIT_FRAME::setupUIConditions()
                 return tool && tool->IsNetHighlightSet();
             };
 
+    // The 2D view presets follow the active color theme, whether it was chosen from the menu or from the Appearance
+    // panel's View selector
+    auto viewPresetCond =
+            [this]( VIEW_PRESET_2D aPreset )
+            {
+                return [this, aPreset]( const SELECTION& )
+                       {
+                           APP_SETTINGS_BASE* cfg = config();
+                           return cfg && INTERACTION_PROFILE::IsViewPresetActive( *cfg, aPreset );
+                       };
+            };
+
+    mgr->SetConditions( PCB_ACTIONS::viewPresetStandard2D,    CHECK( viewPresetCond( VIEW_PRESET_2D::STANDARD_2D ) ) );
+    mgr->SetConditions( PCB_ACTIONS::viewPresetTransparent2D, CHECK( viewPresetCond( VIEW_PRESET_2D::TRANSPARENT_2D ) ) );
+
     mgr->SetConditions( ACTIONS::highContrastMode,         CHECK( highContrastCond ) );
     mgr->SetConditions( PCB_ACTIONS::flipBoard,            CHECK( boardFlippedCond ) );
     mgr->SetConditions( PCB_ACTIONS::showLayersManager,    CHECK( layerManagerCond ) );

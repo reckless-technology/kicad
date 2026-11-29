@@ -2795,6 +2795,7 @@ TOOL_ACTION PCB_ACTIONS::viewPresetStandard2D( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Kictium Standard 2D" ) )
         .Tooltip( _( "Opaque 2D view in Altium's default layer colors" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE )
         .Icon( BITMAPS::color_materials ) );
 
 TOOL_ACTION PCB_ACTIONS::viewPresetTransparent2D( TOOL_ACTION_ARGS()
@@ -2802,6 +2803,7 @@ TOOL_ACTION PCB_ACTIONS::viewPresetTransparent2D( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Kictium Transparent 2D" ) )
         .Tooltip( _( "Transparent 2D view in Altium's default layer colors and opacities" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE )
         .Icon( BITMAPS::color_materials ) );
 
 TOOL_ACTION PCB_ACTIONS::maskLevelDown( TOOL_ACTION_ARGS()

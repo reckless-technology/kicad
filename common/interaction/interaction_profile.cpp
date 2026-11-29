@@ -290,6 +290,12 @@ BOARD_OPACITY_DEFAULTS INTERACTION_PROFILE::ApplyViewPreset( APP_SETTINGS_BASE& 
 }
 
 
+bool INTERACTION_PROFILE::IsViewPresetActive( const APP_SETTINGS_BASE& aSettings, VIEW_PRESET_2D aPreset )
+{
+    return COLOR_SETTINGS::MigratedThemeId( aSettings.m_ColorTheme ) == ViewPresetThemeId( aPreset );
+}
+
+
 double INTERACTION_PROFILE::SteppedDimmingFactor( double aDimmingFactor, int aSteps )
 {
     // Whole steps, so that repeated presses never drift off the grid of tenths
