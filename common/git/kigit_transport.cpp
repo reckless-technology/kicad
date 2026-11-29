@@ -128,7 +128,7 @@ namespace
     using STATE = REMOTE_TRANSPORT::STATE;
 
 
-    wxString lastGitError()
+    [[maybe_unused]] wxString lastGitError()
     {
         // libgit2 quotes config lines and URLs verbatim, passwords included
         return StripEmbeddedUserinfo( GetLastGitErrorInfo( 0 ).message );
