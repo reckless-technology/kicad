@@ -66,6 +66,7 @@ a masked region. Update them with `KICAD_UI_UPDATE_REFERENCES=1`.
 |---|---|
 | `ui_startup_{pcbnew,eeschema}_{altium,stock}` | The editor starts with the profile in `kicad_common.json`, the title names the project, and the menu bar and the toolbars (top, left, right) match their references, and under the Altium-style profile the panels (and the schematic hierarchy) too. |
 | `ui_key_sequence_route` | In pcbnew a fast `P` `T` starts Route Single Track (status bar and message panel match the reference), and two presses of Esc end the route and then the tool. |
+| `ui_positional_reannotate` | In pcbnew a fast `T` `N` opens Positional Re-Annotate (the title carries the units), the dialog is captured with its five processing orders, scope and options, and Esc closes it. |
 | `ui_3d_viewer_keys` | `3` opens the 3D viewer, a Shift+right-button drag changes the 3D picture, `2` hides the viewer and shows the editor, and `3` shows the same orbited picture again. |
 | `ui_layer_tab_bar` | The tab bar is there under the profile, a click on the B.Cu tab makes it active (tab, toolbar layer box and heads-up display). |
 | `ui_heads_up_display` | `Shift+H` toggles the heads-up display, captured on, off and on again. |
