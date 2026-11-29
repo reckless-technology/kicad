@@ -68,7 +68,7 @@ jobs:
         run: |
           ccache --zero-stats
           cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DKICAD_VERSION_EXTRA=reckless \
             -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
@@ -191,8 +191,9 @@ jobs:
       - name: Configure (builds the vcpkg dependencies)
         timeout-minutes: 330
         run: |
+          # /Z7 instead of /Zi (the CMP0141 and MSVC_DEBUG_INFORMATION_FORMAT lines) so that ccache can cache objects
           cmake -S . -B build -G Ninja `
-            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo `
             -DKICAD_VERSION_EXTRA=reckless `
             -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache `
@@ -201,7 +202,7 @@ jobs:
             "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/tools/custom_vcpkg_triplets" `
             "-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb" `
             "-DPYTHON_EXECUTABLE=$env:RUNNER_TEMP\venv\Scripts\python.exe" `
-            -DCMAKE_CXX_FLAGS=/DwxDEBUG_LEVEL=1 `
+            -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded `
             -DKICAD_USE_OCC=ON -DKICAD_USE_PCH=OFF `
             -DKICAD_BUILD_QA_TESTS=ON `
             -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
@@ -270,9 +271,6 @@ jobs:
           brew install boost cairo ccache gettext glm harfbuzz icu4c libgit2 libngspice ninja opencascade \
             pixman protobuf sqlite swig unixodbc wxwidgets zstd glslang spirv-tools spirv-cross
 
-      # wxWidgets 3.3 (Homebrew and vcpkg) turns wxASSERT, wxLogTrace and the rest off under NDEBUG, as the Release build
-      # has it, and the variables only they read then fail the warnings-as-errors build. wxWidgets 3.2 on Linux keeps
-      # them on, so the same level is set here: the same source is then compiled the same way on all three platforms.
       # Homebrew's nng is 2.x, which no longer ships the protocol headers kinng includes, so nng 1.x is built here.
       - name: Restore nng 1.x
         id: nng
@@ -311,13 +309,12 @@ jobs:
           prefixes="$(brew --prefix)"
           for formula in gettext icu4c sqlite; do prefixes="$prefixes;$(brew --prefix $formula)"; done
           cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DKICAD_VERSION_EXTRA=reckless \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             "-DCMAKE_PREFIX_PATH=$prefixes" \
             -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
             -DNGSPICE_LIB_NAME=libngspice.dylib \
-            -DCMAKE_CXX_FLAGS=-DwxDEBUG_LEVEL=1 \
             "-DNNG_INCLUDE_DIR=$HOME/nng-1.12.5/include" "-DNNG_LIBRARY=$HOME/nng-1.12.5/lib/libnng.dylib" \
             "-DOCC_INCLUDE_DIR=$(brew --prefix opencascade)/include/opencascade" \
             "-DOCC_LIBRARY_DIR=$(brew --prefix opencascade)/lib" \
