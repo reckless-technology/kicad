@@ -177,6 +177,16 @@ public:
         bool doNotExportUnconnectedPads;
     };
 
+    /// What Positional Re-Annotate was last run with
+    struct DIALOG_POSITIONAL_REANNOTATE
+    {
+        int  order; // POSITIONAL_ORDER
+        int  scope; // POSITIONAL_SCOPE
+        bool is_protecting_locked;
+        int  comparison_threshold; // Internal units
+        int  start_index;
+    };
+
     struct DIALOG_DRC
     {
         bool report_all_track_errors;
@@ -259,6 +269,7 @@ public:
     AUI_PANELS         m_AuiPanels;
 
     DIALOG_EXPORT_D356 m_ExportD356;
+    DIALOG_POSITIONAL_REANNOTATE m_PositionalReannotate;
     DIALOG_DRC         m_DRCDialog;
     FOOTPRINT_CHOOSER  m_FootprintChooser;
 

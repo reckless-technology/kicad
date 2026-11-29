@@ -26,6 +26,7 @@
 #include <pad.h>
 #include <pcb_generator.h>
 #include <pcb_group.h>
+#include <tool/tool_manager.h>
 #include <tools/board_reannotate_tool.h>
 #include <tools/pcb_selection_tool.h>
 

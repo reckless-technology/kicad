@@ -28,6 +28,7 @@
 #include <refdes_utils.h>
 #include <string_utils.h>
 #include <tool/tool_manager.h>
+#include <tools/pcb_selection_tool.h>
 
 
 BOARD_REANNOTATE_TOOL::BOARD_REANNOTATE_TOOL() :
