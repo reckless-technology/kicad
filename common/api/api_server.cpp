@@ -85,7 +85,8 @@ wxFileName KICAD_API_SERVER::StandardSocketPath()
     socket.AssignDir( wxStandardPaths::Get().GetTempDir() );
 #endif
 
-    socket.AppendDir( wxS( "kicad" ) );
+    // A Kictium build has its own directory, with its own socket and lock file, so it can run beside KiCad
+    socket.AppendDir( PATHS::GetConfigDirectoryName() );
     socket.SetFullName( wxS( "api.sock" ) );
 
     return socket;

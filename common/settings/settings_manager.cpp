@@ -684,7 +684,78 @@ bool SETTINGS_MANAGER::SettingsDirectoryValid() const
 
 bool SETTINGS_MANAGER::MigrateFromPreviousVersion( const wxString& aSourcePath )
 {
-    wxFileName path( PATHS::GetUserSettingsPath(), wxS( "" ) );
+    return MigrateFromPreviousVersion( aSourcePath, PATHS::GetUserSettingsPath() );
+}
+
+
+bool SETTINGS_MANAGER::IsKiCadSettingsPath( const wxString& aPath )
+{
+#ifdef KICTIUM_BRANDING
+    // Compare whole directories, so ".../kicad2" is not taken for ".../kicad"
+    wxFileName candidate = wxFileName::DirName( aPath );
+    candidate.MakeAbsolute();
+
+    for( const wxFileName& kicadBase : GetKiCadImportBasePaths() )
+    {
+        wxFileName base = wxFileName::DirName( kicadBase.GetFullPath() );
+        base.MakeAbsolute();
+
+        const wxArrayString& baseDirs = base.GetDirs();
+        const wxArrayString& dirs = candidate.GetDirs();
+
+        if( candidate.GetVolume() == base.GetVolume() && dirs.size() >= baseDirs.size()
+            && std::equal( baseDirs.begin(), baseDirs.end(), dirs.begin() ) )
+        {
+            return true;
+        }
+    }
+#else
+    wxUnusedVar( aPath );
+#endif
+
+    return false;
+}
+
+
+bool SETTINGS_MANAGER::RemoveVariablesWithin( const wxString& aSettingsDirectory, const wxString& aDirectory )
+{
+    COMMON_SETTINGS common;
+
+    if( !common.LoadFromFile( aSettingsDirectory ) )
+        return false;
+
+    wxFileName           root = wxFileName::DirName( aDirectory );
+    const wxArrayString& rootDirs = root.GetDirs();
+    bool                 isChanged = false;
+
+    for( auto it = common.m_Env.vars.begin(); it != common.m_Env.vars.end(); )
+    {
+        wxFileName           value = wxFileName::DirName( it->second.GetValue() );
+        const wxArrayString& dirs = value.GetDirs();
+
+        if( !it->second.GetValue().IsEmpty() && value.GetVolume() == root.GetVolume() && dirs.size() >= rootDirs.size()
+            && std::equal( rootDirs.begin(), rootDirs.end(), dirs.begin() ) )
+        {
+            wxLogTrace( traceSettings, wxT( "Import: dropping %s, it names %s" ), it->first, aDirectory );
+            it = common.m_Env.vars.erase( it );
+            isChanged = true;
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    if( isChanged )
+        common.SaveToFile( aSettingsDirectory );
+
+    return isChanged;
+}
+
+
+bool SETTINGS_MANAGER::MigrateFromPreviousVersion( const wxString& aSourcePath, const wxString& aDestinationPath )
+{
+    wxFileName path( aDestinationPath, wxS( "" ) );
 
     if( aSourcePath.IsEmpty() )
         return false;
@@ -704,7 +775,7 @@ bool SETTINGS_MANAGER::MigrateFromPreviousVersion( const wxString& aSourcePath )
     if( !m_migrateLibraryTables )
     {
         COMMON_SETTINGS common;
-        wxString        commonPath = GetPathForSettingsFile( &common );
+        wxString        commonPath = aDestinationPath;
         common.LoadFromFile( commonPath );
 
         const std::vector<wxString> libKeys = {
@@ -734,23 +805,57 @@ bool SETTINGS_MANAGER::MigrateFromPreviousVersion( const wxString& aSourcePath )
         common.SaveToFile( commonPath );
     }
 
+#ifdef KICTIUM_BRANDING
+    // KiCad's settings can point its user directories (the 3rd party packages, the user templates) at KiCad's own
+    // documents directory, and importing the setting would make this program write there.  Those variables are
+    // dropped, so ours come from our own documents directory.
+    if( IsKiCadSettingsPath( aSourcePath ) )
+    {
+        RemoveVariablesWithin( aDestinationPath, PATHS::CalculateKiCadDocumentsPath() );
+    }
+#endif
+
     return true;
 }
 
 
-bool SETTINGS_MANAGER::GetPreviousVersionPaths( std::vector<wxString>* aPaths )
+std::vector<wxFileName> SETTINGS_MANAGER::GetKiCadImportBasePaths()
 {
-    wxCHECK( aPaths, false );
+    std::vector<wxFileName> base_paths;
 
-    aPaths->clear();
+#ifdef KICTIUM_BRANDING
+    // The settings of an installed KiCad of a matching or older base version, offered for import.  This only ever
+    // reads them.  KiCad keeps them in the same place whatever we are redirected to, so the platform's configuration
+    // directory is used, not the override.
+    base_paths.emplace_back(
+            wxFileName( PATHS::CalculateKiCadSettingsPath( KIPLATFORM::ENV::GetUserConfigPath(), false ), wxS( "" ) ) );
 
-    wxDir dir;
+#ifdef __WXGTK__
+    // The same guesses for KiCad as for our own below: a KiCad outside a Flatpak sandbox, and its Flatpak
+    wxFileName wxGtkPath;
+
+    wxGtkPath.AssignDir( wxS( "~/.config/kicad" ) );
+    wxGtkPath.MakeAbsolute();
+    base_paths.emplace_back( wxGtkPath );
+
+    wxGtkPath.AssignDir( wxS( "~/.var/app/org.kicad.KiCad/config/kicad" ) );
+    wxGtkPath.MakeAbsolute();
+    base_paths.emplace_back( wxGtkPath );
+#endif
+#endif
+
+    return base_paths;
+}
+
+
+std::vector<wxFileName> SETTINGS_MANAGER::GetPreviousVersionBasePaths()
+{
     std::vector<wxFileName> base_paths;
 
     base_paths.emplace_back( wxFileName( PATHS::CalculateUserSettingsPath( false ), wxS( "" ) ) );
 
     // If the env override is set, also check the default paths
-    if( wxGetEnv( wxT( "KICAD_CONFIG_HOME" ), nullptr ) )
+    if( PATHS::GetLocationOverride( wxT( "KICAD_CONFIG_HOME" ), nullptr ) )
         base_paths.emplace_back( wxFileName( PATHS::CalculateUserSettingsPath( false, false ),
                                              wxS( "" ) ) );
 
@@ -762,19 +867,57 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( std::vector<wxString>* aPaths )
     // for it.
     {
         wxFileName wxGtkPath;
+
+#ifdef KICTIUM_BRANDING
+        wxGtkPath.AssignDir( wxS( "~/.config/" ) + PATHS::GetConfigDirectoryName() );
+#else
         wxGtkPath.AssignDir( wxS( "~/.config/kicad" ) );
+#endif
         wxGtkPath.MakeAbsolute();
         base_paths.emplace_back( wxGtkPath );
 
         // We also want to pick up regular flatpak if we are nightly
+#ifdef KICTIUM_BRANDING
+        wxGtkPath.AssignDir( wxS( "~/.var/app/com.recklesstechnology.kictium/config/" )
+                             + PATHS::GetConfigDirectoryName() );
+#else
         wxGtkPath.AssignDir( wxS( "~/.var/app/org.kicad.KiCad/config/kicad" ) );
+#endif
         wxGtkPath.MakeAbsolute();
         base_paths.emplace_back( wxGtkPath );
     }
 #endif
 
+    return base_paths;
+}
+
+
+bool SETTINGS_MANAGER::GetPreviousVersionPaths( std::vector<wxString>* aPaths )
+{
+    wxCHECK( aPaths, false );
+
+    return GetPreviousVersionPaths( GetPreviousVersionBasePaths(), GetKiCadImportBasePaths(), GetSettingsVersion(),
+                                    aPaths );
+}
+
+
+bool SETTINGS_MANAGER::GetPreviousVersionPaths( const std::vector<wxFileName>& aBasePaths,
+                                                const std::vector<wxFileName>& aImportBasePaths,
+                                                const std::string& aMyVersion, std::vector<wxString>* aPaths )
+{
+    wxCHECK( aPaths, false );
+
+    aPaths->clear();
+
+    wxDir                   dir;
+    std::vector<wxFileName> base_paths = aBasePaths;
+
+    // In our own directory the current version is ourselves, but in another program's it is something to import
+    const size_t ownBaseCount = base_paths.size();
+    base_paths.insert( base_paths.end(), aImportBasePaths.begin(), aImportBasePaths.end() );
+
     wxString subdir;
-    std::string mine = GetSettingsVersion();
+    const std::string& mine = aMyVersion;
 
     auto check_dir =
             [&] ( const wxString& aSubDir )
@@ -794,8 +937,11 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( std::vector<wxString>* aPaths )
 
     std::set<wxString> checkedPaths;
 
-    for( const wxFileName& base_path : base_paths )
+    for( size_t baseIndex = 0; baseIndex < base_paths.size(); ++baseIndex )
     {
+        const wxFileName& base_path = base_paths[baseIndex];
+        const bool        isOwnBase = baseIndex < ownBaseCount;
+
         if( checkedPaths.count( base_path.GetFullPath() ) )
             continue;
 
@@ -813,12 +959,12 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( std::vector<wxString>* aPaths )
 
         if( dir.GetFirst( &subdir, wxEmptyString, wxDIR_DIRS ) )
         {
-            if( subdir != mine )
+            if( subdir != mine || !isOwnBase )
                 check_dir( subdir );
 
             while( dir.GetNext( &subdir ) )
             {
-                if( subdir != mine )
+                if( subdir != mine || !isOwnBase )
                     check_dir( subdir );
             }
         }
@@ -830,6 +976,17 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( std::vector<wxString>* aPaths )
                         wxT( "GetPreviousVersionName: root path %s is valid" ), dir.GetName() );
             aPaths->push_back( dir.GetName() );
         }
+    }
+
+    // The same directory can be reached by two of the guesses above
+    {
+        std::set<wxString> seenPaths;
+
+        std::erase_if( *aPaths,
+                       [&]( const wxString& aPath ) -> bool
+                       {
+                           return !seenPaths.insert( wxFileName::DirName( aPath ).GetPath() ).second;
+                       } );
     }
 
     std::erase_if( *aPaths,

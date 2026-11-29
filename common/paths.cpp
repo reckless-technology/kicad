@@ -37,7 +37,7 @@ void PATHS::getUserDocumentPath( wxFileName& aPath )
 {
     wxString envPath;
 
-    if( wxGetEnv( wxT( "KICAD_DOCUMENTS_HOME" ), &envPath ) )
+    if( GetLocationOverride( wxT( "KICAD_DOCUMENTS_HOME" ), &envPath ) )
         aPath.AssignDir( envPath );
     else
         aPath.AssignDir( KIPLATFORM::ENV::GetDocumentsPath() );
@@ -218,7 +218,7 @@ wxString PATHS::GetStockDataPath( bool aRespectRunFromBuildDir )
                                                          GetExecutablePath() ) );
 #endif
     }
-    else if( wxGetEnv( wxT( "KICAD_STOCK_DATA_HOME" ), &path ) && !path.IsEmpty() )
+    else if( GetLocationOverride( wxT( "KICAD_STOCK_DATA_HOME" ), &path ) && !path.IsEmpty() )
     {
         return path;
     }
@@ -446,7 +446,7 @@ wxString PATHS::GetUserCachePath()
     tmp.AssignDir( KIPLATFORM::ENV::GetUserCachePath() );
 
     // Use KICAD_CACHE_HOME to allow the user to force a specific cache path.
-    if( wxGetEnv( wxT( "KICAD_CACHE_HOME" ), &envPath ) && !envPath.IsEmpty() )
+    if( GetLocationOverride( wxT( "KICAD_CACHE_HOME" ), &envPath ) && !envPath.IsEmpty() )
     {
         // Override the assignment above with KICAD_CACHE_HOME
         tmp.AssignDir( envPath );
@@ -556,7 +556,12 @@ wxString PATHS::GetOSXKicadUserDataDir()
     // Since appname is different if started via launcher or standalone binary
     // map all to "kicad" here
     udir.RemoveLastDir();
+
+#if defined( KICTIUM_BRANDING )
+    udir.AppendDir( wxT( "kictium" ) );
+#else
     udir.AppendDir(  wxT( "kicad" ) );
+#endif
 
     return udir.GetPath();
 }
@@ -620,7 +625,7 @@ wxString PATHS::CalculateUserSettingsPath( bool aIncludeVer, bool aUseEnv )
     // http://docs.wxwidgets.org/3.0/classwx_standard_paths.html#a7c7cf595d94d29147360d031647476b0
 
     wxString envstr;
-    if( aUseEnv && wxGetEnv( wxT( "KICAD_CONFIG_HOME" ), &envstr ) && !envstr.IsEmpty() )
+    if( aUseEnv && GetLocationOverride( wxT( "KICAD_CONFIG_HOME" ), &envstr ) && !envstr.IsEmpty() )
     {
         // Override the assignment above with KICAD_CONFIG_HOME
         cfgpath.AssignDir( envstr );
@@ -629,8 +634,67 @@ wxString PATHS::CalculateUserSettingsPath( bool aIncludeVer, bool aUseEnv )
     {
         cfgpath.AssignDir( KIPLATFORM::ENV::GetUserConfigPath() );
 
-        cfgpath.AppendDir( TO_STR( KICAD_CONFIG_DIR ) );
+        cfgpath.AppendDir( GetConfigDirectoryName() );
     }
+
+    if( aIncludeVer )
+        cfgpath.AppendDir( GetMajorMinorVersion().ToStdString() );
+
+    return cfgpath.GetPath();
+}
+
+
+bool PATHS::GetLocationOverride( const wxString& aKiCadName, wxString* aValue )
+{
+#if defined( KICTIUM_BRANDING )
+    wxString kictiumName = aKiCadName;
+
+    if( kictiumName.StartsWith( wxT( "KICAD_" ) ) )
+    {
+        kictiumName = wxT( "KICTIUM_" ) + kictiumName.Mid( 6 );
+
+        if( wxGetEnv( kictiumName, aValue ) )
+            return true;
+    }
+#endif
+
+    return wxGetEnv( aKiCadName, aValue );
+}
+
+
+wxString PATHS::GetConfigDirectoryName()
+{
+    return wxString::FromAscii( TO_STR( KICAD_CONFIG_DIR ) );
+}
+
+
+wxString PATHS::CalculateKiCadDocumentsPath()
+{
+    // What an installed KiCad uses for its documents directory: the platform's, and "KiCad" or "kicad" below it
+    wxFileName fn;
+    wxString   envPath;
+
+    if( wxGetEnv( wxT( "KICAD_DOCUMENTS_HOME" ), &envPath ) )
+        fn.AssignDir( envPath );
+    else
+        fn.AssignDir( KIPLATFORM::ENV::GetDocumentsPath() );
+
+#if defined( __WXMAC__ ) || defined( __WXMSW__ )
+    fn.AppendDir( wxT( "KiCad" ) );
+#else
+    fn.AppendDir( wxT( "kicad" ) );
+#endif
+
+    return fn.GetPath();
+}
+
+
+wxString PATHS::CalculateKiCadSettingsPath( const wxString& aConfigRoot, bool aIncludeVer )
+{
+    wxFileName cfgpath;
+
+    cfgpath.AssignDir( aConfigRoot );
+    cfgpath.AppendDir( wxT( "kicad" ) );
 
     if( aIncludeVer )
         cfgpath.AppendDir( GetMajorMinorVersion().ToStdString() );

@@ -25,6 +25,7 @@
 #include <mutex>
 #include <typeinfo>
 #include <core/wx_stl_compat.h> // for wxString hash
+#include <wx/filename.h>
 #include <settings/json_settings.h>
 #include <pgm_base.h>
 
@@ -34,7 +35,6 @@ class KIWAY;
 class PROJECT;
 class PROJECT_FILE;
 class REPORTER;
-class wxFileName;
 class LOCKFILE;
 
 
@@ -274,6 +274,21 @@ public:
     bool MigrateFromPreviousVersion( const wxString& aSourcePath );
 
     /**
+     * Remove from the common settings in a settings directory the environment variables whose value is aDirectory
+     * or inside it.
+     *
+     * @param aSettingsDirectory is the directory holding kicad_common.json.
+     * @param aDirectory is the directory the variables must not name.
+     * @return true if the file was changed.
+     */
+    static bool RemoveVariablesWithin( const wxString& aSettingsDirectory, const wxString& aDirectory );
+
+    /**
+     * Copy the settings in aSourcePath into aDestinationPath.  The source is only read.
+     */
+    bool MigrateFromPreviousVersion( const wxString& aSourcePath, const wxString& aDestinationPath );
+
+    /**
      * Retrieve the name of the most recent previous KiCad version that can be found in the
      * user settings directory.
      *
@@ -284,6 +299,37 @@ public:
      * @return true if a previous version to migrate from exists.
      */
     bool GetPreviousVersionPaths( std::vector<wxString>* aName = nullptr );
+
+    /**
+     * The directories whose version subdirectories GetPreviousVersionPaths() looks in for our own earlier settings:
+     * the user settings directory and the places it may have been (the default one when an override is set, and
+     * the Flatpak guesses).
+     */
+    static std::vector<wxFileName> GetPreviousVersionBasePaths();
+
+    /**
+     * The directories of another program whose settings may be imported: with KICTIUM_BRANDING the installed
+     * KiCad's configuration directories, and otherwise none.  The program only reads them.
+     */
+    static std::vector<wxFileName> GetKiCadImportBasePaths();
+
+    /**
+     * The scan behind GetPreviousVersionPaths(), with the places to look given.
+     *
+     * @param aBasePaths are our own directories; the current version found in one of them is ourselves and is skipped.
+     * @param aImportBasePaths are another program's directories, where the current version is the one to import.
+     * @param aMyVersion is the settings version of this program, such as 10.99.  Newer ones are never listed.
+     * @param aPaths receives the version directories, the newest first.
+     */
+    static bool GetPreviousVersionPaths( const std::vector<wxFileName>& aBasePaths,
+                                         const std::vector<wxFileName>& aImportBasePaths, const std::string& aMyVersion,
+                                         std::vector<wxString>* aPaths );
+
+    /**
+     * Whether a settings directory found by GetPreviousVersionPaths() is an installed KiCad's, and so is shown to
+     * the user as KiCad's.
+     */
+    static bool IsKiCadSettingsPath( const wxString& aPath );
 
     /**
      * Re-scan the color themes directory, reloading any changes it finds.

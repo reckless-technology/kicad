@@ -356,7 +356,7 @@ was built, so a normal build and every upstream rebase were unchanged; **since 2
   no.
 - **Step 2.** A product-name layer: `GetProductName()` and a token for the 275 strings (7.1); window titles and About
   box; "Based on KiCad" and `NOTICE`; `--version`. Without the option: only when ON.
-- **Step 3.** Settings isolation (section 4): `KICAD_CONFIG_DIR`, `KICAD_PATH_STR`, the macOS directory, the socket,
+- **Step 3** (built, 9.5). Settings isolation (section 4): `KICAD_CONFIG_DIR`, `KICAD_PATH_STR`, the macOS directory, the socket,
   the credential schema, the optional import of KiCad's settings. Tested by launching with a scratch home and checking
   nothing outside it is read or written. Without the option: only when ON.
 - **Step 4.** Package identity: program and package names, desktop entries, AppStream, MIME file name, `Info.plist`
@@ -412,7 +412,7 @@ contains a literal product name.
     `-DKICTIUM_BRANDING=OFF`, which is kept working and tested. This brings forward only the first half of step 7;
     tagging, the release and the repository rename still wait for the owner's word.
 
-## 9. As built (steps 1 and 2)
+## 9. As built (steps 1 to 3)
 
 Issue #192. Everything here is behind `KICTIUM_BRANDING`, which was off by default when it was built and has been on
 by default since 2026-11-29 (issue #201); with it off a build's strings, titles
@@ -496,8 +496,8 @@ needs a frame, so no unit test reaches it. Step 7's rename changes that line and
 
 ### 9.3 What is not done
 
-Steps 3 to 7 are untouched: the settings directory, `KICAD_PATH_STR`, `SetVendorName`, the macOS and Windows identities,
-the executables and packages, the desktop entries and the `NOTICE` in the packages, the icons and About art, the update
+Steps 4 to 7 are untouched (the settings directory and `KICAD_PATH_STR` are step 3, 9.5 below): the macOS and Windows
+identities, the executables and packages, the desktop entries and the `NOTICE` in the packages, the icons and About art, the update
 check (which still posts KiCad's version to KiCad's feed), exported files' generator text (`GetBuildVersion()` at 22
 sites), the help menu's links, and the HTTP user agent. The user-facing strings that are not translatable
 (`wxT( "..." )` only) were left alone except the ones in the titles above.
@@ -510,3 +510,80 @@ stock interaction profile), "Non-KiCad", versions of the format ("an older versi
 Version", "KiCad 10.0"), KiCad layer names, and KiCad's web sites, forum, docs and donation link. Rewritten: the program
 in the importers' messages ("no KiCad equivalent", "KiCad only supports"), the update notices, and the About box's
 description of the suite. The unsure ones are listed in the pull request for #192.
+
+### 9.5 As built (step 3: settings isolation and the KiCad settings import)
+
+Issue #200. Everything is behind `KICTIUM_BRANDING`; with the option off the paths and names are the stock ones, which
+`qa_common`'s `KictiumPaths` suite asserts in both builds.
+
+**Names that differ, option ON against OFF** (Linux; macOS and Windows by the same code, not yet run there):
+
+| What | OFF | ON |
+|---|---|---|
+| Configuration directory (`KICAD_CONFIG_DIR`, the CMake define) | `<config>/kicad/<base version>`; macOS `~/Library/Preferences/kicad/`, Windows `%APPDATA%\kicad\` | `<config>/kictium/<base version>`, same bases |
+| Cache and documents (`KICAD_PATH_STR`) | `<cache>/kicad`, `<docs>/kicad` (`KiCad` on macOS and Windows) | `kictium` (`Kictium` on macOS and Windows) |
+| macOS `Application Support` directory | `Application Support/kicad` | `Application Support/kictium` |
+| API socket and its lock file | `<tmp>/kicad/api.sock`, `api.lock` | `<tmp>/kictium/api.sock`, `api.lock` |
+| Credential store | libsecret schema `org.kicad.kicad` | `com.recklesstechnology.kictium`; macOS keychain service and Windows credential target get the prefix `Kictium:` |
+| Windows temporary library table folder (`project.cpp`) | `%TEMP%\kicad` | `%TEMP%\kictium` |
+| Flatpak guesses for our own settings (`settings_manager.cpp`) | `~/.config/kicad`, `~/.var/app/org.kicad.KiCad/config/kicad` | `~/.config/kictium`, `~/.var/app/com.recklesstechnology.kictium/config/kictium` |
+| Environment | reads `KICAD_CONFIG_HOME`, `KICAD_CACHE_HOME`, `KICAD_DOCUMENTS_HOME`, `KICAD_STOCK_DATA_HOME` | reads `KICTIUM_` + the same suffix first, then the `KICAD_` one |
+
+The configuration version subdirectory stays the base version (`10.99`), as section 4 says, so the migration's version
+comparison is unchanged.
+
+**How.** `CMakeLists.txt` sets the `KICAD_CONFIG_DIR` define to `kictium` when the option is on and the cache value is
+still the default `kicad` (the cache entry is not rewritten, so switching the option back needs no cleaning).
+`include/paths.h` gives `KICAD_PATH_STR` its Kictium value. `PATHS::GetConfigDirectoryName()` is the one reader of the
+define, used by the settings path, the API socket and the Windows temporary folder. `PATHS::GetLocationOverride()`
+is the one reader of the four location variables.
+
+**The import.** Nothing new in the dialog: the first-run wizard's "Configuration" page
+(`STARTWIZARD_PROVIDER_SETTINGS`) is shown when `kicad_common.json` is missing from our settings directory, and its
+"Import settings from a previous version" choice lists `SETTINGS_MANAGER::GetPreviousVersionPaths()`. With the option
+on that list now also scans KiCad's configuration directories (`GetKiCadImportBasePaths()`: `<config>/kicad`, and the
+`~/.config/kicad` and Flatpak guesses), where the current base version is a candidate, which in our own directory it
+never is (it is ourselves). Versions newer than the base are refused by the existing comparison. The page's label says
+that KiCad's settings are among the choices and that a copy is imported. The scan is
+`GetPreviousVersionPaths( ownBases, importBases, version, out )`, a static function with the places as arguments, which
+is what the unit tests call. The copy is `MigrateFromPreviousVersion( source, destination )`; it opens the source for
+reading only.
+
+**Shown once.** The wizard's test is the existence of our `kicad_common.json`. Choosing "Use defaults" writes it,
+"Import" copies KiCad's in, and cancelling the wizard writes the defaults too (`ApplyDefaults`), so it is not shown
+again after a decline, and not when Kictium settings already exist, which is what happens to a user who has run the
+build before #201 made the option the default. A wizard killed before it finished shows again, as it did.
+
+**Judgment calls.**
+
+- *`KICTIUM_*_HOME` first, `KICAD_*_HOME` still read.* Section 4 only says the variables "keep working". A user who
+  exports `KICAD_CONFIG_HOME` for KiCad would otherwise have Kictium share that directory, which is the collision this
+  step removes; the KICTIUM name lets one program be moved alone, and the KICAD one is still honored when it is the only
+  one, for scripts and portable setups. `KICAD_STOCK_DATA_HOME` is treated alike.
+- *Library and program variables are untouched:* `KICAD10_SYMBOL_DIR` and the rest of the versioned set, `KICAD_USER_TEMPLATE_DIR`,
+  `KICAD`, `KIPRJMOD`, `KICAD_API_SOCKET` (plug-ins and the Python API read it by that name) and the behavior switches
+  (`KICAD_SOFTWARE_RENDERING`, ...) keep their names; KiCad's libraries and files stay compatible.
+- *Project lock files stay KiCad's* (`LOCKFILE`, the `.~lock.<name>.lck` beside a project's files): they exist so two
+  programs do not edit one project at once, which should include a KiCad and a Kictium.
+- *No single-instance checker exists in this tree* (`wxSingleInstanceChecker` is not used); the only per-user lock and
+  socket are the API server's, in one directory, so one rename covers both.
+- *Credentials are not shared.* A Git password stored by KiCad is not found by Kictium and is asked for again.
+- *The import drops one thing.* Environment variables in the imported `kicad_common.json` whose value is inside KiCad's
+  own documents directory (`KICAD10_3RD_PARTY` set by the package manager, for example) are removed from the copy
+  (`SETTINGS_MANAGER::RemoveVariablesWithin`), because left in they would send Kictium's package installs into KiCad's
+  directory. Variables naming other places are kept. Library tables and everything else are copied as they are, so a
+  table entry that names KiCad's documents directory by absolute path is read, not written.
+- *Temporary files* (`kicad_scratch_*`, `kicad-step-*` and the like in the temporary directory) keep their names: they
+  are one per run and removed, and renaming ninety of them is not isolation.
+- *Not done here:* the stock data and library search paths (`/usr/share/kicad`, the `kicad` directories in
+  `systemdirsappend.cpp`), which are installed content and belong to step 4's packaging; the program names in
+  `kiway.cpp`, `3d_plugin_manager.cpp` and `command_mergetool.cpp` (step 4); the Flatpak and desktop identifiers beyond
+  the settings guesses.
+
+**Tests.** `qa/tests/common/test_kictium_paths.cpp` (`KictiumPaths` suite): the configuration, cache, documents and
+socket paths and the override order in both builds, the import list over a scratch tree (older and equal versions
+listed, newer refused, our own version skipped, the same directory once), the copy from a scratch KiCad settings
+directory with checksums of that directory before and after, and the variable removal. `qa/tests/ui/case_kictium_isolation.py`
+(`ctest -L ui`, `ui_kictium_isolation`): `kicad-cli version`, and pcbnew started and quit, under strace in a scratch home
+and XDG directories with no `KICAD_*_HOME`, then the file listing; every path touched under the scratch tree is checked
+against the program's own directories.

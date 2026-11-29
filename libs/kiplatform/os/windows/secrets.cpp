@@ -27,9 +27,20 @@ namespace KIPLATFORM
 {
     namespace SECRETS
     {
+        // Kictium's credentials are kept apart from KiCad's entries for the same service
+        static wxString credentialPrefix()
+        {
+#if defined( KICTIUM_BRANDING )
+            return wxS( "Kictium:" );
+#else
+            return wxString();
+#endif
+        }
+
+
         bool StoreSecret( const wxString& aService, const wxString& aKey, const wxString& aSecret )
         {
-            wxString display = aService + wxS( ":" ) + aKey;
+            wxString display = credentialPrefix() + aService + wxS( ":" ) + aKey;
 
             // Store the UTF-8 string in a variable to keep it alive during the API call
             wxScopedCharBuffer utf8Secret = aSecret.utf8_str();
@@ -56,7 +67,7 @@ namespace KIPLATFORM
 
         bool GetSecret( const wxString& aService, const wxString& aKey, wxString& aSecret )
         {
-            wxString display = aService + wxS( ":" ) + aKey;
+            wxString display = credentialPrefix() + aService + wxS( ":" ) + aKey;
 
             CREDENTIALW* cred = nullptr;
             bool result = CredReadW( display.wc_str(), CRED_TYPE_GENERIC, 0, &cred );
@@ -88,7 +99,7 @@ namespace KIPLATFORM
 
         bool DeleteSecret( const wxString& aService, const wxString& aKey )
         {
-            wxString display = aService + wxS( ":" ) + aKey;
+            wxString display = credentialPrefix() + aService + wxS( ":" ) + aKey;
             return CredDeleteW( display.wc_str(), CRED_TYPE_GENERIC, 0 );
         }
     }
