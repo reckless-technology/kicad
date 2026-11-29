@@ -26,11 +26,24 @@
 #include <utility>
 #include <vector>
 
+#include <project/board_opacity_defaults.h>
+
 #include <wx/string.h>
 
 class TOOL_ACTION;
 class APP_SETTINGS_BASE;
 class COMMON_SETTINGS;
+
+/**
+ * The two built-in 2D view presets of the Altium-style profile (interaction-profile note, 5.7): a color theme with the
+ * board object opacities that go with it. Standard draws everything opaque; Transparent is Altium's transparent 2D
+ * view.
+ */
+enum class VIEW_PRESET_2D
+{
+    STANDARD,
+    TRANSPARENT
+};
 
 /**
  * The interaction profiles: named ways of reaching KiCad's functions.
@@ -118,8 +131,8 @@ public:
     static bool ApplyMousePresetOnce( COMMON_SETTINGS& aSettings );
 
     /**
-     * Make the Altium-style profile's color theme (Altium classic) the theme of \a aSettings (one application's) the
-     * first time the profile is in effect, and never again: what the user picks afterwards is theirs, and a switch to
+     * Make the Altium-style profile's color theme (Kictium Transparent 2D) the theme of \a aSettings (one
+     * application's) the first time the profile is in effect, and never again: what the user picks afterwards is theirs, and a switch to
      * the stock profile and back does not bring it back.
      *
      * The caller saves the settings and reloads the colors.
@@ -127,6 +140,25 @@ public:
      * @return true when the theme was set by this call; false in the stock profile, and when it was set before.
      */
     static bool ApplyColorThemeOnce( APP_SETTINGS_BASE& aSettings );
+
+    /// The key of the built-in color theme of \a aPreset.
+    static wxString ViewPresetThemeId( VIEW_PRESET_2D aPreset );
+
+    /// The name \a aPreset is shown under: the name of its color theme.
+    static wxString ViewPresetName( VIEW_PRESET_2D aPreset );
+
+    /**
+     * The board object opacities of \a aPreset: tracks and arcs, vias, pads, zones and filled shapes. Standard 2D is
+     * all 1.00. Transparent 2D is Altium's: tracks and arcs 0.85, vias 0.80, pads 0.80, zones 0.25 and shapes 0.60.
+     * The other opacities (images, items outside the entered group) keep KiCad's defaults.
+     */
+    static BOARD_OPACITY_DEFAULTS ViewPresetOpacities( VIEW_PRESET_2D aPreset );
+
+    /**
+     * Choose \a aPreset: make its color theme the theme of \a aSettings, and return the opacities that go with it for
+     * the caller to set on the board view. The caller saves the settings and reloads the colors.
+     */
+    static BOARD_OPACITY_DEFAULTS ApplyViewPreset( APP_SETTINGS_BASE& aSettings, VIEW_PRESET_2D aPreset );
 
     /// How far one press of the mask level keys moves `appearance.hicontrast_dimming_factor`.
     static constexpr double DIMMING_FACTOR_STEP = 0.1;

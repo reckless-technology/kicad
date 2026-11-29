@@ -256,9 +256,37 @@ bool INTERACTION_PROFILE::ApplyColorThemeOnce( APP_SETTINGS_BASE& aSettings )
     if( Active() != INTERACTION_PROFILE_ID::ALTIUM || aSettings.m_AltiumColorThemeApplied )
         return false;
 
-    aSettings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC;
+    aSettings.m_ColorTheme = ViewPresetThemeId( VIEW_PRESET_2D::TRANSPARENT );
     aSettings.m_AltiumColorThemeApplied = true;
     return true;
+}
+
+
+wxString INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D aPreset )
+{
+    return aPreset == VIEW_PRESET_2D::STANDARD ? COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D
+                                               : COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D;
+}
+
+
+wxString INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D aPreset )
+{
+    return aPreset == VIEW_PRESET_2D::STANDARD ? wxString( wxS( "Kictium Standard 2D" ) )
+                                               : wxString( wxS( "Kictium Transparent 2D" ) );
+}
+
+
+BOARD_OPACITY_DEFAULTS INTERACTION_PROFILE::ViewPresetOpacities( VIEW_PRESET_2D aPreset )
+{
+    return aPreset == VIEW_PRESET_2D::STANDARD ? COMMON_SETTINGS::StandardTwoDOpacities()
+                                               : COMMON_SETTINGS::TransparentTwoDOpacities();
+}
+
+
+BOARD_OPACITY_DEFAULTS INTERACTION_PROFILE::ApplyViewPreset( APP_SETTINGS_BASE& aSettings, VIEW_PRESET_2D aPreset )
+{
+    aSettings.m_ColorTheme = ViewPresetThemeId( aPreset );
+    return ViewPresetOpacities( aPreset );
 }
 
 

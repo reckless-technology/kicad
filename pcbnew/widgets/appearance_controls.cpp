@@ -67,6 +67,10 @@
 #include <wx/bmpbuttn.h>        // needed on wxMSW for OnSetFocus()
 #include <core/profile.h>
 #include <pgm_base.h>
+#include <interaction_profile.h>
+#include <settings/app_settings.h>
+#include <wx/choice.h>
+#include <wx/stattext.h>
 
 
 NET_GRID_TABLE::NET_GRID_TABLE( PCB_BASE_FRAME* aFrame, wxColor aBackgroundColor ) :
@@ -533,6 +537,24 @@ APPEARANCE_CONTROLS::APPEARANCE_CONTROLS( PCB_BASE_FRAME* aParent, wxWindow* aFo
             } );
 
     m_cbLayerPresets->Bind( wxEVT_CHOICE, &APPEARANCE_CONTROLS::onLayerPresetChanged, this );
+
+    // The two Kictium 2D view presets (a color theme with its board object opacities) go beside the layer presets
+    if( wxSizer* presetsSizer = m_cbLayerPresets->GetContainingSizer() )
+    {
+        m_viewPresetsLabel = new wxStaticText( m_cbLayerPresets->GetParent(), wxID_ANY, _( "View:" ) );
+        m_viewPresetsLabel->SetFont( infoFont );
+        presetsSizer->Add( m_viewPresetsLabel, 0, wxTOP | wxRIGHT | wxLEFT, 2 );
+
+        m_cbViewPresets = new wxChoice( m_cbLayerPresets->GetParent(), wxID_ANY );
+        m_cbViewPresets->Append( INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::STANDARD ) );
+        m_cbViewPresets->Append( INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::TRANSPARENT ) );
+        m_cbViewPresets->SetToolTip( _( "Set the color theme and the opacity of tracks, vias, pads, zones and "
+                                        "filled shapes in one step." ) );
+        m_cbViewPresets->Bind( wxEVT_CHOICE, &APPEARANCE_CONTROLS::onViewPresetChanged, this );
+        presetsSizer->Add( m_cbViewPresets, 0, wxALL | wxEXPAND, 2 );
+
+        syncViewPresetSelection();
+    }
 
     m_btnNetInspector->Bind( wxEVT_BUTTON,
             [&]( wxCommandEvent& aEvent [[maybe_unused]] )
@@ -1290,11 +1312,56 @@ void APPEARANCE_CONTROLS::handleBoardItemsChanged()
 
 void APPEARANCE_CONTROLS::OnColorThemeChanged()
 {
+    syncViewPresetSelection();
+
     if( !m_frame->GetBoard() )
         return;
 
     syncColorsAndVisibility();
     syncObjectSettings();
+}
+
+
+void APPEARANCE_CONTROLS::syncViewPresetSelection()
+{
+    if( !m_cbViewPresets )
+        return;
+
+    APP_SETTINGS_BASE* cfg = m_frame->config();
+    const wxString     theme = cfg ? COLOR_SETTINGS::MigratedThemeId( cfg->m_ColorTheme ) : wxString();
+
+    if( theme == INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D::STANDARD ) )
+        m_cbViewPresets->SetSelection( 0 );
+    else if( theme == INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D::TRANSPARENT ) )
+        m_cbViewPresets->SetSelection( 1 );
+    else
+        m_cbViewPresets->SetSelection( wxNOT_FOUND );
+}
+
+
+void APPEARANCE_CONTROLS::onViewPresetChanged( wxCommandEvent& aEvent )
+{
+    ApplyViewPreset( aEvent.GetSelection() == 0 ? VIEW_PRESET_2D::STANDARD : VIEW_PRESET_2D::TRANSPARENT );
+    passOnFocus();
+}
+
+
+void APPEARANCE_CONTROLS::ApplyViewPreset( VIEW_PRESET_2D aPreset )
+{
+    APP_SETTINGS_BASE* cfg = m_frame->config();
+
+    if( !cfg )
+        return;
+
+    PCB_DISPLAY_OPTIONS options = m_frame->GetDisplayOptions();
+
+    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( *cfg, aPreset ) );
+    Pgm().GetSettingsManager().Save( cfg );
+
+    // The options first, so that the sliders the settings change refreshes show the preset's opacities
+    m_frame->SetDisplayOptions( options );
+    m_frame->CommonSettingsChanged( 0 );
+    OnColorThemeChanged();
 }
 
 

@@ -335,6 +335,14 @@ APP_SETTINGS_BASE::APP_SETTINGS_BASE( const std::string& aFilename, int aSchemaV
 }
 
 
+void APP_SETTINGS_BASE::Load()
+{
+    JSON_SETTINGS::Load();
+
+    m_ColorTheme = COLOR_SETTINGS::MigratedThemeId( m_ColorTheme );
+}
+
+
 bool APP_SETTINGS_BASE::MigrateFromLegacy( wxConfigBase* aCfg )
 {
     bool ret = true;

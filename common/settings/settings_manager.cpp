@@ -268,8 +268,11 @@ void SETTINGS_MANAGER::FlushAndRelease( JSON_SETTINGS* aSettings, bool aSave )
 }
 
 
-COLOR_SETTINGS* SETTINGS_MANAGER::GetColorSettings( const wxString& aName )
+COLOR_SETTINGS* SETTINGS_MANAGER::GetColorSettings( const wxString& aThemeName )
 {
+    // A configuration written when "Altium classic" was built in names it still
+    const wxString aName = COLOR_SETTINGS::MigratedThemeId( aThemeName );
+
     // Find settings the fast way
     if( m_color_settings.count( aName ) )
         return m_color_settings.at( aName );
@@ -475,7 +478,8 @@ void SETTINGS_MANAGER::loadAllColorSettings()
     const std::vector<wxString> builtinIds = { COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT,
                                                COLOR_SETTINGS::COLOR_BUILTIN_CLASSIC,
                                                COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS,
-                                               COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC };
+                                               COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D,
+                                               COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D };
 
     for( const wxString& builtin : builtinIds )
     {

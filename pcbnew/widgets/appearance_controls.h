@@ -26,6 +26,7 @@
 
 #include <board.h>
 #include <gal/color4d.h>
+#include <interaction_profile.h>
 #include <layer_ids.h>
 #include <project/board_project_settings.h>
 #include <widgets/appearance_controls_base.h>
@@ -232,6 +233,12 @@ public:
     /// Update the colors on all the widgets from the new chosen color theme.
     void OnColorThemeChanged();
 
+    /**
+     * Choose one of the two Kictium 2D view presets: its color theme and its board object opacities (tracks and arcs,
+     * vias, pads, zones and filled shapes) in one step. The theme is this editor's, and is saved.
+     */
+    void ApplyViewPreset( VIEW_PRESET_2D aPreset );
+
     /// Respond to change in OS's DarkMode
     void OnDarkModeToggle();
 
@@ -390,6 +397,11 @@ private:
 
     void onObjectOpacitySlider( int aLayer, float aOpacity );
 
+    /// Show the preset whose theme the editor is in, and none when it is in another
+    void syncViewPresetSelection();
+
+    void onViewPresetChanged( wxCommandEvent& aEvent );
+
     void updateLayerPresetSelection( const wxString& aName );
 
     void onLayerPresetChanged( wxCommandEvent& aEvent ) override;
@@ -426,6 +438,10 @@ private:
     void notifyLayerTabBar();
 
     void idleFocusHandler( wxIdleEvent& aEvent );
+
+    /// The Kictium 2D view presets' selector, beside the layer presets (built in code, not in the form)
+    wxStaticText* m_viewPresetsLabel = nullptr;
+    wxChoice*     m_cbViewPresets = nullptr;
 
     void onReadOnlySwatch();
 

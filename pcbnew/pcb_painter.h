@@ -221,6 +221,9 @@ public:
 
     PAD*               m_PadEditModePad;       // Pad currently in Pad Edit Mode (if any)
 
+    /// The share of its brightness an item a net highlight does not highlight keeps under the Altium-style profile
+    static constexpr float ALTIUM_HIGHLIGHT_KEPT_BRIGHTNESS = 0.6f;
+
 protected:
     /// Set the high-contrast factor and what follows it, without recomputing the colors
     void applyHighContrastDimming( double aDimmingFactor );

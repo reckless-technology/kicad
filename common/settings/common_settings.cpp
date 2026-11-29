@@ -1220,16 +1220,32 @@ bool COMMON_SETTINGS::getLegacy3DHollerith( const std::string& aString, size_t& 
 }
 
 
-BOARD_OPACITY_DEFAULTS COMMON_SETTINGS::TransparentTwoDOpacities()
+BOARD_OPACITY_DEFAULTS COMMON_SETTINGS::StandardTwoDOpacities()
 {
+    // Altium's Standard 2D view is opaque. The images and the entered group's surroundings are not Altium's, and keep
+    // KiCad's defaults.
     BOARD_OPACITY_DEFAULTS opacities;
 
-    // Altium's transparency 20 % on pads, 0 % on vias, 15 % on tracks and arcs (one slider in KiCad), 70 % on pours and
-    // 40 % on regions and fills. Images and the entered group's surroundings are not Altium's, and keep KiCad's.
-    opacities.m_PadOpacity = 0.80;
+    opacities.m_TrackOpacity = 1.00;
     opacities.m_ViaOpacity = 1.00;
+    opacities.m_PadOpacity = 1.00;
+    opacities.m_ZoneOpacity = 1.00;
+    opacities.m_ShapeOpacity = 1.00;
+
+    return opacities;
+}
+
+
+BOARD_OPACITY_DEFAULTS COMMON_SETTINGS::TransparentTwoDOpacities()
+{
+    // Altium's Transparent 2D view: copper tracks and arcs 0.85 (one slider in KiCad), pads and vias 0.80, polygons
+    // 0.25, and regions and fills 0.60
+    BOARD_OPACITY_DEFAULTS opacities;
+
     opacities.m_TrackOpacity = 0.85;
-    opacities.m_ZoneOpacity = 0.30;
+    opacities.m_ViaOpacity = 0.80;
+    opacities.m_PadOpacity = 0.80;
+    opacities.m_ZoneOpacity = 0.25;
     opacities.m_ShapeOpacity = 0.60;
 
     return opacities;

@@ -35,7 +35,9 @@ const int colorsSchemaVersion = 6;
 const wxString COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT = "_builtin_default";
 const wxString COLOR_SETTINGS::COLOR_BUILTIN_CLASSIC = "_builtin_classic";
 const wxString COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS = "_builtin_reckless";
-const wxString COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC = "_builtin_altium_classic";
+const wxString COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D = "_builtin_kictium_standard_2d";
+const wxString COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D = "_builtin_kictium_transparent_2d";
+const wxString COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED = "_builtin_altium_classic";
 
 /// The Reckless theme, built in from common/settings/reckless_color_theme.json, which
 /// tools/reckless/reckless_color_theme.py writes from the Reckless look's colors and measured contrast.
@@ -43,10 +45,14 @@ static const char s_recklessThemeJson[] =
 #include "reckless_color_theme_json.h"
         ;
 
-/// The Altium classic theme, built in from common/settings/altium_classic_color_theme.json, which
-/// tools/reckless/altium_classic_color_theme.py writes.
-static const char s_altiumClassicThemeJson[] =
-#include "altium_classic_color_theme_json.h"
+/// The two Kictium 2D themes, built in from common/settings/kictium_*_2d_color_theme.json, which
+/// tools/reckless/kictium_2d_color_themes.py writes.
+static const char s_kictiumStandardTwoDThemeJson[] =
+#include "kictium_standard_2d_color_theme_json.h"
+        ;
+
+static const char s_kictiumTransparentTwoDThemeJson[] =
+#include "kictium_transparent_2d_color_theme_json.h"
         ;
 
 
@@ -530,6 +536,12 @@ void COLOR_SETTINGS::SetColor( int aLayer, const COLOR4D& aColor )
 }
 
 
+wxString COLOR_SETTINGS::MigratedThemeId( const wxString& aThemeId )
+{
+    return aThemeId == COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED ? COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D : aThemeId;
+}
+
+
 std::vector<COLOR_SETTINGS*> COLOR_SETTINGS::CreateBuiltinColorSettings()
 {
     COLOR_SETTINGS* defaultTheme = new COLOR_SETTINGS( COLOR_BUILTIN_DEFAULT );
@@ -549,18 +561,21 @@ std::vector<COLOR_SETTINGS*> COLOR_SETTINGS::CreateBuiltinColorSettings()
     for( const std::pair<int, COLOR4D> entry : s_classicTheme )
         classicTheme->m_colors[entry.first] = entry.second;
 
-    // The Reckless and Altium classic themes are read through a theme with every parameter
+    // The Reckless and Kictium themes are read through a theme with every parameter
     COLOR_SETTINGS* recklessTheme =
             makeBuiltinThemeFromJson( COLOR_BUILTIN_RECKLESS, wxS( "Reckless" ), s_recklessThemeJson );
-    COLOR_SETTINGS* altiumClassicTheme =
-            makeBuiltinThemeFromJson( COLOR_BUILTIN_ALTIUM_CLASSIC, wxS( "Altium classic" ), s_altiumClassicThemeJson );
+    COLOR_SETTINGS* kictiumStandardTheme = makeBuiltinThemeFromJson(
+            COLOR_BUILTIN_KICTIUM_STANDARD_2D, wxS( "Kictium Standard 2D" ), s_kictiumStandardTwoDThemeJson );
+    COLOR_SETTINGS* kictiumTransparentTheme = makeBuiltinThemeFromJson(
+            COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D, wxS( "Kictium Transparent 2D" ), s_kictiumTransparentTwoDThemeJson );
 
     std::vector<COLOR_SETTINGS*> ret;
 
     ret.push_back( defaultTheme );
     ret.push_back( classicTheme );
     ret.push_back( recklessTheme );
-    ret.push_back( altiumClassicTheme );
+    ret.push_back( kictiumStandardTheme );
+    ret.push_back( kictiumTransparentTheme );
 
     return ret;
 }

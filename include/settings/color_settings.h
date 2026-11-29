@@ -91,7 +91,17 @@ public:
     static const wxString COLOR_BUILTIN_DEFAULT;
     static const wxString COLOR_BUILTIN_CLASSIC;
     static const wxString COLOR_BUILTIN_RECKLESS;
-    static const wxString COLOR_BUILTIN_ALTIUM_CLASSIC;
+    static const wxString COLOR_BUILTIN_KICTIUM_STANDARD_2D;
+    static const wxString COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D;
+
+    /// The key of the "Altium classic" theme, which the two Kictium 2D themes replaced. It is no longer built in.
+    static const wxString COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED;
+
+    /**
+     * The key a stored theme key is read as: the retired Altium classic theme is Kictium Transparent 2D, and any other
+     * key is its own.
+     */
+    static wxString MigratedThemeId( const wxString& aThemeId );
 
     /**
      * The built-in theme a new configuration starts in: Reckless in a build with KICAD_HOUSE_THEME, KiCad Default

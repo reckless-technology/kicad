@@ -196,12 +196,13 @@ void PCB_RENDER_SETTINGS::applyHighContrastDimming( double aDimmingFactor )
 {
     m_hiContrastFactor = 1.0f - aDimmingFactor;
 
-    // KiCad fades what a net highlight does not highlight by a fixed half. The Altium-style profile's mask level is one
-    // level for both, so there it fades by the high-contrast dimming factor.
-    const bool isMaskLevelShared = PgmOrNull() && INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM;
+    // KiCad fades what a net highlight does not highlight by a fixed half. Altium keeps 60 % of the brightness of
+    // everything outside the highlighted net (its "Highlighted Objects" level, measured in Altium Designer), and that
+    // level is separate from the single-layer mask level, so it does not follow the high-contrast factor.
+    const bool isAltiumStyle = PgmOrNull() && INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM;
 
-    m_highlightDimFactor = isMaskLevelShared ? m_hiContrastFactor : 0.5f;
-    m_keepThroughHolesVisible = isMaskLevelShared;
+    m_highlightDimFactor = isAltiumStyle ? ALTIUM_HIGHLIGHT_KEPT_BRIGHTNESS : 0.5f;
+    m_keepThroughHolesVisible = isAltiumStyle;
 }
 
 

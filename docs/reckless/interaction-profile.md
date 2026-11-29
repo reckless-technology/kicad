@@ -476,8 +476,8 @@ or make the profile write them when a project has none, so a new project opens i
 (`highContrastModeCycle`, today on `H`). Check that through-hole pads and vias stay fully visible in both modes, as
 in Altium. `magneticSnapToggle`, which holds `Shift+S`, moves to `Shift+E`, Altium's key for the same idea.
 
-**Mask level.** `[` and `]` step `appearance.hicontrast_dimming_factor` down and up and repaint (new actions). The
-same factor should govern the dimming used by net highlight.
+**Mask level.** `[` and `]` step `appearance.hicontrast_dimming_factor` down and up and repaint (new actions). Net
+highlight does not use this level: Altium keeps a separate one for it (see "As built (Kictium 2D presets, #178)").
 
 **Layer tab bar.** New widget, `PCB_LAYER_TAB_BAR`, an AUI pane docked under the canvas in the PCB and footprint
 editors: at the left a swatch in the active layer's color that opens the layer presets (Altium's `LS`), then one tab
@@ -535,7 +535,8 @@ binds them.
   side faded, and with a non-copper layer active a through via did too. Under the profile
   `PCB_RENDER_SETTINGS::IsThroughHoleKept` exempts PTH pads and through vias, in `GetColor` and in `IsDimExempt` (the
   canvas fade).
-- **Colors.** `tools/reckless/altium_classic_color_theme.py` writes `common/settings/altium_classic_color_theme.json`,
+- **Colors.** (Replaced by the two Kictium 2D themes of #178, below.) `tools/reckless/altium_classic_color_theme.py`
+  wrote `common/settings/altium_classic_color_theme.json`,
   which is built in beside "Reckless" (`COLOR_BUILTIN_ALTIUM_CLASSIC`) for the schematic, PCB and Gerber editors; the 3D
   viewer keeps the board's own colors. The script holds the colors as written, not derived, and moves only two:
   the bottom blue to 4.5:1 on the black canvas (the classic pure blue is 1.4:1) and the back overlay likewise. KiCad draws
@@ -545,10 +546,81 @@ binds them.
 - **Transparent 2D.** Of the two routes (a preset, or the profile supplying the defaults) the second is built:
   `LAYER_PRESET` would have grown opacities it does not hold and a preset would have to be applied and re-applied, where
   KiCad already seeds a project's local settings from `project_defaults.board_opacity.*` whenever it holds none. Under the
-  profile `COMMON_SETTINGS::GetNewProjectOpacities` supplies pads 0.80, vias 1.00, tracks and arcs 0.85, zones 0.30 and
+  profile `COMMON_SETTINGS::GetNewProjectOpacities` supplied pads 0.80, vias 1.00, tracks and arcs 0.85, zones 0.30 and
   filled shapes 0.60 there, controlled by the int `project_defaults.board_opacity.profile_look` (-1 follows the profile, 0
   off, 1 on). A project that stores its opacities keeps them. Editing the opacities in the PCB editor's project defaults
   preferences stores the user's values and turns the look off.
+
+**As built (Kictium 2D presets, #178).** Altium's own default 2D colors and its stock Standard 2D and Transparent 2D
+view configurations replace the estimated "Altium classic" colors. The values were measured from Altium Designer 21.7.2
+and its stock view configurations (2026-11-28).
+
+- **Two built-in themes** replace "Altium classic": "Kictium Standard 2D" and "Kictium Transparent 2D"
+  (`COLOR_BUILTIN_KICTIUM_STANDARD_2D`, `COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D`). `tools/reckless/kictium_2d_color_themes.py`
+  writes `common/settings/kictium_standard_2d_color_theme.json` and `kictium_transparent_2d_color_theme.json`
+  (`--json-dir common/settings`), and the ctest `kictium_2d_color_themes_are_current` fails when either file is stale.
+  The two differ only where a color carries Altium's own transparency: the Transparent theme draws the silkscreen at
+  alpha 0.85 (Altium's overlay transparency) and the board outline at 0.80 (its keep-out transparency). The schematic
+  and Gerber colors are those of the retired theme, unchanged.
+- **Migration.** A stored theme key `_builtin_altium_classic` is read as Kictium Transparent 2D: `APP_SETTINGS_BASE::Load`
+  rewrites it, and `SETTINGS_MANAGER::GetColorSettings` maps it for any other place that names a theme (the print and
+  symbol editor themes).
+- **A preset is a theme plus opacities.** `INTERACTION_PROFILE::ApplyViewPreset` makes a preset's theme the editor's and
+  returns its opacities, which `PCB_DISPLAY_OPTIONS::SetOpacities` sets on tracks and arcs, vias, pads, zones and filled
+  shapes in one step (`APPEARANCE_CONTROLS::ApplyViewPreset`). Standard 2D is all 1.00. Transparent 2D is tracks and arcs
+  0.85, vias 0.80, pads 0.80, zones 0.25 and shapes 0.60. The Appearance panel has a "View" selector beneath its layer
+  presets, which shows the preset whose theme the editor is in and none when it is in another theme. The Altium-style
+  View menu has a "2D View Presets" submenu with the same two (`pcbnew.Control.viewPresetStandard2D` and
+  `viewPresetTransparent2D`, unbound).
+- **New projects and the first run.** `COMMON_SETTINGS::TransparentTwoDOpacities()` is Transparent 2D's, so a new project
+  under the profile opens with zones at 0.25 (was 0.30) and vias at 0.80 (was 1.00); stock keeps KiCad's. The apply-once path
+  (`ApplyColorThemeOnce`) now starts the profile in Kictium Transparent 2D.
+- **Net highlight.** Altium keeps 60 % of the brightness of everything outside the highlighted net (its "Highlighted
+  Objects" level, `HighlightObjectsBlEnd` = 60). That level is separate from the single-layer mask level, so the two are no
+  longer coupled: under the profile `m_highlightDimFactor` is 0.60 whatever `[` and `]` do, and stock keeps 0.5. (Step 6
+  had them follow one level, as the note above said they should, before this was measured.)
+
+The mapping of Altium's layers onto KiCad's, with the color of each. Cases with no counterpart, or two KiCad layers on one
+Altium layer, are marked.
+
+| Altium layer or object | Color | KiCad layer or color key | Note |
+|---|---|---|---|
+| Top layer | #FF0000 | `F.Cu` | |
+| Bottom layer | #0000FF | `B.Cu` | |
+| Mid layers 1 to 8 | #BC8E00, #70DBFA, #00CC66, #9966FF, #00FFFF, #800080, #FF00FF, #808000 | `In1.Cu` to `In8.Cu` | KiCad has up to 30: `In9.Cu` onward repeat the eight in order (`In9` is Mid 1) |
+| Internal plane 1, 2 | #008000, #800000 | none | KiCad has no plane layers: a plane is a zone on a copper layer, in that layer's color. Recorded only |
+| Top overlay | #FFFF00 | `F.Silkscreen` | alpha 0.85 in Transparent |
+| Bottom overlay | #808000 | `B.Silkscreen` | alpha 0.85 in Transparent |
+| Top paste | #808080 | `F.Paste` | |
+| Bottom paste | #800000 | `B.Paste` | |
+| Top solder | #800080 | `F.Mask` | drawn at alpha 0.5 in both: a KiCad mask layer is the openings, drawn over the copper, which an opaque color would hide |
+| Bottom solder | #FF00FF | `B.Mask` | as above |
+| Mechanical 1 | #FF00FF | `Dwgs.User` | |
+| Mechanical 2 | #800080 | `Cmts.User`, and `Margin` | two KiCad layers on one Altium layer |
+| Drill drawing | #FF002A | `Eco1.User` | no counterpart: the nearest free user layer |
+| Drill guide | #800000 | `Eco2.User` | as above |
+| Keep-out | #FF00FF | `Edge.Cuts` | Altium draws a board outline on the keep-out layer; alpha 0.80 in Transparent |
+| Multi-layer | #C0C0C0 | `LAYER_VIA_HOLEWALLS` | KiCad has no multi-layer color: a through pad or via is drawn in the color of each copper layer it reaches, so the silver goes to the via barrel |
+| Pad holes | #009190 | `LAYER_NON_PLATEDHOLES` and `LAYER_PAD_PLATEDHOLES` | the painter draws a plated pad's hole in the background color whatever the theme says, so the theme's value shows only in the theme editor |
+| Via holes | #816200 | `LAYER_VIA_HOLES` | |
+| Connection lines | #9EA175 | `LAYER_RATSNEST` | |
+| Selection and highlight | #FFFFFF | `LAYER_DRC_HIGHLIGHTED` and `LAYER_AUX_ITEMS` | KiCad draws a selected item by brightening its own color, and has no key for that |
+| DRC error | #00FF00 | `LAYER_DRC_ERROR` | alpha 0.8, as KiCad's markers are drawn |
+| DRC waived | #B0E020 | `LAYER_DRC_EXCLUSION` | alpha 0.8 |
+| Board area | #000000 | `LAYER_PCB_BACKGROUND` | |
+| Grid, coarse | #918D90 | `LAYER_GRID` | |
+| Grid, fine | #4D4D5C | `LAYER_SUBGRIDS` | |
+| Origin and snap markers | #FFFFFF | `LAYER_GRID_AXES`, the footprint anchor, `LAYER_POINTS` | the cursor is white too |
+| (none) | | `F.Fab`, `B.Fab`, `F.CrtYd`, `B.CrtYd`, `F.Adhesive`, `B.Adhesive`, `User.1` to `User.45`, the DRC warning, the constraint and locked-item shadows | no Altium counterpart: carried over from the retired theme |
+
+Approximations. KiCad's opacities are global per kind of object, not per layer, so a few of Altium's stock numbers
+cannot be had: Altium's mid-layer pads are opaque (1.00) where its outer-layer pads are 0.80, and KiCad has one pad
+slider; Altium's overlays have their own 0.85 for every object where KiCad's silkscreen has only the theme color's alpha,
+which multiplies with the object sliders (a silkscreen track is a track, so it takes the track slider as well); the
+multi-layer pad and via opacities (both 0.80) are the pad and via sliders, which also set the outer-layer pads and vias;
+and keep-out's 0.80 on every object is only the outline's color alpha. Altium's polygon (0.25) is KiCad's zone slider and
+its region and fill (0.60) are the filled-shapes slider. Altium's pure blue is 1.4:1 against the black canvas, which the
+retired theme lifted; these themes use it as Altium draws it, and the full contrast table is `--table` on the generator.
 
 **As built (step 8).** The model is `pcbnew/widgets/pcb_heads_up_model.{h,cpp}` (no window: the lines a state says, the
 routing line, the item under a point, the setting), the item is `pcb_heads_up.{h,cpp}`, and the frame side is

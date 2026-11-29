@@ -688,6 +688,20 @@ int PCB_CONTROL::ShowAppearanceTab( const TOOL_EVENT& aEvent )
 }
 
 
+int PCB_CONTROL::ChooseViewPreset( const TOOL_EVENT& aEvent )
+{
+    PCB_BASE_EDIT_FRAME* frame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_frame );
+
+    if( !frame || !frame->GetAppearancePanel() )
+        return 0;
+
+    frame->GetAppearancePanel()->ApplyViewPreset( aEvent.IsAction( &PCB_ACTIONS::viewPresetStandard2D )
+                                                          ? VIEW_PRESET_2D::STANDARD
+                                                          : VIEW_PRESET_2D::TRANSPARENT );
+    return 0;
+}
+
+
 int PCB_CONTROL::StepMaskLevel( const TOOL_EVENT& aEvent )
 {
     COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
@@ -3566,6 +3580,8 @@ void PCB_CONTROL::setTransitions()
     Go( &PCB_CONTROL::ShowAppearanceTab,    PCB_ACTIONS::showAppearanceObjects.MakeEvent() );
     Go( &PCB_CONTROL::StepMaskLevel,        PCB_ACTIONS::maskLevelDown.MakeEvent() );
     Go( &PCB_CONTROL::StepMaskLevel,        PCB_ACTIONS::maskLevelUp.MakeEvent() );
+    Go( &PCB_CONTROL::ChooseViewPreset,     PCB_ACTIONS::viewPresetStandard2D.MakeEvent() );
+    Go( &PCB_CONTROL::ChooseViewPreset,     PCB_ACTIONS::viewPresetTransparent2D.MakeEvent() );
     Go( &PCB_CONTROL::ShowGridMenu,         PCB_ACTIONS::showGridMenu.MakeEvent() );
 
     Go( &PCB_CONTROL::CycleLayerPresets,    PCB_ACTIONS::layerPairPresetsCycle.MakeEvent() );

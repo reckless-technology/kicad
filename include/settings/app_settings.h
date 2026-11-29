@@ -134,6 +134,12 @@ struct KICOMMON_API FIELDS_TABLE_SETTINGS
 class KICOMMON_API APP_SETTINGS_BASE : public JSON_SETTINGS
 {
 public:
+    /**
+     * Load the parameters, then move a stored color theme that is no longer built in onto its successor: the retired
+     * Altium classic theme is Kictium Transparent 2D.
+     */
+    void Load() override;
+
     struct FIND_REPLACE
     {
         wxString              find_string;
@@ -267,7 +273,7 @@ public:
     /// Active color theme name.
     wxString m_ColorTheme;
 
-    /// The Altium-style profile's color theme (Altium classic) has been made this application's theme once, and is
+    /// The Altium-style profile's color theme (Kictium Transparent 2D) has been made this application's theme once, and is
     /// never made it again
     bool m_AltiumColorThemeApplied = false;
 

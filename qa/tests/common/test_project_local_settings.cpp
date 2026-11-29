@@ -256,9 +256,9 @@ BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparentUnderTheAltiumStyleProfile )
     PROJECT_LOCAL_SETTINGS& settings = settingsManager.Prj().GetLocalSettings();
 
     BOOST_CHECK_EQUAL( settings.m_PadOpacity, 0.80 );
-    BOOST_CHECK_EQUAL( settings.m_ViaOpacity, 1.00 );
+    BOOST_CHECK_EQUAL( settings.m_ViaOpacity, 0.80 );
     BOOST_CHECK_EQUAL( settings.m_TrackOpacity, 0.85 );
-    BOOST_CHECK_EQUAL( settings.m_ZoneOpacity, 0.30 );
+    BOOST_CHECK_EQUAL( settings.m_ZoneOpacity, 0.25 );
     BOOST_CHECK_EQUAL( settings.m_ShapeOpacity, 0.60 );
 }
 

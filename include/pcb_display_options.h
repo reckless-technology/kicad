@@ -21,6 +21,7 @@
 #ifndef PCB_DISPLAY_OPTIONS_H_
 #define PCB_DISPLAY_OPTIONS_H_
 
+#include <project/board_opacity_defaults.h>
 #include <project/board_project_settings.h>
 
 class PCB_DISPLAY_OPTIONS
@@ -39,6 +40,16 @@ public:
         m_ImageOpacity        = 1.0;
         m_FilledShapeOpacity        = 1.0;
         m_OutsideGroupOpacity = 1.0;
+    }
+
+    /// Set the opacities of tracks and arcs, vias, pads, zones and filled shapes; the others are left as they are.
+    void SetOpacities( const BOARD_OPACITY_DEFAULTS& aOpacities )
+    {
+        m_TrackOpacity = aOpacities.m_TrackOpacity;
+        m_ViaOpacity = aOpacities.m_ViaOpacity;
+        m_PadOpacity = aOpacities.m_PadOpacity;
+        m_ZoneOpacity = aOpacities.m_ZoneOpacity;
+        m_FilledShapeOpacity = aOpacities.m_ShapeOpacity;
     }
 
     /// @see ZONE_DISPLAY_MODE - stored in the project

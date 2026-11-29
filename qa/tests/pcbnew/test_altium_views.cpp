@@ -21,7 +21,7 @@
  * @file test_altium_views.cpp
  * The views of the Altium-style interaction profile in the PCB editors (design note, 5.7): the actions behind L,
  * Ctrl+D, [, ] and G are registered, bound in that profile and in no other; through-hole pads and vias stay visible
- * in the dimmed and hidden single-layer modes under it; net highlight fades by the mask level under it.
+ * in the dimmed and hidden single-layer modes under it; net highlight keeps 60 % of the brightness under it, whatever the mask level.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -291,7 +291,7 @@ BOOST_FIXTURE_TEST_CASE( ThroughHolePadsAndViasStayVisibleInTheSingleLayerModesU
 }
 
 
-BOOST_FIXTURE_TEST_CASE( NetHighlightFadesByTheMaskLevelUnderTheProfileAndByAHalfInStock, VIEW_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetHighlightKeepsSixTenthsUnderTheProfileWhateverTheMaskLevelAndAHalfInStock, VIEW_FIXTURE )
 {
     std::bitset<MAX_LAYERS_FOR_VIEW> faded;
     faded.set( F_Cu );
@@ -321,10 +321,11 @@ BOOST_FIXTURE_TEST_CASE( NetHighlightFadesByTheMaskLevelUnderTheProfileAndByAHal
         m_settings.LoadColors( &m_colors );
         m_settings.SetHighContrastDimming( 0.7 );
 
-        BOOST_CHECK_CLOSE( keepOfAFadedLayer(), 0.3, 0.001 );
+        // Altium's "Highlighted Objects" level: 60 % of the brightness, and not the single-layer mask level
+        BOOST_CHECK_CLOSE( keepOfAFadedLayer(), 0.6, 0.001 );
 
         m_settings.SetHighContrastDimming( 0.2 );
-        BOOST_CHECK_CLOSE( keepOfAFadedLayer(), 0.8, 0.001 );
+        BOOST_CHECK_CLOSE( keepOfAFadedLayer(), 0.6, 0.001 );
     }
 }
 

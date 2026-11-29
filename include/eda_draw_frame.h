@@ -203,7 +203,7 @@ public:
     void ApplyMousePresetOnce();
 
     /**
-     * Make the Altium-style profile's color theme (Altium classic) this editor's theme the first time the profile is in
+     * Make the Altium-style profile's color theme (Kictium Transparent 2D) this editor's theme the first time the profile is in
      * effect. It is recorded as applied in the editor's stored settings, so it is never applied again and never
      * overrides a theme the user picks later (interaction-profile note, 5.7). Does nothing in the stock profile.
      *

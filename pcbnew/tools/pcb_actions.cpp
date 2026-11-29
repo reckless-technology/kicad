@@ -2790,6 +2790,20 @@ TOOL_ACTION PCB_ACTIONS::showAppearanceObjects( TOOL_ACTION_ARGS()
         .Tooltip( _( "Show the Appearance panel with the focus on its Objects tab" ) )
         .Icon( BITMAPS::layers_manager ) );
 
+TOOL_ACTION PCB_ACTIONS::viewPresetStandard2D( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.viewPresetStandard2D" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Kictium Standard 2D" ) )
+        .Tooltip( _( "Opaque 2D view in Altium's default layer colors" ) )
+        .Icon( BITMAPS::color_materials ) );
+
+TOOL_ACTION PCB_ACTIONS::viewPresetTransparent2D( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.viewPresetTransparent2D" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Kictium Transparent 2D" ) )
+        .Tooltip( _( "Transparent 2D view in Altium's default layer colors and opacities" ) )
+        .Icon( BITMAPS::color_materials ) );
+
 TOOL_ACTION PCB_ACTIONS::maskLevelDown( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.maskLevelDown" )
         .Scope( AS_GLOBAL )

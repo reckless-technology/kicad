@@ -450,6 +450,10 @@ public:
     static TOOL_ACTION showAppearanceLayers;
     static TOOL_ACTION showAppearanceObjects;
 
+    /// Choose one of the Kictium 2D view presets: its color theme and its board object opacities
+    static TOOL_ACTION viewPresetStandard2D;
+    static TOOL_ACTION viewPresetTransparent2D;
+
     /// Step the high-contrast dimming factor (the mask level) down or up (the Altium-style profile's [ and ])
     static TOOL_ACTION maskLevelDown;
     static TOOL_ACTION maskLevelUp;

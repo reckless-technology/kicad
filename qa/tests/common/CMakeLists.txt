@@ -368,9 +368,9 @@ add_test( NAME reckless_color_theme_is_current
           COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reckless/reckless_color_theme.py
                   --check ${CMAKE_SOURCE_DIR}/common/settings/reckless_color_theme.json )
 
-add_test( NAME altium_classic_color_theme_is_current
-          COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reckless/altium_classic_color_theme.py
-                  --check ${CMAKE_SOURCE_DIR}/common/settings/altium_classic_color_theme.json )
+add_test( NAME kictium_2d_color_themes_are_current
+          COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reckless/kictium_2d_color_themes.py
+                  --check-dir ${CMAKE_SOURCE_DIR}/common/settings )
 
 # The Reckless icon SVGs are written by their script; fail when the two have drifted apart
 add_test( NAME reckless_icon_set_is_current

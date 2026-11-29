@@ -20,14 +20,16 @@
 /**
  * @file test_altium_views_settings.cpp
  * The settings side of the Altium-style profile's views (design note, 5.7): the mask level steps and stops at both
- * ends, the Altium classic color theme is built in and carries its colors, it becomes an editor's theme once and never
- * again, and a new project's opacities follow the profile.
+ * ends, the two Kictium 2D color themes are built in and carry Altium's colors, Kictium Transparent 2D becomes an
+ * editor's theme once and never again, a retired theme key moves to it, choosing a preset sets a theme and five
+ * opacities, and a new project's opacities follow the profile.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <interaction_profile.h>
 #include <layer_ids.h>
+#include <pcb_display_options.h>
 #include <settings/app_settings.h>
 #include <settings/color_settings.h>
 #include <settings/common_settings.h>
@@ -107,47 +109,122 @@ BOOST_AUTO_TEST_CASE( TheMaskLevelStepsByTenthsAndStopsAtBothEnds )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheAltiumClassicThemeIsBuiltInAndReadOnlyBesideTheOthers )
+BOOST_AUTO_TEST_CASE( TheKictiumThemesAreBuiltInAndReadOnlyBesideTheOthers )
 {
     BUILTIN_THEMES  builtins;
-    COLOR_SETTINGS* classic = builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC );
+    COLOR_SETTINGS* standard = builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D );
+    COLOR_SETTINGS* transparent = builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
 
-    BOOST_REQUIRE( classic );
-    BOOST_CHECK_EQUAL( classic->GetName(), wxString( wxS( "Altium classic" ) ) );
-    BOOST_CHECK( classic->IsReadOnly() );
+    BOOST_REQUIRE( standard );
+    BOOST_REQUIRE( transparent );
+    BOOST_CHECK_EQUAL( standard->GetName(), wxString( wxS( "Kictium Standard 2D" ) ) );
+    BOOST_CHECK_EQUAL( transparent->GetName(), wxString( wxS( "Kictium Transparent 2D" ) ) );
+    BOOST_CHECK( standard->IsReadOnly() );
+    BOOST_CHECK( transparent->IsReadOnly() );
+
+    // The theme names are the presets' names
+    BOOST_CHECK_EQUAL( standard->GetName(), INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::STANDARD ) );
+    BOOST_CHECK_EQUAL( transparent->GetName(), INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::TRANSPARENT ) );
 
     BOOST_CHECK( builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT ) );
     BOOST_CHECK( builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_CLASSIC ) );
     BOOST_CHECK( builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS ) );
+
+    // Altium classic is gone
+    BOOST_CHECK( !builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED ) );
 }
 
 
-BOOST_AUTO_TEST_CASE( TheAltiumClassicThemeCarriesItsColorsOnKeyLayers )
+BOOST_AUTO_TEST_CASE( BothKictiumThemesCarryAltiumsColorsOnKeyLayers )
+{
+    BUILTIN_THEMES builtins;
+
+    for( const wxString& id :
+         { COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D } )
+    {
+        COLOR_SETTINGS* theme = builtins.Find( id );
+
+        BOOST_REQUIRE( theme );
+        BOOST_TEST_CONTEXT( id )
+        {
+            // Copper: top red, bottom blue, the mid layers in order and then again from the first
+            BOOST_CHECK( theme->GetColor( F_Cu ) == rgb( 0xFF, 0x00, 0x00 ) );
+            BOOST_CHECK( theme->GetColor( B_Cu ) == rgb( 0x00, 0x00, 0xFF ) );
+            BOOST_CHECK( theme->GetColor( In1_Cu ) == rgb( 0xBC, 0x8E, 0x00 ) );
+            BOOST_CHECK( theme->GetColor( In2_Cu ) == rgb( 0x70, 0xDB, 0xFA ) );
+            BOOST_CHECK( theme->GetColor( In3_Cu ) == rgb( 0x00, 0xCC, 0x66 ) );
+            BOOST_CHECK( theme->GetColor( In4_Cu ) == rgb( 0x99, 0x66, 0xFF ) );
+            BOOST_CHECK( theme->GetColor( In5_Cu ) == rgb( 0x00, 0xFF, 0xFF ) );
+            BOOST_CHECK( theme->GetColor( In6_Cu ) == rgb( 0x80, 0x00, 0x80 ) );
+            BOOST_CHECK( theme->GetColor( In7_Cu ) == rgb( 0xFF, 0x00, 0xFF ) );
+            BOOST_CHECK( theme->GetColor( In8_Cu ) == rgb( 0x80, 0x80, 0x00 ) );
+            BOOST_CHECK( theme->GetColor( In9_Cu ) == rgb( 0xBC, 0x8E, 0x00 ) );
+            BOOST_CHECK( theme->GetColor( In16_Cu ) == rgb( 0x80, 0x80, 0x00 ) );
+            BOOST_CHECK( theme->GetColor( In30_Cu ) == theme->GetColor( In6_Cu ) );
+
+            // Paste, mask and mechanical layers
+            BOOST_CHECK( theme->GetColor( F_Paste ) == rgb( 0x80, 0x80, 0x80 ) );
+            BOOST_CHECK( theme->GetColor( B_Paste ) == rgb( 0x80, 0x00, 0x00 ) );
+            BOOST_CHECK( theme->GetColor( Dwgs_User ) == rgb( 0xFF, 0x00, 0xFF ) );
+            BOOST_CHECK( theme->GetColor( Cmts_User ) == rgb( 0x80, 0x00, 0x80 ) );
+            BOOST_CHECK( theme->GetColor( Eco1_User ) == rgb( 0xFF, 0x00, 0x2A ) );
+            BOOST_CHECK( theme->GetColor( Eco2_User ) == rgb( 0x80, 0x00, 0x00 ) );
+
+            // Holes, connection lines, markers, grid and the canvas
+            BOOST_CHECK( theme->GetColor( LAYER_NON_PLATEDHOLES ) == rgb( 0x00, 0x91, 0x90 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_VIA_HOLES ) == rgb( 0x81, 0x62, 0x00 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_VIA_HOLEWALLS ) == rgb( 0xC0, 0xC0, 0xC0 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_RATSNEST ) == rgb( 0x9E, 0xA1, 0x75 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_DRC_HIGHLIGHTED ) == rgb( 0xFF, 0xFF, 0xFF ) );
+            BOOST_CHECK( theme->GetColor( LAYER_GRID ) == rgb( 0x91, 0x8D, 0x90 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_SUBGRIDS ) == rgb( 0x4D, 0x4D, 0x5C ) );
+            BOOST_CHECK( theme->GetColor( LAYER_GRID_AXES ) == rgb( 0xFF, 0xFF, 0xFF ) );
+            BOOST_CHECK( theme->GetColor( LAYER_PCB_BACKGROUND ) == rgb( 0, 0, 0 ) );
+
+            // The red and the green of the markers keep a translucency
+            const KIGFX::COLOR4D drcError = theme->GetColor( LAYER_DRC_ERROR );
+            BOOST_CHECK( drcError.WithAlpha( 1.0 ) == rgb( 0x00, 0xFF, 0x00 ) );
+            const KIGFX::COLOR4D waived = theme->GetColor( LAYER_DRC_EXCLUSION );
+            BOOST_CHECK( waived.WithAlpha( 1.0 ) == rgb( 0xB0, 0xE0, 0x20 ) );
+
+            // The schematic colors are those of the retired Altium classic theme: a white sheet, blue wires
+            BOOST_CHECK( theme->GetColor( LAYER_SCHEMATIC_BACKGROUND ) == rgb( 255, 255, 255 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_WIRE ) == rgb( 0, 0, 128 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_DEVICE ) == rgb( 0, 0, 255 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_LOCLABEL ) == rgb( 128, 0, 0 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_GLOBLABEL ) == rgb( 128, 0, 0 ) );
+        }
+    }
+
+    // Neither is another dark theme
+    BOOST_CHECK( builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D )->GetColor( F_Cu )
+                 != builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS )->GetColor( F_Cu ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( OnlyTheOverlayAndTheOutlineDifferBetweenTheTwoThemes )
 {
     BUILTIN_THEMES  builtins;
-    COLOR_SETTINGS* classic = builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC );
+    COLOR_SETTINGS* standard = builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D );
+    COLOR_SETTINGS* transparent = builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
 
-    BOOST_REQUIRE( classic );
+    BOOST_REQUIRE( standard );
+    BOOST_REQUIRE( transparent );
 
-    // The PCB: a black canvas, the top layer red, the bottom layer blue, the overlay yellow, multi-layer gray
-    BOOST_CHECK( classic->GetColor( LAYER_PCB_BACKGROUND ) == rgb( 0, 0, 0 ) );
-    BOOST_CHECK( classic->GetColor( F_Cu ) == rgb( 255, 0, 0 ) );
-    BOOST_CHECK( classic->GetColor( B_Cu ) == rgb( 51, 102, 255 ) );
-    BOOST_CHECK( classic->GetColor( F_SilkS ) == rgb( 255, 255, 0 ) );
-    BOOST_CHECK( classic->GetColor( LAYER_VIA_HOLES ) == rgb( 133, 133, 133 ) );
+    // Standard: opaque. Transparent: Altium's overlay transparency on the silkscreen, its keep-out transparency on the
+    // outline
+    BOOST_CHECK_EQUAL( standard->GetColor( F_SilkS ).a, 1.0 );
+    BOOST_CHECK_EQUAL( standard->GetColor( B_SilkS ).a, 1.0 );
+    BOOST_CHECK_CLOSE( transparent->GetColor( F_SilkS ).a, 0.85, 0.2 );
+    BOOST_CHECK_CLOSE( transparent->GetColor( B_SilkS ).a, 0.85, 0.2 );
+    BOOST_CHECK_CLOSE( transparent->GetColor( Edge_Cuts ).a, 0.80, 0.2 );
 
-    // The schematic: a white sheet, blue wires and parts, dark-red labels
-    BOOST_CHECK( classic->GetColor( LAYER_SCHEMATIC_BACKGROUND ) == rgb( 255, 255, 255 ) );
-    BOOST_CHECK( classic->GetColor( LAYER_WIRE ) == rgb( 0, 0, 128 ) );
-    BOOST_CHECK( classic->GetColor( LAYER_DEVICE ) == rgb( 0, 0, 255 ) );
-    BOOST_CHECK( classic->GetColor( LAYER_LOCLABEL ) == rgb( 128, 0, 0 ) );
-    BOOST_CHECK( classic->GetColor( LAYER_GLOBLABEL ) == rgb( 128, 0, 0 ) );
+    BOOST_CHECK( transparent->GetColor( F_SilkS ).WithAlpha( 1.0 ) == rgb( 0xFF, 0xFF, 0x00 ) );
+    BOOST_CHECK( transparent->GetColor( B_SilkS ).WithAlpha( 1.0 ) == rgb( 0x80, 0x80, 0x00 ) );
 
-    // Neither of the two other dark themes
-    BOOST_CHECK( classic->GetColor( F_Cu )
-                 != builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS )->GetColor( F_Cu ) );
-    BOOST_CHECK( classic->GetColor( F_Cu )
-                 != builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT )->GetColor( F_Cu ) );
+    // The copper is the same opaque color in both: the translucency of the copper is the opacity sliders'
+    BOOST_CHECK( standard->GetColor( F_Cu ) == transparent->GetColor( F_Cu ) );
+    BOOST_CHECK( standard->GetColor( B_Cu ) == transparent->GetColor( B_Cu ) );
 }
 
 
@@ -169,7 +246,7 @@ BOOST_AUTO_TEST_CASE( TheProfileStartsAnEditorInTheThemeOnceAndNeverAgain )
     // Altium-style: the theme, once
     INTERACTION_PROFILE::SetActive( INTERACTION_PROFILE_ID::ALTIUM );
     BOOST_CHECK( INTERACTION_PROFILE::ApplyColorThemeOnce( settings ) );
-    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC );
+    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
     BOOST_CHECK( settings.m_AltiumColorThemeApplied );
 
     // The user picks another theme: it stays, however often the profile is chosen again
@@ -212,9 +289,9 @@ BOOST_AUTO_TEST_CASE( TheOpacityLookIsOnlyTheProfilesUntilTheSettingSaysOtherwis
     BOARD_OPACITY_DEFAULTS look = settings.GetNewProjectOpacities();
 
     BOOST_CHECK_EQUAL( look.m_PadOpacity, 0.80 );
-    BOOST_CHECK_EQUAL( look.m_ViaOpacity, 1.00 );
+    BOOST_CHECK_EQUAL( look.m_ViaOpacity, 0.80 );
     BOOST_CHECK_EQUAL( look.m_TrackOpacity, 0.85 );
-    BOOST_CHECK_EQUAL( look.m_ZoneOpacity, 0.30 );
+    BOOST_CHECK_EQUAL( look.m_ZoneOpacity, 0.25 );
     BOOST_CHECK_EQUAL( look.m_ShapeOpacity, 0.60 );
 
     // Off, whatever the profile; on, whatever the profile
@@ -225,6 +302,89 @@ BOOST_AUTO_TEST_CASE( TheOpacityLookIsOnlyTheProfilesUntilTheSettingSaysOtherwis
     settings.m_BoardOpacityProfileLook = 1;
     settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
     BOOST_CHECK( settings.DoesProjectOpenTransparent() );
+}
+
+
+BOOST_AUTO_TEST_CASE( ANewProjectOpensInStockOpacitiesUnderStockAndInTransparent2DUnderTheProfile )
+{
+    COMMON_SETTINGS settings;
+    settings.ResetToDefaults();
+
+    // Stock: the user's own project defaults, which are KiCad's
+    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
+
+    const BOARD_OPACITY_DEFAULTS kicad = settings.GetNewProjectOpacities();
+    BOOST_CHECK_EQUAL( kicad.m_TrackOpacity, 1.0 );
+    BOOST_CHECK_EQUAL( kicad.m_ViaOpacity, 1.0 );
+    BOOST_CHECK_EQUAL( kicad.m_PadOpacity, 1.0 );
+    BOOST_CHECK_EQUAL( kicad.m_ZoneOpacity, 0.6 );
+    BOOST_CHECK_EQUAL( kicad.m_ShapeOpacity, 1.0 );
+
+    // The profile: Kictium Transparent 2D's
+    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
+
+    const BOARD_OPACITY_DEFAULTS look = settings.GetNewProjectOpacities();
+    const BOARD_OPACITY_DEFAULTS preset = INTERACTION_PROFILE::ViewPresetOpacities( VIEW_PRESET_2D::TRANSPARENT );
+
+    BOOST_CHECK_EQUAL( look.m_TrackOpacity, preset.m_TrackOpacity );
+    BOOST_CHECK_EQUAL( look.m_ViaOpacity, preset.m_ViaOpacity );
+    BOOST_CHECK_EQUAL( look.m_PadOpacity, preset.m_PadOpacity );
+    BOOST_CHECK_EQUAL( look.m_ZoneOpacity, preset.m_ZoneOpacity );
+    BOOST_CHECK_EQUAL( look.m_ShapeOpacity, preset.m_ShapeOpacity );
+}
+
+
+BOOST_AUTO_TEST_CASE( ChoosingAPresetSetsTheThemeAndAllFiveOpacities )
+{
+    APP_SETTINGS_BASE settings( "kictium_preset_choice_test", 0 );
+    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT;
+
+    PCB_DISPLAY_OPTIONS options;
+    options.m_ImageOpacity = 0.3;
+    options.m_OutsideGroupOpacity = 0.4;
+
+    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::TRANSPARENT ) );
+
+    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
+    BOOST_CHECK_EQUAL( options.m_TrackOpacity, 0.85 );
+    BOOST_CHECK_EQUAL( options.m_ViaOpacity, 0.80 );
+    BOOST_CHECK_EQUAL( options.m_PadOpacity, 0.80 );
+    BOOST_CHECK_EQUAL( options.m_ZoneOpacity, 0.25 );
+    BOOST_CHECK_EQUAL( options.m_FilledShapeOpacity, 0.60 );
+
+    // The opacities that are not the presets' stay as they were
+    BOOST_CHECK_EQUAL( options.m_ImageOpacity, 0.3 );
+    BOOST_CHECK_EQUAL( options.m_OutsideGroupOpacity, 0.4 );
+
+    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::STANDARD ) );
+
+    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D );
+    BOOST_CHECK_EQUAL( options.m_TrackOpacity, 1.0 );
+    BOOST_CHECK_EQUAL( options.m_ViaOpacity, 1.0 );
+    BOOST_CHECK_EQUAL( options.m_PadOpacity, 1.0 );
+    BOOST_CHECK_EQUAL( options.m_ZoneOpacity, 1.0 );
+    BOOST_CHECK_EQUAL( options.m_FilledShapeOpacity, 1.0 );
+}
+
+
+BOOST_AUTO_TEST_CASE( AStoredAltiumClassicThemeMovesToKictiumTransparent2D )
+{
+    BOOST_CHECK_EQUAL( COLOR_SETTINGS::MigratedThemeId( COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED ),
+                       COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
+
+    // Every other key is its own
+    BOOST_CHECK_EQUAL( COLOR_SETTINGS::MigratedThemeId( COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS ),
+                       COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS );
+    BOOST_CHECK_EQUAL( COLOR_SETTINGS::MigratedThemeId( wxS( "user" ) ), wxString( wxS( "user" ) ) );
+
+    // A configuration that stored the old key moves when it is loaded
+    APP_SETTINGS_BASE settings( "kictium_theme_migration_test", 0 );
+    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED;
+    settings.Store();
+    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT;
+    settings.Load();
+
+    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
 }
 
 
