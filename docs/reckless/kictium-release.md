@@ -1,7 +1,8 @@
 # Kictium: release plan and inventory
 
-Part of issue #173. This is a plan. Nothing in it has been done: no code is changed, nothing is renamed, no tag is
-created. Line numbers are against `reckless/main` at `61340fa14e` (2026-11-28) and will drift.
+Part of issue #173. This is a plan, and steps 1 and 2 of section 7 are built (section 9). Nothing else in it has been
+done: nothing is renamed outside the product-name layer, no tag is created. Line numbers are against `reckless/main` at
+`61340fa14e` (2026-11-28) and will drift.
 
 ## 1. What Kictium is
 
@@ -405,3 +406,87 @@ contains a literal product name.
    license asks for. **Kictium has its own file-type icons**, original artwork in a style much closer to Altium's
    document icons than to KiCad's (a document page with a short type badge), not copies of anyone's artwork.
 10. **The first release is `v1.0`**, cut when the product changes are finished.
+
+## 9. As built (steps 1 and 2)
+
+Issue #192. Everything here is behind `KICTIUM_BRANDING`, which is off by default; with it off a build's strings, titles
+and versions are what they were (checked by building both ways, and the one change that applies to both is the version
+filter below).
+
+### 9.1 The option and the two versions (step 1)
+
+- **`KICTIUM_BRANDING`** is a CMake option in the top-level `CMakeLists.txt`, independent of `KICAD_VERSION_EXTRA`. On,
+  it defines `KICTIUM_BRANDING` for every C++ target, and only then.
+- **`cmake/KictiumVersion.cmake`** runs `git describe --tags --long --match 'v[0-9]*.[0-9]*' --exclude 'v*.*.*'` and
+  sets `KICTIUM_VERSION_MAJOR`, `_MINOR`, `_BUILD` (commits since the mark) and `KICTIUM_VERSION`. The `--exclude` is
+  from section 5.1: without it the release tag `v1.0.57` would be found as the mark. With no mark reachable the version
+  is `0.0.<all commits>-untagged`, and with no git history at all `0.0.0-unknown`; both are said when it runs, at
+  configure time and at every build.
+- **`WriteVersionHeader.cmake`** includes it only when the option is on, and writes `KICTIUM_VERSION`,
+  `KICTIUM_VERSION_FULL` (`Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)`) and the parts into
+  `kicad_build_version.h`. With the option off those macros exist and are empty (`"0"` for the numbers).
+- **The base version is separate.** `CreateGitVersionHeader.cmake` now runs `git describe --dirty --match '[0-9]*'
+  --exclude 'v*'`, so only upstream's numeric tags make it, with the option on or off; a `v1.0` mark cannot replace it.
+  Checked: the OFF build's `KICAD_VERSION` is the same string before and after (`10.99.0-7160-g22ff1eb900`).
+- **C++** (`include/build_version.h`): `IsKictiumBranding()`, `GetProductName()`, `GetKictiumVersion()`,
+  `GetKictiumMajorMinorVersion()`, `GetKictiumVersionFull()`, `GetProductMajorMinorVersion()` (Kictium's `1.0`, or
+  `GetMajorMinorVersion()` with the option off), `GetProductBuildVersion()`, `GetBasedOnKiCadNotice()` and
+  `GetSourceCodeUrl()`. Every use in 5.2 under "takes the base version" still calls the old functions, untouched.
+- **Tests.** `tools/reckless/test_kictium_version.py` (ctest `reckless_kictium_version`) builds a scratch repository
+  with an upstream-style tag, runs the real header step, and checks: untagged gives `0.0.N-untagged`; after `v1.0` and
+  two commits `1.0.2`, with the base version unmoved; a three-component `v1.0.9` is not a mark; `v1.1` replaces `v1.0`;
+  no history gives `0.0.0-unknown`; and with the option off the Kictium macros are empty and the base is the same.
+  `qa_common`'s `ProductName` suite covers the C++ side in both states.
+
+### 9.2 The product-name layer (step 2)
+
+The plan's option (b), with a token that is looked up before it is replaced:
+
+- A user-facing string that names the program is written `_PRODUCT( "Welcome to {product} %s" )`. `_PRODUCT()`
+  (`include/i18n_utility.h`) is `SubstituteProductName( _( x ) )`: the lookup has the token in the message id, so a
+  translation keeps it, and then `{product}` becomes `GetProductName()`, `KiCad` or `Kictium`. Where a string is stored
+  and translated later (`_HKI`, as in a frame's `m_aboutTitle`, and the markdown help for the Bill of Materials dialog)
+  the place that reads it calls `SubstituteProductName()`: `EDA_BASE_FRAME::GetAboutTitle()`,
+  `GetUntranslatedAboutTitle()` and `DIALOG_BOM::OnHelp()`. A `{product}` in a plain `_()` would show as it is, and
+  the check fails on it.
+- **`tools/reckless/product_names.py`** finds the literals passed to `_()`, `_HKI()`, `wxPLURAL()` and `_PRODUCT()` in
+  the tracked C++ (not `thirdparty/`, `qa/`, `docs/` or the translations), splits them into mentions of the program and
+  mentions of KiCad itself by the rules at the top of the file (`KEEP_AFTER`, `KEEP_BEFORE`, `KEEP_STRINGS`, which are
+  section 3), and with `--apply` rewrites the sources, the markdown a generated header comes from, and every `.po` entry
+  (msgid and msgstr) to match. `--list` shows each mention and its class, `--check` fails on a mention that is the
+  program or a stray token. It is idempotent.
+- **After a wxFormBuilder regeneration** the `_base.cpp` file has KiCad in it again, because the `.fbp` was not
+  rewritten. `reckless_product_names` fails, and `product_names.py --apply` puts it right.
+- **New strings** are written with `{product}` in `_PRODUCT()` from the start. `translation/update-po-files.sh` extracts
+  `_PRODUCT` as a keyword.
+- **Run once:** 160 literals in 90 C++ files and the Bill of Materials markdown; 145 entries in each of the 45
+  catalogs. 53 translations in 12 languages keep the name KiCad in their text, because the translator's number of
+  mentions does not match the English one (a sentence with one mention of the program and one of a KiCad layer).
+- **Where the name shows**: window and About titles (`m_aboutTitle`, the manager's `"KiCad " + version`, the
+  relaunch name, `SetAppDisplayName`, "Quit KiCad"); the first-run wizard ("Welcome to Kictium 1.0"); the About box
+  (the version line is the full Kictium string, and a Kictium build adds "Based on KiCad <base version>", that it is
+  modified and not endorsed, and the source link; the GPL text is kept); the version text of bug reports and
+  `kicad-cli version --format about`; `kicad-cli --version` and `kicad-cli version`, which print the Kictium version and
+  then the line "Based on KiCad <base version>", and with the option off only KiCad's `major.minor.patch` as before.
+  `kicad-cli version --format base` prints KiCad's version in both builds, for a script that names things after it; the
+  CLI tests read the major version from it, since `KICAD<major>_SYMBOL_DIR` is named after KiCad's and a Kictium plain
+  version is `1.0.57`.
+- **`NOTICE`** at the top level says the program is a modified version of KiCad, the date of the first modification,
+  the license, where the source is, and what "KiCad" names. It is true with the option on or off.
+
+### 9.3 What is not done
+
+Steps 3 to 7 are untouched: the settings directory, `KICAD_PATH_STR`, `SetVendorName`, the macOS and Windows identities,
+the executables and packages, the desktop entries and the `NOTICE` in the packages, the icons and About art, the update
+check (which still posts KiCad's version to KiCad's feed), exported files' generator text (`GetBuildVersion()` at 22
+sites), the help menu's links, and the HTTP user agent. The user-facing strings that are not translatable
+(`wxT( "..." )` only) were left alone except the ones in the titles above.
+
+### 9.4 Kept as KiCad, and the cases that are judgment
+
+Kept: file formats and file types ("KiCad symbol library files", "KiCad project file"), the KiCad API, names stored in
+files and settings ("KiCad Font", "KiCad Default", "KiCad Classic", the bare "KiCad" that names a library type and the
+stock interaction profile), "Non-KiCad", versions of the format ("an older version of KiCad", "Export for Older KiCad
+Version", "KiCad 10.0"), KiCad layer names, and KiCad's web sites, forum, docs and donation link. Rewritten: the program
+in the importers' messages ("no KiCad equivalent", "KiCad only supports"), the update notices, and the About box's
+description of the suite. The unsure ones are listed in the pull request for #192.
