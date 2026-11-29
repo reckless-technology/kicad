@@ -49,6 +49,7 @@
 #include <wx/log.h>
 
 #include <limits> // std::numeric_limits
+#include <i18n_utility.h>
 
 
 void CADSTAR_PCB_ARCHIVE_LOADER::Load( BOARD* aBoard, PROJECT* aProject )
@@ -74,15 +75,13 @@ void CADSTAR_PCB_ARCHIVE_LOADER::Load( BOARD* aBoard, PROJECT* aProject )
     {
         // Note that we allow the floating point output here because this message is displayed to the user and should
         // be in their locale.
-        THROW_IO_ERRORF( _( "The design is too large and cannot be imported into KiCad. \n"
-                            "Please reduce the maximum design size in CADSTAR by navigating to: \n"
-                            "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
-                            "Current Design size: %.2f, %.2f millimeters. \n"                //format:allow
-                            "Maximum permitted design size: %.2f, %.2f millimeters.\n" ),    //format:allow
-                        (double) designSizeXkicad / PCB_IU_PER_MM,
-                        (double) designSizeYkicad / PCB_IU_PER_MM,
-                        (double) maxDesignSizekicad / PCB_IU_PER_MM,
-                        (double) maxDesignSizekicad / PCB_IU_PER_MM );
+        THROW_IO_ERRORF( _PRODUCT( "The design is too large and cannot be imported into {product}. \n"
+                                   "Please reduce the maximum design size in CADSTAR by navigating to: \n"
+                                   "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
+                                   "Current Design size: %.2f, %.2f millimeters. \n"             //format:allow
+                                   "Maximum permitted design size: %.2f, %.2f millimeters.\n" ), //format:allow
+                         (double) designSizeXkicad / PCB_IU_PER_MM, (double) designSizeYkicad / PCB_IU_PER_MM,
+                         (double) maxDesignSizekicad / PCB_IU_PER_MM, (double) maxDesignSizekicad / PCB_IU_PER_MM );
     }
 
     m_designCenter =
@@ -142,26 +141,27 @@ void CADSTAR_PCB_ARCHIVE_LOADER::Load( BOARD* aBoard, PROJECT* aProject )
 
     if( Layout.Trunks.size() > 0 )
     {
-        reportWarning( _( "The CADSTAR design contains Trunk routing elements, which have no KiCad "
-                          "equivalent. These elements were not loaded." ) );
+        reportWarning( _PRODUCT( "The CADSTAR design contains Trunk routing elements, which have no {product} "
+                                 "equivalent. These elements were not loaded." ) );
     }
 
     if( Layout.VariantHierarchy.Variants.size() > 0 )
     {
-        reportWarning( wxString::Format( _( "The CADSTAR design contains variants which has no KiCad equivalent. "
+        reportWarning(
+                wxString::Format( _PRODUCT( "The CADSTAR design contains variants which has no {product} equivalent. "
                                             "Only the variant '%s' was loaded." ),
-                                         Layout.VariantHierarchy.Variants.begin()->second.Name ) );
+                                  Layout.VariantHierarchy.Variants.begin()->second.Name ) );
     }
 
     if( Layout.ReuseBlocks.size() > 0 )
     {
-        reportWarning( _( "The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-                          "re-use block information has been discarded during the import." ) );
+        reportWarning( _PRODUCT( "The CADSTAR design contains re-use blocks which has no {product} equivalent. The "
+                                 "re-use block information has been discarded during the import." ) );
     }
 
-    reportWarning( _( "CADSTAR fonts are different to the ones in KiCad. This will likely result "
-                      "in alignment issues that may cause DRC errors. Please review the imported "
-                      "text elements carefully and correct manually if required." ) );
+    reportWarning( _PRODUCT( "CADSTAR fonts are different to the ones in {product}. This will likely result "
+                             "in alignment issues that may cause DRC errors. Please review the imported "
+                             "text elements carefully and correct manually if required." ) );
 
     reportInfo( _( "The CADSTAR design has been imported successfully.\n"
                    "Please review the import errors and warnings (if any)." ) );
@@ -231,10 +231,10 @@ void CADSTAR_PCB_ARCHIVE_LOADER::logBoardStackupWarning( const wxString& aCadsta
 {
     if( m_logLayerWarnings )
     {
-        reportWarning( wxString::Format( _( "The CADSTAR layer '%s' has no KiCad equivalent. All elements on this "
+        reportWarning(
+                wxString::Format( _PRODUCT( "The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
                                             "layer have been mapped to KiCad layer '%s' instead." ),
-                                         aCadstarLayerName,
-                                         LSET::Name( aKiCadLayer ) ) );
+                                  aCadstarLayerName, LSET::Name( aKiCadLayer ) ) );
     }
 }
 
@@ -992,11 +992,10 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryAreas( const SYMDEF_PCB& aComponent,
             if( !aComponent.Alternate.IsEmpty() )
                 libName << wxT( " (" ) << aComponent.Alternate << wxT( ")" );
 
-            reportError( wxString::Format( _( "The CADSTAR area '%s' in library component '%s' does not "
-                                              "have a KiCad equivalent. The area is neither a via nor "
-                                              "route keepout area. The area was not imported." ),
-                                           area.ID,
-                                           libName ) );
+            reportError( wxString::Format( _PRODUCT( "The CADSTAR area '%s' in library component '%s' does not "
+                                                     "have a {product} equivalent. The area is neither a via nor "
+                                                     "route keepout area. The area was not imported." ),
+                                           area.ID, libName ) );
         }
     }
 }
@@ -1506,20 +1505,22 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadDimensions()
             switch( csDim.Subtype )
             {
             case DIMENSION::SUBTYPE::ANGLED:
-                reportWarning( wxString::Format( _( "Dimension ID %s is an angled dimension, which has no KiCad "
+                reportWarning(
+                        wxString::Format( _PRODUCT( "Dimension ID %s is an angled dimension, which has no {product} "
                                                     "equivalent. An aligned dimension was loaded instead." ),
-                                                 csDim.ID ) );
+                                          csDim.ID ) );
                 KI_FALLTHROUGH;
             case DIMENSION::SUBTYPE::DIRECT:
             case DIMENSION::SUBTYPE::ORTHOGONAL:
             {
                 if( csDim.Line.Style == DIMENSION::LINE::STYLE::EXTERNAL )
                 {
-                    reportWarning( wxString::Format( _( "Dimension ID %s has 'External' style in CADSTAR. External "
-                                                        "dimension styles are not yet supported in KiCad. The "
+                    reportWarning(
+                            wxString::Format( _PRODUCT( "Dimension ID %s has 'External' style in CADSTAR. External "
+                                                        "dimension styles are not yet supported in {product}. The "
                                                         "dimension object was imported with an internal dimension "
                                                         "style instead." ),
-                                                     csDim.ID ) );
+                                              csDim.ID ) );
                 }
 
                 PCB_DIM_ALIGNED* dimension = nullptr;
@@ -1707,9 +1708,10 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadDimensions()
 
         case DIMENSION::TYPE::ANGLEDIM:
             //TODO: update import when KiCad supports angular dimensions
-            reportError( wxString::Format( _( "Dimension %s is an angular dimension which has no KiCad equivalent. "
-                                              "The object was not imported." ),
-                                           csDim.ID ) );
+            reportError( wxString::Format(
+                    _PRODUCT( "Dimension %s is an angular dimension which has no {product} equivalent. "
+                              "The object was not imported." ),
+                    csDim.ID ) );
             break;
         }
     }
@@ -1747,16 +1749,17 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadAreas()
 
             if( area.Placement )
             {
-                reportWarning( wxString::Format( _( "The CADSTAR area '%s' is marked as a placement area in "
-                                                    "CADSTAR. Placement areas are not supported in KiCad. Only "
+                reportWarning(
+                        wxString::Format( _PRODUCT( "The CADSTAR area '%s' is marked as a placement area in "
+                                                    "CADSTAR. Placement areas are not supported in {product}. Only "
                                                     "the supported elements for the area were imported." ),
-                                                 area.Name ) );
+                                          area.Name ) );
             }
         }
         else
         {
-            reportError( wxString::Format( _( "The CADSTAR area '%s' does not have a KiCad equivalent. Pure "
-                                              "Placement areas are not supported." ),
+            reportError( wxString::Format( _PRODUCT( "The CADSTAR area '%s' does not have a {product} equivalent. Pure "
+                                                     "Placement areas are not supported." ),
                                            area.Name ) );
         }
 
@@ -1988,26 +1991,29 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTemplates()
 
         if( csTemplate.Pouring.AllowInNoRouting )
         {
-            reportWarning( wxString::Format( _( "The CADSTAR template '%s' has the setting 'Allow in No Routing "
-                                                "Areas' enabled. This setting has no KiCad equivalent, so it has "
+            reportWarning(
+                    wxString::Format( _PRODUCT( "The CADSTAR template '%s' has the setting 'Allow in No Routing "
+                                                "Areas' enabled. This setting has no {product} equivalent, so it has "
                                                 "been ignored." ),
-                                             csTemplate.Name ) );
+                                      csTemplate.Name ) );
         }
 
         if( csTemplate.Pouring.BoxIsolatedPins )
         {
-            reportWarning( wxString::Format( _( "The CADSTAR template '%s' has the setting 'Box Isolated Pins' "
-                                                "enabled. This setting has no KiCad equivalent, so it has been "
+            reportWarning(
+                    wxString::Format( _PRODUCT( "The CADSTAR template '%s' has the setting 'Box Isolated Pins' "
+                                                "enabled. This setting has no {product} equivalent, so it has been "
                                                 "ignored." ),
-                                             csTemplate.Name ) );
+                                      csTemplate.Name ) );
         }
 
         if( csTemplate.Pouring.AutomaticRepour )
         {
-            reportWarning( wxString::Format( _( "The CADSTAR template '%s' has the setting 'Automatic Repour' "
-                                                "enabled. This setting has no KiCad equivalent, so it has been "
+            reportWarning(
+                    wxString::Format( _PRODUCT( "The CADSTAR template '%s' has the setting 'Automatic Repour' "
+                                                "enabled. This setting has no {product} equivalent, so it has been "
                                                 "ignored." ),
-                                             csTemplate.Name ) );
+                                      csTemplate.Name ) );
         }
 
         // Sliver width has different behaviour to KiCad Zone's minimum thickness
@@ -2015,21 +2021,22 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTemplates()
         // Kicad it is the opposite.
         if( csTemplate.Pouring.SliverWidth != 0 )
         {
-            reportWarning( wxString::Format( _( "The CADSTAR template '%s' has a non-zero value defined for the "
-                                                "'Sliver Width' setting. There is no KiCad equivalent for "
-                                                "this, so this setting was ignored." ),
+            reportWarning( wxString::Format( _PRODUCT( "The CADSTAR template '%s' has a non-zero value defined for the "
+                                                       "'Sliver Width' setting. There is no {product} equivalent for "
+                                                       "this, so this setting was ignored." ),
                                              csTemplate.Name ) );
         }
 
 
         if( csTemplate.Pouring.MinIsolatedCopper != csTemplate.Pouring.MinDisjointCopper )
         {
-            reportWarning( wxString::Format( _( "The CADSTAR template '%s' has different settings for "
+            reportWarning(
+                    wxString::Format( _PRODUCT( "The CADSTAR template '%s' has different settings for "
                                                 "'Retain Poured Copper - Disjoint' and "
-                                                "'Retain Poured Copper - Isolated'. KiCad does not distinguish "
+                                                "'Retain Poured Copper - Isolated'. {product} does not distinguish "
                                                 "between these two settings. The setting for disjoint copper "
-                                                "has been applied as the minimum island area of the KiCad Zone." ),
-                                             csTemplate.Name ) );
+                                                "has been applied as the minimum island area of the {product} Zone." ),
+                                      csTemplate.Name ) );
         }
 
         long long minIslandArea = -1;
@@ -2075,10 +2082,11 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTemplates()
             || csTemplate.Pouring.ThermalReliefPadsAngle
                        != csTemplate.Pouring.ThermalReliefViasAngle )
         {
-            reportWarning( wxString::Format( _( "The CADSTAR template '%s' has different settings for thermal relief "
-                                                "in pads and vias. KiCad only supports one single setting for both. "
-                                                "The setting for pads has been applied." ),
-                                             csTemplate.Name ) );
+            reportWarning( wxString::Format(
+                    _PRODUCT( "The CADSTAR template '%s' has different settings for thermal relief "
+                              "in pads and vias. {product} only supports one single setting for both. "
+                              "The setting for pads has been applied." ),
+                    csTemplate.Name ) );
         }
 
         COPPERCODE reliefCopperCode = getCopperCode( csTemplate.Pouring.ReliefCopperCodeID );
@@ -2091,14 +2099,15 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTemplates()
         {
             if( spokeWidth < minThickness )
             {
-                reportWarning( wxString::Format( _( "The CADSTAR template '%s' has thermal reliefs in the original "
-                                                    "design but the spoke width (%.2f mm) is thinner "    //format:allow
-                                                    "than the minimum thickness of the zone (%.2f mm). "  //format:allow
-                                                    "KiCad requires the minimum thickness of the zone to be preserved. "
-                                                    "Therefore the minimum thickness has been applied as the new "
-                                                    "spoke width and will be applied next time the zones are filled." ),
-                         csTemplate.Name, (double) getKiCadLength( spokeWidth, 0.5 ) / 1E6,
-                         (double) getKiCadLength( minThickness, 0.25 ) / 1E6 ) );
+                reportWarning( wxString::Format(
+                        _PRODUCT( "The CADSTAR template '%s' has thermal reliefs in the original "
+                                  "design but the spoke width (%.2f mm) is thinner "   //format:allow
+                                  "than the minimum thickness of the zone (%.2f mm). " //format:allow
+                                  "{product} requires the minimum thickness of the zone to be preserved. "
+                                  "Therefore the minimum thickness has been applied as the new "
+                                  "spoke width and will be applied next time the zones are filled." ),
+                        csTemplate.Name, (double) getKiCadLength( spokeWidth, 0.5 ) / 1E6,
+                        (double) getKiCadLength( minThickness, 0.25 ) / 1E6 ) );
 
                 spokeWidth = minThickness;
             }
@@ -2233,10 +2242,10 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadCoppers()
 
         if( !m_doneCopperWarning )
         {
-            reportWarning( _( "The CADSTAR design contains COPPER elements, which have no direct KiCad "
-                              "equivalent. These have been imported as a KiCad Zone if solid or hatch "
-                              "filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-                              "closed)." ) );
+            reportWarning( _PRODUCT( "The CADSTAR design contains COPPER elements, which have no direct {product} "
+                                     "equivalent. These have been imported as a {product} Zone if solid or hatch "
+                                     "filled, or as a {product} Track if the shape was an unfilled outline (open or "
+                                     "closed)." ) );
             m_doneCopperWarning = true;
         }
 
@@ -2656,11 +2665,11 @@ int CADSTAR_PCB_ARCHIVE_LOADER::loadNetVia( const NET_ID& aCadstarNetID, const N
 
     if( csViaCode.Shape.ShapeType != PAD_SHAPE_TYPE::CIRCLE )
     {
-        reportError( wxString::Format( _( "The CADSTAR via code '%s' has different shape from a circle defined. "
-                                          "KiCad only supports circular vias so this via type has been changed to "
-                                          "be a via with circular shape of %.2f mm diameter." ), //format:allow
-                                       csViaCode.Name,
-                                       (double) getKiCadLength( csViaCode.Shape.Size, 0.5 ) / 1E6 ) );
+        reportError( wxString::Format(
+                _PRODUCT( "The CADSTAR via code '%s' has different shape from a circle defined. "
+                          "{product} only supports circular vias so this via type has been changed to "
+                          "be a via with circular shape of %.2f mm diameter." ), //format:allow
+                csViaCode.Name, (double) getKiCadLength( csViaCode.Shape.Size, 0.5 ) / 1E6 ) );
     }
 
     via->SetWidth( PADSTACK::ALL_LAYERS, getKiCadLength( csViaCode.Shape.Size, 0.5 ) );
@@ -3677,44 +3686,45 @@ void CADSTAR_PCB_ARCHIVE_LOADER::checkAndLogHatchCode( const HATCHCODE_ID& aCads
 
         if( hcode.Hatches.size() != 2 )
         {
-            reportWarning( wxString::Format( _( "The CADSTAR Hatching code '%s' has %d hatches defined. "
-                                                "KiCad only supports 2 hatches (crosshatching) 90 degrees apart. "
+            reportWarning(
+                    wxString::Format( _PRODUCT( "The CADSTAR Hatching code '%s' has %d hatches defined. "
+                                                "{product} only supports 2 hatches (crosshatching) 90 degrees apart. "
                                                 "The imported hatching is crosshatched." ),
-                                             hcode.Name,
-                                             (int) hcode.Hatches.size() ) );
+                                      hcode.Name, (int) hcode.Hatches.size() ) );
         }
         else
         {
             if( hcode.Hatches.at( 0 ).LineWidth != hcode.Hatches.at( 1 ).LineWidth )
             {
-                reportWarning( wxString::Format( _( "The CADSTAR Hatching code '%s' has different line widths for "
-                                                    "each hatch. KiCad only supports one width for the hatching. The "
-                                                    "imported hatching uses the width defined in the first hatch "
-                                                    "definition, i.e. %.2f mm." ),    //format:allow
-                                                 hcode.Name,
-                                                 (double) getKiCadLength( hcode.Hatches.at( 0 ).LineWidth, 1.0 ) / 1E6 ) );
+                reportWarning( wxString::Format(
+                        _PRODUCT( "The CADSTAR Hatching code '%s' has different line widths for "
+                                  "each hatch. {product} only supports one width for the hatching. The "
+                                  "imported hatching uses the width defined in the first hatch "
+                                  "definition, i.e. %.2f mm." ), //format:allow
+                        hcode.Name, (double) getKiCadLength( hcode.Hatches.at( 0 ).LineWidth, 1.0 ) / 1E6 ) );
             }
 
             if( hcode.Hatches.at( 0 ).Step != hcode.Hatches.at( 1 ).Step )
             {
-                reportWarning( wxString::Format( _( "The CADSTAR Hatching code '%s' has different step sizes for "
-                                                    "each hatch. KiCad only supports one step size for the hatching. "
-                                                    "The imported hatching uses the step size defined in the first "
-                                                    "hatching definition, i.e. %.2f mm." ), //format:allow
-                                                 hcode.Name,
-                                                 (double) getKiCadLength( hcode.Hatches.at( 0 ).Step, 1.5 ) / 1E6 ) );
+                reportWarning( wxString::Format(
+                        _PRODUCT( "The CADSTAR Hatching code '%s' has different step sizes for "
+                                  "each hatch. {product} only supports one step size for the hatching. "
+                                  "The imported hatching uses the step size defined in the first "
+                                  "hatching definition, i.e. %.2f mm." ), //format:allow
+                        hcode.Name, (double) getKiCadLength( hcode.Hatches.at( 0 ).Step, 1.5 ) / 1E6 ) );
             }
 
             if( abs( hcode.Hatches.at( 0 ).OrientAngle - hcode.Hatches.at( 1 ).OrientAngle ) != 90000 )
             {
-                reportWarning( wxString::Format( _( "The hatches in CADSTAR Hatching code '%s' have an angle  "
-                                                    "difference of %.1f degrees. KiCad only supports hatching 90 "   //format:allow
-                                                    "degrees apart.  The imported hatching has two hatches 90 "
-                                                    "degrees apart, oriented %.1f degrees from horizontal." ),       //format:allow
-                                                 hcode.Name,
-                                                 getAngle( abs( hcode.Hatches.at( 0 ).OrientAngle
-                                                                - hcode.Hatches.at( 1 ).OrientAngle ) ).AsDegrees(),
-                                                 getAngle( hcode.Hatches.at( 0 ).OrientAngle ).AsDegrees() ) );
+                reportWarning( wxString::Format(
+                        _PRODUCT( "The hatches in CADSTAR Hatching code '%s' have an angle  "
+                                  "difference of %.1f degrees. {product} only supports hatching 90 " //format:allow
+                                  "degrees apart.  The imported hatching has two hatches 90 "
+                                  "degrees apart, oriented %.1f degrees from horizontal." ), //format:allow
+                        hcode.Name,
+                        getAngle( abs( hcode.Hatches.at( 0 ).OrientAngle - hcode.Hatches.at( 1 ).OrientAngle ) )
+                                .AsDegrees(),
+                        getAngle( hcode.Hatches.at( 0 ).OrientAngle ).AsDegrees() ) );
             }
         }
 
@@ -3776,9 +3786,10 @@ void CADSTAR_PCB_ARCHIVE_LOADER::applyDimensionSettings( const DIMENSION&  aCads
     case UNITS::METER:
     case UNITS::CENTIMETER:
     case UNITS::MICROMETRE:
-        reportWarning( wxString::Format( _( "Dimension ID %s uses a type of unit that is not supported in KiCad. "
+        reportWarning(
+                wxString::Format( _PRODUCT( "Dimension ID %s uses a type of unit that is not supported in {product}. "
                                             "Millimeters were applied instead." ),
-                                         aCadstarDim.ID ) );
+                                  aCadstarDim.ID ) );
         KI_FALLTHROUGH;
     case UNITS::MM:
         aKiCadDim->SetUnitsMode( DIM_UNITS_MODE::MM );
@@ -4055,19 +4066,19 @@ NETINFO_ITEM* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadNet( const NET_ID& aCadstarNet
 
         if( !m_doneNetClassWarning && !csNet.NetClassID.IsEmpty() && csNet.NetClassID != wxT( "NONE" ) )
         {
-            reportInfo( _( "The CADSTAR design contains nets with a 'Net Class' assigned. KiCad "
-                           "does not have an equivalent to CADSTAR's Net Class so these elements "
-                           "were not imported. Note: KiCad's version of 'Net Class' is closer to "
-                           "CADSTAR's 'Net Route Code' (which has been imported for all nets)." ) );
+            reportInfo( _PRODUCT( "The CADSTAR design contains nets with a 'Net Class' assigned. {product} "
+                                  "does not have an equivalent to CADSTAR's Net Class so these elements "
+                                  "were not imported. Note: {product}'s version of 'Net Class' is closer to "
+                                  "CADSTAR's 'Net Route Code' (which has been imported for all nets)." ) );
             m_doneNetClassWarning = true;
         }
 
         if( !m_doneSpacingClassWarning && !csNet.SpacingClassID.IsEmpty() && csNet.SpacingClassID != wxT( "NONE" ) )
         {
-            reportWarning( _( "The CADSTAR design contains nets with a 'Spacing Class' assigned. "
-                              "KiCad does not have an equivalent to CADSTAR's Spacing Class so "
-                              "these elements were not imported. Please review the design rules as "
-                              "copper pours may be affected by this." ) );
+            reportWarning( _PRODUCT( "The CADSTAR design contains nets with a 'Spacing Class' assigned. "
+                                     "{product} does not have an equivalent to CADSTAR's Spacing Class so "
+                                     "these elements were not imported. Please review the design rules as "
+                                     "copper pours may be affected by this." ) );
             m_doneSpacingClassWarning = true;
         }
 

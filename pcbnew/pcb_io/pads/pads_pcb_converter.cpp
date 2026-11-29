@@ -46,6 +46,7 @@
 #include <string_utils.h>
 #include <trigo.h>
 #include <zone.h>
+#include <i18n_utility.h>
 
 
 PADS_PCB_CONVERTER::PADS_PCB_CONVERTER( BOARD* aBoard, REPORTER* aReporter ) :
@@ -217,8 +218,8 @@ void PADS_PCB_CONVERTER::SetupLayers( const std::vector<PADS_IO::LAYER_INFO>& aP
     {
         // mapInnerCopperLayer collapses everything past the cap onto the last inner layer rather
         // than discarding it, so say that rather than claiming the layers were dropped
-        m_reporter->Report( wxString::Format( _( "The PADS file declares %d copper layers; KiCad supports "
-                                                 "%d, so the layers past that share the last inner layer." ),
+        m_reporter->Report( wxString::Format( _PRODUCT( "The PADS file declares %d copper layers; {product} supports "
+                                                        "%d, so the layers past that share the last inner layer." ),
                                               aPadsLayerCount, MAX_CU_LAYERS ),
                             RPT_SEVERITY_WARNING );
     }

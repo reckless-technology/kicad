@@ -94,6 +94,7 @@
 #include "widgets/filedlg_hook_save_project.h"
 #include "widgets/panel_remote_symbol.h"
 #include "save_project_utils.h"
+#include <i18n_utility.h>
 
 
 bool SCH_EDIT_FRAME::ReloadFromDisk()
@@ -541,10 +542,10 @@ bool SCH_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
         // fixed (modified).
         if( sheetList.IsModified() || repairedPageNumbers )
         {
-            DisplayInfoMessage( this, _( "An error was found when loading the schematic that has been "
-                                         "automatically fixed.  Please save the schematic to repair the "
-                                         "broken file or it may not be usable with other versions of "
-                                         "KiCad." ) );
+            DisplayInfoMessage( this, _PRODUCT( "An error was found when loading the schematic that has been "
+                                                "automatically fixed.  Please save the schematic to repair the "
+                                                "broken file or it may not be usable with other versions of "
+                                                "{product}." ) );
         }
 
         UpdateFileHistory( fullFileName );

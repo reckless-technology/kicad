@@ -1029,8 +1029,9 @@ void loadModalGitDiff( const std::shared_ptr<MODAL_GIT_DIFF_REQUEST>& aRequest, 
                     if( KIGIT::TextLooksBinary( before ) || KIGIT::TextLooksBinary( after ) )
                     {
                         result->sides.error = wxString::Format(
-                                _( "'%s' is not a plain text file. KiCad compares design files and text files "
-                                   "only, so there is no comparison to show." ),
+                                _PRODUCT(
+                                        "'%s' is not a plain text file. {product} compares design files and text files "
+                                        "only, so there is no comparison to show." ),
                                 aRelativePath );
                         return;
                     }

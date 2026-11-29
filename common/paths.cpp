@@ -30,6 +30,7 @@
 #include <build_version.h>
 #include <macros.h>
 #include <wx_filename.h>
+#include <i18n_utility.h>
 
 
 void PATHS::getUserDocumentPath( wxFileName& aPath )
@@ -532,11 +533,11 @@ void PATHS::EnsureUserPathsExist()
     if( !tmp.DirExists() )
     {
         wxString msg = wxString::Format(
-                _( "KiCad was unable to use '%s'.\n"
-                   "\n"
-                   "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-                   "2. Make sure no other antivirus software interferes with KiCad\n"
-                   "3. Make sure you have correct permissions set up" ),
+                _PRODUCT( "{product} was unable to use '%s'.\n"
+                          "\n"
+                          "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
+                          "2. Make sure no other antivirus software interferes with {product}\n"
+                          "3. Make sure you have correct permissions set up" ),
                 tmp.GetPath() );
 
         wxMessageBox( msg, _( "Warning" ), wxICON_WARNING );

@@ -308,10 +308,13 @@ msgstr "&Hiển thị"
 msgid "&Preferences"
 msgstr "&Tùy chọn"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "Trình xem 3D KiCad"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "Trình xem 3D {product}"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2065,9 +2068,11 @@ msgid "Cannot create output directory '%s'."
 msgstr "Không thể tạo thư mục đầu ra '%s'."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
 msgstr ""
-"Phiên bản hệ điều hành không còn được hỗ trợ bởi KiCad và các tính năng phụ."
+"Phiên bản hệ điều hành không còn được hỗ trợ bởi {product} và các tính năng "
+"phụ."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2075,11 +2080,11 @@ msgstr "Hệ điều hành không được hỗ trợ"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
 msgstr ""
-"Bất kỳ sự cố với KiCad trên hệ thống này không thể được báo cáo với trình "
-"theo dõi lỗi chính thức."
+"Bất kỳ sự cố với {product} trên hệ thống này không thể được báo cáo với "
+"trình theo dõi lỗi chính thức."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
 msgid "File Open Warning"
@@ -2530,10 +2535,10 @@ msgstr "Mô tả"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"KiCad EDA Suite là một tập hợp các ứng dụng nguồn mở để tạo ra các sơ đồ "
+"{product} EDA Suite là một tập hợp các ứng dụng nguồn mở để tạo ra các sơ đồ "
 "điện tử và bo mạch in."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
@@ -2569,8 +2574,8 @@ msgid "KiCad forum - "
 msgstr "Diễn đàn KiCad - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "KiCad EDA hoàn chỉnh được phát hành theo"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "{product} EDA hoàn chỉnh được phát hành theo"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2707,16 +2712,16 @@ msgid "&Copy Version Info"
 msgstr "&Sao chép Thông tin Phiên bản"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "Sao chép thông tin phiên bản KiCad vào bộ nhớ tạm"
+msgid "Copy {product} version info to the clipboard"
+msgstr "Sao chép thông tin phiên bản {product} vào bộ nhớ tạm"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "&Báo cáo lỗi"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "Báo cáo sự cố với KiCad"
+msgid "Report a problem with {product}"
+msgstr "Báo cáo sự cố với {product}"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2795,11 +2800,11 @@ msgstr "&Tự động lưu:"
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 #, fuzzy
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad phát hiện các thay đổi chưa lưu từ phiên làm việc trước mới hơn các "
-"tệp dự án đã lưu."
+"{product} phát hiện các thay đổi chưa lưu từ phiên làm việc trước mới hơn "
+"các tệp dự án đã lưu."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
 #, fuzzy
@@ -2938,13 +2943,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"Lần sau khi KiCad được khởi chạy, bất kỳ đường dẫn nào đã\n"
+"Lần sau khi {product} được khởi chạy, bất kỳ đường dẫn nào đã\n"
 "xác định rồi được giữ lại và bất kỳ cài đặt nào được xác định trong\n"
 "hộp thoại cấu hình đường dẫn bị bỏ qua.  Nếu bạn không có ý định cho\n"
 "tiến hành này, cũng nên đổi tên bất kỳ mục xung đột đã ghi vào hoặc loại bỏ\n"
@@ -3993,10 +3998,10 @@ msgstr "Sơ đồ mạch"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "Tệp dự án này chứa nhiều kết hợp PCB+sơ đồ nguyên lý.\n"
-"Chọn cái nào sẽ được nhập vào KiCad."
+"Chọn cái nào sẽ được nhập vào {product}."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5434,7 +5439,7 @@ msgstr "Tóm tắt"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6335,8 +6340,8 @@ msgstr "Không thể đọc tệp: %s"
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7197,17 +7202,17 @@ msgstr ""
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "Đặt tỷ lệ cho vùng hình vẽ.\n"
 "\n"
-"Trên màn hình DPI cao trên một số nền tảng, KiCad không thể xác định hệ số "
-"tỷ lệ. Trong trường hợp này, bạn có thể cần đặt giá trị này thành một giá "
+"Trên màn hình DPI cao trên một số nền tảng, {product} không thể xác định hệ "
+"số tỷ lệ. Trong trường hợp này, bạn có thể cần đặt giá trị này thành một giá "
 "trị để phù hợp với tỷ lệ DPI của hệ thống. 2.0 là một giá trị chung.\n"
 "\n"
 "Nếu điều này không khớp với tỷ lệ DPI của hệ thống, canvas sẽ không khớp với "
@@ -7355,9 +7360,11 @@ msgstr "Tắt con trỏ tùy chỉnh"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"Khi bật, KiCad sẽ dùng con trỏ hệ thống mặc định thay vì con trỏ tùy chỉnh"
+"Khi bật, {product} sẽ dùng con trỏ hệ thống mặc định thay vì con trỏ tùy "
+"chỉnh"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7432,8 +7439,8 @@ msgid "Normal"
 msgstr "Bình thường"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "Sử dụng kích thước biểu tượng KiCad mặc định trên thanh công cụ"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "Sử dụng kích thước biểu tượng {product} mặc định trên thanh công cụ"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7556,7 +7563,7 @@ msgstr "'%s' không phải là thư mục"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 
 #: common/dialogs/panel_common_settings_base.cpp:455
@@ -7577,33 +7584,33 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad có thể ẩn danh báo cáo sự cố và dữ liệu sự kiện đặc biệt cho nhà phát "
-"triển nhằm giúp xác định các lỗi nghiêm trọng trong cộng đồng người dùng "
-"hiệu quả hơn và hỗ trợ định hướng cải tiến tính năng.\n"
+"{product} có thể ẩn danh báo cáo sự cố và dữ liệu sự kiện đặc biệt cho nhà "
+"phát triển nhằm giúp xác định các lỗi nghiêm trọng trong cộng đồng người "
+"dùng hiệu quả hơn và hỗ trợ định hướng cải tiến tính năng.\n"
 "\n"
-"Để liên kết các báo cáo tự động từ cùng một bản cài KiCad, một mã định danh "
-"duy nhất hoàn toàn ngẫu nhiên được tạo ra và chỉ dùng cho mục đích báo cáo "
-"sự cố. Không có thông tin nhận dạng cá nhân (PII) nào bao gồm địa chỉ IP "
+"Để liên kết các báo cáo tự động từ cùng một bản cài {product}, một mã định "
+"danh duy nhất hoàn toàn ngẫu nhiên được tạo ra và chỉ dùng cho mục đích báo "
+"cáo sự cố. Không có thông tin nhận dạng cá nhân (PII) nào bao gồm địa chỉ IP "
 "được lưu trữ hoặc kết nối với mã định danh này. Bạn có thể đặt lại mã này "
 "bất cứ lúc nào trên trang Tùy chọn Thu thập dữ liệu.\n"
 "\n"
-"Nếu bạn chọn tham gia tự nguyện, KiCad sẽ tự động gửi các báo cáo đó khi xảy "
-"ra sự cố hoặc sự kiện. Các tệp thiết kế của bạn như sơ đồ nguyên lý hay PCB "
-"không bao giờ được chia sẻ trong quá trình này."
+"Nếu bạn chọn tham gia tự nguyện, {product} sẽ tự động gửi các báo cáo đó khi "
+"xảy ra sự cố hoặc sự kiện. Các tệp thiết kế của bạn như sơ đồ nguyên lý hay "
+"PCB không bao giờ được chia sẻ trong quá trình này."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
 msgid "I agree to provide anonymous reports"
@@ -8570,8 +8577,8 @@ msgstr "Chung"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "Kiểm tra cập nhật KiCad khi khởi động"
+msgid "Check for {product} updates on startup"
+msgstr "Kiểm tra cập nhật {product} khi khởi động"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8633,10 +8640,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "Khi KiCad API được cho phép, phần phụ trợ và các phần mềm khác đang chạy "
-"trên máy tính này có thể được kết nối với KiCad."
+"trên máy tính này có thể được kết nối với {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8646,10 +8653,10 @@ msgstr "Cho phép KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "Cho phép KiCad API. Làm như vậy sẽ cho phép phần mềm của bên thứ ba chạy "
-"trên máy tính của bạn truy cập KiCad."
+"trên máy tính của bạn truy cập {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8909,8 +8916,8 @@ msgid "Line Style"
 msgstr "Kiểu cách Đường thẳng"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
-msgstr "Đặt màu thành trong suốt để sử dụng màu mặc định của KiCad."
+msgid "Set color to transparent to use {product} default color."
+msgstr "Đặt màu thành trong suốt để sử dụng màu mặc định của {product}."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9095,18 +9102,18 @@ msgstr "Đảo chiều thu/phóng"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad đi kèm với bộ thư viện ký hiệu và dấu chân linh kiện lớn do nhóm thủ "
-"thư KiCad bảo trì. Bạn cũng có thể tạo thư viện riêng và cài đặt thư viện "
-"bên thứ ba từ Plugin and Content Manager hoặc các nguồn khác.\n"
+"{product} đi kèm với bộ thư viện ký hiệu và dấu chân linh kiện lớn do nhóm "
+"thủ thư KiCad bảo trì. Bạn cũng có thể tạo thư viện riêng và cài đặt thư "
+"viện bên thứ ba từ Plugin and Content Manager hoặc các nguồn khác.\n"
 "\n"
 "Bảng thư viện là các tệp cấu hình liệt kê các thư viện cần tải. Thư viện "
 "toàn cục có trong mọi dự án, và bạn cũng có thể thêm thư viện riêng cho từng "
@@ -9118,8 +9125,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>Các bảng thư viện toàn cục sau cần được tạo:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "Bạn muốn KiCad tạo chúng như thế nào?"
+msgid "How would you like {product} to create them?"
+msgstr "Bạn muốn {product} tạo chúng như thế nào?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 #, fuzzy
@@ -9146,7 +9153,7 @@ msgstr "Bắt đầu với thư viện KiCad tích hợp sẵn (khuyến nghị)
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
 
@@ -9157,13 +9164,13 @@ msgstr "Bắt đầu không có thư viện"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
 "Không tìm thấy bảng thư viện tích hợp tại vị trí dự kiến. Điều này thường có "
-"nghĩa là bạn đã cài KiCad mà không cài thư viện. Bạn có thể tiếp tục thiết "
-"lập, nhưng cần cài thư viện riêng để sử dụng chúng."
+"nghĩa là bạn đã cài {product} mà không cài thư viện. Bạn có thể tiếp tục "
+"thiết lập, nhưng cần cài thư viện riêng để sử dụng chúng."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
 msgid "Updates"
@@ -9171,11 +9178,11 @@ msgstr "Cập nhật"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
-"Cho phép kết nối Internet để kiểm tra phiên bản mới của KiCad và các gói đã "
-"cài qua Plugin and Content Manager?"
+"Cho phép kết nối Internet để kiểm tra phiên bản mới của {product} và các gói "
+"đã cài qua Plugin and Content Manager?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9184,24 +9191,25 @@ msgstr "Thu thập dữ liệu"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad có thể ẩn danh báo cáo sự cố và dữ liệu sự kiện cho nhóm phát triển để "
-"giúp xác định và sửa lỗi cũng như cải thiện hiệu năng.\n"
+"{product} có thể ẩn danh báo cáo sự cố và dữ liệu sự kiện cho nhóm phát "
+"triển để giúp xác định và sửa lỗi cũng như cải thiện hiệu năng.\n"
 "\n"
-"Khi thu thập dữ liệu được bật, KiCad sẽ tự động gửi báo cáo khi xảy ra sự cố "
-"hoặc sự kiện đáng chú ý. Các báo cáo này chứa thông tin kỹ thuật về trạng "
-"thái phần mềm KiCad tại thời điểm báo cáo. Không có thông tin nhận dạng cá "
-"nhân (PII) nào được thu thập, và các tệp thiết kế của bạn như sơ đồ nguyên "
-"lý, PCB và thư viện không bao giờ được chia sẻ trong quá trình này."
+"Khi thu thập dữ liệu được bật, {product} sẽ tự động gửi báo cáo khi xảy ra "
+"sự cố hoặc sự kiện đáng chú ý. Các báo cáo này chứa thông tin kỹ thuật về "
+"trạng thái phần mềm {product} tại thời điểm báo cáo. Không có thông tin nhận "
+"dạng cá nhân (PII) nào được thu thập, và các tệp thiết kế của bạn như sơ đồ "
+"nguyên lý, PCB và thư viện không bao giờ được chia sẻ trong quá trình này."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9216,14 +9224,14 @@ msgstr "DPI"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "Cho phép KiCad API. Làm như vậy sẽ cho phép phần mềm của bên thứ ba chạy "
-"trên máy tính của bạn truy cập KiCad."
+"trên máy tính của bạn truy cập {product}."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "Bạn muốn định cấu hình KiCad như thế nào?"
+msgid "How would you like to configure {product}?"
+msgstr "Bạn muốn định cấu hình {product} như thế nào?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9436,7 +9444,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9454,7 +9462,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10851,8 +10859,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "Đường dẫn cơ sở của các thư viện ký hiệu được cài đặt cục bộ."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "Thư mục chứa các dự án mẫu được cài đặt cùng với KiCad."
+msgid "A directory containing project templates installed with {product}."
+msgstr "Thư mục chứa các dự án mẫu được cài đặt cùng với {product}."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10872,27 +10880,28 @@ msgstr ""
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"Được xác định nội bộ bởi KiCad (không thể chỉnh sửa) và được đặt thành đường "
-"dẫn tuyệt đối của tệp dự án hiện đang được tải. Biến môi trường này có thể "
-"được sử dụng để xác định các tệp và đường dẫn liên quan đến dự án hiện đang "
-"được tải. Ví dụ: $ {KIPRJMOD} /libs/dấu chân.pretty có thể được định nghĩa "
-"là một thư mục chứa thư viện dấu chân cụ thể của dự án có tên dấu "
+"Được xác định nội bộ bởi {product} (không thể chỉnh sửa) và được đặt thành "
+"đường dẫn tuyệt đối của tệp dự án hiện đang được tải. Biến môi trường này có "
+"thể được sử dụng để xác định các tệp và đường dẫn liên quan đến dự án hiện "
+"đang được tải. Ví dụ: $ {KIPRJMOD} /libs/dấu chân.pretty có thể được định "
+"nghĩa là một thư mục chứa thư viện dấu chân cụ thể của dự án có tên dấu "
 "chân.pretty."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "Thư mục chứa các kịch bản toàn hệ thống được cài đặt cùng KiCad."
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr "Thư mục chứa các kịch bản toàn hệ thống được cài đặt cùng {product}."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
 msgstr ""
-"Thư mục chứa các kịch bản riêng của người dùng được cài đặt cùng KiCad."
+"Thư mục chứa các kịch bản riêng của người dùng được cài đặt cùng {product}."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10912,29 +10921,29 @@ msgstr "%s trong '%s', dòng %d, offset %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"KiCad không thể mở tệp này vì nó được tạo bằng phiên bản mới hơn phiên bản "
-"bạn đang chạy.\n"
+"{product} không thể mở tệp này vì nó được tạo bằng phiên bản mới hơn phiên "
+"bản bạn đang chạy.\n"
 "\n"
-"Để mở nó, bạn cần nâng cấp KiCad lên phiên bản %s trở lên."
+"Để mở nó, bạn cần nâng cấp {product} lên phiên bản %s trở lên."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad không thể mở tệp này vì nó được tạo bằng phiên bản mới hơn phiên bản "
-"bạn đang chạy.\n"
+"{product} không thể mở tệp này vì nó được tạo bằng phiên bản mới hơn phiên "
+"bản bạn đang chạy.\n"
 "\n"
-"Để mở nó, bạn cần nâng cấp KiCad lên phiên bản %s trở lên (định dạng tệp "
+"Để mở nó, bạn cần nâng cấp {product} lên phiên bản %s trở lên (định dạng tệp "
 "ngày %s trở lên)."
 
 #: common/exceptions.cpp:174
@@ -11112,8 +11121,8 @@ msgstr "Không thể xác thực"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11264,9 +11273,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11518,7 +11527,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11533,7 +11542,7 @@ msgstr "Không thể mở đường dẫn mẫu '%s'"
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11560,7 +11569,7 @@ msgstr "Không thể hợp nhất các cam kết"
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11711,8 +11720,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -12026,8 +12035,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12096,7 +12105,7 @@ msgstr "Kho lịch sử đang bị khóa bởi %s@%s"
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "Kho lịch sử đang bị khóa bởi %s@%s"
 
 #: common/history_lock.cpp:182
@@ -12188,8 +12197,8 @@ msgid "Gestures"
 msgstr "Cử chỉ"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad nhận được phản hồi rỗng!"
+msgid "{product} received an empty response!"
+msgstr "{product} nhận được phản hồi rỗng!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -13971,7 +13980,7 @@ msgid ""
 msgstr ""
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14198,16 +14207,16 @@ msgstr "US Ledger 11 x 17in"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad không thể sử dụng '%s'.\n"
+"{product} không thể sử dụng '%s'.\n"
 "\n"
 "1. Tắt 'Kiểm soát truy cập thư mục' trong cài đặt Windows hoặc Group Policy\n"
-"2. Đảm bảo không có phần mềm diệt virus nào can thiệp vào KiCad\n"
+"2. Đảm bảo không có phần mềm diệt virus nào can thiệp vào {product}\n"
 "3. Đảm bảo bạn đã thiết lập đúng quyền truy cập"
 
 #: common/pgm_base.cpp:260
@@ -14233,8 +14242,8 @@ msgid "This language is not supported by the operating system."
 msgstr "Ngôn ngữ này không được hỗ trợ bởi hệ điều hành."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "Tệp ngôn ngữ KiCad cho ngôn ngữ này không được cài đặt."
+msgid "The {product} language file for this language is not installed."
+msgstr "Tệp ngôn ngữ {product} cho ngôn ngữ này không được cài đặt."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14275,7 +14284,7 @@ msgstr "Không thể mở tệp mô hình 3D: %s"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14775,23 +14784,23 @@ msgstr "KiCad cổ điển"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "Chào mừng đến với KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "Chào mừng đến với {product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad đang khởi động lần đầu tiên, hoặc một số tệp cấu hình bị thiếu.\n"
+"{product} đang khởi động lần đầu tiên, hoặc một số tệp cấu hình bị thiếu.\n"
 "\n"
 "Hãy dành chút thời gian để cấu hình một số cài đặt cơ bản. Bạn luôn có thể "
 "thay đổi các cài đặt này sau bằng cách mở hộp thoại Tùy chọn."
@@ -14801,16 +14810,16 @@ msgid "For help, please visit "
 msgstr "Để được trợ giúp, vui lòng truy cập "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "Thiết lập KiCad"
+msgid "{product} Setup"
+msgstr "Thiết lập {product}"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
 msgstr ""
-"Bạn có chắc không? Nếu hủy thiết lập KiCad, cài đặt mặc định sẽ được chọn "
-"cho bạn."
+"Bạn có chắc không? Nếu hủy thiết lập {product}, cài đặt mặc định sẽ được "
+"chọn cho bạn."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -15953,8 +15962,8 @@ msgid "Open product documentation in a web browser"
 msgstr "Mở tài liệu sản phẩm trong trình duyệt web"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "Giới thiệu về KiCad"
+msgid "About {product}"
+msgstr "Giới thiệu về {product}"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -16044,11 +16053,11 @@ msgstr "Không thể chuyển sang trình quản lý dự án ở chế độ đ
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Không tìm thấy tệp trợ giúp '%s' hoặc\n"
 "'%s'.\n"
-"Bạn có muốn truy cập trợ giúp trực tuyến KiCad không?"
+"Bạn có muốn truy cập trợ giúp trực tuyến {product} không?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -16058,10 +16067,10 @@ msgstr "không tìm thấy tệp"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Không thể tìm thấy tập tin trợ giúp '%s'.\n"
-"Bạn có muốn truy cập trợ giúp trực tuyến của KiCad không?"
+"Bạn có muốn truy cập trợ giúp trực tuyến của {product} không?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16571,8 +16580,8 @@ msgstr "Đặt Phím nóng"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
-msgstr "'%s' là phím nóng dành riêng trong KiCad và không thể gán được."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
+msgstr "'%s' là phím nóng dành riêng trong {product} và không thể gán được."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -17100,9 +17109,10 @@ msgstr "Tệp dự án: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
+msgid "No text editor selected in {product}.  Please choose one."
 msgstr ""
-"Không có trình soạn thảo văn bản nào được chọn trong KiCad. Hãy chọn một cái."
+"Không có trình soạn thảo văn bản nào được chọn trong {product}. Hãy chọn một "
+"cái."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -17197,13 +17207,13 @@ msgstr "Lib: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "Một số dấu chân được gán là các mục cũ không có tên thư viện. Bạn có muốn "
-"KiCad thử chuyển đổi chúng sang định dạng LIB_ID mới không? (Nếu bạn chọn "
-"không, các phép gán này sẽ bị xóa và bạn cần gán lại thủ công.)"
+"{product} thử chuyển đổi chúng sang định dạng LIB_ID mới không? (Nếu bạn "
+"chọn không, các phép gán này sẽ bị xóa và bạn cần gán lại thủ công.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17807,7 +17817,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17817,11 +17827,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17835,7 +17845,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17849,16 +17859,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17886,7 +17897,7 @@ msgstr ""
 "Nhấn nút **Tạo** để tạo tệp BOM với kịch bản đã chọn.\n"
 "\n"
 "Cài đặt mặc định cung cấp một số tùy chọn kịch bản tạo, mặc dù một số kịch "
-"bản bổ sung được cài đặt kèm KiCad và có thể thêm vào danh sách bằng nút "
+"bản bổ sung được cài đặt kèm {product} và có thể thêm vào danh sách bằng nút "
 "**+**.\n"
 "\n"
 "**Lưu ý:** Trên Windows, có thêm tùy chọn **Hiển thị cửa sổ bảng điều "
@@ -17897,10 +17908,10 @@ msgstr ""
 "\n"
 "# 3. Công cụ tạo tùy chỉnh và dòng lệnh\n"
 "\n"
-"KiCad tạo tệp danh sách kết nối trung gian ở định dạng XML chứa thông tin về "
-"tất cả linh kiện trong thiết kế. Kịch bản tạo BOM chuyển đổi tệp danh sách "
-"kết nối trung gian sang định dạng đầu ra mong muốn. KiCad chạy các kịch bản "
-"tạo BOM theo dòng lệnh được nhập ở cuối hộp thoại BOM.\n"
+"{product} tạo tệp danh sách kết nối trung gian ở định dạng XML chứa thông "
+"tin về tất cả linh kiện trong thiết kế. Kịch bản tạo BOM chuyển đổi tệp danh "
+"sách kết nối trung gian sang định dạng đầu ra mong muốn. {product} chạy các "
+"kịch bản tạo BOM theo dòng lệnh được nhập ở cuối hộp thoại BOM.\n"
 "\n"
 "Định dạng dòng lệnh chấp nhận các tham số cho tên tệp. Mỗi tham số định dạng "
 "được thay thế bằng đường dẫn hoặc tên tệp cụ thể của dự án. Các tham số định "
@@ -17913,8 +17924,8 @@ msgstr ""
 " * `%B`: tên tệp cơ sở của tệp BOM đầu ra (không có phần mở rộng)\n"
 " * `%P`: đường dẫn tuyệt đối của thư mục dự án, không có dấu gạch chéo cuối\n"
 "\n"
-"**Lưu ý:** tham số tệp đầu ra `%O` không bao gồm phần mở rộng tệp. KiCad sẽ "
-"cố gắng tự động thêm phần mở rộng phù hợp vào dòng lệnh, nhưng có thể cần "
+"**Lưu ý:** tham số tệp đầu ra `%O` không bao gồm phần mở rộng tệp. {product} "
+"sẽ cố gắng tự động thêm phần mở rộng phù hợp vào dòng lệnh, nhưng có thể cần "
 "thêm phần mở rộng thủ công.\n"
 "\n"
 "Python là công cụ được khuyến nghị cho các kịch bản tạo BOM, nhưng các công "
@@ -17928,16 +17939,16 @@ msgstr ""
 "python <tên tệp kịch bản> <tên tệp ngõ vào> <tên tệp ngõ ra>\n"
 "```\n"
 "\n"
-"Trên Windows, nếu kịch bản tạo mong muốn cho BOM CSV là `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, dòng lệnh sẽ là:\n"
+"Trên Windows, nếu kịch bản tạo mong muốn cho BOM CSV là "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, dòng lệnh sẽ là:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"Trên Linux, nếu kịch bản tạo mong muốn cho BOM CSV là `/home/username/kicad/"
-"my_python_script.py`, dòng lệnh sẽ là:\n"
+"Trên Linux, nếu kịch bản tạo mong muốn cho BOM CSV là "
+"`/home/username/kicad/my_python_script.py`, dòng lệnh sẽ là:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18461,8 +18472,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "Bản cài đặt KiCad này không hỗ trợ API."
+msgid "This {product} does not know the database type '%s'."
+msgstr "Bản cài đặt {product} này không hỗ trợ API."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23442,20 +23453,20 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "Sơ đồ nguyên lý này hiện đang sử dụng phương pháp tra cứu danh sách thư viện "
-"ký hiệu của dự án để tải ký hiệu thư viện. KiCad sẽ cố gắng ánh xạ các ký "
-"hiệu hiện có để sử dụng bảng thư viện ký hiệu mới. Việc ánh xạ lại sẽ thay "
-"đổi một số tệp dự án và sơ đồ nguyên lý có thể không tương thích với các "
-"phiên bản KiCad cũ hơn. Tất cả các tệp được thay đổi sẽ được sao lưu vào thư "
-"mục \"rescue-backup\" trong thư mục dự án nếu bạn cần hoàn nguyên bất kỳ "
+"ký hiệu của dự án để tải ký hiệu thư viện. {product} sẽ cố gắng ánh xạ các "
+"ký hiệu hiện có để sử dụng bảng thư viện ký hiệu mới. Việc ánh xạ lại sẽ "
+"thay đổi một số tệp dự án và sơ đồ nguyên lý có thể không tương thích với "
+"các phiên bản KiCad cũ hơn. Tất cả các tệp được thay đổi sẽ được sao lưu vào "
+"thư mục \"rescue-backup\" trong thư mục dự án nếu bạn cần hoàn nguyên bất kỳ "
 "thay đổi nào. Nếu bạn chọn bỏ qua bước này, bạn sẽ chịu trách nhiệm ánh xạ "
 "lại ký hiệu theo cách thủ công."
 
@@ -24333,11 +24344,12 @@ msgstr "Chỉnh sửa Bộ lọc Dấu chân"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
 "Cài đặt nguồn dữ liệu sơ đồ từ Trình quản lý Plugin và Nội dung. Nguồn dữ "
-"liệu mở rộng KiCad bằng cách liên kết các mục sơ đồ với các nhà cung cấp dữ "
-"liệu bên ngoài."
+"liệu mở rộng {product} bằng cách liên kết các mục sơ đồ với các nhà cung cấp "
+"dữ liệu bên ngoài."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
 msgid "No data sources are currently installed."
@@ -25972,7 +25984,7 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
 
@@ -26703,11 +26715,11 @@ msgstr "Không thể tải '%s'."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "Đã tìm thấy lỗi khi tải sơ đồ nguyên lý và đã được tự động sửa. Vui lòng lưu "
 "sơ đồ nguyên lý để sửa tệp bị hỏng, nếu không tệp có thể không sử dụng được "
-"với các phiên bản KiCad khác."
+"với các phiên bản {product} khác."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -27927,10 +27939,13 @@ msgstr "Lưu nhóm đã chọn vào khối thiết kế đã liên kết"
 msgid "Update Design Block Group"
 msgstr "Cập nhật khối thiết kế từ bảng mạch"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "Trình Soạn Sơ Đồ Nguyên Lý KiCad"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "Trình Soạn Sơ Đồ Nguyên Lý {product}"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -27943,12 +27958,12 @@ msgstr "Tệp sơ đồ mới chưa được lưu"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "Không thể cập nhật PCB vì Trình soạn sơ đồ nguyên lý đang mở ở chế độ độc "
-"lập. Để tạo/cập nhật PCB từ sơ đồ nguyên lý, hãy khởi chạy ứng dụng KiCad "
-"chính và tạo một dự án."
+"lập. Để tạo/cập nhật PCB từ sơ đồ nguyên lý, hãy khởi chạy ứng dụng "
+"{product} chính và tạo một dự án."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28364,12 +28379,12 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"Phông chữ CADSTAR khác với phông chữ trong KiCad. Điều này có thể dẫn đến "
-"các vấn đề căn chỉnh. Vui lòng xem xét cẩn thận các phần tử văn bản được "
+"Phông chữ CADSTAR khác với phông chữ trong {product}. Điều này có thể dẫn "
+"đến các vấn đề căn chỉnh. Vui lòng xem xét cẩn thận các phần tử văn bản được "
 "nhập và sửa thủ công nếu cần."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:529
@@ -28385,13 +28400,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"Thiết kế quá lớn và không thể nhập vào KiCad. \n"
+"Thiết kế quá lớn và không thể nhập vào {product}. \n"
 "Vui lòng giảm kích thước thiết kế tối đa trong CADSTAR bằng cách điều hướng "
 "đến: \n"
 "Thẻ Design -> Properties -> Design Options -> Maximum Design Size. \n"
@@ -28469,12 +28484,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
 "Ký hiệu '%s' được thu phóng trong sơ đồ CADSTAR gốc nhưng điều này không "
-"được hỗ trợ trong KiCad. Khi ký hiệu được tải lại từ thư viện, nó sẽ trở về "
-"tỉ lệ 1:1 ban đầu."
+"được hỗ trợ trong {product}. Khi ký hiệu được tải lại từ thư viện, nó sẽ trở "
+"về tỉ lệ 1:1 ban đầu."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28502,12 +28517,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
 "Ký hiệu '%s' được xoay một góc %.1f độ trong thiết kế CADSTAR gốc nhưng "
-"KiCad chỉ hỗ trợ góc xoay là bội số của 90 độ. Các dây kết nối sẽ cần sửa "
-"thủ công."
+"{product} chỉ hỗ trợ góc xoay là bội số của 90 độ. Các dây kết nối sẽ cần "
+"sửa thủ công."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -28540,12 +28555,12 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "ID khối %s (Tên khối: '%s') được vẽ trên trang '%s' nhưng không được liên "
-"kết đến trang khác trong thiết kế. KiCad yêu cầu tất cả ký hiệu trang phải "
-"được liên kết với một trang, vì vậy khối không được tải."
+"kết đến trang khác trong thiết kế. {product} yêu cầu tất cả ký hiệu trang "
+"phải được liên kết với một trang, vì vậy khối không được tải."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -29006,7 +29021,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -29171,11 +29186,11 @@ msgstr "Tệp cài đặt thư viện HTTP %s thiếu số phiên bản API."
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
-"Tệp cài đặt thư viện HTTP %s sử dụng API phiên bản %s, nhưng KiCad yêu cầu "
-"phiên bản %s."
+"Tệp cài đặt thư viện HTTP %s sử dụng API phiên bản %s, nhưng {product} yêu "
+"cầu phiên bản %s."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -33388,8 +33403,8 @@ msgid "Symbol as SVG..."
 msgstr "Ký hiệu dạng SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "Trình soạn ký hiệu KiCad"
+msgid "{product} Symbol Editor"
+msgstr "Trình soạn ký hiệu {product}"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33876,8 +33891,8 @@ msgid "(failed to load)"
 msgstr "(tải thất bại)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "Trình duyệt thư viện ký hiệu KiCad"
+msgid "{product} Symbol Library Browser"
+msgstr "Trình duyệt thư viện ký hiệu {product}"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -34023,11 +34038,11 @@ msgstr "Chọn ít nhất một thuộc tính để chú thích ngược."
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "Không thể lấy danh sách kết nối PCB vì Trình Soạn Sơ Đồ Nguyên Lý đang chạy "
 "ở chế độ độc lập.\n"
-"Bạn phải khởi động trình quản lý dự án KiCad và tạo một dự án."
+"Bạn phải khởi động trình quản lý dự án {product} và tạo một dự án."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36781,8 +36796,8 @@ msgstr ""
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "Chưa chọn trình soạn văn bản trong KiCad. Vui lòng chọn một trình."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "Chưa chọn trình soạn văn bản trong {product}. Vui lòng chọn một trình."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -38208,10 +38223,13 @@ msgstr "Xóa tệp khoan gần đây"
 msgid "Clear Recent Job Files"
 msgstr "Xóa tệp Job gần đây"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad Gerber Viewer"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} Gerber Viewer"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -39018,7 +39036,7 @@ msgid "Shows help message and exits"
 msgstr "Hiển thị thông báo trợ giúp và thoát"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
+msgid "Run the {product} IPC API server in headless mode"
 msgstr ""
 
 #: kicad/cli/command_api_server.cpp:61
@@ -39259,7 +39277,7 @@ msgstr "Đang tính toán lượng đồng mạ"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 
@@ -39899,11 +39917,12 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
-"Tạo một hoặc nhiều tệp với hành vi tương tự như vẽ trong giao diện KiCad. "
-"Đường dẫn đầu ra chỉ định thư mục chứa các tệp xuất ra."
+"Tạo một hoặc nhiều tệp với hành vi tương tự như vẽ trong giao diện "
+"{product}. Đường dẫn đầu ra chỉ định thư mục chứa các tệp xuất ra."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
 #: kicad/cli/command_pcb_export_svg.cpp:201
@@ -41089,13 +41108,15 @@ msgstr "Quay lại"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
 msgstr ""
-"KiCad %s hiện có sẵn (bạn đang dùng %s). Bạn có muốn tải xuống ngay không?"
+"{product} %s hiện có sẵn (bạn đang dùng %s). Bạn có muốn tải xuống ngay "
+"không?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "Có phiên bản mới của KiCad!"
+msgid "A new version of {product} is available!"
+msgstr "Có phiên bản mới của {product}!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -41116,10 +41137,10 @@ msgstr "&Nhắc tôi sau"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
 "Đóng thông báo cập nhật này. Thông báo cập nhật sẽ được hiển thị lại khi bạn "
-"khởi động lại KiCad."
+"khởi động lại {product}."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -41209,8 +41230,8 @@ msgstr "Chọn tất cả công việc"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, fuzzy, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "Bản cài đặt KiCad này không hỗ trợ API."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "Bản cài đặt {product} này không hỗ trợ API."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41681,11 +41702,11 @@ msgstr "Dự án '%s' đang được mở bởi '%s' tại '%s'."
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad phát hiện các thay đổi chưa lưu từ phiên làm việc trước mới hơn các "
-"tệp dự án đã lưu."
+"{product} phát hiện các thay đổi chưa lưu từ phiên làm việc trước mới hơn "
+"các tệp dự án đã lưu."
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -41878,7 +41899,7 @@ msgstr "Chỉnh sửa tệp cục bộ trong trình soạn thảo văn bản"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
 #, fuzzy
-msgid "KiCad Merge Tool"
+msgid "{product} Merge Tool"
 msgstr "Công cụ đo lường"
 
 #: kicad/mergetool_frame.cpp:86
@@ -42074,7 +42095,7 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
@@ -42145,11 +42166,11 @@ msgstr "Giữ tệp đã tải"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"Phiên bản gói này không tương thích với phiên bản KiCad hoặc nền tảng của "
-"bạn. Bạn có chắc muốn cài đặt nó không?"
+"Phiên bản gói này không tương thích với phiên bản {product} hoặc nền tảng "
+"của bạn. Bạn có chắc muốn cài đặt nó không?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
 #: kicad/pcm/pcm_task_manager.cpp:416
@@ -43200,8 +43221,8 @@ msgid "Layout file is read only."
 msgstr "Tệp bố trí chỉ đọc."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "Trình soạn trang vẽ KiCad"
+msgid "{product} Drawing Sheet Editor"
+msgstr "Trình soạn trang vẽ {product}"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -45830,8 +45851,8 @@ msgid ""
 msgstr ""
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "Công cụ tính toán KiCad"
+msgid "{product} Calculator Tools"
+msgstr "Công cụ tính toán {product}"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52638,8 +52659,8 @@ msgid "Auto-Match Layers"
 msgstr "Tự Động Khớp Lớp"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "Tự động khớp các lớp chưa khớp với lớp KiCad tương đương."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr "Tự động khớp các lớp chưa khớp với lớp {product} tương đương."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 #, fuzzy
@@ -52855,7 +52876,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -54586,8 +54607,8 @@ msgid "Send project directly"
 msgstr "Gửi dự án trực tiếp"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "Gửi tệp sản xuất đến nhà sản xuất từ KiCad"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "Gửi tệp sản xuất đến nhà sản xuất từ {product}"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -63228,8 +63249,8 @@ msgid "Filter by pin count (%d)"
 msgstr "Lọc theo số chân (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "Trình soạn dấu chân KiCad"
+msgid "{product} Footprint Editor"
+msgstr "Trình soạn dấu chân {product}"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -63511,8 +63532,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(điểm hàn %s xuất hiện trong nhiều hơn một nhóm điểm hàn net-tie)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "Trình duyệt thư viện dấu chân KiCad"
+msgid "{product} Footprint Library Browser"
+msgstr "Trình duyệt thư viện dấu chân {product}"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -65583,8 +65604,8 @@ msgid "Guide Cross"
 msgstr "Con trỏ"
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "Trình soạn PCB KiCad"
+msgid "{product} PCB Editor"
+msgstr "Trình soạn PCB {product}"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -65623,20 +65644,20 @@ msgstr "Không tìm thấy sơ đồ nguyên lý cho bảng mạch này."
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Không thể cập nhật PCB vì trình soạn bảng mạch đang mở ở chế độ độc lập. Để "
 "tạo hoặc cập nhật PCB từ sơ đồ nguyên lý, bạn phải khởi động trình quản lý "
-"dự án KiCad và tạo một dự án."
+"dự án {product} và tạo một dự án."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
 "Nhận được lỗi khi đọc danh sách kết nối. Vui lòng báo cáo vấn đề này cho "
-"nhóm KiCad qua menu Trợ giúp->Báo cáo lỗi."
+"nhóm {product} qua menu Trợ giúp->Báo cáo lỗi."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -65946,11 +65967,11 @@ msgstr "Đang tải mô hình 3D của linh kiện..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"Tìm thấy kích thước trên lớp Altium (%d) không có tương đương trong KiCad. "
-"Đã chuyển đến lớp KiCad Eco1_User."
+"Tìm thấy kích thước trên lớp Altium (%d) không có tương đương trong "
+"{product}. Đã chuyển đến lớp KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
 msgid "Loading dimension drawings..."
@@ -66030,11 +66051,11 @@ msgstr "Đang tải các vùng bảng mạch..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Tìm thấy đường viền nét đứt trên lớp Altium (%d) không có tương đương trong "
-"KiCad. Đã chuyển đến lớp KiCad Eco1_User."
+"{product}. Đã chuyển đến lớp KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -66045,21 +66066,21 @@ msgstr "Bỏ qua hình dạng đa giác loại %d (chưa được hỗ trợ)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Đang tải thư viện '%s':\n"
 "Dấu chân linh kiện %s chứa đường viền nét đứt trên lớp Altium (%d) không có "
-"tương đương trong KiCad. Đã chuyển đến lớp KiCad Eco1_User."
+"tương đương trong {product}. Đã chuyển đến lớp KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Dấu chân linh kiện %s chứa đường viền nét đứt trên lớp Altium (%d) không có "
-"tương đương trong KiCad. Đã chuyển đến lớp KiCad Eco1_User."
+"tương đương trong {product}. Đã chuyển đến lớp KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -66122,19 +66143,21 @@ msgstr "Dấu chân %s, điểm hàn %s có lỗ vuông (chưa được hỗ tr�
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "Đang tải thư viện '%s':\n"
-"Dấu chân %s, điểm hàn %s có lỗ khoan xoay %d độ. KiCad chỉ hỗ trợ xoay 90 độ."
+"Dấu chân %s, điểm hàn %s có lỗ khoan xoay %d độ. {product} chỉ hỗ trợ xoay "
+"90 độ."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"Dấu chân %s, điểm hàn %s có lỗ khoan xoay %d độ. KiCad chỉ hỗ trợ xoay 90 độ."
+"Dấu chân %s, điểm hàn %s có lỗ khoan xoay %d độ. {product} chỉ hỗ trợ xoay "
+"90 độ."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -66169,32 +66192,32 @@ msgstr "Dấu chân %s, điểm hàn %s sử dụng hình dạng điểm hàn kh
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Điểm hàn không phải đồng %s tìm thấy trên lớp Altium (%d) không có tương "
-"đương trong KiCad. Đã chuyển đến lớp KiCad Eco1_User."
+"đương trong {product}. Đã chuyển đến lớp KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Đang tải thư viện '%s':\n"
 "Điểm hàn không phải đồng %s của dấu chân linh kiện %s tìm thấy trên lớp "
-"Altium (%d) không có tương đương trong KiCad. Đã chuyển đến lớp KiCad "
+"Altium (%d) không có tương đương trong {product}. Đã chuyển đến lớp KiCad "
 "Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Điểm hàn không phải đồng %s của dấu chân linh kiện %s tìm thấy trên lớp "
-"Altium (%d) không có tương đương trong KiCad. Đã chuyển đến lớp KiCad "
+"Altium (%d) không có tương đương trong {product}. Đã chuyển đến lớp KiCad "
 "Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
@@ -66361,7 +66384,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -66412,47 +66436,47 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
 "Thiết kế CADSTAR chứa các phần tử đi dây Trunk không có tương đương trong "
-"KiCad. Các phần tử này không được tải."
+"{product}. Các phần tử này không được tải."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"Thiết kế CADSTAR chứa các biến thể không có tương đương trong KiCad. Chỉ "
+"Thiết kế CADSTAR chứa các biến thể không có tương đương trong {product}. Chỉ "
 "biến thể '%s' được tải."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
-"Thiết kế CADSTAR chứa các khối tái sử dụng không có tương đương trong KiCad. "
-"Thông tin khối tái sử dụng đã bị loại bỏ trong quá trình nhập."
+"Thiết kế CADSTAR chứa các khối tái sử dụng không có tương đương trong "
+"{product}. Thông tin khối tái sử dụng đã bị loại bỏ trong quá trình nhập."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"Phông chữ CADSTAR khác với phông chữ trong KiCad. Điều này có thể gây ra sự "
-"cố căn chỉnh dẫn đến lỗi DRC. Vui lòng xem xét cẩn thận các phần tử văn bản "
-"đã nhập và sửa thủ công nếu cần."
+"Phông chữ CADSTAR khác với phông chữ trong {product}. Điều này có thể gây ra "
+"sự cố căn chỉnh dẫn đến lỗi DRC. Vui lòng xem xét cẩn thận các phần tử văn "
+"bản đã nhập và sửa thủ công nếu cần."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"Lớp CADSTAR '%s' không có tương đương trong KiCad. Tất cả các phần tử trên "
-"lớp này đã được ánh xạ đến lớp KiCad '%s' thay thế."
+"Lớp CADSTAR '%s' không có tương đương trong {product}. Tất cả các phần tử "
+"trên lớp này đã được ánh xạ đến lớp KiCad '%s' thay thế."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -66496,12 +66520,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
 "Vùng CADSTAR '%s' trong linh kiện thư viện '%s' không có tương đương trong "
-"KiCad. Vùng này không phải là vùng cấm via hay đi dây. Vùng không được nhập."
+"{product}. Vùng này không phải là vùng cấm via hay đi dây. Vùng không được "
+"nhập."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -66536,21 +66561,21 @@ msgstr "Không tìm thấy nhóm con %s trong bản đồ nhóm (ID nhóm cha=%s
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"ID kích thước %s là kích thước góc không có tương đương trong KiCad. Thay "
-"vào đó đã tải kích thước căn chỉnh."
+"ID kích thước %s là kích thước góc không có tương đương trong {product}. "
+"Thay vào đó đã tải kích thước căn chỉnh."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "ID kích thước %s có kiểu 'External' trong CADSTAR. Kiểu kích thước ngoài "
-"chưa được hỗ trợ trong KiCad. Đối tượng kích thước đã được nhập với kiểu "
+"chưa được hỗ trợ trong {product}. Đối tượng kích thước đã được nhập với kiểu "
 "kích thước bên trong thay thế."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
@@ -66561,31 +66586,31 @@ msgstr "Loại kích thước không mong đợi (ID %s). Mục này không đư
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
 msgstr ""
-"Kích thước %s là kích thước góc không có tương đương trong KiCad. Đối tượng "
-"không được nhập."
+"Kích thước %s là kích thước góc không có tương đương trong {product}. Đối "
+"tượng không được nhập."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
 "Vùng CADSTAR '%s' được đánh dấu là vùng đặt linh kiện trong CADSTAR. Vùng "
-"đặt linh kiện không được hỗ trợ trong KiCad. Chỉ các phần tử được hỗ trợ của "
-"vùng mới được nhập."
+"đặt linh kiện không được hỗ trợ trong {product}. Chỉ các phần tử được hỗ trợ "
+"của vùng mới được nhập."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"Vùng CADSTAR '%s' không có tương đương trong KiCad. Các vùng chỉ để đặt linh "
-"kiện không được hỗ trợ."
+"Vùng CADSTAR '%s' không có tương đương trong {product}. Các vùng chỉ để đặt "
+"linh kiện không được hỗ trợ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -66601,76 +66626,76 @@ msgstr "Không thể tìm thấy ký hiệu tài liệu trong thư viện (Symde
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "Mẫu CADSTAR '%s' có cài đặt 'Allow in No Routing Areas' được bật. Cài đặt "
-"này không có tương đương trong KiCad nên đã bị bỏ qua."
+"này không có tương đương trong {product} nên đã bị bỏ qua."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "Mẫu CADSTAR '%s' có cài đặt 'Box Isolated Pins' được bật. Cài đặt này không "
-"có tương đương trong KiCad nên đã bị bỏ qua."
+"có tương đương trong {product} nên đã bị bỏ qua."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "Mẫu CADSTAR '%s' có cài đặt 'Tự động phủ lại' được bật. Cài đặt này không có "
-"tương đương trong KiCad nên đã bị bỏ qua."
+"tương đương trong {product} nên đã bị bỏ qua."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "Mẫu CADSTAR '%s' có giá trị khác không được xác định cho cài đặt 'Sliver "
-"Width'. Không có tương đương trong KiCad nên cài đặt này đã bị bỏ qua."
+"Width'. Không có tương đương trong {product} nên cài đặt này đã bị bỏ qua."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "Mẫu CADSTAR '%s' có cài đặt khác nhau cho 'Retain Poured Copper - Disjoint' "
-"và 'Retain Poured Copper - Isolated'. KiCad không phân biệt hai cài đặt này. "
-"Cài đặt cho đồng rời rạc đã được áp dụng làm diện tích đảo tối thiểu của "
-"vùng KiCad."
+"và 'Retain Poured Copper - Isolated'. {product} không phân biệt hai cài đặt "
+"này. Cài đặt cho đồng rời rạc đã được áp dụng làm diện tích đảo tối thiểu "
+"của vùng {product}."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
-"Mẫu CADSTAR '%s' có cài đặt thoát nhiệt khác nhau cho điểm hàn và via. KiCad "
-"chỉ hỗ trợ một cài đặt duy nhất cho cả hai. Cài đặt cho điểm hàn đã được áp "
-"dụng."
+"Mẫu CADSTAR '%s' có cài đặt thoát nhiệt khác nhau cho điểm hàn và via. "
+"{product} chỉ hỗ trợ một cài đặt duy nhất cho cả hai. Cài đặt cho điểm hàn "
+"đã được áp dụng."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "Mẫu CADSTAR '%s' có thoát nhiệt trong thiết kế gốc nhưng chiều rộng nan hoa "
-"(%.2f mm) mỏng hơn độ dày tối thiểu của vùng (%.2f mm). KiCad yêu cầu phải "
-"giữ nguyên độ dày tối thiểu của vùng. Do đó, độ dày tối thiểu đã được áp "
-"dụng làm chiều rộng nan hoa mới và sẽ được áp dụng vào lần tiếp theo các "
+"(%.2f mm) mỏng hơn độ dày tối thiểu của vùng (%.2f mm). {product} yêu cầu "
+"phải giữ nguyên độ dày tối thiểu của vùng. Do đó, độ dày tối thiểu đã được "
+"áp dụng làm chiều rộng nan hoa mới và sẽ được áp dụng vào lần tiếp theo các "
 "vùng được tô."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2083
@@ -66686,15 +66711,15 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
 "Thiết kế CADSTAR chứa các phần tử COPPER không có tương đương trực tiếp "
-"trong KiCad. Chúng đã được nhập dưới dạng Vùng KiCad nếu được tô đặc hoặc "
-"gạch chéo, hoặc dưới dạng Đường mạch KiCad nếu hình dạng là đường viền không "
-"tô (mở hoặc đóng)."
+"trong {product}. Chúng đã được nhập dưới dạng Vùng {product} nếu được tô đặc "
+"hoặc gạch chéo, hoặc dưới dạng Đường mạch {product} nếu hình dạng là đường "
+"viền không tô (mở hoặc đóng)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -66727,87 +66752,89 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"Mã via CADSTAR '%s' có hình dạng khác với hình tròn đã định nghĩa. KiCad chỉ "
-"hỗ trợ via tròn nên loại via này đã được thay đổi thành via có hình tròn với "
-"đường kính %.2f mm."
+"Mã via CADSTAR '%s' có hình dạng khác với hình tròn đã định nghĩa. {product} "
+"chỉ hỗ trợ via tròn nên loại via này đã được thay đổi thành via có hình tròn "
+"với đường kính %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"Mã gạch chéo CADSTAR '%s' có %d hatch được xác định. KiCad chỉ hỗ trợ 2 "
+"Mã gạch chéo CADSTAR '%s' có %d hatch được xác định. {product} chỉ hỗ trợ 2 "
 "hatch (gạch chéo chéo) cách nhau 90 độ. Gạch chéo đã nhập là gạch chéo chéo."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
-"Mã gạch chéo CADSTAR '%s' có chiều rộng đường khác nhau cho mỗi hatch. KiCad "
-"chỉ hỗ trợ một chiều rộng cho gạch chéo. Gạch chéo đã nhập sử dụng chiều "
-"rộng được xác định trong định nghĩa hatch đầu tiên, tức là %.2f mm."
+"Mã gạch chéo CADSTAR '%s' có chiều rộng đường khác nhau cho mỗi hatch. "
+"{product} chỉ hỗ trợ một chiều rộng cho gạch chéo. Gạch chéo đã nhập sử dụng "
+"chiều rộng được xác định trong định nghĩa hatch đầu tiên, tức là %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
-"Mã gạch chéo CADSTAR '%s' có kích thước bước khác nhau cho mỗi hatch. KiCad "
-"chỉ hỗ trợ một kích thước bước cho gạch chéo. Gạch chéo đã nhập sử dụng kích "
-"thước bước được xác định trong định nghĩa hatch đầu tiên, tức là %.2f mm."
+"Mã gạch chéo CADSTAR '%s' có kích thước bước khác nhau cho mỗi hatch. "
+"{product} chỉ hỗ trợ một kích thước bước cho gạch chéo. Gạch chéo đã nhập sử "
+"dụng kích thước bước được xác định trong định nghĩa hatch đầu tiên, tức là "
+"%.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
 "Các hatch trong mã gạch chéo CADSTAR '%s' có độ chênh lệch góc %.1f độ. "
-"KiCad chỉ hỗ trợ gạch chéo cách nhau 90 độ. Gạch chéo đã nhập có hai hatch "
-"cách nhau 90 độ, hướng %.1f độ so với ngang."
+"{product} chỉ hỗ trợ gạch chéo cách nhau 90 độ. Gạch chéo đã nhập có hai "
+"hatch cách nhau 90 độ, hướng %.1f độ so với ngang."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"ID kích thước %s sử dụng loại đơn vị không được hỗ trợ trong KiCad. Đã áp "
-"dụng milimét thay thế."
+"ID kích thước %s sử dụng loại đơn vị không được hỗ trợ trong {product}. Đã "
+"áp dụng milimét thay thế."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"Thiết kế CADSTAR chứa các lưới được gán 'Lớp mạng'. KiCad không có tương "
+"Thiết kế CADSTAR chứa các lưới được gán 'Lớp mạng'. {product} không có tương "
 "đương với Lớp mạng của CADSTAR nên các phần tử này không được nhập. Lưu ý: "
-"phiên bản 'Lớp mạng' của KiCad gần hơn với 'Mã đi dây mạng' của CADSTAR (đã "
-"được nhập cho tất cả các lưới)."
+"phiên bản 'Lớp mạng' của {product} gần hơn với 'Mã đi dây mạng' của CADSTAR "
+"(đã được nhập cho tất cả các lưới)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
-"Thiết kế CADSTAR chứa các lưới được gán 'Spacing Class'. KiCad không có "
+"Thiết kế CADSTAR chứa các lưới được gán 'Spacing Class'. {product} không có "
 "tương đương với Spacing Class của CADSTAR nên các phần tử này không được "
 "nhập. Vui lòng xem xét lại quy tắc thiết kế vì các phủ đồng có thể bị ảnh "
 "hưởng."
@@ -67081,8 +67108,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -67094,7 +67121,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -67104,7 +67131,7 @@ msgstr "Hình dạng via không được hỗ trợ: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -68119,8 +68146,8 @@ msgstr "Tệp sản xuất ODB++"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -68232,8 +68259,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad chỉ hỗ trợ 32 lớp tín hiệu."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} chỉ hỗ trợ 32 lớp tín hiệu."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -70552,12 +70579,12 @@ msgstr "Cập nhật PCB yêu cầu sơ đồ nguyên lý được đánh chú t
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Không thể cập nhật sơ đồ nguyên lý vì Pcbnew đang mở ở chế độ độc lập. Để "
 "tạo hoặc cập nhật PCB từ sơ đồ nguyên lý, bạn phải khởi động trình quản lý "
-"dự án KiCad và tạo một dự án."
+"dự án {product} và tạo một dự án."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

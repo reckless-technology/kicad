@@ -319,10 +319,13 @@ msgstr "視圖 (&V)"
 msgid "&Preferences"
 msgstr "設定 (&S)"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "KiCad 3D 查看器"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "{product} 3D 查看器"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2051,8 +2054,9 @@ msgid "Cannot create output directory '%s'."
 msgstr "無法建立輸出目錄 '%s'。"
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "KiCad 及其相依函式庫不支援此作業系統。"
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr "{product} 及其相依函式庫不支援此作業系統。"
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2060,9 +2064,9 @@ msgstr "不支援的作業系統"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
-msgstr "無法將這個系統上任何 KiCad 的問題報告至官方 bugtracker。"
+msgstr "無法將這個系統上任何 {product} 的問題報告至官方 bugtracker。"
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
 msgid "File Open Warning"
@@ -2509,9 +2513,9 @@ msgstr "描述"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
-msgstr "KiCad EDA 套件是一套用於設計電路原理圖和印刷電路板的開源應用程式。"
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
+msgstr "{product} EDA 套件是一套用於設計電路原理圖和印刷電路板的開源應用程式。"
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
 msgid "KiCad on the web"
@@ -2546,8 +2550,8 @@ msgid "KiCad forum - "
 msgstr "KiCad 使用者論壇 - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "整個 KiCad EDA 套件遵循以下授權協議發行"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "整個 {product} EDA 套件遵循以下授權協議發行"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2683,16 +2687,16 @@ msgid "&Copy Version Info"
 msgstr "複製版本資訊 (&C)"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "複製 KiCad 版本資訊到剪貼簿"
+msgid "Copy {product} version info to the clipboard"
+msgstr "複製 {product} 版本資訊到剪貼簿"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "報告 Bug (&R)"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "報告 KiCad 的問題"
+msgid "Report a problem with {product}"
+msgstr "報告 {product} 的問題"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2764,11 +2768,9 @@ msgstr "自動儲存複本"
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
-msgstr ""
-"KiCad 發現來自上次工作階段的自動儲存變更。這通常表示 KiCad 在您有未儲存的工作"
-"時意外關閉。"
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
+msgstr "{product} 發現來自上次工作階段的自動儲存變更。這通常表示 {product} 在您有未儲存的工作時意外關閉。"
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
 msgid "Restore Auto-saved"
@@ -2905,13 +2907,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"下次啟動 KiCad 時，任何已經存在的路徑\n"
+"下次啟動 {product} 時，任何已經存在的路徑\n"
 "已定義的內容將被尊重，並且在路徑中定義的任何設定\n"
 "配置對話框將被忽略。 如果你不打算\n"
 "對於此行為，請重新命名任何衝突的條目或刪除\n"
@@ -3940,10 +3942,10 @@ msgstr "原理圖"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "此專案檔案包含多個 PCB + 原理圖 的組合。\n"
-"請選擇一個匯入 KiCad。"
+"請選擇一個匯入 {product}。"
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5358,7 +5360,7 @@ msgstr "總結"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6260,8 +6262,8 @@ msgstr "無法儲存 %s。"
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7120,18 +7122,17 @@ msgstr "Gerber (實驗性)"
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "設定畫布縮放比例。\n"
 "\n"
-"在某些平臺的高 DPI 顯示器上, KiCad 無法確定縮放比例。\n"
-"在這種情況下, 你可能需要將其設定為一個與你的系統 DPI 比例相匹配的值。2.0 是一"
-"個常見的值。\n"
+"在某些平臺的高 DPI 顯示器上, {product} 無法確定縮放比例。\n"
+"在這種情況下, 你可能需要將其設定為一個與你的系統 DPI 比例相匹配的值。2.0 是一個常見的值。\n"
 "如果這與系統的 DPI 比例不匹配, 則畫布就會與視窗大小和游標位置不匹配。"
 
 #: common/dialogs/panel_common_settings.cpp:123
@@ -7270,8 +7271,9 @@ msgstr "停用自訂游標"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
-msgstr "啟用時，KiCad 將使用預設系統游標取代自訂游標"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
+msgstr "啟用時，{product} 將使用預設系統游標取代自訂游標"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7345,8 +7347,8 @@ msgid "Normal"
 msgstr "正常"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "在工具欄中使用預設的 KiCad 圖標大小"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "在工具欄中使用預設的 {product} 圖標大小"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7462,10 +7464,10 @@ msgstr "使用者資料目錄"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 "專案：將備份與自動儲存檔放在專案目錄內。\n"
-"使用者：存放於 KiCad 使用者資料目錄。"
+"使用者：存放於 {product} 使用者資料目錄。"
 
 #: common/dialogs/panel_common_settings_base.cpp:455
 msgid "Maximum total backup size:"
@@ -7484,29 +7486,26 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad 可以向開發者匿名回報當機與特殊事件資料，以便更有效找出影響廣大使用者的"
-"嚴重錯誤，並分析功能使用情況以引導改進。\n"
+"{product} 可以向開發者匿名回報當機與特殊事件資料，以便更有效找出影響廣大使用者的嚴重錯誤，並分析功能使用情況以引導改進。\n"
 "\n"
-"為了將同一套 KiCad 安裝的自動回報串起來，系統會產生一個完全隨機的唯一識別碼，"
-"且僅用於當機回報。包括 IP 位址在內的個人識別資訊（PII）都不會被儲存或與此識別"
-"碼連結。您可隨時在「偏好設定」的資料蒐集頁面重設此識別碼。\n"
+"為了將同一套 {product} 安裝的自動回報串起來，系統會產生一個完全隨機的唯一識別碼，且僅用於當機回報。包括 IP "
+"位址在內的個人識別資訊（PII）都不會被儲存或與此識別碼連結。您可隨時在「偏好設定」的資料蒐集頁面重設此識別碼。\n"
 "\n"
-"若您自願參與，KiCad 會在發生當機或事件時自動送出上述報告。此過程絕不會分享您"
-"的設計檔（例如原理圖或 PCB）。"
+"若您自願參與，{product} 會在發生當機或事件時自動送出上述報告。此過程絕不會分享您的設計檔（例如原理圖或 PCB）。"
 
 #: common/dialogs/panel_data_collection_base.cpp:24
 msgid "I agree to provide anonymous reports"
@@ -8458,8 +8457,8 @@ msgstr "通用"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "啟動時檢查 KiCad 更新"
+msgid "Check for {product} updates on startup"
+msgstr "啟動時檢查 {product} 更新"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8519,9 +8518,8 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
-msgstr ""
-"啟用 KiCad API 後, 系統中執行的第三方軟體和外掛就可以通過 API 連接到 KiCad。"
+"computer can connect to {product}."
+msgstr "啟用 KiCad API 後, 系統中執行的第三方軟體和外掛就可以通過 API 連接到 {product}。"
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8531,8 +8529,8 @@ msgstr "啟用 KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
-msgstr "啟用 KiCad API。 這將允許系統中執行的第三方軟體將能存取 KiCad。"
+"your computer to access {product}."
+msgstr "啟用 KiCad API。 這將允許系統中執行的第三方軟體將能存取 {product}。"
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8789,7 +8787,7 @@ msgid "Line Style"
 msgstr "線型"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
+msgid "Set color to transparent to use {product} default color."
 msgstr "將顏色設為透明 (#00000000), 以使用 Kicad 預設顏色。"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
@@ -8968,19 +8966,17 @@ msgstr "反轉縮放方向"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad 的程式庫說明KiCad 隨附了大量由 KiCad 程式庫團隊維護的符號程式庫與封裝程"
-"式庫。\n"
-"您也可以建立自己的程式庫，或透過外掛與內容管理器或其他來源安裝第三方程式"
-"庫。\n"
+"KiCad 的程式庫說明KiCad 隨附了大量由 KiCad 程式庫團隊維護的符號程式庫與封裝程式庫。\n"
+"您也可以建立自己的程式庫，或透過外掛與內容管理器或其他來源安裝第三方程式庫。\n"
 "程式庫表（Library tables）是列出要載入程式庫的組態檔案。全域程式庫（Global "
 "libraries）在所有專案中皆可用，您也可以依需求新增專案專屬的程式庫。"
 
@@ -8990,8 +8986,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>必須建立下列全域程式庫表:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "您希望 KiCad 如何建立它們？"
+msgid "How would you like {product} to create them?"
+msgstr "您希望 {product} 如何建立它們？"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 msgid "Start with the built-in KiCad libraries"
@@ -9016,9 +9012,9 @@ msgstr "從 KiCad 內建程式庫開始（建議）"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
-msgstr "啟用後，KiCad 會將既有內建元件庫參考改為指向最新版本"
+msgstr "啟用後，{product} 會將既有內建元件庫參考改為指向最新版本"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:62
 msgid "Start with no libraries"
@@ -9027,12 +9023,11 @@ msgstr "不使用任何程式庫開始"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
-"無法在預期位置找到內建程式庫表。這通常表示您在安裝 KiCad 軟體時並未同時安裝程"
-"式庫。您可以繼續設定，但若要使用程式庫，則需要另外安裝。"
+"無法在預期位置找到內建程式庫表。這通常表示您在安裝 {product} 軟體時並未同時安裝程式庫。您可以繼續設定，但若要使用程式庫，則需要另外安裝。"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
 msgid "Updates"
@@ -9040,11 +9035,9 @@ msgstr "更新"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
-msgstr ""
-"是否允許連線至網際網路，以檢查 KiCad 及透過外掛與內容管理器所安裝套件的更新版"
-"本？"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
+msgstr "是否允許連線至網際網路，以檢查 {product} 及透過外掛與內容管理器所安裝套件的更新版本？"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9053,22 +9046,21 @@ msgstr "資料收集"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad 資料收集聲明翻譯KiCad 可以匿名地將當機或其他事件資料回報給開發團隊，以"
-"協助識別並修復錯誤，並改善軟體效能。\n"
+"{product} 資料收集聲明翻譯{product} 可以匿名地將當機或其他事件資料回報給開發團隊，以協助識別並修復錯誤，並改善軟體效能。\n"
 "\n"
-"當資料收集功能啟用時，KiCad 會在發生當機或其他值得注意的事件時，自動傳送報"
-"告。這些報告包含回報當時 KiCad 軟體狀態的技術細節。我們不會收集任何個人身份資"
-"訊 (PII)，且您的設計檔案（如原理圖、PCB 或程式庫）絕不會在此流程中被分享。"
+"當資料收集功能啟用時，{product} 會在發生當機或其他值得注意的事件時，自動傳送報告。這些報告包含回報當時 {product} "
+"軟體狀態的技術細節。我們不會收集任何個人身份資訊 (PII)，且您的設計檔案（如原理圖、PCB 或程式庫）絕不會在此流程中被分享。"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9081,12 +9073,12 @@ msgstr "API"
 #: common/dialogs/panel_startwizard_privacy_base.cpp:51
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
-msgstr "KiCad API 讓電腦上的外掛與第三方軟體存取 KiCad。"
+"access {product}."
+msgstr "KiCad API 讓電腦上的外掛與第三方軟體存取 {product}。"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "您想如何配置 KiCad?"
+msgid "How would you like to configure {product}?"
+msgstr "您想如何配置 {product}?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9293,7 +9285,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9311,8 +9303,8 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr "圖形驅動已重設，無法還原 OpenGL"
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
-msgstr "請重新啟動 KiCad 以再次使用加速圖形。"
+msgid "Restart {product} to use accelerated graphics again."
+msgstr "請重新啟動 {product} 以再次使用加速圖形。"
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
 #: common/draw_panel_gal.cpp:1537
@@ -10678,8 +10670,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "本機安裝的符號庫的基礎路徑。"
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "包含隨 KiCad 安裝的專案型版的目錄。"
+msgid "A directory containing project templates installed with {product}."
+msgstr "包含隨 {product} 安裝的專案型版的目錄。"
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10695,24 +10687,24 @@ msgstr "擴展內容管理員所下載的第三方外掛、庫以及其他內容
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"由 KiCad 內部定義 (不可編輯) 並設定為目前載入專案檔案的絕對路徑。這個環境變數"
-"可以用來定義相對於目前載入專案的檔案和路徑。例如, ${KIPRJMOD}/libs/"
-"footprints.pretty 可定義一個資料夾,資料夾中包含一個特定專案的封裝庫, 名為 "
+"由 {product} 內部定義 (不可編輯) 並設定為目前載入專案檔案的絕對路徑。這個環境變數可以用來定義相對於目前載入專案的檔案和路徑。例如, "
+"${KIPRJMOD}/libs/footprints.pretty 可定義一個資料夾,資料夾中包含一個特定專案的封裝庫, 名為 "
 "footprints.pretty。"
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "包含隨 KiCad 安裝的系統級腳本目錄。"
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr "包含隨 {product} 安裝的系統級腳本目錄。"
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
-msgstr "包含隨 KiCad 安裝的使用者特定腳本的目錄。"
+msgid "A directory containing user-specific scripts installed with {product}."
+msgstr "包含隨 {product} 安裝的使用者特定腳本的目錄。"
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10731,27 +10723,27 @@ msgstr "%s 在'%s'，第 %d 行，偏移 %d。"
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"KiCad 無法打開此檔案, 因為它是用更新版本的 KiCad 建立的。\n"
+"{product} 無法打開此檔案, 因為它是用更新版本的 {product} 建立的。\n"
 "\n"
-"要打開它, 請將 KiCad 升級到 %s 或更高的版本。"
+"要打開它, 請將 {product} 升級到 %s 或更高的版本。"
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad 無法打開此檔案, 該檔案由高於目前執行版本的軟體所建立。\n"
+"{product} 無法打開此檔案, 該檔案由高於目前執行版本的軟體所建立。\n"
 "\n"
-"請將 KiCad 升級到 %s 或更高的版本以打開該檔案 (檔案格式版本為 %s 或更高)。"
+"請將 {product} 升級到 %s 或更高的版本以打開該檔案 (檔案格式版本為 %s 或更高)。"
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -10925,8 +10917,8 @@ msgstr "無法驗證身份"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11079,9 +11071,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11333,7 +11325,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11348,7 +11340,7 @@ msgstr "無法讀取遠端分支。"
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11375,7 +11367,7 @@ msgstr "無法建立合併提交：%s"
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11525,8 +11517,8 @@ msgstr "沒有能抓取的:遠端沒有分支能對應當前本地分支."
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -11836,8 +11828,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -11905,8 +11897,8 @@ msgid "History repository is locked by %s@%s"
 msgstr "歷史儲存庫已被 %s@%s 鎖定"
 
 #: common/history_lock.cpp:169
-msgid "History repository is locked by an older KiCad instance."
-msgstr "歷程儲存庫被較舊的 KiCad 實例鎖定。"
+msgid "History repository is locked by an older {product} instance."
+msgstr "歷程儲存庫被較舊的 {product} 實例鎖定。"
 
 #: common/history_lock.cpp:182
 #, c-format
@@ -11996,8 +11988,8 @@ msgid "Gestures"
 msgstr "手勢操作"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad 收到空白回應！"
+msgid "{product} received an empty response!"
+msgstr "{product} 收到空白回應！"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -13735,8 +13727,8 @@ msgid ""
 msgstr "會先備份目前檔案，以便還原此次復原。不屬於此版本的檔案會保持原樣。"
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
-msgstr "此 KiCad 版本的 3D 模型預覽需要先完成設定。"
+msgid "3D model previews require setup for this {product} version."
+msgstr "此 {product} 版本的 3D 模型預覽需要先完成設定。"
 
 #: common/model_preview_manager.cpp:108
 msgid "3D Model Previews"
@@ -13951,17 +13943,16 @@ msgstr "US Ledger 11 × 17in"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad無法使用 '%s'.。\n"
+"{product}無法使用 '%s'.。\n"
 "\n"
-"1. 請在 Windows 設定或群組原則中停用「受控資料夾存取 (Controlled folder "
-"access)」\n"
-"2.請確認沒有其他防毒軟體干擾 KiCad 的運作\n"
+"1. 請在 Windows 設定或群組原則中停用「受控資料夾存取 (Controlled folder access)」\n"
+"2.請確認沒有其他防毒軟體干擾 {product} 的運作\n"
 "3. 請確認已正確設定相關存取權限"
 
 #: common/pgm_base.cpp:260
@@ -13985,8 +13976,8 @@ msgid "This language is not supported by the operating system."
 msgstr "作業系統不支援此語言。"
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "未安裝此語言的 KiCad 語言檔案。"
+msgid "The {product} language file for this language is not installed."
+msgstr "未安裝此語言的 {product} 語言檔案。"
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14027,7 +14018,7 @@ msgstr "無法開啟3D模型檔案 '%s'。"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14520,41 +14511,38 @@ msgstr "KiCad 經典"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
-msgstr ""
-"此專案有一份備份超過備份總容量上限。KiCad 已保留新備份；請在偏好設定中提高上"
-"限。"
+"{product} kept the new backup; increase the limit in Preferences."
+msgstr "此專案有一份備份超過備份總容量上限。{product} 已保留新備份；請在偏好設定中提高上限。"
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "歡迎使用 KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "歡迎使用 {product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad 正在首次啟動，或部分組態檔案遺失。\n"
-"請讓我們花一點時間設定一些基本參數。您隨時可以透過開啟「偏好設定」對話框來修"
-"改這些設定。"
+"{product} 正在首次啟動，或部分組態檔案遺失。\n"
+"請讓我們花一點時間設定一些基本參數。您隨時可以透過開啟「偏好設定」對話框來修改這些設定。"
 
 #: common/startwizard/startwizard.cpp:113
 msgid "For help, please visit "
 msgstr "如需協助，請參閱 "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "KiCad 設定"
+msgid "{product} Setup"
+msgstr "{product} 設定"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
-msgstr "您確定嗎？如果您取消 KiCad 設定，系統將會為您選用預設值。"
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
+msgstr "您確定嗎？如果您取消 {product} 設定，系統將會為您選用預設值。"
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -15688,8 +15676,8 @@ msgid "Open product documentation in a web browser"
 msgstr "在 Web 瀏覽器中打開產品檔案"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "關於 KiCad"
+msgid "About {product}"
+msgstr "關於 {product}"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -15779,11 +15767,11 @@ msgstr "無法在獨立模式下切換到專案管理員。"
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "說明檔案「%s」或\n"
 "「%s」找不到。\n"
-"您是否要存取 KiCad 線上說明？"
+"您是否要存取 {product} 線上說明？"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -15793,10 +15781,10 @@ msgstr "檔案未找到"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "說明檔案「%s」找不到。\n"
-"您是否要存取 KiCad 線上說明？"
+"您是否要存取 {product} 線上說明？"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16298,8 +16286,8 @@ msgstr "設定快捷鍵"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
-msgstr "'%s' 是 KiCad 中的一個保留快捷鍵, 不能進行分配。"
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
+msgstr "'%s' 是 {product} 中的一個保留快捷鍵, 不能進行分配。"
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -16820,8 +16808,8 @@ msgstr "專案檔案: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "在 KiCad 中未選擇任何文字編輯器, 請選擇一個。"
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr "在 {product} 中未選擇任何文字編輯器, 請選擇一個。"
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -16915,12 +16903,11 @@ msgstr "庫: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
-"部分分配的封裝是沒有庫名的舊條目。是否要嘗試將其轉換為新的 LIB_ID 格式?(如果"
-"選擇否, 則這些封裝分配將被清除, 需要手動重新分配。)"
+"部分分配的封裝是沒有庫名的舊條目。是否要嘗試將其轉換為新的 LIB_ID 格式?(如果選擇否, 則這些封裝分配將被清除, 需要手動重新分配。)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17499,7 +17486,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17509,11 +17496,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17527,7 +17514,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17541,16 +17528,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17563,41 +17551,34 @@ msgstr ""
 "\n"
 "物料清單工具會產生一份列出設計中所有元件的 BOM。\n"
 "\n"
-"此工具使用外部指令稿，將 BOM 輸出成所需格式。選擇不同的指令稿會改變 BOM 的格"
-"式。\n"
+"此工具使用外部指令稿，將 BOM 輸出成所需格式。選擇不同的指令稿會改變 BOM 的格式。\n"
 "\n"
 "產生 BOM 的詳細說明請見原理圖編輯器手冊。\n"
 "\n"
 "# 2. 用法\n"
 "\n"
-"在 **BOM 產生指令稿** 清單中選取一個產生器。右側會顯示所選產生器的詳細資"
-"料。\n"
+"在 **BOM 產生指令稿** 清單中選取一個產生器。右側會顯示所選產生器的詳細資料。\n"
 "\n"
 "按一下 **產生** 按鈕即可用所選產生器建立 BOM 檔。\n"
 "\n"
-"預設設定已提供數個產生器指令稿選項；KiCad 還安裝了一些額外指令稿，可用 **+** "
-"按鈕加入清單。\n"
+"預設設定已提供數個產生器指令稿選項；{product} 還安裝了一些額外指令稿，可用 **+** 按鈕加入清單。\n"
 "\n"
-"**注意：** 在 Windows 上另有 **顯示主控台視窗** 選項。取消勾選時，BOM 產生器"
-"會在隱藏主控台中執行，輸出會重新導向並顯示在對話框中。勾選時，BOM 產生器會在"
-"可見的主控台視窗中執行。\n"
+"**注意：** 在 Windows 上另有 **顯示主控台視窗** 選項。取消勾選時，BOM "
+"產生器會在隱藏主控台中執行，輸出會重新導向並顯示在對話框中。勾選時，BOM 產生器會在可見的主控台視窗中執行。\n"
 "\n"
 "# 3. 自訂產生器與命令列\n"
 "\n"
-"KiCad 內部會先建立一份 XML 格式的中介網路表，內容包含設計中所有元件的資訊。"
-"BOM 產生指令稿再把這份中介網路表轉成所需輸出格式。KiCad 會依照 BOM 對話框底部"
-"輸入的命令列來執行這些指令稿。\n"
+"{product} 內部會先建立一份 XML 格式的中介網路表，內容包含設計中所有元件的資訊。BOM "
+"產生指令稿再把這份中介網路表轉成所需輸出格式。{product} 會依照 BOM 對話框底部輸入的命令列來執行這些指令稿。\n"
 "\n"
-"命令列格式可接受檔名參數。每個格式參數都會被替換成專案專用的路徑或檔名。支援"
-"的格式參數如下：\n"
+"命令列格式可接受檔名參數。每個格式參數都會被替換成專案專用的路徑或檔名。支援的格式參數如下：\n"
 "\n"
 " * `%I`：中介網路表的絕對路徑與檔名（BOM 產生器的輸入）\n"
 " * `%O`：輸出 BOM 檔的絕對路徑與檔名（不含副檔名）\n"
 " * `%B`：輸出 BOM 檔的基本檔名（不含副檔名）\n"
 " * `%P`：專案目錄的絕對路徑，不含結尾斜線\n"
 "\n"
-"**注意：** `%O` 輸出檔參數不含副檔名。KiCad 會嘗試自動在命令列加上適當副檔"
-"名，但有時仍需手動加上。\n"
+"**注意：** `%O` 輸出檔參數不含副檔名。{product} 會嘗試自動在命令列加上適當副檔名，但有時仍需手動加上。\n"
 "\n"
 "建議使用 Python 撰寫 BOM 產生指令稿，其他工具也可以。\n"
 "\n"
@@ -17609,16 +17590,15 @@ msgstr ""
 "python <指令稿檔名> <輸入檔名> <輸出檔名>\n"
 "```\n"
 "\n"
-"在 Windows 上，若要用 `C:\\Users\\username\\kicad\\my_python_script.py` 產生 "
-"CSV BOM，命令列為：\n"
+"在 Windows 上，若要用 `C:\\Users\\username\\kicad\\my_python_script.py` 產生 CSV "
+"BOM，命令列為：\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"在 Linux 上，若要用 `/home/username/kicad/my_python_script.py` 產生 CSV BOM，"
-"命令列為：\n"
+"在 Linux 上，若要用 `/home/username/kicad/my_python_script.py` 產生 CSV BOM，命令列為：\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18125,8 +18105,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "此版本的 KiCad 不支援「%s」作業類型。"
+msgid "This {product} does not know the database type '%s'."
+msgstr "此版本的 {product} 不支援「%s」作業類型。"
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23036,18 +23016,17 @@ msgstr "由於目前使用者對專案資料夾 '%s' 的權限不足, 因此無�
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
-"此原理圖目前使用專案符號庫表尋找載入庫符號的方法。KiCad 將嘗試映射現有符號以"
-"使用新的符號庫表。重新映射將變更某些專案檔案, 原理圖可能與舊版本的 KiCad 不兼"
-"容。如果需要還原任何變更, 則所有變更的檔案都將備份到專案資料夾中的  "
-"\"rescue_backup \" 資料夾中。如果選擇跳過此步驟, 你將負責手動重新映射符號。"
+"此原理圖目前使用專案符號庫表尋找載入庫符號的方法。{product} 將嘗試映射現有符號以使用新的符號庫表。重新映射將變更某些專案檔案, "
+"原理圖可能與舊版本的 KiCad 不兼容。如果需要還原任何變更, 則所有變更的檔案都將備份到專案資料夾中的  \"rescue_backup \" "
+"資料夾中。如果選擇跳過此步驟, 你將負責手動重新映射符號。"
 
 #: eeschema/dialogs/dialog_symbol_remap.cpp:217
 #, c-format
@@ -23899,10 +23878,9 @@ msgstr "編輯封裝篩選規則"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
-msgstr ""
-"從外掛與內容管理器安裝原理圖資料來源。資料來源可將原理圖項目連結至外部資料提"
-"供者，藉此擴充 KiCad 功能。"
+"sources extend {product} by linking schematic items to external data "
+"providers."
+msgstr "從外掛與內容管理器安裝原理圖資料來源。資料來源可將原理圖項目連結至外部資料提供者，藉此擴充 {product} 功能。"
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
 msgid "No data sources are currently installed."
@@ -25484,10 +25462,9 @@ msgstr "sch merge 要求每個輸入都只有一張頂層圖頁\n"
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
-msgstr ""
-"--interactive 需要圖形介面的 KiCad 行程；主控台 kicad-cli 無法開啟對話框。\n"
+msgstr "--interactive 需要圖形介面的 {product} 行程；主控台 kicad-cli 無法開啟對話框。\n"
 
 #: eeschema/eeschema_jobs_handler.cpp:3368
 msgid "Merge applier failed to produce a schematic\n"
@@ -26198,10 +26175,8 @@ msgstr "未能載入 '%s'。"
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
-msgstr ""
-"載入已自動修復的原理圖時發現錯誤。請儲存原理圖以修復損壞的檔案, 否則可能無法"
-"與其他版本的 KiCad 一起使用。"
+"usable with other versions of {product}."
+msgstr "載入已自動修復的原理圖時發現錯誤。請儲存原理圖以修復損壞的檔案, 否則可能無法與其他版本的 {product} 一起使用。"
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -27392,10 +27367,13 @@ msgstr "選取內容包含多個連結到此設計區塊的群組。"
 msgid "Update Design Block Group"
 msgstr "更新設計區塊群組"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "KiCad 原理圖編輯器"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "{product} 原理圖編輯器"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -27408,11 +27386,9 @@ msgstr "新原理圖檔案未儲存"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
-msgstr ""
-"無法更新 PCB，因為原理圖編輯器以獨立模式開啟。若要從原理圖建立／更新 PCB，請"
-"從專案管理員開啟。"
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
+msgstr "無法更新 PCB，因為原理圖編輯器以獨立模式開啟。若要從原理圖建立／更新 PCB，請從專案管理員開啟。"
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -27811,12 +27787,10 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
-msgstr ""
-"CADSTAR 字體不同於 KiCad 中的字體。這可能導致對齊問題。請仔細檢查匯入的文字元"
-"素, 如需要請進行手動更正。"
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
+msgstr "CADSTAR 字體不同於 {product} 中的字體。這可能導致對齊問題。請仔細檢查匯入的文字元素, 如需要請進行手動更正。"
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:529
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:166
@@ -27831,13 +27805,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"設計太大, 無法匯入到 KiCad 中。\n"
+"設計太大, 無法匯入到 {product} 中。\n"
 "請導航到以下位置以減小 CADSTAR 中的最大設計尺寸: \n"
 "設計選項卡 -> 屬性 -> 設計選項 -> 最大設計尺寸。\n"
 "目前設計大小: %.2f, %.2f 毫米。\n"
@@ -27909,11 +27883,10 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
-"符號 '%s' 在原始 CADSTAR 原理圖中按比例縮放, 但 KiCad 不支援。當符號從庫中重"
-"新載入時, 它將恢復到原來的 1:1 比例。"
+"符號 '%s' 在原始 CADSTAR 原理圖中按比例縮放, 但 {product} 不支援。當符號從庫中重新載入時, 它將恢復到原來的 1:1 比例。"
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -27937,11 +27910,10 @@ msgstr "符號 '%s' 引用圖頁 ID '%s', 該符號在設計中不存在。未�
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
-"在原始CADSTAR設計中, 符號 '%s' 旋轉了 %.1f 度角, 但 KiCad 僅支援 90 度倍數的"
-"旋轉角。連接線將需要手動固定。"
+"在原始CADSTAR設計中, 符號 '%s' 旋轉了 %.1f 度角, 但 {product} 僅支援 90 度倍數的旋轉角。連接線將需要手動固定。"
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -27970,11 +27942,11 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
-"原理圖塊 ID %s (塊名稱: \"%s\") 繪製在圖頁\"%s\"上, 但未鏈接到專案中的另一張"
-"圖頁。KiCad 要求將所有圖頁符號都與圖頁相關聯, 因此未載入該圖塊。"
+"原理圖塊 ID %s (塊名稱: \"%s\") 繪製在圖頁\"%s\"上, 但未鏈接到專案中的另一張圖頁。{product} "
+"要求將所有圖頁符號都與圖頁相關聯, 因此未載入該圖塊。"
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -28427,7 +28399,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -28592,9 +28564,9 @@ msgstr "HTTP 元件庫設定檔 %s 缺少 API 版本號。"
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
-msgstr "HTTP 元件庫設定檔 %s 使用 API 版本 %s，但 KiCad 需要版本 %s。"
+msgstr "HTTP 元件庫設定檔 %s 使用 API 版本 %s，但 {product} 需要版本 %s。"
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -32732,8 +32704,8 @@ msgid "Symbol as SVG..."
 msgstr "匯出符號為 SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "KiCad 符號編輯器"
+msgid "{product} Symbol Editor"
+msgstr "{product} 符號編輯器"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33210,8 +33182,8 @@ msgid "(failed to load)"
 msgstr "(載入失敗)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "KiCad 符號庫瀏覽器"
+msgid "{product} Symbol Library Browser"
+msgstr "{product} 符號庫瀏覽器"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -33355,10 +33327,10 @@ msgstr "選擇至少一個要反向批註的屬性。"
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "無法提取 PCB 網表, 因為原理圖編輯器是在獨立模式下打開的。\n"
-"您必須啟動 KiCad 專案管理員並建立一個專案。"
+"您必須啟動 {product} 專案管理員並建立一個專案。"
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36026,8 +35998,8 @@ msgstr "通用設定中缺少/格式錯誤的檔案總管參數 '%F'。"
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "未在 KiCad 中配置任何文字編輯器, 請選擇一個。"
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "未在 {product} 中配置任何文字編輯器, 請選擇一個。"
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -37434,10 +37406,13 @@ msgstr "清除最近的鑽孔檔案"
 msgid "Clear Recent Job Files"
 msgstr "清除最近的作業檔案"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad Gerber 查看器"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} Gerber 查看器"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -38236,8 +38211,8 @@ msgid "Shows help message and exits"
 msgstr "顯示說明資訊並退出"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
-msgstr "用無頭模式執行KiCad IPC API伺服器"
+msgid "Run the {product} IPC API server in headless mode"
+msgstr "用無頭模式執行{product} IPC API伺服器"
 
 #: kicad/cli/command_api_server.cpp:61
 msgid ""
@@ -38464,10 +38439,9 @@ msgstr "計算並顯示銅面積"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
-msgstr ""
-"內部 git 合併驅動程式掛鉤（由 KiCad 的 git 整合自動設定；不供直接使用）。"
+msgstr "內部 git 合併驅動程式掛鉤（由 {product} 的 git 整合自動設定；不供直接使用）。"
 
 #: kicad/cli/command_git_mergedriver.cpp:57
 msgid "Document kind: pcb, sch, sym, or fp"
@@ -39077,11 +39051,10 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
-msgstr ""
-"產生一個或多個檔案，行為類似於 KiCad GUI 繪圖。指定的輸出路徑為輸出檔案的目"
-"錄。"
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
+msgstr "產生一個或多個檔案，行為類似於 {product} GUI 繪圖。指定的輸出路徑為輸出檔案的目錄。"
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
 #: kicad/cli/command_pcb_export_svg.cpp:201
@@ -40207,12 +40180,13 @@ msgstr "返回"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
-msgstr "KiCad 新版本 %s 現已發佈 (目前正在使用 %s)。是否立即下載?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
+msgstr "{product} 新版本 %s 現已發佈 (目前正在使用 %s)。是否立即下載?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "KiCad 新版本已發佈!"
+msgid "A new version of {product} is available!"
+msgstr "{product} 新版本已發佈!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -40231,8 +40205,8 @@ msgstr "稍後提醒我 (&R)"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
-msgstr "關閉此更新通知。當您重新啟動 KiCad 時，將再次顯示更新通知。"
+"relaunch {product}."
+msgstr "關閉此更新通知。當您重新啟動 {product} 時，將再次顯示更新通知。"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -40322,8 +40296,8 @@ msgstr "選擇全部作業"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "此版本的 KiCad 不支援「%s」作業類型。"
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "此版本的 {product} 不支援「%s」作業類型。"
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -40775,9 +40749,9 @@ msgstr "專案「%s」已由「%s」在「%s」開啟。"
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
-msgstr "KiCad 發現上次工作階段未儲存的變更，比已儲存的專案檔案更新。"
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
+msgstr "{product} 發現上次工作階段未儲存的變更，比已儲存的專案檔案更新。"
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -40962,8 +40936,8 @@ msgid "Edit local file in text editor"
 msgstr "在文字編輯器中編輯本地檔案"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
-msgid "KiCad Merge Tool"
-msgstr "KiCad 合併工具"
+msgid "{product} Merge Tool"
+msgstr "{product} 合併工具"
 
 #: kicad/mergetool_frame.cpp:86
 #, c-format
@@ -41156,8 +41130,8 @@ msgstr "固定的包不會影響可用的更新通知, 按下\"更新全部\"按
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
-msgstr "警告：此外掛僅支援舊版 Python API，無法在此 KiCad 版本執行。"
+"this {product} version."
+msgstr "警告：此外掛僅支援舊版 Python API，無法在此 {product} 版本執行。"
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
 msgid "Install Pending"
@@ -41225,9 +41199,9 @@ msgstr "保留已下載檔案"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
-msgstr "此擴展內容包版本與您的 KiCad 版本或作業系統不相容。您確定要安裝它嗎?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
+msgstr "此擴展內容包版本與您的 {product} 版本或作業系統不相容。您確定要安裝它嗎?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
 #: kicad/pcm/pcm_task_manager.cpp:416
@@ -42269,8 +42243,8 @@ msgid "Layout file is read only."
 msgstr "佈局檔案為唯讀。"
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "KiCad 專案圖編輯器"
+msgid "{product} Drawing Sheet Editor"
+msgstr "{product} 專案圖編輯器"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -44880,8 +44854,8 @@ msgstr ""
 "- IIIb：PEEK、PI、PF（100V <= CTI < 175V）\n"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "KiCad 計算器"
+msgid "{product} Calculator Tools"
+msgstr "{product} 計算器"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -51493,8 +51467,8 @@ msgid "Auto-Match Layers"
 msgstr "自動匹配的層"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "自動將未匹配的層與 KiCad 中的對應層進行匹配。"
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr "自動將未匹配的層與 {product} 中的對應層進行匹配。"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 msgid "Keep KiCad layer names"
@@ -51695,7 +51669,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -53379,8 +53353,8 @@ msgid "Send project directly"
 msgstr "直接發送專案"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "從 KiCad 發送生產檔案到製造商"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "從 {product} 發送生產檔案到製造商"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -61867,8 +61841,8 @@ msgid "Filter by pin count (%d)"
 msgstr "根據接腳數量篩選 (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "KiCad 封裝編輯器"
+msgid "{product} Footprint Editor"
+msgstr "{product} 封裝編輯器"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -62146,8 +62120,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(焊盤 %s 出現在超過一個網路結點焊盤組中)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "KiCad 封裝庫瀏覽器"
+msgid "{product} Footprint Library Browser"
+msgstr "{product} 封裝庫瀏覽器"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -64159,8 +64133,8 @@ msgid "Guide Cross"
 msgstr "導引十字"
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "KiCad PCB 編輯器"
+msgid "{product} PCB Editor"
+msgstr "{product} PCB 編輯器"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -64198,18 +64172,16 @@ msgstr "找不到該電路板的原理圖。"
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
-"無法更新 PCB, 因為 PCB 編輯器是在獨立模式下打開的。為了從原理圖建立或更新 "
-"PCB, 你必須啟動 KiCad 專案管理員並建立一個專案。"
+"無法更新 PCB, 因為 PCB 編輯器是在獨立模式下打開的。為了從原理圖建立或更新 PCB, 你必須啟動 {product} 專案管理員並建立一個專案。"
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
-msgstr ""
-"讀取網表時收到一個錯誤。請使用\"說明->報告錯誤\"選單向 KiCad 團隊報告此問題。"
+"{product} team using the menu Help->Report Bug."
+msgstr "讀取網表時收到一個錯誤。請使用\"說明->報告錯誤\"選單向 {product} 團隊報告此問題。"
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -64506,11 +64478,10 @@ msgstr "正載入元件 3D 模型..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"Altium 層 ( %d ) 上存在測量標註, 但在 KiCad 中沒有對應的等效項。已將其移至 "
-"KiCad 的 Eco1_User 層。"
+"Altium 層 ( %d ) 上存在測量標註, 但在 {product} 中沒有對應的等效項。已將其移至 KiCad 的 Eco1_User 層。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
 msgid "Loading dimension drawings..."
@@ -64590,11 +64561,10 @@ msgstr "正載入板塊區域..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"Altium 層 (%d) 上存在虛線輪廓, 但在 KiCad 中沒有對應的等效項。已將其移至 "
-"KiCad 的 Eco1_User 層。"
+"Altium 層 (%d) 上存在虛線輪廓, 但在 {product} 中沒有對應的等效項。已將其移至 KiCad 的 Eco1_User 層。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -64605,21 +64575,21 @@ msgstr "忽略類型為 %d 的多邊形, 因為尚未實現。"
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "正在載入 '%s' 庫:\n"
-"在封裝 %s 中發現在其 Altium 層 (%d) 上存在虛線輪廓, 但在 KiCad 中沒有對應的等"
-"效項。已將其移至 KiCad 的 Eco1_User 層。"
+"在封裝 %s 中發現在其 Altium 層 (%d) 上存在虛線輪廓, 但在 {product} 中沒有對應的等效項。已將其移至 KiCad 的 "
+"Eco1_User 層。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"在封裝 %s 中發現在其 Altium 層 (%d) 上存在虛線輪廓, 但在 KiCad 中沒有對應的等"
-"效項。已將其移至 KiCad 的 Eco1_User 層。"
+"在封裝 %s 中發現在其 Altium 層 (%d) 上存在虛線輪廓, 但在 {product} 中沒有對應的等效項。已將其移至 KiCad 的 "
+"Eco1_User 層。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -64679,18 +64649,18 @@ msgstr "封裝 %s 焊盤 %s 有一個方孔。(KiCad 目前還不支援此功能
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "正在載入庫「%s」：\n"
-"封裝 %s 焊盤 %s 的孔旋轉為 %d 度。KiCad 只支援 90 度旋轉。"
+"封裝 %s 焊盤 %s 的孔旋轉為 %d 度。{product} 只支援 90 度旋轉。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
-msgstr "封裝 %s 焊盤 %s 的孔旋轉為 %d 度。KiCad 只支援 90 度旋轉。"
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
+msgstr "封裝 %s 焊盤 %s 的孔旋轉為 %d 度。{product} 只支援 90 度旋轉。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -64723,31 +64693,30 @@ msgstr "封裝 %s 焊盤 %s 使用未知的焊盤外形。"
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"在 Altium 層 (%2$d) 上發現非銅焊盤 %1$s，沒有 KiCad 等效項。它已移至 KiCad "
-"Eco1_User 圖層。"
+"在 Altium 層 (%2$d) 上發現非銅焊盤 %1$s，沒有 {product} 等效項。它已移至 KiCad Eco1_User 圖層。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "正在載入 “%1$s” 庫：\n"
-"在 Altium 層 (%4$d) 上發現封裝 %2$s 非銅焊盤 %3$s，沒有 KiCad 等效項。它已移"
-"至 KiCad Eco1_User 圖層。"
+"在 Altium 層 (%4$d) 上發現封裝 %2$s 非銅焊盤 %3$s，沒有 {product} 等效項。它已移至 KiCad Eco1_User "
+"圖層。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"在 Altium 層 (%3$d) 上發現封裝 %1$s 非銅焊盤 %2$s，沒有 KiCad 等效項。它已移"
-"至 KiCad Eco1_User 圖層。"
+"在 Altium 層 (%3$d) 上發現封裝 %1$s 非銅焊盤 %2$s，沒有 {product} 等效項。它已移至 KiCad Eco1_User "
+"圖層。"
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -64907,8 +64876,9 @@ msgstr "Autotrax 匯入：%d 個焊盤要求接地或電源平面連接，未匯
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
-msgstr "Autotrax 匯入：已略過 %d 個位於沒有 KiCad 對應板層的項目。"
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
+msgstr "Autotrax 匯入：已略過 %d 個位於沒有 {product} 對應板層的項目。"
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
 #, c-format
@@ -64956,44 +64926,39 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
-msgstr ""
-"CADSTAR 設計包含 Trunk 佈線元素, 但在 KiCad 中沒有對應的等效項。未載入這些元"
-"素。"
+msgstr "CADSTAR 設計包含 Trunk 佈線元素, 但在 {product} 中沒有對應的等效項。未載入這些元素。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
-msgstr "CADSTAR 設計包含變體, 但在 KiCad 中沒有對應的等效項。僅載入變體 '%s'。"
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
+msgstr "CADSTAR 設計包含變體, 但在 {product} 中沒有對應的等效項。僅載入變體 '%s'。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
-msgstr ""
-"CADSTAR 設計包含重用塊, 但在 KiCad 中沒有對應的等效項。匯入時已丟棄重用塊資"
-"訊。"
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
+msgstr "CADSTAR 設計包含重用塊, 但在 {product} 中沒有對應的等效項。匯入時已丟棄重用塊資訊。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"CADSTAR 字體不同於 KiCad 中的字體。這可能導致對齊問題, 這些問題也許會導致 "
-"DRC 錯誤。請仔細檢查匯入的文字元素, 如果需要請手動進行更正。"
+"CADSTAR 字體不同於 {product} 中的字體。這可能導致對齊問題, 這些問題也許會導致 DRC 錯誤。請仔細檢查匯入的文字元素, "
+"如果需要請手動進行更正。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"CADSTAR 設計包含層 '%s' , 但在 KiCad 中沒有對應的等效項。此層上的所有元素都被"
-"映射到了 KiCad 的 '%s' 層。"
+"CADSTAR 設計包含層 '%s' , 但在 {product} 中沒有對應的等效項。此層上的所有元素都被映射到了 KiCad 的 '%s' 層。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -65033,12 +64998,12 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"CADSTAR 設計包含 '%s' 區 (存在於庫元件 '%s' 中), 但在 KiCad 中沒有對應的等效"
-"項。該區既不是貫孔也不是佈線 keepout 區, 因此未被匯入。"
+"CADSTAR 設計包含 '%s' 區 (存在於庫元件 '%s' 中), 但在 {product} 中沒有對應的等效項。該區既不是貫孔也不是佈線 "
+"keepout 區, 因此未被匯入。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -65073,21 +65038,18 @@ msgstr "無法在組地圖中找到子組 %s (父組 ID = %s, 名稱 = %s)。"
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
-msgstr ""
-"測量標註 ID %s 是一個角度測量標註, 但在 KiCad 中沒有對應的等效項。已使用對齊"
-"測量標註取代。"
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
+msgstr "測量標註 ID %s 是一個角度測量標註, 但在 {product} 中沒有對應的等效項。已使用對齊測量標註取代。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
-"測量標註 ID %s 在 CADSTAR 中具有 '外部' 樣式。KiCad 尚未支援外部測量標註樣"
-"式。軟體使用內部測量標註樣式匯入了該標註物件。"
+"測量標註 ID %s 在 CADSTAR 中具有 '外部' 樣式。{product} 尚未支援外部測量標註樣式。軟體使用內部測量標註樣式匯入了該標註物件。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -65097,28 +65059,24 @@ msgstr "錯誤的測量標註類型 (ID%s)。未被匯入。"
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
-msgstr ""
-"測量標註 %s 是一個角度測量標註, 但在 KiCad 中沒有對應的等效項。物件未被匯入。"
+msgstr "測量標註 %s 是一個角度測量標註, 但在 {product} 中沒有對應的等效項。物件未被匯入。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
-msgstr ""
-"CADSTAR 覆銅 '%s' 在 CADSTAR 中標記為放置覆銅。KiCad 中不支援放置覆銅。僅匯入"
-"了該覆銅支援的元素。"
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
+msgstr "CADSTAR 覆銅 '%s' 在 CADSTAR 中標記為放置覆銅。{product} 中不支援放置覆銅。僅匯入了該覆銅支援的元素。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
-msgstr ""
-"CADSTAR 設計包含 '%s' 區, 但在 KiCad 中沒有對應的等效項。不支援純放置區。"
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
+msgstr "CADSTAR 設計包含 '%s' 區, 但在 {product} 中沒有對應的等效項。不支援純放置區。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -65134,72 +65092,67 @@ msgstr "無法在庫中尋找檔案符號 (符號定義 ID: '%s')"
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"CADSTAR 範本 '%s' 啟用了 'Allow in No Routing Areas' 設定, 但在 KiCad 中沒有"
-"對應的等效項, 因此已被忽略。"
+"CADSTAR 範本 '%s' 啟用了 'Allow in No Routing Areas' 設定, 但在 {product} 中沒有對應的等效項, "
+"因此已被忽略。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"CADSTAR 範本 '%s' 啟用了 'Box Isolated Pins' 設定, 但在 KiCad 中沒有對應的等"
-"效項, 因此已被忽略。"
+"CADSTAR 範本 '%s' 啟用了 'Box Isolated Pins' 設定, 但在 {product} 中沒有對應的等效項, 因此已被忽略。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"CADSTAR 範本 '%s' 啟用了 'Automatic Repour' 設定, 但在 KiCad 中沒有對應的等效"
-"項, 因此已被忽略。"
+"CADSTAR 範本 '%s' 啟用了 'Automatic Repour' 設定, 但在 {product} 中沒有對應的等效項, 因此已被忽略。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
-"CADSTAR 範本 '%s' 為 'Sliver Width' 設定了非零值, 但在 KiCad 中沒有對應的等效"
-"項, 因此已被忽略。"
+"CADSTAR 範本 '%s' 為 'Sliver Width' 設定了非零值, 但在 {product} 中沒有對應的等效項, 因此已被忽略。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
-"CADSTAR 範本 '%s' 具有不同的設定, 用於\"保留覆銅- 不相交\"和\"保留覆銅 - 隔離"
-"\"。KiCad 不區分這兩個設定。不相交覆銅的設定已被應用為 KiCad 覆銅的最小島區。"
+"CADSTAR 範本 '%s' 具有不同的設定, 用於\"保留覆銅- 不相交\"和\"保留覆銅 - 隔離\"。{product} "
+"不區分這兩個設定。不相交覆銅的設定已被應用為 {product} 覆銅的最小島區。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
-"CADSTAR 範本 '%s' 在焊盤和貫孔中具有不同的緩釋熱焊盤 (花焊盤) 設定。KiCad 僅"
-"支援這兩種設定的單一設定。已應用焊盤的設定。"
+"CADSTAR 範本 '%s' 在焊盤和貫孔中具有不同的緩釋熱焊盤 (花焊盤) 設定。{product} 僅支援這兩種設定的單一設定。已應用焊盤的設定。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
-"CADSTAR 範本\"%s\"在原始設計中具有散熱片, 但引線寬度 (%.2f mm)比覆銅的最小厚"
-"度 (%.2f mm) 更薄。KiCad 要求保留覆銅的最小厚度。因此, 已將最小厚度用作新的引"
-"線寬度, 並將在下次填充區域時應用。"
+"CADSTAR 範本\"%s\"在原始設計中具有散熱片, 但引線寬度 (%.2f mm)比覆銅的最小厚度 (%.2f mm) 更薄。{product} "
+"要求保留覆銅的最小厚度。因此, 已將最小厚度用作新的引線寬度, 並將在下次填充區域時應用。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2083
 #, c-format
@@ -65213,14 +65166,13 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"CADSTAR 設計包含 COPPER 元素, 但在 KiCad 中沒有對應的等效項。如果填充的是實體"
-"或圖案填充, 則它們已匯入為 KiCad 覆銅; 如果形狀是未填充的輪廓(開放或閉合), 則"
-"它們將匯入為 KiCad 走線。"
+"CADSTAR 設計包含 COPPER 元素, 但在 {product} 中沒有對應的等效項。如果填充的是實體或圖案填充, 則它們已匯入為 "
+"{product} 覆銅; 如果形狀是未填充的輪廓(開放或閉合), 則它們將匯入為 {product} 走線。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -65250,82 +65202,78 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"通過代碼 '%s' 的 CADSTAR 具有與定義的圓不同的形狀。KiCad 僅支援圓形貫孔, 因此"
-"此貫孔類型已更改為直徑為 %.2f mm 的圓形貫孔。"
+"通過代碼 '%s' 的 CADSTAR 具有與定義的圓不同的形狀。{product} 僅支援圓形貫孔, 因此此貫孔類型已更改為直徑為 %.2f mm "
+"的圓形貫孔。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"CADSTAR 圖案填充代碼 '%s' 定義了 %d 個圖案填充。KiCad 僅支援相距 90 度的兩個"
-"圖案填充(剖面線)。匯入的剖面線為交叉線。"
+"CADSTAR 圖案填充代碼 '%s' 定義了 %d 個圖案填充。{product} 僅支援相距 90 度的兩個圖案填充(剖面線)。匯入的剖面線為交叉線。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
-"CADSTAR 剖面線代碼\"%s\"的每個剖面線具有不同的線寬。KiCad 僅支援一種寬度的剖"
-"面線。匯入的剖面線使用第一個剖面線定義中定義的寬度, 即 %.2f mm。"
+"CADSTAR 剖面線代碼\"%s\"的每個剖面線具有不同的線寬。{product} "
+"僅支援一種寬度的剖面線。匯入的剖面線使用第一個剖面線定義中定義的寬度, 即 %.2f mm。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
-"CADSTAR 剖面線代碼\"%s\"的每根剖面線具有不同的步長。KiCad 僅支援一種剖面線步"
-"長。匯入的剖面線使用第一個剖面線定義中定義的步長, 即 %.2f mm。"
+"CADSTAR 剖面線代碼\"%s\"的每根剖面線具有不同的步長。{product} "
+"僅支援一種剖面線步長。匯入的剖面線使用第一個剖面線定義中定義的步長, 即 %.2f mm。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
-"CADSTAR 圖案填充代碼 '%s' 中的圖案填充具有 %.1f 度的角度差。KiCad 僅支援相隔 "
-"90 度的圖案填充。匯入的圖案填充有兩個相距 90 度的圖案填充, 方向與水平方向成 "
-"%.1f 度。"
+"CADSTAR 圖案填充代碼 '%s' 中的圖案填充具有 %.1f 度的角度差。{product} 僅支援相隔 90 "
+"度的圖案填充。匯入的圖案填充有兩個相距 90 度的圖案填充, 方向與水平方向成 %.1f 度。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
-msgstr "測量標註 ID %s 使用了 KiCad 不支援的單位。已將其單位改為毫米。"
+msgstr "測量標註 ID %s 使用了 {product} 不支援的單位。已將其單位改為毫米。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"CADSTAR 設計包含關聯了\"網路類\"的網路。但在 KiCad 中沒有對應的等效項, 因此沒"
-"有匯入這些元素。注: KiCad 的\"網路類\"版本更接近 CADSTAR 的\"網路路線編碼"
-"\"(已為所有網路匯入)。"
+"CADSTAR 設計包含關聯了\"網路類\"的網路。但在 {product} 中沒有對應的等效項, 因此沒有匯入這些元素。注: {product} "
+"的\"網路類\"版本更接近 CADSTAR 的\"網路路線編碼\"(已為所有網路匯入)。"
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
-msgstr ""
-"CADSTAR 設計含有指定了「間距類別」的網路。KiCad 沒有對應 CADSTAR 間距類別的項"
-"目，因此這些元素已忽略。"
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
+msgstr "CADSTAR 設計含有指定了「間距類別」的網路。{product} 沒有對應 CADSTAR 間距類別的項目，因此這些元素已忽略。"
 
 #: pcbnew/pcb_io/cadstar/pcb_io_cadstar_archive.h:37
 msgid "CADSTAR PCB Archive files"
@@ -65595,8 +65543,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -65608,7 +65556,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -65618,7 +65566,7 @@ msgstr "不支援的貫孔形狀: %s。"
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -66590,9 +66538,9 @@ msgstr "ODB++ 生產檔案"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
-msgstr "PADS 檔宣告 %d 層銅層；KiCad 支援 %d 層，超出的層將共用最後一個內層。"
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
+msgstr "PADS 檔宣告 %d 層銅層；{product} 支援 %d 層，超出的層將共用最後一個內層。"
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
 #, c-format
@@ -66703,8 +66651,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr "未定義的 P-CAD 層 %u 已改用繪圖層代替。"
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad 最多支援 32 個信號層。"
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} 最多支援 32 個信號層。"
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -68961,11 +68909,10 @@ msgstr "請先將原理圖批註完整, 然後才能更新 PCB。"
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
-"無法更新原理圖, 因為 Pcbnew 在獨立模式下打開。為了從原理圖建立或更新 PCB, 您"
-"必須啟動 KiCad 專案管理員並建立項目。"
+"無法更新原理圖, 因為 Pcbnew 在獨立模式下打開。為了從原理圖建立或更新 PCB, 您必須啟動 {product} 專案管理員並建立項目。"
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

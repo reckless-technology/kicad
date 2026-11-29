@@ -50,6 +50,7 @@
 #include <sim/sim_model.h>
 #include <trigo.h>
 #include <wildcards_and_files_ext.h>
+#include <i18n_utility.h>
 
 
 const wxString PartNameFieldName = "Part Name";
@@ -528,9 +529,9 @@ void CADSTAR_SCH_ARCHIVE_LOADER::Load( SCHEMATIC* aSchematic, SCH_SHEET* aRootSh
 
     checkPoint();
 
-    m_reporter->Report( _( "CADSTAR fonts are different to the ones in KiCad. This will likely "
-                           "result in alignment issues. Please review the imported text elements "
-                           "carefully and correct manually if required." ),
+    m_reporter->Report( _PRODUCT( "CADSTAR fonts are different to the ones in {product}. This will likely "
+                                  "result in alignment issues. Please review the imported text elements "
+                                  "carefully and correct manually if required." ),
                         RPT_SEVERITY_WARNING );
 
     m_reporter->Report( _( "The CADSTAR design has been imported successfully.\n"
@@ -551,15 +552,13 @@ void CADSTAR_SCH_ARCHIVE_LOADER::checkDesignLimits()
 
     if( designSizeXkicad > maxDesignSizekicad || designSizeYkicad > maxDesignSizekicad )
     {
-        THROW_IO_ERRORF( _( "The design is too large and cannot be imported into KiCad. \n"
-                            "Please reduce the maximum design size in CADSTAR by navigating to: \n"
-                            "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
-                            "Current Design size: %.2f, %.2f millimeters. \n" //format:allow
-                            "Maximum permitted design size: %.2f, %.2f millimeters.\n" ), //format:allow
-                            (double) designSizeXkicad / SCH_IU_PER_MM,
-                            (double) designSizeYkicad / SCH_IU_PER_MM,
-                            (double) maxDesignSizekicad / SCH_IU_PER_MM,
-                            (double) maxDesignSizekicad / SCH_IU_PER_MM );
+        THROW_IO_ERRORF( _PRODUCT( "The design is too large and cannot be imported into {product}. \n"
+                                   "Please reduce the maximum design size in CADSTAR by navigating to: \n"
+                                   "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
+                                   "Current Design size: %.2f, %.2f millimeters. \n"             //format:allow
+                                   "Maximum permitted design size: %.2f, %.2f millimeters.\n" ), //format:allow
+                         (double) designSizeXkicad / SCH_IU_PER_MM, (double) designSizeYkicad / SCH_IU_PER_MM,
+                         (double) maxDesignSizekicad / SCH_IU_PER_MM, (double) maxDesignSizekicad / SCH_IU_PER_MM );
     }
 }
 
@@ -1019,13 +1018,13 @@ void CADSTAR_SCH_ARCHIVE_LOADER::loadSchematicSymbolInstances()
             else
                 symbolName += sym.GateID;
 
-            m_reporter->Report( wxString::Format( _( "Symbol '%s' is scaled in the original CADSTAR schematic "
-                                                     "but this is not supported in KiCad. When the symbol is "
-                                                     "reloaded from the library, it will revert to the original "
-                                                     "1:1 scale." ),
-                                                  symbolName,
-                                                  sym.PartRef.RefID ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report(
+                    wxString::Format( _PRODUCT( "Symbol '%s' is scaled in the original CADSTAR schematic "
+                                                "but this is not supported in {product}. When the symbol is "
+                                                "reloaded from the library, it will revert to the original "
+                                                "1:1 scale." ),
+                                      symbolName, sym.PartRef.RefID ),
+                    RPT_SEVERITY_ERROR );
         }
     }
 }
@@ -2286,13 +2285,12 @@ SCH_SYMBOL* CADSTAR_SCH_ARCHIVE_LOADER::loadSchematicSymbol( const SYMBOL& aCads
 
     if( test1.Normalize180() != test2.Normalize180() )
     {
-        m_reporter->Report( wxString::Format( _( "Symbol '%s' is rotated by an angle of %.1f " //format:allow
-                                                 "degrees in the original CADSTAR design but "
-                                                 "KiCad only supports rotation angles multiples "
-                                                 "of 90 degrees. The connecting wires will need "
-                                                 "manual fixing." ),
-                                              aCadstarSymbol.ComponentRef.Designator,
-                                              compAngle.AsDegrees() ),
+        m_reporter->Report( wxString::Format( _PRODUCT( "Symbol '%s' is rotated by an angle of %.1f " //format:allow
+                                                        "degrees in the original CADSTAR design but "
+                                                        "{product} only supports rotation angles multiples "
+                                                        "of 90 degrees. The connecting wires will need "
+                                                        "manual fixing." ),
+                                              aCadstarSymbol.ComponentRef.Designator, compAngle.AsDegrees() ),
                             RPT_SEVERITY_ERROR );
     }
 
@@ -2711,13 +2709,13 @@ void CADSTAR_SCH_ARCHIVE_LOADER::loadChildSheets( const LAYER_ID& aCadstarSheetI
             {
                 if( block.Figures.size() > 0 )
                 {
-                    m_reporter->Report( wxString::Format( _( "The block ID %s (Block name: '%s') is drawn on sheet "
-                                                             "'%s' but is not linked to another sheet in the design. "
-                                                             "KiCad requires all sheet symbols to be associated to a "
-                                                             "sheet, so the block was not loaded." ),
-                                                          block.ID, block.Name,
-                                                          Sheets.SheetNames.at( aCadstarSheetID ) ),
-                                        RPT_SEVERITY_ERROR );
+                    m_reporter->Report(
+                            wxString::Format( _PRODUCT( "The block ID %s (Block name: '%s') is drawn on sheet "
+                                                        "'%s' but is not linked to another sheet in the design. "
+                                                        "{product} requires all sheet symbols to be associated to a "
+                                                        "sheet, so the block was not loaded." ),
+                                              block.ID, block.Name, Sheets.SheetNames.at( aCadstarSheetID ) ),
+                            RPT_SEVERITY_ERROR );
                 }
 
                 continue;

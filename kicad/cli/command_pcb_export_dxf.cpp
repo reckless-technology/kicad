@@ -26,6 +26,7 @@
 #include <wx/crt.h>
 
 #include <macros.h>
+#include <i18n_utility.h>
 
 #define ARG_USE_CONTOURS "--use-contours"
 #define ARG_OUTPUT_UNITS "--output-units"
@@ -105,9 +106,9 @@ CLI::PCB_EXPORT_DXF_COMMAND::PCB_EXPORT_DXF_COMMAND() :
             .flag();
 
     m_argParser.add_argument( ARG_MODE_MULTI )
-            .help( UTF8STDSTR( _( "Generates one or more files with behavior similar to the KiCad "
-                                  "GUI plotting. The given output path specifies a directory in "
-                                  "which files may be output." ) ) )
+            .help( UTF8STDSTR( _PRODUCT( "Generates one or more files with behavior similar to the {product} "
+                                         "GUI plotting. The given output path specifies a directory in "
+                                         "which files may be output." ) ) )
             .flag();
 
     m_argParser.add_argument( ARG_SCALE )

@@ -49,6 +49,7 @@
 #include <fstream>
 #include <set>
 #include <sstream>
+#include <i18n_utility.h>
 
 using AUTOTRAX::ARC;
 using AUTOTRAX::BOARD_DATA;
@@ -217,10 +218,11 @@ void PCB_IO_AUTOTRAX::reportGaps() const
 
     if( m_unmappedItems )
     {
-        reporter().Report( wxString::Format( _( "Autotrax import: %d item(s) on a layer with no KiCad equivalent "
-                                                "were skipped." ),
-                                             m_unmappedItems ),
-                           RPT_SEVERITY_WARNING );
+        reporter().Report(
+                wxString::Format( _PRODUCT( "Autotrax import: %d item(s) on a layer with no {product} equivalent "
+                                            "were skipped." ),
+                                  m_unmappedItems ),
+                RPT_SEVERITY_WARNING );
     }
 }
 

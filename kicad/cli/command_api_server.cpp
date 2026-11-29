@@ -37,6 +37,7 @@
 #include <wx/filename.h>
 
 #include "command_api_server.h"
+#include <i18n_utility.h>
 
 #define ARG_PATH "path"
 #define ARG_SOCKET "--socket"
@@ -53,7 +54,7 @@ void apiServerSignalHandler( int )
 CLI::API_SERVER_COMMAND::API_SERVER_COMMAND() :
         COMMAND( "api-server" )
 {
-    m_argParser.add_description( UTF8STDSTR( _( "Run the KiCad IPC API server in headless mode" ) ) );
+    m_argParser.add_description( UTF8STDSTR( _PRODUCT( "Run the {product} IPC API server in headless mode" ) ) );
 
     m_argParser.add_argument( ARG_PATH )
             .default_value( std::string() )

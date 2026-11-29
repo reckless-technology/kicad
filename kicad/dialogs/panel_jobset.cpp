@@ -703,8 +703,8 @@ bool PANEL_JOBSET::OpenJobOptionsForListItem( size_t aItemIndex )
         }
         else
         {
-            DisplayErrorMessage( m_frame, wxString::Format( _( "This version of KiCad does not "
-                                                               "support the '%s' job type." ),
+            DisplayErrorMessage( m_frame, wxString::Format( _PRODUCT( "This version of {product} does not "
+                                                                      "support the '%s' job type." ),
                                                             job.m_type ) );
         }
     }

@@ -313,10 +313,13 @@ msgstr "&Zobrazenie"
 msgid "&Preferences"
 msgstr "&Nastavenia"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "KiCad prehliadač 3D"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "{product} prehliadač 3D"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2066,8 +2069,10 @@ msgid "Cannot create output directory '%s'."
 msgstr "Nie je možné vytvoriť výstupný adresár '%s'."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "Tento operačný systém nie je podporovaný KiCad-om a jeho závislosťami."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr ""
+"Tento operačný systém nie je podporovaný {product}-om a jeho závislosťami."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2075,10 +2080,10 @@ msgstr "Nepodporovaný operačný systém"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
 msgstr ""
-"Akékoľvek problémy s KiCad-om na tomto systéme nie je možné hlásiť na "
+"Akékoľvek problémy s {product}-om na tomto systéme nie je možné hlásiť na "
 "oficiálny bugtracker."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
@@ -2526,11 +2531,11 @@ msgstr "Popis"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"KiCad EDA Suite je sada aplikácií s otvoreným zdrojovým kódom na vytváranie "
-"elektronických schém a dosiek plošných spojov."
+"{product} EDA Suite je sada aplikácií s otvoreným zdrojovým kódom na "
+"vytváranie elektronických schém a dosiek plošných spojov."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
 msgid "KiCad on the web"
@@ -2565,8 +2570,8 @@ msgid "KiCad forum - "
 msgstr "KiCad fórum - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "Kompletný KiCad EDA Suite je dostupný pod"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "Kompletný {product} EDA Suite je dostupný pod"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2703,16 +2708,16 @@ msgid "&Copy Version Info"
 msgstr "&Kopírovať informácie o verzii"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "Kopírovať informácie o verzii KiCad-u do schránky"
+msgid "Copy {product} version info to the clipboard"
+msgstr "Kopírovať informácie o verzii {product}-u do schránky"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "&Nahlásiť chybu"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "Nahlásiť problém s KiCad-om"
+msgid "Report a problem with {product}"
+msgstr "Nahlásiť problém s {product}-om"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2786,11 +2791,11 @@ msgstr "Automaticky uložená kópia"
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad našiel automaticky uložené zmeny z predchádzajúcej relácie. To "
-"zvyčajne znamená, že KiCad sa neočakávane zatvoril, pri neuloženej práci."
+"{product} našiel automaticky uložené zmeny z predchádzajúcej relácie. To "
+"zvyčajne znamená, že {product} sa neočakávane zatvoril, pri neuloženej práci."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
 msgid "Restore Auto-saved"
@@ -2933,13 +2938,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"Pri ďalšom spustení KiCadu budú akceptované všetky\n"
+"Pri ďalšom spustení {product}u budú akceptované všetky\n"
 "už definované cesty a všetky nastavenia definované v dialógovom\n"
 "okne nastavenia ciest sa ignorujú.  Ak ste s toto správanie\n"
 "nezamýšľali, premenujte všetky konfliktné položky alebo odstráňte\n"
@@ -3976,10 +3981,10 @@ msgstr "Schéma"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "Tento projektový súbor obsahuje viacero kombinácií DPS+schém.\n"
-"Vybrať ktoré z nich sa majú importovať do KiCad-u."
+"Vybrať ktoré z nich sa majú importovať do {product}-u."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5412,7 +5417,7 @@ msgstr "Súhrn"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6326,8 +6331,8 @@ msgstr "Nebolo možné uložiť %s."
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7211,16 +7216,16 @@ msgstr "Gerber (veľmi experimentálny)"
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "Nastaviť mierku pre plátno.\n"
 "\n"
-"Na displejoch s vysokým DPI na niektorých platformách nemôže KiCad určiť "
+"Na displejoch s vysokým DPI na niektorých platformách nemôže {product} určiť "
 "faktor mierky. V takom prípade bude možno potrebné nastaviť túto hodnotu "
 "tak, aby zodpovedala mierke DPI vášho systému. 2.0 je bežná hodnota.\n"
 "\n"
@@ -7371,9 +7376,11 @@ msgstr "Zakázať vlastné kurzory"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"Ak je povolené, KiCad použije predvolené systémové kurzory namiesto vlastných"
+"Ak je povolené, {product} použije predvolené systémové kurzory namiesto "
+"vlastných"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7449,8 +7456,8 @@ msgid "Normal"
 msgstr "Normálne"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "Použiť prednastavenú veľkost ikon KiCad-u v nástrojových lištách"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "Použiť prednastavenú veľkost ikon {product}-u v nástrojových lištách"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7571,11 +7578,11 @@ msgstr "Adresár používateľských údajov"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 "Projekt: ukladanie záloh a automaticky ukladaných súborov do adresára "
 "projektu. \n"
-"Používateľ: ukladanie do adresára s používateľskými údajmi KiCadu."
+"Používateľ: ukladanie do adresára s používateľskými údajmi {product}u."
 
 #: common/dialogs/panel_common_settings_base.cpp:455
 msgid "Maximum total backup size:"
@@ -7595,31 +7602,31 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad môže vývojárom anonymne hlásiť pády a údaje o zvláštnych udalostiach, "
-"aby pomohol efektívnejšie identifikovať kritické chyby v rámci "
+"{product} môže vývojárom anonymne hlásiť pády a údaje o zvláštnych "
+"udalostiach, aby pomohol efektívnejšie identifikovať kritické chyby v rámci "
 "používateľskej základne a pomohol funkciám profilu nasmerovať vylepšenia.\n"
 "\n"
-"Na prepojenie automatických správ z tej istej inštalácie KiCad sa vygeneruje "
-"jedinečný identifikátor, ktorý je úplne náhodný a používa sa iba pre účely "
-"hlásenia zlyhania. K tomuto identifikátoru nie sú uložené ani pripojené "
-"žiadne osobné údaje (PII) vrátane IP adresy. Toto ID je možné kedykoľvek "
-"prestaviť na stránke vlastností pre zhromažďovanie údajov.\n"
+"Na prepojenie automatických správ z tej istej inštalácie {product} sa "
+"vygeneruje jedinečný identifikátor, ktorý je úplne náhodný a používa sa iba "
+"pre účely hlásenia zlyhania. K tomuto identifikátoru nie sú uložené ani "
+"pripojené žiadne osobné údaje (PII) vrátane IP adresy. Toto ID je možné "
+"kedykoľvek prestaviť na stránke vlastností pre zhromažďovanie údajov.\n"
 "\n"
-"Ak sa rozhodnete dobrovoľne sa zúčastniť, KiCad automaticky spracuje "
+"Ak sa rozhodnete dobrovoľne sa zúčastniť, {product} automaticky spracuje "
 "odosielanie uvedených správ, keď dôjde k zlyhaniu alebo zvláštnej udalosti. "
 "Vaše súbory s návrhmi, ako napríklad schéma alebo DPS, sa v tomto procese "
 "nikdy nezdieľajú."
@@ -8595,8 +8602,8 @@ msgstr "Všeobecné"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "Skontrolovať aktualizácie KiCad-u pri spustení"
+msgid "Check for {product} updates on startup"
+msgstr "Skontrolovať aktualizácie {product}-u pri spustení"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8659,10 +8666,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "Keď je povolené rozhranie KiCad API, pluginy a iný softvér spustený na tomto "
-"počítači sa môžu pripojiť k aplikácii KiCad."
+"počítači sa môžu pripojiť k aplikácii {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8672,10 +8679,10 @@ msgstr "Povoliť KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "Povoliť rozhranie KiCad API.  Týmto spôsobom umožníte softvéru tretích strán "
-"spusteným na vašom počítači, prístup k aplikácii KiCad."
+"spusteným na vašom počítači, prístup k aplikácii {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8933,9 +8940,9 @@ msgid "Line Style"
 msgstr "Štýl čiary"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
+msgid "Set color to transparent to use {product} default color."
 msgstr ""
-"Nastavte farbu na priehľadnú pre použitie prednstavených farieb KiCad-u."
+"Nastavte farbu na priehľadnú pre použitie prednstavených farieb {product}-u."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9118,17 +9125,17 @@ msgstr "Opačný smer priblíženia"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad obsahuje rozsiahlu sadu knižníc symbolov a puzdier, ktoré spravuje tím "
-"KiCad knihovníkov.   Je možné si tiež vytvoriť vlastné knižnice a "
+"{product} obsahuje rozsiahlu sadu knižníc symbolov a puzdier, ktoré spravuje "
+"tím KiCad knihovníkov.   Je možné si tiež vytvoriť vlastné knižnice a "
 "nainštalovať knižnice tretích strán pomocou správcu doplnkov a obsahu, alebo "
 "z iných zdrojov.\n"
 "\n"
@@ -9142,8 +9149,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>Je potrebné vytvoriť nasledujúce globálne tabuľky knižníc:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "Ako by ste chceli, aby ich KiCad vytvoril?"
+msgid "How would you like {product} to create them?"
+msgstr "Ako by ste chceli, aby ich {product} vytvoril?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 msgid "Start with the built-in KiCad libraries"
@@ -9169,10 +9176,10 @@ msgstr "Migrácia vstavaných knižníc na najnovšiu verziu (odporúčané)"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
-"Keď je táto funkcia povolená, KiCad nahradí všetky existujúce odkazy na "
+"Keď je táto funkcia povolená, {product} nahradí všetky existujúce odkazy na "
 "vstavané knižnice odkazmi na najnovšiu verziu"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:62
@@ -9182,13 +9189,13 @@ msgstr "Začať bez knižníc"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
 "Vstavané tabuľky knižníc nebolo možné nájsť na očakávanom mieste. Zvyčajne "
-"to znamená, že ste nainštalovali softvér KiCad bez inštalácie knižníc. Je "
-"možné pokračovať v inštalácii, ale knižnice bude potrebné nainštalovať "
+"to znamená, že ste nainštalovali softvér {product} bez inštalácie knižníc. "
+"Je možné pokračovať v inštalácii, ale knižnice bude potrebné nainštalovať "
 "samostatne, aby boli k dispozícii."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
@@ -9197,11 +9204,11 @@ msgstr "Aktualizácie"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
-"Povoliť pripojenie k internetu pre kontrolu aktualizácií KiCad a balíčkov, "
-"nainštalovaných prostredníctvom Správcu doplnkov a obsahu?"
+"Povoliť pripojenie k internetu pre kontrolu aktualizácií {product} a "
+"balíčkov, nainštalovaných prostredníctvom Správcu doplnkov a obsahu?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9210,24 +9217,26 @@ msgstr "Zhromaždené dáta"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad môže anonymne hlásiť pády a ďalšie údaje o udalostiach vývojovému "
+"{product} môže anonymne hlásiť pády a ďalšie údaje o udalostiach vývojovému "
 "tímu, aby pomohol identifikovať a opraviť chyby a zlepšiť výkon.\n"
 "\n"
-"Keď je povolený zber údajov, KiCad bude automaticky odosielať protokoly o "
-"pádoch alebo iných významných udalostiach. Tieto súhrny obsahujú technické "
-"podrobnosti o stave softvéru KiCad v čase hlásenia. Nezhromažďujú sa žiadne "
-"osobné identifikačné údaje (PII) a vaše návrhové súbory, ako sú schémy, "
-"dosky plošných spojov a knižnice, sa v rámci tohto procesu nikdy nezdieľajú."
+"Keď je povolený zber údajov, {product} bude automaticky odosielať protokoly "
+"o pádoch alebo iných významných udalostiach. Tieto súhrny obsahujú technické "
+"podrobnosti o stave softvéru {product} v čase hlásenia. Nezhromažďujú sa "
+"žiadne osobné identifikačné údaje (PII) a vaše návrhové súbory, ako sú "
+"schémy, dosky plošných spojov a knižnice, sa v rámci tohto procesu nikdy "
+"nezdieľajú."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9240,14 +9249,14 @@ msgstr "API"
 #: common/dialogs/panel_startwizard_privacy_base.cpp:51
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "Rozhranie API programu KiCad umožňuje doplnkom a softvéru tretích strán vo "
-"vašom počítači pristupovať ku KiCadu."
+"vašom počítači pristupovať ku {product}u."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "Ako by ste chceli konfigurovať KiCad?"
+msgid "How would you like to configure {product}?"
+msgstr "Ako by ste chceli konfigurovať {product}?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9456,7 +9465,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9474,8 +9483,9 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr "Ovládač grafiky bol resetovaný a OpenGL sa nepodarilo obnoviť"
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
-msgstr "Reštartovať KiCad, aby mohla byť znova použitá akcelerovaná grafika."
+msgid "Restart {product} to use accelerated graphics again."
+msgstr ""
+"Reštartovať {product}, aby mohla byť znova použitá akcelerovaná grafika."
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
 #: common/draw_panel_gal.cpp:1537
@@ -10845,8 +10855,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "Základná cesta lokálne nainštalovaných knižníc symbolov."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "Adresár obsahujúci šablóny projektu nainštalované s KiCad-om."
+msgid "A directory containing project templates installed with {product}."
+msgstr "Adresár obsahujúci šablóny projektu nainštalované s {product}-om."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10866,13 +10876,14 @@ msgstr ""
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"Interne definované programom KiCad (nie je možné ho upravovať) a je "
+"Interne definované programom {product} (nie je možné ho upravovať) a je "
 "nastavený na absolútnu cestu k aktuálne načítanému projektu. Túto premennú "
 "prostredia je možné použiť na definovanie súborov a ciest vzhľadom na "
 "aktuálne načítaný projekt. Napríklad ${KIPRJMOD} /libs/footprints.pretty "
@@ -10880,14 +10891,15 @@ msgstr ""
 "projektu s názvom footprints.pretty."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "Adresár obsahujúci systémové skripty nainštalované spolu s KiCad-om."
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr ""
+"Adresár obsahujúci systémové skripty nainštalované spolu s {product}-om."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
 msgstr ""
 "Adresár obsahujúci skripty špecifické pre používateľa nainštalované spolu s "
-"KiCad-om."
+"{product}-om."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10906,31 +10918,31 @@ msgstr "%s na '%s', riadok %d, offset %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
 "Nepodarilo sa otvoriť tento súbor, pretože bol vytvorený novšou verziou "
-"KiCad-u ako je verzia, ktorú práve používate.\n"
+"{product}-u ako je verzia, ktorú práve používate.\n"
 "\n"
-"Na jeho otvorenie budete musieť KiCad upgradovať na verziu s dátumom %s "
+"Na jeho otvorenie budete musieť {product} upgradovať na verziu s dátumom %s "
 "alebo novšiu."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
 "Nepodarilo sa otvoriť tento súbor, pretože bol vytvorený novšou verziou "
-"KiCad-u ako je verzia, ktorú práve používate.\n"
+"{product}-u ako je verzia, ktorú práve používate.\n"
 "\n"
-"Na jeho otvorenie budete musieť KiCad upgradovať na verziu s %s alebo novšiu "
-"(súbor vo formáte verzie %s alebo novšej)."
+"Na jeho otvorenie budete musieť {product} upgradovať na verziu s %s alebo "
+"novšiu (súbor vo formáte verzie %s alebo novšej)."
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -11104,8 +11116,8 @@ msgstr "Nepodarilo sa overiť"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11257,9 +11269,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11511,7 +11523,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11526,7 +11538,7 @@ msgstr "Nebolo možné načítať vzdialenú vetvu."
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11553,7 +11565,7 @@ msgstr "Nebolo možné vytvoriť commit zo zlúčenia: %s"
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11705,8 +11717,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -12019,8 +12031,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12088,8 +12100,8 @@ msgid "History repository is locked by %s@%s"
 msgstr "História repozitára je uzamknutá používateľom %s@%s"
 
 #: common/history_lock.cpp:169
-msgid "History repository is locked by an older KiCad instance."
-msgstr "Repozitár histórie je uzamknutý staršou inštanciou programu KiCad."
+msgid "History repository is locked by an older {product} instance."
+msgstr "Repozitár histórie je uzamknutý staršou inštanciou programu {product}."
 
 #: common/history_lock.cpp:182
 #, c-format
@@ -12179,8 +12191,8 @@ msgid "Gestures"
 msgstr "Gestá"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad dostal prázdnu odpoveď!"
+msgid "{product} received an empty response!"
+msgstr "{product} dostal prázdnu odpoveď!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -13934,8 +13946,8 @@ msgstr ""
 "späť. Súbory, ktoré nie sú súčasťou tejto verzie, zostanú nedotknuté."
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
-msgstr "Náhľady 3D modelov vyžadujú nastavenie pre túto verziu KiCad."
+msgid "3D model previews require setup for this {product} version."
+msgstr "Náhľady 3D modelov vyžadujú nastavenie pre túto verziu {product}."
 
 #: common/model_preview_manager.cpp:108
 msgid "3D Model Previews"
@@ -14151,17 +14163,17 @@ msgstr "US Ledger 11 x 17palcov"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad nedokázal použiť '%s'.\n"
+"{product} nedokázal použiť '%s'.\n"
 "\n"
 "1. V nastaveniach systému Windows alebo v skupinovej politike vypnite "
 "možnosť 'Kontrolovaný prístup k priečinkom'\n"
-"2. Uistite sa, že žiadny iný antivírusový softvér neovplyvňuje KiCad\n"
+"2. Uistite sa, že žiadny iný antivírusový softvér neovplyvňuje {product}\n"
 "3. Uistite sa, že máte nastavené správne povolenia"
 
 #: common/pgm_base.cpp:260
@@ -14185,8 +14197,8 @@ msgid "This language is not supported by the operating system."
 msgstr "Operačný systém tento jazyk nepodporuje."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "Jazykový súbor KiCad pre tento jazyk nie je nainštalovaný."
+msgid "The {product} language file for this language is not installed."
+msgstr "Jazykový súbor {product} pre tento jazyk nie je nainštalovaný."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14227,7 +14239,7 @@ msgstr "Zlyhalo otvorenie súboru 3D modelu: %s"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14731,25 +14743,25 @@ msgstr "Klasický KiCad"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 "Jedna zo záloh tohto projektu je väčšia ako celkový limit veľkosti zálohy.  "
-"KiCad si ponechal novú zálohu; zvýšte limit v nastaveniach."
+"{product} si ponechal novú zálohu; zvýšte limit v nastaveniach."
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "Vitajte v KiCad-e %s"
+msgid "Welcome to {product} %s"
+msgstr "Vitajte v {product}-e %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad sa spúšťa prvýkrát alebo chýbajú niektoré z jeho konfiguračných "
+"{product} sa spúšťa prvýkrát alebo chýbajú niektoré z jeho konfiguračných "
 "súborov.\n"
 "\n"
 "Venujte chvíľu konfigurácii niektorých základných nastavení.  Tieto "
@@ -14761,15 +14773,15 @@ msgid "For help, please visit "
 msgstr "Pre pomoc, prosím navštívte "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "Nastavenie KiCad"
+msgid "{product} Setup"
+msgstr "Nastavenie {product}"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
 msgstr ""
-"Ste si istý?  Ak zrušíte nastavenie KiCad, budú vybrané predvolené "
+"Ste si istý?  Ak zrušíte nastavenie {product}, budú vybrané predvolené "
 "nastavenia."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
@@ -15918,8 +15930,8 @@ msgid "Open product documentation in a web browser"
 msgstr "Otvoriť dokumentáciu k produktu vo webovom prehliadači"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "O KiCad-e"
+msgid "About {product}"
+msgstr "O {product}-e"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -16010,11 +16022,11 @@ msgstr "Nie je možné prepnúť na správcu projektov v samostatnom režime."
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Pomocný súbor '%s' alebo\n"
 "'%s' nebol nájdený.\n"
-"Chcete otvoriť online pomoc KiCad-u?"
+"Chcete otvoriť online pomoc {product}-u?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -16024,7 +16036,7 @@ msgstr "Súbor sa nenašiel"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Súbor pomocníka '%s' sa nenašiel.\n"
 "Chcete sa pripojit k online podpore?"
@@ -16531,9 +16543,9 @@ msgstr "Nastaviť klávesovú skratku"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
 msgstr ""
-"'%s' je v KiCad-e rezervovaná klávesová skratka a nemôže byť priradená."
+"'%s' je v {product}-e rezervovaná klávesová skratka a nemôže byť priradená."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -17057,9 +17069,9 @@ msgstr "Súbor projektu: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
+msgid "No text editor selected in {product}.  Please choose one."
 msgstr ""
-"V aplikácii KiCad nie je vybraný žiadny textový editor. Prosím, vyberte "
+"V aplikácii {product} nie je vybraný žiadny textový editor. Prosím, vyberte "
 "jeden."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
@@ -17155,9 +17167,9 @@ msgstr "Knižnica: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "Niektoré z priradených puzdier sú staršie verzie bez názvov knižníc. Prajete "
 "si, aby sa ich Kicad pokúsil previesť do nového požadovaného formátu LIB_ID? "
@@ -17756,7 +17768,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17766,11 +17778,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17784,7 +17796,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17798,16 +17810,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17837,7 +17850,7 @@ msgstr ""
 "vybraným generátorom.\n"
 "\n"
 "Predvolené nastavenia predstavujú niekoľko možností skriptov generátora, aj "
-"keď niektoré ďalšie skripty sú nainštalované spolu s aplikáciou KiCad a "
+"keď niektoré ďalšie skripty sú nainštalované spolu s aplikáciou {product} a "
 "možno ich pridať do zoznamu pomocou tlačidla **+**.\n"
 "\n"
 "**Poznámka:** V systéme Windows existuje možnosť **Zobraziť okno konzoly**. "
@@ -17848,11 +17861,11 @@ msgstr ""
 "\n"
 "# 3. Vlastné generátory a príkazové riadky\n"
 "\n"
-"Interne KiCad vytvorí dočasný netlist súbor vo formáte XML, ktorý obsahuje "
-"aj informácie o všetkých súčiastkach v návrhu. Skript generátora zoznamu "
-"konvertuje tento dočasný súbor na požadovaný výstupný formát. KiCad spúšťa "
-"skripty generátora zoznamu materiálu podľa príkazového riadku zadaného v "
-"spodnej časti dialógu.\n"
+"Interne {product} vytvorí dočasný netlist súbor vo formáte XML, ktorý "
+"obsahuje aj informácie o všetkých súčiastkach v návrhu. Skript generátora "
+"zoznamu konvertuje tento dočasný súbor na požadovaný výstupný formát. "
+"{product} spúšťa skripty generátora zoznamu materiálu podľa príkazového "
+"riadku zadaného v spodnej časti dialógu.\n"
 "\n"
 "Formát príkazového riadka akceptuje parametre pre názvy súborov. Každý "
 "parameter formátovania je nahradený cestou alebo názvom súboru špecifickou "
@@ -17867,8 +17880,8 @@ msgstr ""
 "* `%P`: absolútna cesta k adresáru projektu, bez koncovej lomky\n"
 "\n"
 "**Poznámka:** parameter výstupného súboru `%O` nezahŕňa príponu súboru. "
-"KiCad sa pokúsi pridať príslušné prípony do príkazového riadka automaticky, "
-"ale rozšírenie môže byť potrebné pridať ručne.\n"
+"{product} sa pokúsi pridať príslušné prípony do príkazového riadka "
+"automaticky, ale rozšírenie môže byť potrebné pridať ručne.\n"
 "\n"
 "Python je odporúčaný nástroj pre skripty generátora zoznamu materiálu, ale "
 "možno použiť aj iné nástroje.\n"
@@ -18417,8 +18430,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "Táto verzia KiCad nepodporuje typ úlohy '%s'."
+msgid "This {product} does not know the database type '%s'."
+msgstr "Táto verzia {product} nepodporuje typ úlohy '%s'."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23395,16 +23408,16 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "Táto schéma v súčasnosti používa na načítavanie symbolov knižnice metódu "
-"vyhľadávania v projektovom zozname knižníc symbolov. KiCad sa pokúsi "
+"vyhľadávania v projektovom zozname knižníc symbolov. {product} sa pokúsi "
 "priradiť existujúce symboly tak, aby používali novú tabuľku knižnice "
 "symbolov. Opätovné priradenie zmení niektoré súbory projektu a schémy "
 "nemusia byť kompatibilné so staršími verziami KiCad. Všetky súbory, ktoré sa "
@@ -24286,10 +24299,11 @@ msgstr "Upraviť Filter Puzdra"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
 "Inštalovať zdroje údajov schémy z Manažéra doplnkov a obsahu. Zdroje údajov "
-"rozširujú KiCad prepojením prvkov schémy s externými poskytovateľmi dát."
+"rozširujú {product} prepojením prvkov schémy s externými poskytovateľmi dát."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
 msgid "No data sources are currently installed."
@@ -25899,10 +25913,10 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
-"--interaktívne - vyžaduje spustené grafické rozhranie KiCad ale konzola "
+"--interaktívne - vyžaduje spustené grafické rozhranie {product} ale konzola "
 "kicad-cli nedokáže otvoriť dialógové okná.\n"
 
 #: eeschema/eeschema_jobs_handler.cpp:3368
@@ -26625,11 +26639,11 @@ msgstr "Nepodarilo sa načítať '%s'."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "Pri načítavaní schémy, ktorá bola opravená automaticky, nastala chyba. "
 "Prosím, uložte schému, aby sa opravil poškodený súbor, inak nemusí byť "
-"použiteľný v iných verziách KiCadu."
+"použiteľný v iných verziách {product}u."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -27843,10 +27857,13 @@ msgstr ""
 msgid "Update Design Block Group"
 msgstr "Aktualizovať skupinu návrhového bloku"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "KiCad editor schém"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "{product} editor schém"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -27859,12 +27876,12 @@ msgstr "Nový schematický súbor je neuložený"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "DPS nemožno aktualizovať, pretože editor schém je otvorený v samostatnom "
 "režime. Ak chcete vytvárať alebo aktualizovať DPS zo schém, spustite hlavnú "
-"aplikáciu KiCad a vytvorte projekt."
+"aplikáciu {product} a vytvorte projekt."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28279,11 +28296,11 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"CADSTAR písma sa líšia od písiem v KiCade. To pravdepodobne povedie k "
+"CADSTAR písma sa líšia od písiem v {product}e. To pravdepodobne povedie k "
 "problémom so zarovnaním. Prosím, pozorne skontrolujte importované textové "
 "prvky a v prípade potreby ich manuálne opravte."
 
@@ -28300,13 +28317,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"Návrh je príliš veľký a nie je možné ho importovať do KiCadu.\n"
+"Návrh je príliš veľký a nie je možné ho importovať do {product}u.\n"
 "Prosím, znížte maximálnu veľkosť návrhu v aplikácii CADSTAR tak, že prejdete "
 "na:\n"
 "Karta Návrh -> Vlastnosti -> Možnosti návrhu -> Maximálna veľkosť návrhu.\n"
@@ -28385,11 +28402,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
-"Symbol '%s' je škálovaný v pôvodnej schéme CADSTAR, čo KiCad nepodporuje. "
-"Pri opätovnom načítaní symbolu z knižnice sa vráti na pôvodnú mierku 1:1."
+"Symbol '%s' je škálovaný v pôvodnej schéme CADSTAR, čo {product} "
+"nepodporuje. Pri opätovnom načítaní symbolu z knižnice sa vráti na pôvodnú "
+"mierku 1:1."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28419,12 +28437,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
 "Symbol '%s' je v pôvodnom návrhu CADSTAR, otočený o uhol %.1f stupňov, ale "
-"KiCad podporuje iba uhly otočenia o násobky 90 stupňov. Pripojovacie spoje "
-"budú musieť byť upravené ručne."
+"{product} podporuje iba uhly otočenia o násobky 90 stupňov. Pripojovacie "
+"spoje budú musieť byť upravené ručne."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -28457,11 +28475,11 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "ID bloku %s (Názov bloku: '%s') je nakreslené na liste '%s', ale nie je v "
-"schéme prepojené s iným listom. KiCad vyžaduje, aby všetky symboly listu "
+"schéme prepojené s iným listom. {product} vyžaduje, aby všetky symboly listu "
 "boli priradené k listu, takže blok nebol načítaný."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
@@ -28945,7 +28963,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -29114,11 +29132,11 @@ msgstr "Chýbajúce číslo verzie API v súbore nastavení knižnice HTTP %s ."
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
-"Súbor nastavení knižnice HTTP %s používa verziu API %s, ale KiCad vyžaduje "
-"verziu %s."
+"Súbor nastavení knižnice HTTP %s používa verziu API %s, ale {product} "
+"vyžaduje verziu %s."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -33373,8 +33391,8 @@ msgid "Symbol as SVG..."
 msgstr "Symbol ako SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "KiCad editor symbolov"
+msgid "{product} Symbol Editor"
+msgstr "{product} editor symbolov"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33868,8 +33886,8 @@ msgid "(failed to load)"
 msgstr "(nepodarilo sa načítať)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "Prehliadač knižnice KiCad symbolov"
+msgid "{product} Symbol Library Browser"
+msgstr "Prehliadač knižnice {product} symbolov"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -34018,11 +34036,11 @@ msgstr "Vybrať je potrebné aspoň jednu vlastnosť pre spätné číslovanie."
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "Nepodarilo sa načítať netlist DPS, pretože editor schém je otvorený v "
 "samostatnom režime.\n"
-"Musíte spustiť správcu projektov KiCad a vytvoriť projekt."
+"Musíte spustiť správcu projektov {product} a vytvoriť projekt."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36756,8 +36774,9 @@ msgstr ""
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "V KiCad-e nie je vybraný žiadny textový editor. Prosím, vyberte jeden."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr ""
+"V {product}-e nie je vybraný žiadny textový editor. Prosím, vyberte jeden."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -38177,10 +38196,13 @@ msgstr "Vymazať nedávno otvorené vŕtacie súbory"
 msgid "Clear Recent Job Files"
 msgstr "Vymazať posledné súbory úloh"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad prehliadač Gerber"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} prehliadač Gerber"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -38988,8 +39010,8 @@ msgid "Shows help message and exits"
 msgstr "Zobrazí správy pomocníka a ukončí sa"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
-msgstr "Spustiť KiCad IPC API server bez grafického rozhrania"
+msgid "Run the {product} IPC API server in headless mode"
+msgstr "Spustiť {product} IPC API server bez grafického rozhrania"
 
 #: kicad/cli/command_api_server.cpp:61
 msgid ""
@@ -39226,11 +39248,11 @@ msgstr "Výpočet a zobrazenie plochy medi"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 "Interný hook ovládača zlúčenia Gitu (automaticky konfigurovaný integráciou "
-"Gitu v KiCade; nie je určený na priame použitie)."
+"Gitu v {product}e; nie je určený na priame použitie)."
 
 #: kicad/cli/command_git_mergedriver.cpp:57
 msgid "Document kind: pcb, sch, sym, or fp"
@@ -39887,12 +39909,13 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
 "Generuje jeden alebo viac súborov so správaním podobným vykresľovaniu "
-"grafického rozhrania KiCad. Daná výstupná cesta stanovuje adresár, v ktorom "
-"môžu byť výstupné súbory."
+"grafického rozhrania {product}. Daná výstupná cesta stanovuje adresár, v "
+"ktorom môžu byť výstupné súbory."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
 #: kicad/cli/command_pcb_export_svg.cpp:201
@@ -41066,12 +41089,13 @@ msgstr "Prejsť späť"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
-msgstr "KiCad %s je teraz dostupný (máte %s). Chcete ho teraz stiahnuť?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
+msgstr "{product} %s je teraz dostupný (máte %s). Chcete ho teraz stiahnuť?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "Je dostupná nová verzia KiCad!"
+msgid "A new version of {product} is available!"
+msgstr "Je dostupná nová verzia {product}!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -41092,10 +41116,10 @@ msgstr "&Pripomenúť neskôr"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
 "Zatvoriť toto upozornenie na aktualizáciu. Upozornenie sa znova zobrazí pri "
-"ďalšom spustení KiCad."
+"ďalšom spustení {product}."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -41185,8 +41209,8 @@ msgstr "Vybrať všetky úlohy"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "Táto verzia KiCad nepodporuje typ úlohy '%s'."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "Táto verzia {product} nepodporuje typ úlohy '%s'."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41653,11 +41677,11 @@ msgstr "Projekt '%s' je už otvorený '%s' v '%s'."
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad našiel neuložené zmeny z vašej poslednej relácie, ktoré sú novšie ako "
-"uložené súbory projektu."
+"{product} našiel neuložené zmeny z vašej poslednej relácie, ktoré sú novšie "
+"ako uložené súbory projektu."
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -41845,8 +41869,8 @@ msgid "Edit local file in text editor"
 msgstr "Upravte lokálny súbor v textovom editore"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
-msgid "KiCad Merge Tool"
-msgstr "Nástroj na zlúčenie KiCad"
+msgid "{product} Merge Tool"
+msgstr "Nástroj na zlúčenie {product}"
 
 #: kicad/mergetool_frame.cpp:86
 #, c-format
@@ -42041,10 +42065,10 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
 "Upozornenie: tento plugin podporuje iba staršie rozhranie Python API a "
-"nebude fungovať v tejto verzii KiCad."
+"nebude fungovať v tejto verzii {product}."
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
 msgid "Install Pending"
@@ -42114,10 +42138,10 @@ msgstr "Zachovať stiahnutý súbor"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"Táto verzia balíčka nie je kompatibilná s vašou verziou KiCad alebo "
+"Táto verzia balíčka nie je kompatibilná s vašou verziou {product} alebo "
 "platformou. Nainštalovať ju aj napriek tomu?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
@@ -43174,8 +43198,8 @@ msgid "Layout file is read only."
 msgstr "Súbor s rozložením je len na čítanie."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "KiCad editor listu výkresu"
+msgid "{product} Drawing Sheet Editor"
+msgstr "{product} editor listu výkresu"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -45841,8 +45865,8 @@ msgstr ""
 "- IIIb: PEEK, PI, PF (100 V ≤ CTI < 175 V)\n"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "KiCad – kalkulačné nástroje"
+msgid "{product} Calculator Tools"
+msgstr "{product} – kalkulačné nástroje"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52586,9 +52610,10 @@ msgid "Auto-Match Layers"
 msgstr "Automatické priradenie vrstiev"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
 msgstr ""
-"Automaticky priraďte všetky nepriradené vrstvy k ich ekvivalentom s KiCad."
+"Automaticky priraďte všetky nepriradené vrstvy k ich ekvivalentom s "
+"{product}."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 msgid "Keep KiCad layer names"
@@ -52795,7 +52820,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -54535,8 +54560,8 @@ msgid "Send project directly"
 msgstr "Odoslať projekt priamo"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "Odesílá výrobní súbory výrobci z KiCad-u"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "Odesílá výrobní súbory výrobci z {product}-u"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -63265,8 +63290,8 @@ msgid "Filter by pin count (%d)"
 msgstr "Filtrovať podľa počtu pinov (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "KiCad Editor puzdier"
+msgid "{product} Footprint Editor"
+msgstr "{product} Editor puzdier"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -63556,8 +63581,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(plôška %s sa nachádza vo viac ako jednej skupine prepojok spojov)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "Prehliadač KiCad knižníc puzdier"
+msgid "{product} Footprint Library Browser"
+msgstr "Prehliadač {product} knižníc puzdier"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -65604,8 +65629,8 @@ msgid "Guide Cross"
 msgstr "Vodiaci kríž"
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "KiCad Editor DPS"
+msgid "{product} PCB Editor"
+msgstr "{product} Editor DPS"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -65644,20 +65669,20 @@ msgstr "Schéma pre túto dosku sa nenašla."
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Nie je možné aktualizovať DPS, pretože editor DPS je otvorený v samostatnom "
 "režime. Pre vytvorenie alebo aktualizáciu DPS zo schém musíte spustiť "
-"správcu projektu KiCad a vytvoriť projekt."
+"správcu projektu {product} a vytvoriť projekt."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
-"Pri načítavaní netlistu nastala chyba.  Prosím, nahláste tento problém KiCad "
-"tímu, pomocou menu Pomocník->Nahlásiť chybu."
+"Pri načítavaní netlistu nastala chyba.  Prosím, nahláste tento problém "
+"{product} tímu, pomocou menu Pomocník->Nahlásiť chybu."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -65958,7 +65983,7 @@ msgstr "Načítavanie 3D modelov súčiastok..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
 "Kóta na Altium vrstve %d nemá ekvivalent v KiCade. Bola presunutá na vrstvu "
@@ -66046,11 +66071,11 @@ msgstr "Načítavanie oblastí dosky..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Čiarkovaný obrys sa nachádza na vrstve Altium (%d), ktorá nemá ekvivalent v "
-"KiCad. Bol presunutý na vrstvu KiCad Eco1_User."
+"{product}. Bol presunutý na vrstvu KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -66061,21 +66086,21 @@ msgstr "Ignorovaný polygónový tvar druhu %d (zatiaľ nepodporovaný)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Načítavanie knižnice '%s':\n"
 "Puzdro %s obsahuje prerušovaný obrys na Altium vrstve (%d) bez ekvivalentu v "
-"KiCad. Bol presunutý do KiCad vrstvy Eco1_User."
+"{product}. Bol presunutý do KiCad vrstvy Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Puzdro %s obsahuje čiarkovaný obrys na vrstve Altium (%d), ktorá nemá "
-"ekvivalent v KiCad. Bol presunutý na vrstvu KiCad Eco1_User."
+"ekvivalent v {product}. Bol presunutý na vrstvu KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -66136,20 +66161,20 @@ msgstr "Puzdro %s plôška %s má štvorcový otvor (zatiaľ nepodporovaný)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "Načítavanie knižnice '%s':\n"
-"Puzdro %s, plôška %s má otvor otočený o %d stupňov. KiCad podporuje iba "
+"Puzdro %s, plôška %s má otvor otočený o %d stupňov. {product} podporuje iba "
 "otočenia o 90 stupňov."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"Puzdro %s plôška %s má otočenie otvoru o %d stupňov. KiCad podporuje iba "
+"Puzdro %s plôška %s má otočenie otvoru o %d stupňov. {product} podporuje iba "
 "otočenie po 90 stupňoch."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
@@ -66183,31 +66208,31 @@ msgstr "Puzdro %s plôška %s používa neznámy tvar plôšky."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Nemedená plôška %s sa nachádza na vrstve Altium (%d) bez ekvivalentu v "
-"KiCad. Bola presunutá na vrstvu KiCad Eco1_User."
+"{product}. Bola presunutá na vrstvu KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Načítavanie knižnice '%s':\n"
 "Puzdro %s, plôška bez medi %s nájdená na Altium vrstve (%d) bez ekvivalentu "
-"v KiCad. Bola presunutá do KiCad vrstvy Eco1_User."
+"v {product}. Bola presunutá do KiCad vrstvy Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Nemedená plôška %s puzdra %s sa nachádza na vrstve Altium (%d) bez "
-"ekvivalentu v KiCad. Bola presunutá na vrstvu KiCad Eco1_User."
+"ekvivalentu v {product}. Bola presunutá na vrstvu KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -66371,9 +66396,10 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
-"Import Autotrax: %d položiek na vrstve bez ekvivalentu v KiCad, bolo "
+"Import Autotrax: %d položiek na vrstve bez ekvivalentu v {product}, bolo "
 "vynechaných."
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -66426,47 +66452,48 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
 "CADSTAR návrh obsahuje prvky skupinového routovania (Trunk Routing), ktoré "
-"nemajú ekvivalent KiCadu. Tieto prvky neboli načítané."
+"nemajú ekvivalent {product}u. Tieto prvky neboli načítané."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"CADSTAR návrh obsahuje varianty, ktoré nemajú ekvivalent KiCad-u. Bol "
+"CADSTAR návrh obsahuje varianty, ktoré nemajú ekvivalent {product}-u. Bol "
 "načítaný iba variant '%s'."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
 "CADSTAR návrh obsahuje bloky na opätovné použitie, ktoré nemajú ekvivalent "
-"KiCadu. Informácie o opakovanom použití bloku boli počas importu zahodené."
+"{product}u. Informácie o opakovanom použití bloku boli počas importu "
+"zahodené."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"CADSTAR písma sa líšia od písiem v KiCade. To pravdepodobne povedie k "
+"CADSTAR písma sa líšia od písiem v {product}e. To pravdepodobne povedie k "
 "problémom so zarovnaním, ktoré môžu spôsobiť chyby DRC. Prosím, skontrolujte "
 "importované textové prvky a v prípade potreby ich manuálne opravte."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"CADSTAR vrstva '%s' nemá ekvivalent KiCadu. Všetky prvky v tejto vrstve boli "
-"namapované na vrstvu KiCad '%s'."
+"CADSTAR vrstva '%s' nemá ekvivalent {product}u. Všetky prvky v tejto vrstve "
+"boli namapované na vrstvu KiCad '%s'."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -66510,11 +66537,11 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"CADSTAR oblasť '%s' v komponente knižnice '%s' nemá ekvivalent v KiCade. "
+"CADSTAR oblasť '%s' v komponente knižnice '%s' nemá ekvivalent v {product}e. "
 "Táto oblasť nie je ani prekov ani zakázanou oblasťou routovania. Oblasť sa "
 "neimportovala."
 
@@ -66553,21 +66580,21 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"ID kóty %s je uhlová kóta, ktorá nemá ekvivalent v KiCad. Namiesto nej bola "
-"použitá zarovnaná kóta."
+"ID kóty %s je uhlová kóta, ktorá nemá ekvivalent v {product}. Namiesto nej "
+"bola použitá zarovnaná kóta."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "CADSTAR ID kóty %s má 'Externý' štýl. Štýly externých kót zatiaľ nie sú v "
-"KiCad podporované. Objekt kóty bol importovaný ako interný štýl kóty."
+"{product} podporované. Objekt kóty bol importovaný ako interný štýl kóty."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -66577,30 +66604,31 @@ msgstr "Neočakávaný typ kóty (ID %s). Toto nebolo importované."
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
 msgstr ""
-"Kóta %s je uhlová kóta, ktorá nemá ekvivalent v KiCad. Objekt nebol "
+"Kóta %s je uhlová kóta, ktorá nemá ekvivalent v {product}. Objekt nebol "
 "importovaný."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
-"CADSTAR oblasť '%s' je označená ako oblasť umiestnenia. KiCad nepodporuje "
-"oblasti s umiestneniami. Boli importované iba podporované prvky pre oblasť."
+"CADSTAR oblasť '%s' je označená ako oblasť umiestnenia. {product} "
+"nepodporuje oblasti s umiestneniami. Boli importované iba podporované prvky "
+"pre oblasť."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"CADSTAR oblasť '%s' nemá ekvivalent KiCad. Výhradné umiestnenie oblasti nie "
-"je podporované."
+"CADSTAR oblasť '%s' nemá ekvivalent {product}. Výhradné umiestnenie oblasti "
+"nie je podporované."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -66616,63 +66644,63 @@ msgstr "Nepodarilo sa nájsť symbol dokumentácie (Symdef ID: '%s') v knižnici
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR šablóna '%s' má povolené nastavenie 'Povoliť v neroutovaných "
-"oblastiach'. Toto nastavenie nemá žiadny ekvivalent KiCadu, takže bolo "
+"oblastiach'. Toto nastavenie nemá žiadny ekvivalent {product}u, takže bolo "
 "ignorované."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR šablóna '%s' má povolené nastavenie 'Box Isolated Pins'. Toto "
-"nastavenie nemá ekvivalent v KiCad, preto bolo ignorované."
+"nastavenie nemá ekvivalent v {product}, preto bolo ignorované."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR šablóna '%s' má povolené nastavenie 'Automatic Repour'. Toto "
-"nastavenie nemá ekvivalent v KiCad, preto bolo ignorované."
+"nastavenie nemá ekvivalent v {product}, preto bolo ignorované."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "CADSTAR šablóna '%s' má nenulovú hodnotu definovanú pre nastavenie "
-"'Minimálna šírka zvyšku medi'. Neexistuje pre to žiadny ekvivalent KiCad, "
-"takže toto nastavenie bolo ignorované."
+"'Minimálna šírka zvyšku medi'. Neexistuje pre to žiadny ekvivalent "
+"{product}, takže toto nastavenie bolo ignorované."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "CADSTAR šablóna '%s' má rôzne nastavenia pre 'Retain Poured Copper - "
-"Disjoint' a 'Retain Poured Copper - Isolated'. KiCad nerozlišuje medzi "
+"Disjoint' a 'Retain Poured Copper - Isolated'. {product} nerozlišuje medzi "
 "týmito dvoma nastaveniami. Nastavenie pre nesúvislú meď sa použilo ako "
-"minimálna ostrovná oblasť zóny KiCad."
+"minimálna ostrovná oblasť zóny {product}."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
 "CADSTAR šablóna '%s' má rôzne nastavenia tepelného reliéfu v plôškach a "
-"prekovoch. KiCad podporuje pre obidve iba jedno jediné nastavenie. "
+"prekovoch. {product} podporuje pre obidve iba jedno jediné nastavenie. "
 "Nastavenie pre plôšky bolo použité."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
@@ -66680,13 +66708,13 @@ msgstr ""
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "CADSTAR šablóna '%s' má tepelný reliéf v pôvodnom prevedení, ale šírka "
 "ramena tepelného prepojenia (%.2f mm) je tenšia ako minimálna šírky zóny "
-"(%.2f mm). KiCad vyžaduje zachovanie minimálnej šírky zóny. Preto bola "
+"(%.2f mm). {product} vyžaduje zachovanie minimálnej šírky zóny. Preto bola "
 "minimálna šírka použitá jako nová šírka ramena tep. prepojenia a bude "
 "použitá pri nasledujúcom vyplnení zóny."
 
@@ -66703,14 +66731,15 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"CADSTAR návrh obsahuje prvky medi, ktoré nemajú priamy ekvivalent KiCadu. "
-"Boli importované ako zóna KiCad, ak boli vyplnené alebo šrafované, alebo ako "
-"KiCad spoj, ak bol tvar nevyplneným obrysom (otvorený alebo uzavretý)."
+"CADSTAR návrh obsahuje prvky medi, ktoré nemajú priamy ekvivalent "
+"{product}u. Boli importované ako zóna {product}, ak boli vyplnené alebo "
+"šrafované, alebo ako {product} spoj, ak bol tvar nevyplneným obrysom "
+"(otvorený alebo uzavretý)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -66746,92 +66775,94 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"CADSTAR kód prekovu '%s' má definovaný iný tvar ako kružnicu. KiCad "
+"CADSTAR kód prekovu '%s' má definovaný iný tvar ako kružnicu. {product} "
 "podporuje iba kruhové prekovy, preto bol tento typ prekovu zmenený na prekov "
 "s kruhovým tvarom s priemerom %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"CADSTAR kód šrafovania '%s' má definované %d šrafovania. KiCad podporuje iba "
-"2 šrafovania (šrafovanie do kríža) s odstupom 90 stupňov. Importovaný "
+"CADSTAR kód šrafovania '%s' má definované %d šrafovania. {product} podporuje "
+"iba 2 šrafovania (šrafovanie do kríža) s odstupom 90 stupňov. Importovaný "
 "šrafovanie je šrafovanie do kríža."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
-"CADSTAR kód šrafovania '%s' má pre každé šrafovanie rôzne šírky čiar. KiCad "
-"podporuje iba jednu šírku šrafovania. Importované šrafovanie používa šírku "
-"definovanú v prvej definícii šrafovania, t.j. %.2f mm."
+"CADSTAR kód šrafovania '%s' má pre každé šrafovanie rôzne šírky čiar. "
+"{product} podporuje iba jednu šírku šrafovania. Importované šrafovanie "
+"používa šírku definovanú v prvej definícii šrafovania, t.j. %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
 "CADSTAR kód šrafovania '%s' má pre každé šrafovanie rôzne veľkosti kroku. "
-"KiCad podporuje iba jednu veľkosť kroku šrafovania. Importované šrafovanie "
-"používa veľkosť kroku definovanú v prvej definícii šrafovania, t.j. %.2f mm."
+"{product} podporuje iba jednu veľkosť kroku šrafovania. Importované "
+"šrafovanie používa veľkosť kroku definovanú v prvej definícii šrafovania, "
+"t.j. %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
-"CADSTAR otvory v kóde šrafovania '%s' majú rozdiel uhlov %.1f stupňov. KiCad "
-"podporuje iba šrafovanie o 90 stupňov od seba. Importovaný šrafovanie má dva "
-"šrafy vzdialené od seba 90 stupňov, orientované %.1f stupňov od vodorovnej "
-"polohy."
+"CADSTAR otvory v kóde šrafovania '%s' majú rozdiel uhlov %.1f stupňov. "
+"{product} podporuje iba šrafovanie o 90 stupňov od seba. Importovaný "
+"šrafovanie má dva šrafy vzdialené od seba 90 stupňov, orientované %.1f "
+"stupňov od vodorovnej polohy."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"Kóta ID %s používa typ jednotky, ktorú KiCad nepodporuje. Namiesto toho boli "
-"použité milimetre."
+"Kóta ID %s používa typ jednotky, ktorú {product} nepodporuje. Namiesto toho "
+"boli použité milimetre."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"CADSTAR návrh obsahuje spoje priradené k triede spojov. KiCad nemá "
+"CADSTAR návrh obsahuje spoje priradené k triede spojov. {product} nemá "
 "ekvivalent k čistej triede CADSTAR, takže tieto prvky neboli importované. "
-"Poznámka: KiCad verzia triedy spojov je bližšia k 'CAD Route Code' (ktorý "
-"bol importovaný pre všetky spoje) programu CADSTAR."
+"Poznámka: {product} verzia triedy spojov je bližšia k 'CAD Route Code' "
+"(ktorý bol importovaný pre všetky spoje) programu CADSTAR."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
-"CADSTAR návrh obsahuje spoje s priradeným atribútom 'Spacing Class'. KiCad "
-"nemá ekvivalent k Spacing Class v CADSTAR, preto tieto prvky neboli "
-"importované. Prosím, skontrolujte pravidlá návrhu, keďže môže byť ovplyvnené "
-"vyplňovanie medených plôch."
+"CADSTAR návrh obsahuje spoje s priradeným atribútom 'Spacing Class'. "
+"{product} nemá ekvivalent k Spacing Class v CADSTAR, preto tieto prvky "
+"neboli importované. Prosím, skontrolujte pravidlá návrhu, keďže môže byť "
+"ovplyvnené vyplňovanie medených plôch."
 
 #: pcbnew/pcb_io/cadstar/pcb_io_cadstar_archive.h:37
 msgid "CADSTAR PCB Archive files"
@@ -67109,8 +67140,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -67122,7 +67153,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -67132,7 +67163,7 @@ msgstr "Nepodporovaný tvar prekovu: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -68143,11 +68174,11 @@ msgstr "Výrobný súbor ODB++"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
-"PADS súbor deklaruje %d medených vrstiev; KiCad podporuje %d, preto vrstvy "
-"nad tento počet zdieľajú poslednú vnútornú vrstvu."
+"PADS súbor deklaruje %d medených vrstiev; {product} podporuje %d, preto "
+"vrstvy nad tento počet zdieľajú poslednú vnútornú vrstvu."
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
 #, c-format
@@ -68266,8 +68297,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr "Nedefinovaná vrstva P-CAD %u bola nahradená vrstvami s kresbami."
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad podporuje iba 32 signálových vrstiev."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} podporuje iba 32 signálových vrstiev."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -70581,12 +70612,12 @@ msgstr "Aktualizácia DPS vyžaduje plne očíslovanú schému."
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Nie je možné aktualizovať schému, pretože program Pcbnew je otvorený v "
 "samostatnom režime. Ak chcete vytvoriť alebo aktualizovať DPS zo schém, "
-"musíte spustiť projektového manažéra KiCad a vytvoriť projekt."
+"musíte spustiť projektového manažéra {product} a vytvoriť projekt."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

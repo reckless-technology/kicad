@@ -29,6 +29,7 @@
 #include <kiway.h>
 
 #include <wx/translation.h>
+#include <i18n_utility.h>
 
 
 namespace KICAD_DIFF
@@ -59,9 +60,9 @@ wxString OlderFormatNotice( int aAncestorVersion, int aOursVersion, int aTheirsV
         return wxEmptyString;
     }
 
-    return _( "One of the files being merged was written by an older version of KiCad.\n\n"
-              "The merged file is written in the current file format, whichever side is kept. "
-              "KiCad cannot write the older format back." );
+    return _PRODUCT( "One of the files being merged was written by an older version of KiCad.\n\n"
+                     "The merged file is written in the current file format, whichever side is kept. "
+                     "{product} cannot write the older format back." );
 }
 
 

@@ -48,6 +48,7 @@
 #include <fmt.h>
 #include <fmt/ranges.h>
 #include <fmt/xchar.h>
+#include <i18n_utility.h>
 
 // Compare nets in the deterministic library order so diode arrays and similar map cleanly.
 static std::vector<wxString> netsInUnitOrder( const std::vector<wxString>&        aPins,
@@ -286,9 +287,10 @@ bool BACK_ANNOTATE::FetchNetlistFromPCB( std::string& aNetlist )
 {
     if( Kiface().IsSingle() )
     {
-        DisplayErrorMessage( m_frame, _( "Cannot fetch PCB netlist because Schematic Editor is opened in "
-                                         "stand-alone mode.\n"
-                                         "You must launch the KiCad project manager and create a project." ) );
+        DisplayErrorMessage( m_frame,
+                             _PRODUCT( "Cannot fetch PCB netlist because Schematic Editor is opened in "
+                                       "stand-alone mode.\n"
+                                       "You must launch the {product} project manager and create a project." ) );
         return false;
     }
 

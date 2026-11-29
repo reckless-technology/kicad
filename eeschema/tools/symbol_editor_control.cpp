@@ -57,6 +57,7 @@
 #include <diff_merge/sym_lib_differ.h>
 #include <diff_merge/sym_diff_canvas_context.h>
 #include <lib_symbol.h>
+#include <i18n_utility.h>
 
 
 bool SYMBOL_EDITOR_CONTROL::Init()
@@ -517,7 +518,7 @@ int SYMBOL_EDITOR_CONTROL::OpenWithTextEditor( const TOOL_EVENT& aEvent [[maybe_
 
     if( textEditorName.IsEmpty() )
     {
-        wxMessageBox( _( "No text editor selected in KiCad. Please choose one." ) );
+        wxMessageBox( _PRODUCT( "No text editor selected in {product}. Please choose one." ) );
         return 0;
     }
 

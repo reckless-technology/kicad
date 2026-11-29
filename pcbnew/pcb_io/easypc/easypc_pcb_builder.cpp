@@ -50,6 +50,7 @@
 #include <limits>
 #include <optional>
 #include <set>
+#include <i18n_utility.h>
 
 
 using namespace EASYPC;
@@ -648,12 +649,13 @@ void PCB_BUILDER::buildPlanes()
 
     if( m_reporter )
     {
-        m_reporter->Report( wxString::Format( _( "Easy-PC power planes (%s) were imported with the copper the "
-                                                 "program plots. KiCad cannot refill them the same way: a refill "
-                                                 "makes via thermals solid and clears foreign through-hole lands "
-                                                 "only around their holes." ),
-                                              names ),
-                            RPT_SEVERITY_WARNING );
+        m_reporter->Report(
+                wxString::Format( _PRODUCT( "Easy-PC power planes (%s) were imported with the copper the "
+                                            "program plots. {product} cannot refill them the same way: a refill "
+                                            "makes via thermals solid and clears foreign through-hole lands "
+                                            "only around their holes." ),
+                                  names ),
+                RPT_SEVERITY_WARNING );
     }
 
     // A plane plots a foreign pad or via as its clearance alone; with only planes inside, KiCad drops their

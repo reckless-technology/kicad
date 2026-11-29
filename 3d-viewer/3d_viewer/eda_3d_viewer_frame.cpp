@@ -58,6 +58,7 @@
 #include <kiplatform/ui.h>
 #include <project_pcb.h>
 #include <toolbars_3d.h>
+#include <i18n_utility.h>
 
 #if defined(__linux__) || defined(__FreeBSD__)
 #include <spacenav/libspnav_driver.h>
@@ -103,7 +104,7 @@ EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent
     wxLogTrace( m_logTrace, wxT( "EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME %s" ), aTitle );
 
     m_disable_ray_tracing = false;
-    m_aboutTitle = _HKI( "KiCad 3D Viewer" );
+    m_aboutTitle = _HKI( "{product} 3D Viewer" );
 
     // Give it an icon
     wxIcon icon;

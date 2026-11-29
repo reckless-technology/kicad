@@ -49,7 +49,7 @@
 #include <settings/settings_manager.h>
 #include <title_block.h>
 #include <local_history.h>
-
+#include <i18n_utility.h>
 
 
 PROJECT::PROJECT() :
@@ -123,9 +123,9 @@ bool PROJECT::AttachGitRepository()
     if( !git_repository_workdir( repo ) )
     {
         git_repository_free( repo );
-        common->SetAttachError( _( "The git repository holding this project has no working folder, so "
-                                   "KiCad cannot use it. Clone the repository normally and open the "
-                                   "project from the clone." ) );
+        common->SetAttachError( _PRODUCT( "The git repository holding this project has no working folder, so "
+                                          "{product} cannot use it. Clone the repository normally and open the "
+                                          "project from the clone." ) );
         return false;
     }
 

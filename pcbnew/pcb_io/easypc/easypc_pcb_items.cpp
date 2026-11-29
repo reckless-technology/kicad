@@ -43,6 +43,7 @@
 #include <limits>
 #include <optional>
 #include <set>
+#include <i18n_utility.h>
 
 
 using namespace EASYPC;
@@ -67,7 +68,7 @@ namespace
     {
         if( std::abs( aLength ) > COORD_LIMIT / IU_PER_UNIT )
         {
-            THROW_IO_ERROR( wxString::Format( _( "Easy-PC length %lld is outside KiCad's range" ),
+            THROW_IO_ERROR( wxString::Format( _PRODUCT( "Easy-PC length %lld is outside {product}'s range" ),
                                               static_cast<long long>( aLength ) ) );
         }
 
@@ -465,7 +466,7 @@ VECTOR2I FRAME::ToKiCad( const VECTOR2D& aPoint ) const
 
     if( std::abs( x ) > COORD_LIMIT || std::abs( y ) > COORD_LIMIT )
     {
-        wxString msg = _( "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range" ); //format:allow
+        wxString msg = _PRODUCT( "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range" ); //format:allow
         THROW_IO_ERROR( wxString::Format( msg, aPoint.x, aPoint.y ) );
     }
 

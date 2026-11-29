@@ -31,6 +31,7 @@
 #include <fp_conflict_assignment_selector.h>
 #include <project_pcb.h>
 #include <wx/msgdlg.h>
+#include <i18n_utility.h>
 
 
 /**
@@ -111,10 +112,10 @@ bool CVPCB_MAINFRAME::readNetListAndFpFiles( const std::string& aNetlist )
     // Check if footprint links were generated before the footprint library table was implemented.
     if( hasMissingNicks )
     {
-        msg = _( "Some of the assigned footprints are legacy entries with no library names. Would "
-                 "you like KiCad to attempt to convert them to the new required LIB_ID format? "
-                 "(If you answer no, then these assignments will be cleared and you will need to "
-                 "re-assign them manually.)" );
+        msg = _PRODUCT( "Some of the assigned footprints are legacy entries with no library names. Would "
+                        "you like {product} to attempt to convert them to the new required LIB_ID format? "
+                        "(If you answer no, then these assignments will be cleared and you will need to "
+                        "re-assign them manually.)" );
 
         if( IsOK( this, msg ) )
         {

@@ -33,6 +33,7 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
+#include <i18n_utility.h>
 
 
 namespace KIGIT
@@ -339,9 +340,10 @@ namespace
         auto refuseUnreadable = [&]()
         {
             wxLogTrace( traceKigit, "Host key from %s cannot be read, refusing it", aHost );
-            return refuse( wxString::Format( _( "KiCad could not read the key %s presented, so the connection was "
+            return refuse(
+                    wxString::Format( _PRODUCT( "{product} could not read the key %s presented, so the connection was "
                                                 "not made. Ask your administrator which host key the server uses." ),
-                                             wxString::FromUTF8( aHost ) ) );
+                                      wxString::FromUTF8( aHost ) ) );
         };
 
         if( !( cert->type & GIT_CERT_SSH_RAW ) || !cert->hostkey || cert->hostkey_len == 0 )

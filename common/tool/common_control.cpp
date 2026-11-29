@@ -49,6 +49,7 @@
 #include <confirm.h>
 #include <reporter.h>
 #include <widgets/kistatusbar.h>
+#include <i18n_utility.h>
 
 #define URL_GET_INVOLVED wxS( "https://go.kicad.org/contribute/" )
 #define URL_DONATE wxS( "https://go.kicad.org/app-donate" )
@@ -325,8 +326,8 @@ int COMMON_CONTROL::ShowHelp( const TOOL_EVENT& aEvent )
 
         if( !helpFile )
         {
-            msg = wxString::Format( _( "Help file '%s' or\n'%s' could not be found.\n"
-                                       "Do you want to access the KiCad online help?" ),
+            msg = wxString::Format( _PRODUCT( "Help file '%s' or\n'%s' could not be found.\n"
+                                              "Do you want to access the {product} online help?" ),
                                     names[0], names[1] );
             KICAD_MESSAGE_DIALOG dlg( nullptr, msg, _( "File Not Found" ),
                                       wxYES_NO | wxNO_DEFAULT | wxCANCEL );
@@ -345,8 +346,8 @@ int COMMON_CONTROL::ShowHelp( const TOOL_EVENT& aEvent )
 
         if( !helpFile )
         {
-            msg = wxString::Format( _( "Help file '%s' could not be found.\n"
-                                       "Do you want to access the KiCad online help?" ),
+            msg = wxString::Format( _PRODUCT( "Help file '%s' could not be found.\n"
+                                              "Do you want to access the {product} online help?" ),
                                     base_name );
             KICAD_MESSAGE_DIALOG dlg( nullptr, msg, _( "File Not Found" ),
                                       wxYES_NO | wxNO_DEFAULT | wxCANCEL );

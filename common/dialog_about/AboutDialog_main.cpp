@@ -38,6 +38,7 @@
 
 #include "aboutinfo.h"
 #include "dialog_about.h"
+#include <i18n_utility.h>
 
 
 WX_DEFINE_OBJARRAY( CONTRIBUTORS )
@@ -1068,8 +1069,8 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
                 << wxT( "</u></b>" ); // bold & underlined font for caption
 
     description << wxT( "<p>" )
-                << _( "The KiCad EDA Suite is a set of open source applications for the "
-                      "creation of electronic schematics and printed circuit boards." )
+                << _PRODUCT( "The {product} EDA Suite is a set of open source applications for the "
+                             "creation of electronic schematics and printed circuit boards." )
                 << wxT( "</p>" );
 
     description << wxT( "</p>" );
@@ -1126,13 +1127,11 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
 
     // License information also HTML formatted:
     wxString license;
-    license
-        << wxT( "<div align='center'>" )
-        << HtmlNewline( 4 )
-        << _( "The complete KiCad EDA Suite is released under the" ) << HtmlNewline( 2 )
-        << HtmlHyperlink( wxS( "http://www.gnu.org/licenses" ),
-                          _( "GNU General Public License (GPL) version 3 or any later version" ) )
-        << wxT( "</div>" );
+    license << wxT( "<div align='center'>" ) << HtmlNewline( 4 )
+            << _PRODUCT( "The complete {product} EDA Suite is released under the" ) << HtmlNewline( 2 )
+            << HtmlHyperlink( wxS( "http://www.gnu.org/licenses" ),
+                              _( "GNU General Public License (GPL) version 3 or any later version" ) )
+            << wxT( "</div>" );
 
     aInfo.SetLicense( license );
 

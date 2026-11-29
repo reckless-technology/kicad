@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <bitmaps.h>
 #include <hotkeys_basic.h>
+#include <i18n_utility.h>
 #include <interaction_profile.h>
 
 #include <core/wx_stl_compat.h>
@@ -160,14 +161,14 @@ wxString TOOL_ACTION::GetFriendlyName() const
     if( m_friendlyName.empty() )
         return wxEmptyString;
 
-    return wxGetTranslation( m_friendlyName );
+    return SubstituteProductName( wxGetTranslation( m_friendlyName ) );
 }
 
 
 wxString TOOL_ACTION::GetMenuLabel() const
 {
     if( m_menuLabel.has_value() )
-        return wxGetTranslation( m_menuLabel.value() );
+        return SubstituteProductName( wxGetTranslation( m_menuLabel.value() ) );
 
     return GetFriendlyName();
 }
@@ -199,13 +200,13 @@ wxString TOOL_ACTION::GetDescription() const
     if( !m_description.has_value() )
         return GetTooltip( false );
 
-    return wxGetTranslation( m_description.value() );
+    return SubstituteProductName( wxGetTranslation( m_description.value() ) );
 }
 
 
 wxString TOOL_ACTION::GetTooltip( bool aIncludeHotkey ) const
 {
-    wxString tooltip = wxGetTranslation( m_tooltip );
+    wxString tooltip = SubstituteProductName( wxGetTranslation( m_tooltip ) );
 
     if( aIncludeHotkey && GetHotKey() )
         tooltip += wxString::Format( wxT( "  (%s)" ), KeyNameFromKeyCode( GetHotKey() ) );

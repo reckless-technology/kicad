@@ -74,6 +74,7 @@
 
 #include <pgm_base.h>
 #include <confirm.h>
+#include <i18n_utility.h>
 
 
 /**
@@ -495,7 +496,7 @@ bool EDA_DRAW_PANEL_GAL::recoverFromGalError( const std::exception& aError )
                 m_rebuiltAfterReset = false;
                 EDA_DRAW_FRAME::SetCanvasFailed( GAL_TYPE_OPENGL );
                 showMessageLater( _( "The graphics driver was reset and OpenGL could not be restored" ),
-                                  _( "Restart KiCad to use accelerated graphics again." ), false );
+                                  _PRODUCT( "Restart {product} to use accelerated graphics again." ), false );
             }
             else
             {

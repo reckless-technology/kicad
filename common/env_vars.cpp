@@ -28,6 +28,7 @@
 #include <wx/regex.h>
 #include <wx/translation.h>
 #include <wx/utils.h>
+#include <i18n_utility.h>
 
 /**
  * List of pre-defined environment variables.
@@ -133,7 +134,7 @@ static void initialiseEnvVarHelp( std::map<wxString, wxString>& aMap )
         _( "The base path of the locally installed symbol libraries." );
 
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "TEMPLATE_DIR" ) )] =
-        _( "A directory containing project templates installed with KiCad." );
+            _PRODUCT( "A directory containing project templates installed with {product}." );
 
     aMap[wxS( "KICAD_USER_TEMPLATE_DIR" )] =
         _( "Optional. Can be defined if you want to create your own project templates folder." );
@@ -145,17 +146,17 @@ static void initialiseEnvVarHelp( std::map<wxString, wxString>& aMap )
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "3RD_PARTY" ) )] =
         _( "A directory containing 3rd party plugins, libraries and other downloadable content." );
 
-    aMap[wxS( "KIPRJMOD" )] =
-        _( "Internally defined by KiCad (cannot be edited) and is set to the absolute path of the currently "
-           "loaded project file.  This environment variable can be used to define files and paths relative "
-           "to the currently loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
-           "defined as a folder containing a project specific footprint library named footprints.pretty." );
+    aMap[wxS( "KIPRJMOD" )] = _PRODUCT(
+            "Internally defined by {product} (cannot be edited) and is set to the absolute path of the currently "
+            "loaded project file.  This environment variable can be used to define files and paths relative "
+            "to the currently loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+            "defined as a folder containing a project specific footprint library named footprints.pretty." );
 
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "SCRIPTING_DIR" ) )] =
-        _( "A directory containing system-wide scripts installed with KiCad." );
+            _PRODUCT( "A directory containing system-wide scripts installed with {product}." );
 
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "USER_SCRIPTING_DIR" ) )] =
-        _( "A directory containing user-specific scripts installed with KiCad." );
+            _PRODUCT( "A directory containing user-specific scripts installed with {product}." );
 
     // Deprecated vars
 #define DEP( var ) wxString::Format( _( "Deprecated version of %s." ), var )

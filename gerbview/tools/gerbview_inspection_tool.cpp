@@ -40,6 +40,7 @@
 #include <wx/msgdlg.h>
 #include <wx/textdlg.h>
 #include <wx/choicdlg.h>
+#include <i18n_utility.h>
 
 
 GERBVIEW_INSPECTION_TOOL::GERBVIEW_INSPECTION_TOOL() :
@@ -180,7 +181,7 @@ int GERBVIEW_INSPECTION_TOOL::ShowSource( const TOOL_EVENT& aEvent [[maybe_unuse
         }
         else
         {
-            wxMessageBox( _( "No text editor selected in KiCad.  Please choose one." ) );
+            wxMessageBox( _PRODUCT( "No text editor selected in {product}.  Please choose one." ) );
         }
     }
     else

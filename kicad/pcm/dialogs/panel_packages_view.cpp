@@ -35,6 +35,7 @@
 #include <wx/filedlg.h>
 #include <wx/font.h>
 #include <wx/tokenzr.h>
+#include <i18n_utility.h>
 
 
 #define GRID_CELL_MARGIN 4
@@ -181,9 +182,9 @@ void PANEL_PACKAGES_VIEW::setPackageDetails( const PACKAGE_VIEW_DATA& aPackageDa
     if( legacyRuntimeOnly )
     {
         details << wxT( "<p><b>" )
-                + _( "Warning: This plugin only supports the legacy Python API "
-                     "and will not run in this KiCad version." )
-                + wxT( "</b></p>" );
+                           + _PRODUCT( "Warning: This plugin only supports the legacy Python API "
+                                       "and will not run in this {product} version." )
+                           + wxT( "</b></p>" );
     }
 
     auto format_desc =
@@ -611,8 +612,8 @@ void PANEL_PACKAGES_VIEW::OnVersionActionClicked( wxCommandEvent& event [[maybe_
     wxCHECK_RET( ver_it != package.versions.end(), "Could not find package version" );
 
     if( ( !ver_it->compatible || m_pcm->UsesSWIGRuntime( package, version ) )
-        && wxMessageBox( _( "This package version is incompatible with your KiCad version or "
-                            "platform. Are you sure you want to install it anyway?" ),
+        && wxMessageBox( _PRODUCT( "This package version is incompatible with your {product} version or "
+                                   "platform. Are you sure you want to install it anyway?" ),
                          _( "Install package" ), wxICON_EXCLAMATION | wxYES_NO, wxGetTopLevelParent( this ) )
                    == wxNO )
     {

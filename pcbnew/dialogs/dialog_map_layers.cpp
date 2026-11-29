@@ -31,6 +31,7 @@
 #include <wx/checkbox.h>
 #include <wx/filename.h>
 #include <wx/msgdlg.h>
+#include <i18n_utility.h>
 
 
 static wxString LayerNameError( const wxString& aName )
@@ -523,9 +524,10 @@ void DIALOG_MAP_LAYERS::UpdateNameWarning()
     if( m_matched_layers_map.empty() )
     {
         m_nameWarning->ShowMessage(
-                wxString::Format( _( "%d imported layer names would be invalid in KiCad. %s Click Auto-Match "
-                                     "Layers or map the layers, then rename the invalid names." ),
-                                  static_cast<int>( invalidNames.size() ), invalidNames.begin()->second ),
+                wxString::Format(
+                        _PRODUCT( "%d imported layer names would be invalid in {product}. %s Click Auto-Match "
+                                  "Layers or map the layers, then rename the invalid names." ),
+                        static_cast<int>( invalidNames.size() ), invalidNames.begin()->second ),
                 wxICON_WARNING );
         return;
     }

@@ -37,6 +37,7 @@
 #include <wx/sstream.h>
 #include <wx/wfstream.h>
 #include <wx/zipstrm.h>
+#include <i18n_utility.h>
 
 
 void compile_keep_on_update_regex( const PCM_PACKAGE& pkg, const PACKAGE_VERSION& ver,
@@ -411,8 +412,8 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow*       aPar
     }
 
     if( !package.versions[0].compatible
-        && wxMessageBox( _( "This package version is incompatible with your KiCad version or "
-                            "platform. Are you sure you want to install it anyway?" ),
+        && wxMessageBox( _PRODUCT( "This package version is incompatible with your {product} version or "
+                                   "platform. Are you sure you want to install it anyway?" ),
                          _( "Install package" ), wxICON_EXCLAMATION | wxYES_NO, aParent )
                    == wxNO )
     {

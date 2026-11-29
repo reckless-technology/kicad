@@ -37,6 +37,7 @@
 #include <wx/wfstream.h>
 
 #include <set>
+#include <i18n_utility.h>
 
 
 /**
@@ -84,8 +85,9 @@ PANEL_HOTKEYS_EDITOR::PANEL_HOTKEYS_EDITOR( EDA_BASE_FRAME* aFrame, wxWindow* aW
         m_profileChoice->Append( INTERACTION_PROFILE::DisplayName( profile ) );
     }
 
-    m_profileChoice->SetToolTip( _( "Which way of reaching KiCad's functions is used. Each profile has its own "
-                                    "default hotkeys and keeps its own customizations." ) );
+    m_profileChoice->SetToolTip(
+            _PRODUCT( "Which way of reaching {product}'s functions is used. Each profile has its own "
+                      "default hotkeys and keeps its own customizations." ) );
 
     profileSizer->Add( profileLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, KIUI::GetStdMargin() );
     profileSizer->Add( m_profileChoice, 0, wxALIGN_CENTER_VERTICAL, 0 );

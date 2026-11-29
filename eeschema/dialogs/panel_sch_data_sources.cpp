@@ -33,6 +33,7 @@
 #include <wx/listbox.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
+#include <i18n_utility.h>
 
 
 PANEL_SCH_DATA_SOURCES::PANEL_SCH_DATA_SOURCES( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) :
@@ -46,9 +47,11 @@ PANEL_SCH_DATA_SOURCES::PANEL_SCH_DATA_SOURCES( wxWindow* aParent, EDA_BASE_FRAM
 {
     wxBoxSizer* topSizer = new wxBoxSizer( wxVERTICAL );
 
-    m_description = new wxStaticText( this, wxID_ANY,
-            _( "Install schematic data sources from the Plugin and Content Manager. Data sources extend KiCad "
-               "by linking schematic items to external data providers." ) );
+    m_description = new wxStaticText(
+            this, wxID_ANY,
+            _PRODUCT(
+                    "Install schematic data sources from the Plugin and Content Manager. Data sources extend {product} "
+                    "by linking schematic items to external data providers." ) );
     m_description->Wrap( FromDIP( 480 ) );
     m_description->SetFont( KIUI::GetInfoFont( this ) );
     topSizer->Add( m_description, 0, wxALL | wxEXPAND, FromDIP( 12 ) );

@@ -69,6 +69,7 @@
 #include <diff_merge/pcb_geometry_extractor.h>
 #include <libraries/library_manager.h>
 #include <wx/dirdlg.h>
+#include <i18n_utility.h>
 
 
 FOOTPRINT_EDITOR_CONTROL::FOOTPRINT_EDITOR_CONTROL() :
@@ -901,7 +902,7 @@ int FOOTPRINT_EDITOR_CONTROL::OpenWithTextEditor( const TOOL_EVENT& aEvent [[may
 
     if( fullEditorName.IsEmpty() )
     {
-        wxMessageBox( _( "No text editor selected in KiCad. Please choose one." ) );
+        wxMessageBox( _PRODUCT( "No text editor selected in {product}. Please choose one." ) );
         return 0;
     }
 

@@ -42,6 +42,7 @@
 
 #include <wx/dirdlg.h>
 #include <wx/regex.h>
+#include <i18n_utility.h>
 
 
 enum TEXT_VAR_GRID_COLUMNS
@@ -345,11 +346,11 @@ void DIALOG_CONFIGURE_PATHS::OnGridCellChanging( wxGridEvent& event )
         {
             wxString msg1 = _( "This path was defined  externally to the running process and\n"
                                "will only be temporarily overwritten." );
-            wxString msg2 = _( "The next time KiCad is launched, any paths that have already\n"
-                               "been defined are honored and any settings defined in the path\n"
-                               "configuration dialog are ignored.  If you did not intend for\n"
-                               "this behavior, either rename any conflicting entries or remove\n"
-                               "the external environment variable(s) from your system." );
+            wxString msg2 = _PRODUCT( "The next time {product} is launched, any paths that have already\n"
+                                      "been defined are honored and any settings defined in the path\n"
+                                      "configuration dialog are ignored.  If you did not intend for\n"
+                                      "this behavior, either rename any conflicting entries or remove\n"
+                                      "the external environment variable(s) from your system." );
             KIDIALOG dlg( this, msg1, KIDIALOG::KD_WARNING );
             dlg.ShowDetailedText( msg2 );
             dlg.DoNotShowCheckbox( __FILE__, __LINE__ );

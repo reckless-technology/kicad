@@ -35,6 +35,7 @@
 #include <wx/filedlg.h>
 #include <wx/msgdlg.h>
 #include <kiplatform/ui.h>
+#include <i18n_utility.h>
 
 
 DIALOG_CONFIG_EQUFILES::DIALOG_CONFIG_EQUFILES( wxWindow* aParent ) :
@@ -88,7 +89,7 @@ void DIALOG_CONFIG_EQUFILES::OnEditEquFile( wxCommandEvent& event [[maybe_unused
 
     if( editorname.IsEmpty() )
     {
-        wxMessageBox( _( "No text editor selected in KiCad.  Please choose one." ) );
+        wxMessageBox( _PRODUCT( "No text editor selected in {product}.  Please choose one." ) );
         return;
     }
 

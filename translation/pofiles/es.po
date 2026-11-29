@@ -322,10 +322,13 @@ msgstr "&Ver"
 msgid "&Preferences"
 msgstr "&Preferencias"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "Visor 3D de KiCad"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "Visor 3D de {product}"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2092,8 +2095,9 @@ msgid "Cannot create output directory '%s'."
 msgstr "No se puede crear el directorio de salida «%s»."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "KiCad y sus dependencias no admiten este sistema operativo."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr "{product} y sus dependencias no admiten este sistema operativo."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2101,10 +2105,10 @@ msgstr "Sistema operativo no compatible"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
 msgstr ""
-"No puede informarse de los problemas con KiCad en este sistema al "
+"No puede informarse de los problemas con {product} en este sistema al "
 "repositorio oficial de errores."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
@@ -2560,11 +2564,11 @@ msgstr "Descripción"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"La suite KiCad EDA es un conjunto de aplicaciones de código abierto para la "
-"creación de esquemas electrónicos y placas de circuito impreso."
+"La suite {product} EDA es un conjunto de aplicaciones de código abierto para "
+"la creación de esquemas electrónicos y placas de circuito impreso."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
 msgid "KiCad on the web"
@@ -2599,8 +2603,8 @@ msgid "KiCad forum - "
 msgstr "Foro de KiCad - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "La suite completa KiCad EDA está disponible en virtud de la"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "La suite completa {product} EDA está disponible en virtud de la"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2737,16 +2741,16 @@ msgid "&Copy Version Info"
 msgstr "&Copiar información de la versión"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "Copia la información de la versión de KiCad en el portapapeles"
+msgid "Copy {product} version info to the clipboard"
+msgstr "Copia la información de la versión de {product} en el portapapeles"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "Info&rmar de un error"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "Informar de un problema con KiCad"
+msgid "Report a problem with {product}"
+msgstr "Informar de un problema con {product}"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2820,12 +2824,12 @@ msgstr "Copia autoguardada"
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad encontró cambios autoguardados de su última sesión. Esto normalmente "
-"significa que KiCad se cerró inesperadamente mientras tenías cambios sin "
-"guardar."
+"{product} encontró cambios autoguardados de su última sesión. Esto "
+"normalmente significa que {product} se cerró inesperadamente mientras tenías "
+"cambios sin guardar."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
 #, fuzzy
@@ -2972,13 +2976,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"Cuando KiCad sea ejecutado de nuevo, las rutas que ya han\n"
+"Cuando {product} sea ejecutado de nuevo, las rutas que ya han\n"
 "sido definidas serán respetadas, mientras que los ajustes que\n"
 "han sido definidos en el diálogo de configuración de rutas serán\n"
 "ignoradas. Si su intención no es esa, renombre o elimine las\n"
@@ -4030,10 +4034,10 @@ msgstr "Esquema"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "Este archivo de proyecto contiene múltiples combinaciones de placa+esquema.\n"
-"Elija cual debería ser importada a KiCad."
+"Elija cual debería ser importada a {product}."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5489,7 +5493,7 @@ msgstr "Resumen"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6400,8 +6404,8 @@ msgstr "No se pudo leer el archivo: %s"
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7279,16 +7283,16 @@ msgstr "Gerber (experimental)"
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "Ajustar la escala del lienzo.\n"
 "\n"
-"En algunas plataformas, para pantallas de alto DPI, KiCad no puede "
+"En algunas plataformas, para pantallas de alto DPI, {product} no puede "
 "determinar el factor de escala. En este caso podría necesitar modificarlo "
 "para ajustar al escalado de DPI se su sistema. 2,0 es un valor común.\n"
 "\n"
@@ -7440,10 +7444,11 @@ msgstr "Desactivar cursores personalizados"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"Cuando está activado, KiCad usará los cursores predeterminados del sistema "
-"en lugar de los personalizados"
+"Cuando está activado, {product} usará los cursores predeterminados del "
+"sistema en lugar de los personalizados"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7517,9 +7522,10 @@ msgid "Normal"
 msgstr "Normal"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
+msgid "Use the default {product} icon size in the toolbars"
 msgstr ""
-"Usar el tamaño predefinido de KiCad para íconos en las barras de herramientas"
+"Usar el tamaño predefinido de {product} para íconos en las barras de "
+"herramientas"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7650,11 +7656,11 @@ msgstr "«%s» no es un directorio"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 "Proyecto: almacena copias de seguridad y archivos de autoguardado dentro del "
 "directorio del proyecto.\n"
-"Usuario: los almacena en el directorio de datos de usuario de KiCad."
+"Usuario: los almacena en el directorio de datos de usuario de {product}."
 
 #: common/dialogs/panel_common_settings_base.cpp:455
 msgid "Maximum total backup size:"
@@ -7675,35 +7681,35 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad puede informar de forma anónima sobre fallos y datos de eventos "
+"{product} puede informar de forma anónima sobre fallos y datos de eventos "
 "especiales a los desarrolladores con el fin de ayudar a identificar errores "
 "críticos en la base de usuarios de forma más eficaz y perfilar la "
 "funcionalidad para guiar las mejoras.\n"
 "\n"
-"Para vincular los informes automáticos de la misma instalación de KiCad, se "
-"genera un identificador único completamente aleatorio que solo se utiliza "
+"Para vincular los informes automáticos de la misma instalación de {product}, "
+"se genera un identificador único completamente aleatorio que solo se utiliza "
 "con fines de informe de fallos. No se almacena ni se vincula a este "
 "identificador ninguna información personal identificable (PII), incluida la "
 "dirección IP. Puede restablecer este identificador en cualquier momento en "
 "la página de Preferencias de Recopilación de datos.\n"
 "\n"
-"Si decide participar voluntariamente, KiCad enviará automáticamente dichos "
-"informes cuando se produzcan fallos o eventos. Sus archivos de diseño, como "
-"esquemas o PCB, nunca se comparten en este proceso."
+"Si decide participar voluntariamente, {product} enviará automáticamente "
+"dichos informes cuando se produzcan fallos o eventos. Sus archivos de "
+"diseño, como esquemas o PCB, nunca se comparten en este proceso."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
 msgid "I agree to provide anonymous reports"
@@ -8688,8 +8694,8 @@ msgstr "General"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "Buscar actualizaciones de KiCad al inicio"
+msgid "Check for {product} updates on startup"
+msgstr "Buscar actualizaciones de {product} al inicio"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8755,10 +8761,10 @@ msgstr "API de KiCad"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "Cuando la API de KiCad está habilitada, los plugins y otros programas que se "
-"ejecutan en este ordenador pueden conectarse a KiCad."
+"ejecutan en este ordenador pueden conectarse a {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8768,10 +8774,10 @@ msgstr "Activar API de KiCad"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "Activar la API de KiCad. Al hacerlo, permitirá que software de terceros "
-"ejecutado en su ordenador acceda a KiCad."
+"ejecutado en su ordenador acceda a {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -9033,10 +9039,10 @@ msgid "Line Style"
 msgstr "Estilo de línea"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
+msgid "Set color to transparent to use {product} default color."
 msgstr ""
 "Establezca el color como transparente para utilizar el color por defecto de "
-"KiCad."
+"{product}."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9222,16 +9228,16 @@ msgstr "Invertir dirección de zoom"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad incluye un amplio conjunto de bibliotecas de símbolos y huellas "
+"{product} incluye un amplio conjunto de bibliotecas de símbolos y huellas "
 "mantenidas por el equipo de bibliotecarios de KiCad. También puede crear sus "
 "propias bibliotecas e instalar las de terceros desde el Gestor de "
 "complementos y contenido u otras fuentes.\n"
@@ -9248,8 +9254,8 @@ msgstr ""
 "<b>Es necesario crear las siguientes tablas de bibliotecas globales:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "¿Cómo desea que KiCad las cree?"
+msgid "How would you like {product} to create them?"
+msgstr "¿Cómo desea que {product} las cree?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 #, fuzzy
@@ -9277,11 +9283,11 @@ msgstr "Comenzar con las bibliotecas integradas de KiCad (recomendado)"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
-"Cuando está activo, KiCad reemplazará cualquier referencia existente en las "
-"libretas integradas con las referencias a la última versión"
+"Cuando está activo, {product} reemplazará cualquier referencia existente en "
+"las libretas integradas con las referencias a la última versión"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:62
 msgid "Start with no libraries"
@@ -9290,13 +9296,13 @@ msgstr "Comenzar sin bibliotecas"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
 "No se pudieron encontrar las tablas de bibliotecas integradas en la "
 "ubicación esperada. Esto normalmente significa que ha instalado el software "
-"KiCad sin instalar también las bibliotecas. Puede continuar con la "
+"{product} sin instalar también las bibliotecas. Puede continuar con la "
 "configuración, pero necesitará instalar las bibliotecas por separado para "
 "que estén disponibles."
 
@@ -9306,11 +9312,12 @@ msgstr "Actualizaciones"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
 "¿Permitir conexiones a Internet para comprobar versiones actualizadas de "
-"KiCad y paquetes instalados a través del Gestor de complementos y contenido?"
+"{product} y paquetes instalados a través del Gestor de complementos y "
+"contenido?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9319,26 +9326,27 @@ msgstr "Recolección de datos"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad puede informar de forma anónima sobre fallos y otros datos de eventos "
-"al equipo de desarrollo con el fin de ayudar a identificar y corregir "
-"errores y mejorar el rendimiento.\n"
+"{product} puede informar de forma anónima sobre fallos y otros datos de "
+"eventos al equipo de desarrollo con el fin de ayudar a identificar y "
+"corregir errores y mejorar el rendimiento.\n"
 "\n"
-"Cuando la recopilación de datos está activada, KiCad enviará automáticamente "
-"informes cuando se produzcan fallos u otros eventos destacables. Estos "
-"informes contienen detalles técnicos sobre el estado del software KiCad en "
-"el momento del informe. No se recopila información personal identificable "
-"(PII), y sus archivos de diseño, como esquemas, PCB y bibliotecas, nunca se "
-"comparten como parte de este proceso."
+"Cuando la recopilación de datos está activada, {product} enviará "
+"automáticamente informes cuando se produzcan fallos u otros eventos "
+"destacables. Estos informes contienen detalles técnicos sobre el estado del "
+"software {product} en el momento del informe. No se recopila información "
+"personal identificable (PII), y sus archivos de diseño, como esquemas, PCB y "
+"bibliotecas, nunca se comparten como parte de este proceso."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9353,14 +9361,14 @@ msgstr "PI"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "Activar la API de KiCad. Al hacerlo, permitirá que software de terceros "
-"ejecutado en su ordenador acceda a KiCad."
+"ejecutado en su ordenador acceda a {product}."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "¿Cómo le gustaría configurar KiCad?"
+msgid "How would you like to configure {product}?"
+msgstr "¿Cómo le gustaría configurar {product}?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9577,7 +9585,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9595,7 +9603,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10993,9 +11001,9 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "La ruta base de las bibliotecas de huellas instaladas localmente."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
+msgid "A directory containing project templates installed with {product}."
 msgstr ""
-"La carpeta que contiene las plantillas de proyecto instaladas por KiCad."
+"La carpeta que contiene las plantillas de proyecto instaladas por {product}."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -11015,26 +11023,29 @@ msgstr ""
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"Definida internamente por KiCad (no puede editarse) y contiene la ruta "
+"Definida internamente por {product} (no puede editarse) y contiene la ruta "
 "absoluta del proyecto activo. Esta variable de entorno puede utilizarse para "
-"definir archivos y rutas relativas al proyecto activo. Por ejemplo, $"
-"{KIPRJMOD}/libs/footprints.pretty puede definirse como una carpeta que "
+"definir archivos y rutas relativas al proyecto activo. Por ejemplo, "
+"${KIPRJMOD}/libs/footprints.pretty puede definirse como una carpeta que "
 "contiene una biblioteca de huellas específica al proyecto, de nombre "
 "footprints.pretty."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "Un directorio que contiene scripts del sistema instalados con KiCad."
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr ""
+"Un directorio que contiene scripts del sistema instalados con {product}."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
-msgstr "Un directorio que contiene scripts de usuario instalados con KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
+msgstr ""
+"Un directorio que contiene scripts de usuario instalados con {product}."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -11054,30 +11065,30 @@ msgstr "%s en '%s', línea %d, desplazamiento %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"KiCad no ha podido abrir el archivo ya que ha sido creado con una versión "
-"más reciente de la que está en uso.\n"
+"{product} no ha podido abrir el archivo ya que ha sido creado con una "
+"versión más reciente de la que está en uso.\n"
 "\n"
-"Para abrirlo, necesita actualizar KiCad a la versión %s o posterior."
+"Para abrirlo, necesita actualizar {product} a la versión %s o posterior."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad no ha podido abrir el archivo ya que ha sido creado con una versión "
-"más reciente de la que está en uso.\n"
+"{product} no ha podido abrir el archivo ya que ha sido creado con una "
+"versión más reciente de la que está en uso.\n"
 "\n"
-"Para abrirlo, necesita actualizar KiCad a la versión %s o posterior (formato "
-"de archivo con fecha %s o posterior)."
+"Para abrirlo, necesita actualizar {product} a la versión %s o posterior "
+"(formato de archivo con fecha %s o posterior)."
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -11254,8 +11265,8 @@ msgstr "No se pudo autenticar"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11409,9 +11420,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11663,7 +11674,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11678,7 +11689,7 @@ msgstr "No se pudo abrir la ruta de la plantilla '%s'"
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11705,7 +11716,7 @@ msgstr "No se pudieron fusionar las confirmaciones"
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11858,8 +11869,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -12176,8 +12187,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12248,7 +12259,7 @@ msgstr "El repositorio de historial está bloqueado por %s@%s"
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "El repositorio de historial está bloqueado por %s@%s"
 
 #: common/history_lock.cpp:182
@@ -12342,8 +12353,8 @@ msgid "Gestures"
 msgstr "Gestos"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "¡KiCad ha recibido una respuesta vacía!"
+msgid "{product} received an empty response!"
+msgstr "¡{product} ha recibido una respuesta vacía!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -14135,7 +14146,7 @@ msgid ""
 msgstr ""
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14370,17 +14381,17 @@ msgstr "US Doble carta 11 x 17in"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad no pudo utilizar '%s'.\n"
+"{product} no pudo utilizar '%s'.\n"
 "\n"
 "1. Desactive 'Acceso controlado a carpetas' en la configuración de Windows o "
 "en la Directiva de grupo\n"
-"2. Asegúrese de que ningún otro antivirus interfiera con KiCad\n"
+"2. Asegúrese de que ningún otro antivirus interfiera con {product}\n"
 "3. Asegúrese de que los permisos estén configurados correctamente"
 
 #: common/pgm_base.cpp:260
@@ -14404,8 +14415,8 @@ msgid "This language is not supported by the operating system."
 msgstr "El sistema operativo no admite este idioma."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "La traducción de KiCad en este idioma no está instalada."
+msgid "The {product} language file for this language is not installed."
+msgstr "La traducción de {product} en este idioma no está instalada."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14446,7 +14457,7 @@ msgstr "No se pudo abrir el archivo de modelo 3D: %s"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14959,24 +14970,24 @@ msgstr "Clásico de KiCad"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "Bienvenido a KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "Bienvenido a {product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad se está iniciando por primera vez, o faltan algunos de sus archivos de "
-"configuración.\n"
+"{product} se está iniciando por primera vez, o faltan algunos de sus "
+"archivos de configuración.\n"
 "\n"
 "Dediquemos un momento a configurar algunos ajustes básicos. Siempre puede "
 "modificar estos ajustes más tarde abriendo el diálogo de Preferencias."
@@ -14986,16 +14997,16 @@ msgid "For help, please visit "
 msgstr "Para obtener ayuda, visite "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "Configuración de KiCad"
+msgid "{product} Setup"
+msgstr "Configuración de {product}"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
 msgstr ""
-"¿Está seguro? Si cancela la configuración de KiCad, se elegirán los ajustes "
-"predeterminados."
+"¿Está seguro? Si cancela la configuración de {product}, se elegirán los "
+"ajustes predeterminados."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -16152,8 +16163,8 @@ msgid "Open product documentation in a web browser"
 msgstr "Abrir documentación del producto en navegador web"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "Acerca de KiCad"
+msgid "About {product}"
+msgstr "Acerca de {product}"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -16244,11 +16255,11 @@ msgstr ""
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "No puede encontrarse el archivo de ayuda '%s'\n"
 "o '%s'.\n"
-"¿Quiere acceder a la ayuda en línea de KiCad?"
+"¿Quiere acceder a la ayuda en línea de {product}?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -16258,10 +16269,10 @@ msgstr "Archivo no encontrado"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "No puede encontrase el archivo de ayuda '%s'.\n"
-"¿Quiere acceder a la ayuda en línea de KiCad?"
+"¿Quiere acceder a la ayuda en línea de {product}?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16771,8 +16782,9 @@ msgstr "Establecer atajo de teclado"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
-msgstr "«%s» es un atajo de teclado reservado en KiCad y no puede asignarse."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
+msgstr ""
+"«%s» es un atajo de teclado reservado en {product} y no puede asignarse."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -17301,8 +17313,8 @@ msgstr "Archivo de proyecto: «%s»"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "No se ha seleccionado ningún editor de texto en KiCad. Elija uno."
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr "No se ha seleccionado ningún editor de texto en {product}. Elija uno."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -17397,14 +17409,14 @@ msgstr "Biblioteca: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "Algunas de las bibliotecas asignadas son entradas obsoletas que no disponen "
-"de nombre. ¿Desea que KiCad intente convertirlas al nuevo formato requerido "
-"LIB_ID? (Si su respuesta es negativa, esas asignaciones serán eliminadas y "
-"deberá reasignar esas huellas manualmente.)"
+"de nombre. ¿Desea que {product} intente convertirlas al nuevo formato "
+"requerido LIB_ID? (Si su respuesta es negativa, esas asignaciones serán "
+"eliminadas y deberá reasignar esas huellas manualmente.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -18018,7 +18030,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -18028,11 +18040,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -18046,7 +18058,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -18060,16 +18072,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18099,7 +18112,7 @@ msgstr ""
 "seleccionado.\n"
 "\n"
 "La configuración predeterminada presenta varias opciones de scripts "
-"generadores, aunque algunos scripts adicionales se instalan con KiCad y "
+"generadores, aunque algunos scripts adicionales se instalan con {product} y "
 "pueden añadirse a la lista con el botón **+**.\n"
 "\n"
 "**Nota:** En Windows, existe una opción adicional **Mostrar ventana de "
@@ -18110,12 +18123,12 @@ msgstr ""
 "\n"
 "# 3. Generadores personalizados y líneas de comandos\n"
 "\n"
-"Internamente, KiCad crea un archivo de lista de redes intermedio en formato "
-"XML que contiene información sobre todos los componentes del diseño. Un "
-"script generador de BOM convierte el archivo de lista de redes intermedio al "
-"formato de salida deseado. KiCad ejecuta los scripts generadores de BOM "
-"según la línea de comandos introducida en la parte inferior del diálogo de "
-"BOM.\n"
+"Internamente, {product} crea un archivo de lista de redes intermedio en "
+"formato XML que contiene información sobre todos los componentes del diseño. "
+"Un script generador de BOM convierte el archivo de lista de redes intermedio "
+"al formato de salida deseado. {product} ejecuta los scripts generadores de "
+"BOM según la línea de comandos introducida en la parte inferior del diálogo "
+"de BOM.\n"
 "\n"
 "El formato de la línea de comandos acepta parámetros para nombres de "
 "archivo. Cada parámetro de formato se reemplaza por una ruta o nombre de "
@@ -18129,8 +18142,8 @@ msgstr ""
 " * `%P`: ruta absoluta del directorio del proyecto, sin barra final\n"
 "\n"
 "**Nota:** el parámetro de archivo de salida `%O` no incluye extensión de "
-"archivo. KiCad intentará añadir automáticamente una extensión apropiada a la "
-"línea de comandos, pero puede ser necesario añadir una extensión "
+"archivo. {product} intentará añadir automáticamente una extensión apropiada "
+"a la línea de comandos, pero puede ser necesario añadir una extensión "
 "manualmente.\n"
 "\n"
 "Python es la herramienta recomendada para scripts generadores de BOM, pero "
@@ -18145,16 +18158,17 @@ msgstr ""
 "<nombre del archivo de salida>\n"
 "```\n"
 "\n"
-"En Windows, si el script generador deseado para un BOM CSV es `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, la línea de comandos sería:\n"
+"En Windows, si el script generador deseado para un BOM CSV es "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, la línea de comandos "
+"sería:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"En Linux, si el script generador deseado para un BOM CSV es `/home/username/"
-"kicad/my_python_script.py`, la línea de comandos sería:\n"
+"En Linux, si el script generador deseado para un BOM CSV es "
+"`/home/username/kicad/my_python_script.py`, la línea de comandos sería:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18683,8 +18697,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "Esta instalación de KiCad no tiene habilitado el soporte para API."
+msgid "This {product} does not know the database type '%s'."
+msgstr "Esta instalación de {product} no tiene habilitado el soporte para API."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23723,23 +23737,23 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "Este esquema utiliza actualmente el método de búsqueda de listas de "
-"bibliotecas de símbolos para cargar símbolos esquemáticos. KiCad intentará "
-"asignar los símbolos existentes para usar la nueva tabla de bibliotecas de "
-"símbolos. La reasignación cambiará algunos archivos del proyecto y los "
-"esquemas pueden no ser compatibles con versiones anteriores de KiCad. Se "
-"realizarán copias de seguridad de todos los archivos modificados a la "
-"carpeta \"rescue_backup\" en la carpeta del proyecto en caso de que necesite "
-"revertir los cambios. Si elige omitir este paso, será responsable de "
-"reasignar los símbolos manualmente."
+"bibliotecas de símbolos para cargar símbolos esquemáticos. {product} "
+"intentará asignar los símbolos existentes para usar la nueva tabla de "
+"bibliotecas de símbolos. La reasignación cambiará algunos archivos del "
+"proyecto y los esquemas pueden no ser compatibles con versiones anteriores "
+"de KiCad. Se realizarán copias de seguridad de todos los archivos "
+"modificados a la carpeta \"rescue_backup\" en la carpeta del proyecto en "
+"caso de que necesite revertir los cambios. Si elige omitir este paso, será "
+"responsable de reasignar los símbolos manualmente."
 
 #: eeschema/dialogs/dialog_symbol_remap.cpp:217
 #, c-format
@@ -24642,10 +24656,11 @@ msgstr "Editar filtro de huellas"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
 "Instalar fuentes de datos del esquema desde el Gestor de complementos y "
-"contenido. Las fuentes de datos amplían KiCad vinculando elementos del "
+"contenido. Las fuentes de datos amplían {product} vinculando elementos del "
 "esquema a proveedores de datos externos."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
@@ -26297,7 +26312,7 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
 
@@ -27037,11 +27052,11 @@ msgstr "Fallo al cargar '%s'."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "Se ha encontrado un error al cargar el esquema que ha sido corregido "
 "automáticamente. Por favor, guarde el esquema para reparar el archivo dañado "
-"o no podrá utilizarse con otras versiones de KiCad."
+"o no podrá utilizarse con otras versiones de {product}."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -28275,10 +28290,13 @@ msgstr "Guardar grupo seleccionado en bloque de diseño vinculado"
 msgid "Update Design Block Group"
 msgstr "Actualizar bloque de diseño desde la placa"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "Editor de esquemas de KiCad"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "Editor de esquemas de {product}"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -28291,12 +28309,12 @@ msgstr "El nuevo archivo de esquema no está guardado"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "No se puede actualizar la PCB porque el editor de esquemas está abierto en "
 "modo independiente. Para crear/actualizar PCBs a partir de esquemas, inicie "
-"la aplicación principal de KiCad y cree un proyecto."
+"la aplicación principal de {product} y cree un proyecto."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28716,13 +28734,14 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"Las fuentes de CADSTAR son diferentes de las de KiCad. Esto probablemente "
-"resulte en problemas de alineación. Por favor revise los elementos de texto "
-"importados cuidadosamente y corríjalos manualmente si se requiere."
+"Las fuentes de CADSTAR son diferentes de las de {product}. Esto "
+"probablemente resulte en problemas de alineación. Por favor revise los "
+"elementos de texto importados cuidadosamente y corríjalos manualmente si se "
+"requiere."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:529
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:166
@@ -28738,13 +28757,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"El diseño es demasiado grande y no se puede importar a KiCad.\n"
+"El diseño es demasiado grande y no se puede importar a {product}.\n"
 "Reduzca el tamaño máximo de diseño en CADSTAR navegando a:\n"
 "Ficha Design -> Properties -> Design Options -> Maximum Design Size.\n"
 "Tamaño de diseño actual: %.2f, %.2f milímetros.\n"
@@ -28825,11 +28844,11 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
 "El símbolo '%s' se escala en el esquema CADSTAR original, pero esto no es "
-"soportado en KiCad. Cuando el símbolo sea cargado de nuevo desde la "
+"soportado en {product}. Cuando el símbolo sea cargado de nuevo desde la "
 "biblioteca, volverá a la escala 1:1 original."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
@@ -28860,12 +28879,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
 "El símbolo '%s' se gira en un ángulo de %.1f grados en el diseño CADSTAR "
-"original, pero KiCad solo admite ángulos de rotación múltiplos de 90 grados. "
-"Las líneas de conexión necesitarán un ajuste manual."
+"original, pero {product} solo admite ángulos de rotación múltiplos de 90 "
+"grados. Las líneas de conexión necesitarán un ajuste manual."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -28898,12 +28917,13 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "El bloque con ID %s (Nombre: '%s') está dibujado en la hoja '%s' pero no "
-"está vinculado a otra hoja del diseño. KiCad requiere que todos los símbolos "
-"de hoja estén asociados a una hoja, por lo que el bloque no se cargó."
+"está vinculado a otra hoja del diseño. {product} requiere que todos los "
+"símbolos de hoja estén asociados a una hoja, por lo que el bloque no se "
+"cargó."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -29373,7 +29393,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -29542,11 +29562,11 @@ msgstr ""
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
 "El archivo de configuración de la biblioteca HTTP %s usa la versión de API "
-"%s, pero KiCad requiere la versión %s."
+"%s, pero {product} requiere la versión %s."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -33809,8 +33829,8 @@ msgid "Symbol as SVG..."
 msgstr "Símbolo como SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "Editor de símbolos de KiCad"
+msgid "{product} Symbol Editor"
+msgstr "Editor de símbolos de {product}"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -34313,8 +34333,8 @@ msgid "(failed to load)"
 msgstr "(fallo al cargarse)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "Explorador de bibliotecas de símbolos de KiCad"
+msgid "{product} Symbol Library Browser"
+msgstr "Explorador de bibliotecas de símbolos de {product}"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -34465,11 +34485,11 @@ msgstr "Seleccione al menos una propiedad para volver a anotar."
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "No se puede obtener la lista de redes de la placa porque el editor de "
 "esquemas está abierto en modo independiente.\n"
-"Debe iniciar el gestor de proyectos de KiCad y crear un proyecto."
+"Debe iniciar el gestor de proyectos de {product} y crear un proyecto."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -37293,8 +37313,8 @@ msgstr ""
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "No se ha seleccionado un editor de texto en KiCad. Seleccione uno."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "No se ha seleccionado un editor de texto en {product}. Seleccione uno."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -38740,10 +38760,13 @@ msgstr "Limpiar archivos de taladro recientes"
 msgid "Clear Recent Job Files"
 msgstr "Limpiar archivos de trabajo recientes"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "Visor Gerber de KiCad"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "Visor Gerber de {product}"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -39564,7 +39587,7 @@ msgid "Shows help message and exits"
 msgstr "Mostrar un mensaje de ayuda y salir"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
+msgid "Run the {product} IPC API server in headless mode"
 msgstr ""
 
 #: kicad/cli/command_api_server.cpp:61
@@ -39811,7 +39834,7 @@ msgstr "Calculando cobre revestido"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 
@@ -40464,11 +40487,12 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
 "Genera uno o más archivos con un comportamiento similar al trazado de la "
-"interfaz gráfica de KiCad. La ruta de salida especificada indica un "
+"interfaz gráfica de {product}. La ruta de salida especificada indica un "
 "directorio en el que se pueden generar los archivos."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
@@ -41680,12 +41704,14 @@ msgstr "Volver"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
-msgstr "KiCad %s ya está disponible (tienes %s). ¿Quieres descargarlo ahora?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
+msgstr ""
+"{product} %s ya está disponible (tienes %s). ¿Quieres descargarlo ahora?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "¡Una nueva versión de KiCad está disponible!"
+msgid "A new version of {product} is available!"
+msgstr "¡Una nueva versión de {product} está disponible!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -41706,10 +41732,10 @@ msgstr "&Recordar más tarde"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
 "Cerrar este aviso de actualización. El aviso se mostrará de nuevo al "
-"reiniciar KiCad."
+"reiniciar {product}."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -41799,8 +41825,8 @@ msgstr "Seleccionar todas las tareas"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, fuzzy, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "Esta instalación de KiCad no tiene habilitado el soporte para API."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "Esta instalación de {product} no tiene habilitado el soporte para API."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -42281,11 +42307,11 @@ msgstr "El proyecto '%s' ya está abierto por '%s' en '%s'."
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad encontró cambios sin guardar de su última sesión que son más recientes "
-"que los archivos de proyecto guardados."
+"{product} encontró cambios sin guardar de su última sesión que son más "
+"recientes que los archivos de proyecto guardados."
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -42478,7 +42504,7 @@ msgstr "Editar archivo local en el editor de texto"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
 #, fuzzy
-msgid "KiCad Merge Tool"
+msgid "{product} Merge Tool"
 msgstr "Herramienta de medida"
 
 #: kicad/mergetool_frame.cpp:86
@@ -42677,7 +42703,7 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
@@ -42748,10 +42774,10 @@ msgstr "Conservar archivo descargado"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"La versión de este paquete es incompatible con su versión de KiCad o "
+"La versión de este paquete es incompatible con su versión de {product} o "
 "plataforma. ¿Confirma que quiere instalarla de todas formas?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
@@ -43820,8 +43846,8 @@ msgid "Layout file is read only."
 msgstr "El archivo de diseño es de solo lectura."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "Editor de hoja de dibujo de KiCad"
+msgid "{product} Drawing Sheet Editor"
+msgstr "Editor de hoja de dibujo de {product}"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -46476,8 +46502,8 @@ msgid ""
 msgstr ""
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "Herramientas de cálculo de KiCad"
+msgid "{product} Calculator Tools"
+msgstr "Herramientas de cálculo de {product}"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -53343,10 +53369,10 @@ msgid "Auto-Match Layers"
 msgstr "Auto-coincidir capas"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
 msgstr ""
 "Automáticamente coincidir las capas no coincididas a sus equivalentes de "
-"KiCad."
+"{product}."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 #, fuzzy
@@ -53562,7 +53588,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -55324,8 +55350,8 @@ msgid "Send project directly"
 msgstr "Enviar el proyecto directamente"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "Envía los archivos de producción a un fabricante desde KiCad"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "Envía los archivos de producción a un fabricante desde {product}"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -64088,8 +64114,8 @@ msgid "Filter by pin count (%d)"
 msgstr "Filtrar por número de pines (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "Editor de huellas de KiCad"
+msgid "{product} Footprint Editor"
+msgstr "Editor de huellas de {product}"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -64373,8 +64399,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(pad %s aparece en más de un grupo de pads de unión de redes)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "Explorador de bibliotecas de huellas de KiCad"
+msgid "{product} Footprint Library Browser"
+msgstr "Explorador de bibliotecas de huellas de {product}"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -66478,8 +66504,8 @@ msgid "Guide Cross"
 msgstr "Ocultar cursor"
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "Editor de placas de KiCad"
+msgid "{product} PCB Editor"
+msgstr "Editor de placas de {product}"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -66518,20 +66544,22 @@ msgstr "No puede encontrar el esquema para esta placa."
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "No puede actualizarse la placa ya que el editor de placas está abierto en "
 "modo independiente. Para crear o actualizar placas desde el esquema es "
-"necesario abrir al administrador de proyectos de KiCad y crear un proyecto."
+"necesario abrir al administrador de proyectos de {product} y crear un "
+"proyecto."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
 "Se recibió un error al leer la lista de redes. Por favor, informe de este "
-"problema al equipo de KiCad utilizando el menú Ayuda->Informar de un error."
+"problema al equipo de {product} utilizando el menú Ayuda->Informar de un "
+"error."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -66843,11 +66871,11 @@ msgstr "Cargando modelos 3D componentes..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
 "Se ha encontrado una dimensión en una capa de Altium (%d) sin un equivalente "
-"de KiCad. Se ha movido a la capa de KiCad Eco1_User."
+"de {product}. Se ha movido a la capa de KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
 msgid "Loading dimension drawings..."
@@ -66927,11 +66955,11 @@ msgstr "Cargando regiones de placa..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Se ha encontrado un contorno discontinuo en una capa de Altium (%d) sin un "
-"equivalente de KiCad. Se ha movido a la capa de KiCad Eco1_User."
+"equivalente de {product}. Se ha movido a la capa de KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -66942,21 +66970,21 @@ msgstr "Forma de polígono de tipo %d ignorado (todavía no soportada)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Cargando biblioteca '%s':\n"
 "La huella %s contiene un contorno discontinuo en la capa de Altium (%d) sin "
-"equivalente en KiCad. Se ha movido a la capa Eco1_User de KiCad."
+"equivalente en {product}. Se ha movido a la capa Eco1_User de KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "La huella %s contiene un contorno discontinuo en la capa de Altium (%d) sin "
-"equivalente en KiCad. Se ha movido a la capa Eco1_User de KiCad."
+"equivalente en {product}. Se ha movido a la capa Eco1_User de KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -67018,21 +67046,21 @@ msgstr "Huella %s pad %s tiene un orificio cuadrado (todavía no soportado)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "Cargando biblioteca '%s':\n"
-"La huella %s pad %s tiene una rotación de agujero de %d grados. KiCad solo "
-"admite rotaciones de 90 grados."
+"La huella %s pad %s tiene una rotación de agujero de %d grados. {product} "
+"solo admite rotaciones de 90 grados."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"La huella %s pad %s tiene una rotación de agujero de %d grados. KiCad solo "
-"admite rotaciones de 90 grados."
+"La huella %s pad %s tiene una rotación de agujero de %d grados. {product} "
+"solo admite rotaciones de 90 grados."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -67065,31 +67093,31 @@ msgstr "La huella %s pad %s usa una forma de pad desconocida."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Se ha encontrado un pad que no es de cobre %s en una capa de Altium (%d) sin "
-"un equivalente de KiCad. Se ha movido a la capa de KiCad Eco1_User."
+"un equivalente de {product}. Se ha movido a la capa de KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Cargando biblioteca '%s':\n"
 "El pad sin cobre %s de la huella %s se encontró en una capa de Altium (%d) "
-"sin equivalente en KiCad. Se ha movido a la capa Eco1_User de KiCad."
+"sin equivalente en {product}. Se ha movido a la capa Eco1_User de KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "El pad sin cobre %s de la huella %s se encontró en una capa de Altium (%d) "
-"sin equivalente en KiCad. Se ha movido a la capa Eco1_User de KiCad."
+"sin equivalente en {product}. Se ha movido a la capa Eco1_User de KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -67259,7 +67287,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -67312,37 +67341,37 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
 "El diseño de CADSTAR contiene elementos de enrutado de troncos, que no "
-"tienen equivalente en KiCad. Estos elementos no se han cargado."
+"tienen equivalente en {product}. Estos elementos no se han cargado."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"El diseño de CADSTAR contiene variantes que no tienen equivalente en KiCad. "
-"Solo se cargó la variante '%s'."
+"El diseño de CADSTAR contiene variantes que no tienen equivalente en "
+"{product}. Solo se cargó la variante '%s'."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
 "El diseño CADSTAR contiene bloques de reutilización (\"re-use blocks\") que "
-"no tienen equivalente de KiCad. La información de los bloques de "
+"no tienen equivalente de {product}. La información de los bloques de "
 "reutilización se descartó durante la importación."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"Los tipos de letra de CADSTAR son distintos a los de KiCad. Esto "
+"Los tipos de letra de CADSTAR son distintos a los de {product}. Esto "
 "probablemente provoque problemas de alineación que puedan causar errores de "
 "DRC. Revise cuidadosamente los elementos de texto importados y corríjalos "
 "manualmente si se requiere."
@@ -67350,11 +67379,11 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"La capa de CADSTAR '%s' no tiene equivalente en KiCad. En su lugar, todos "
-"los elementos de esta capa han sido mapeados a la capa de KiCad '%s'."
+"La capa de CADSTAR '%s' no tiene equivalente en {product}. En su lugar, "
+"todos los elementos de esta capa han sido mapeados a la capa de KiCad '%s'."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -67398,13 +67427,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
 "El área de CADSTAR '%s' en el componente de biblioteca '%s' no tiene un "
-"equivalente de KiCad. El área no es ni una vía ni una área restringida de "
-"enrutado. El área no ha sido importada."
+"equivalente de {product}. El área no es ni una vía ni una área restringida "
+"de enrutado. El área no ha sido importada."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -67442,22 +67471,22 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
 "El ID de dimensión %s es una dimensión en ángulo, que no tiene equivalente "
-"de KiCad. En su lugar, se cargó una dimensión alineada."
+"de {product}. En su lugar, se cargó una dimensión alineada."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "El ID de dimensión %s tiene el estilo 'Externo' en CADSTAR. Los estilos de "
-"dimensión externos no tienen equivalente de KiCad. En su lugar, se cargó el "
-"objeto de dimensión con un estilo de dimensión interno."
+"dimensión externos no tienen equivalente de {product}. En su lugar, se cargó "
+"el objeto de dimensión con un estilo de dimensión interno."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -67467,31 +67496,31 @@ msgstr "Tipo de cota inesperado (id. %s). Esto no se ha importado."
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
 msgstr ""
-"La cota %s es una cota en ángulo, que no tiene equivalente de KiCad. El "
+"La cota %s es una cota en ángulo, que no tiene equivalente de {product}. El "
 "objeto no se ha importado."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
 "El área de CADSTAR '%s' está marcada como un área de colocación en CADSTAR. "
-"Las áreas de colocación no están soportadas en KiCad. Solo los elementos "
+"Las áreas de colocación no están soportadas en {product}. Solo los elementos "
 "soportados del área."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"El área de CADSTAR '%s' no tiene un equivalente de KiCad. Las áreas de pura "
-"colocación no están soportadas."
+"El área de CADSTAR '%s' no tiene un equivalente de {product}. Las áreas de "
+"pura colocación no están soportadas."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -67511,79 +67540,79 @@ msgstr ""
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "La plantilla de CADSTAR '%s' tiene la configuración 'Permitir en ninguna "
 "área de enrutamiento' habilitada. Esta configuración no tiene equivalente de "
-"KiCad, por lo que fue ignorado."
+"{product}, por lo que fue ignorado."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "La plantilla de CADSTAR '%s' tiene la configuración 'Pines aislados de caja' "
-"habilitada. Esta configuración no tiene equivalente de KiCad, por lo que fue "
-"ignorado."
+"habilitada. Esta configuración no tiene equivalente de {product}, por lo que "
+"fue ignorado."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "La plantilla de CADSTAR '%s' tiene la configuración 'Retorno automático' "
-"habilitada. Esta configuración no tiene equivalente de KiCad, por lo que fue "
-"ignorado."
+"habilitada. Esta configuración no tiene equivalente de {product}, por lo que "
+"fue ignorado."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "La plantilla de CADSTAR '%s' tiene un valor distinto de cero definido para "
 "la configuración 'Ancho de astilla'. Esta configuración no tiene equivalente "
-"de KiCad, por lo que fue ignorado."
+"de {product}, por lo que fue ignorado."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "La plantilla de CADSTAR '%s' tiene configuraciones distintas para 'Retener "
-"cobre vertido - Disjunto' y 'Retener cobre vertido - Aislado'. KiCad no "
+"cobre vertido - Disjunto' y 'Retener cobre vertido - Aislado'. {product} no "
 "distingue entre estos dos. La configuración para el cobre disjunto se ha "
-"aplicado como el área mínima de la isla de la zona de KiCad."
+"aplicado como el área mínima de la isla de la zona de {product}."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
 "La plantilla de CADSTAR '%s' tiene configuraciones distintas para alivio "
-"térmico de pads y vías. KiCad solo soporta una configuración para ambos. La "
-"configuración para pads ha sido aplicada."
+"térmico de pads y vías. {product} solo soporta una configuración para ambos. "
+"La configuración para pads ha sido aplicada."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "La plantilla de CADSTAR '%s' tiene alivios térmicos en el diseño original "
 "pero el ancho del alivio térmico (%.2f mm) es más fino que el ancho mínimo "
-"de la zona (%.2f mm). KiCad requiere que el ancho mínimo de la zona sea "
+"de la zona (%.2f mm). {product} requiere que el ancho mínimo de la zona sea "
 "preservado. Se ha aplicado el ancho del alivio térmico como el ancho mínimo, "
 "y será aplicado la próxima vez que se rellenen las zonas."
 
@@ -67600,15 +67629,15 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
 "El diseño de CADSTAR contiene elementos de COBRE, que no tienen un "
-"equivalente directo en KiCad. Estos han sido importados como una zona de "
-"KiCad si son de relleno sólido o rallado, o como una pista de KiCad si la "
-"forma era un contorno sin rellenar (abierto o cerrado)."
+"equivalente directo en {product}. Estos han sido importados como una zona de "
+"{product} si son de relleno sólido o rallado, o como una pista de {product} "
+"si la forma era un contorno sin rellenar (abierto o cerrado)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -67645,34 +67674,34 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
 "El código de vía de CADSTAR '%s' tiene una forma distinta a un círculo "
-"definido. KiCad solo soporta vías circulares, por lo que este tipo de vías "
-"se han cambiado a vías circulares con un diámetro de %.2f mm."
+"definido. {product} solo soporta vías circulares, por lo que este tipo de "
+"vías se han cambiado a vías circulares con un diámetro de %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"El código de rallado '%s' de CADSTAR tiene %d rallados definidos. KiCad solo "
-"soporta 2 rallados (cruzados) a una separación de 90°. El rallado importado "
-"es cruzado."
+"El código de rallado '%s' de CADSTAR tiene %d rallados definidos. {product} "
+"solo soporta 2 rallados (cruzados) a una separación de 90°. El rallado "
+"importado es cruzado."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
 "El código de rallado '%s' de CADSTAR tiene anchos de línea distintos para "
-"cada rallado. KiCad solo soporta un ancho para el rallado. El rallado "
+"cada rallado. {product} solo soporta un ancho para el rallado. El rallado "
 "importado usa el ancho definido en la primera definición de rallado, es "
 "decir: %.2f mm."
 
@@ -67680,11 +67709,12 @@ msgstr ""
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
 "El código de rallado '%s' de CADSTAR tiene tamaños de paso distintos para "
-"cada rallado. KiCad solo soporta un tamaño de paso para el rallado. El "
+"cada rallado. {product} solo soporta un tamaño de paso para el rallado. El "
 "rallado importado usa el tamaño de paso definido en la primera definición de "
 "rallado, es decir: %.2f mm."
 
@@ -67692,48 +67722,48 @@ msgstr ""
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
 "El código de rallado '%s' de CADSTAR tiene rallados con una diferencia de "
-"ángulo de %.1f°. KiCad solo soporta el rallado a 90° de separación. El "
+"ángulo de %.1f°. {product} solo soporta el rallado a 90° de separación. El "
 "rallado importado usa dos rallados a 90° de separación, orientado a %.1f° de "
 "la horizontal."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
 "El ID de dimensión %s utiliza un tipo de unidad que no está soportado en "
-"KiCad. En su lugar, se han aplicado milímetros."
+"{product}. En su lugar, se han aplicado milímetros."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"El diseño de CADSTAR contiene nodos con una 'Clase de nodo' asignada. KiCad "
-"no tiene un equivalente a la clase de nodo de CADSTAR, por lo que estos "
-"elementos no fueron importados. Nota: La versión de 'Clase de nodo' de KiCad "
-"se aproxima mejor a los 'Códigos de enrutado de nodos' de CADSTAR (que han "
-"sido importados para todos los nodos)."
+"El diseño de CADSTAR contiene nodos con una 'Clase de nodo' asignada. "
+"{product} no tiene un equivalente a la clase de nodo de CADSTAR, por lo que "
+"estos elementos no fueron importados. Nota: La versión de 'Clase de nodo' de "
+"{product} se aproxima mejor a los 'Códigos de enrutado de nodos' de CADSTAR "
+"(que han sido importados para todos los nodos)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
 "El diseño de CADSTAR contiene redes con una 'Clase de espaciado' asignada. "
-"KiCad no tiene un equivalente a la Clase de espaciado de CADSTAR, por lo que "
-"estos elementos no se importaron. Revisar las reglas de diseño, ya que los "
-"rellenos de cobre pueden verse afectados."
+"{product} no tiene un equivalente a la Clase de espaciado de CADSTAR, por lo "
+"que estos elementos no se importaron. Revisar las reglas de diseño, ya que "
+"los rellenos de cobre pueden verse afectados."
 
 #: pcbnew/pcb_io/cadstar/pcb_io_cadstar_archive.h:37
 msgid "CADSTAR PCB Archive files"
@@ -68008,8 +68038,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -68021,7 +68051,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -68031,7 +68061,7 @@ msgstr "Forma de vía no soportada: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -69066,8 +69096,8 @@ msgstr "Archivo de producción ODB++"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -69179,8 +69209,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad solo admite 32 capas de señales."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} solo admite 32 capas de señales."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -71523,12 +71553,12 @@ msgstr "Actualizar la placa requiere de un esquema anotado completamente."
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "No puede actualizarse el esquema ya que Pcbnew está abierto en modo "
 "independiente. Para crear o actualizar placas desde el esquema es necesario "
-"crear un proyecto de placa desde la ventana principal de KiCad."
+"crear un proyecto de placa desde la ventana principal de {product}."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

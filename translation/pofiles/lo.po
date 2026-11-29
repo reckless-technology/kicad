@@ -289,10 +289,13 @@ msgstr "ມຸມມອງ (&V)"
 msgid "&Preferences"
 msgstr "ການຕັ້ງຄ່າ (&P)"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "ຕົວເບິ່ງແບບ 3D ຂອງ KiCad"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "ຕົວເບິ່ງແບບ 3D ຂອງ {product}"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2027,8 +2030,9 @@ msgid "Cannot create output directory '%s'."
 msgstr "ບໍ່ສາມາດສ້າງໂຟນເດີຜົນອອກ '%s'."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "ລະບົບປະຕິບັດການນີ້ບໍ່ຖືກຮອງຮັບໂດຍ KiCad ແລະ ສ່ວນປະກອບອື່ນໆ."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr "ລະບົບປະຕິບັດການນີ້ບໍ່ຖືກຮອງຮັບໂດຍ {product} ແລະ ສ່ວນປະກອບອື່ນໆ."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2036,9 +2040,11 @@ msgstr "ລະບົບປະຕິບັດການທີ່ບໍ່ຮອງ
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
-msgstr "ບັນຫາໃດໆ ກ່ຽວກັບ KiCad ໃນລະບົບນີ້ ຈະບໍ່ສາມາດລາຍງານໄປຍັງຕົວຕິດຕາມບັກທາງການໄດ້."
+msgstr ""
+"ບັນຫາໃດໆ ກ່ຽວກັບ {product} ໃນລະບົບນີ້ "
+"ຈະບໍ່ສາມາດລາຍງານໄປຍັງຕົວຕິດຕາມບັກທາງການໄດ້."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
 msgid "File Open Warning"
@@ -2485,10 +2491,10 @@ msgstr "ຄຳອະທິບາຍ"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"KiCad EDA Suite ແມ່ນຊຸດຂອງແອັບພລິເຄຊັນແບບເປີດເຜີຍລະຫັດ (open source) "
+"{product} EDA Suite ແມ່ນຊຸດຂອງແອັບພລິເຄຊັນແບບເປີດເຜີຍລະຫັດ (open source) "
 "ສຳລັບການສ້າງຜັງວົງຈອນເອເລັກໂຕຣນິກ ແລະ ແຜ່ນວົງຈອນພິມ."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
@@ -2524,8 +2530,8 @@ msgid "KiCad forum - "
 msgstr "ເວັບບອດ KiCad - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "KiCad EDA Suite ທັງໝົດຖືກເຜີຍແຜ່ພາຍໃຕ້"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "{product} EDA Suite ທັງໝົດຖືກເຜີຍແຜ່ພາຍໃຕ້"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2661,16 +2667,16 @@ msgid "&Copy Version Info"
 msgstr "&ຄັດລອກຂໍ້ມູນເວີຊັນ"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "ຄັດລອກຂໍ້ມູນເວີຊັນ KiCad ໄປຍັງຄລິບບອດ"
+msgid "Copy {product} version info to the clipboard"
+msgstr "ຄັດລອກຂໍ້ມູນເວີຊັນ {product} ໄປຍັງຄລິບບອດ"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "&ລາຍງານບັກ (Bug)"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "ລາຍງານບັນຫາກ່ຽວກັບ KiCad"
+msgid "Report a problem with {product}"
+msgstr "ລາຍງານບັນຫາກ່ຽວກັບ {product}"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2742,10 +2748,11 @@ msgstr "ສຳເນົາທີ່ບັນທຶກອັດຕະໂນມັ
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad ພົບການປ່ຽນແປງທີ່ບັນທຶກອັດຕະໂນມັດຈາກເຊດຊັນກ່ອນໜ້າ. ນີ້ປົກກະຕິແລ້ວໝາຍຄວາມວ່າ KiCad "
+"{product} ພົບການປ່ຽນແປງທີ່ບັນທຶກອັດຕະໂນມັດຈາກເຊດຊັນກ່ອນໜ້າ. "
+"ນີ້ປົກກະຕິແລ້ວໝາຍຄວາມວ່າ {product} "
 "ປິດລົງໂດຍບໍ່ຄາດຄິດໃນຂະນະທີ່ທ່ານຍັງມີວຽກທີ່ບໍ່ທັນໄດ້ບັນທຶກ."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
@@ -2885,13 +2892,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"ໃນຄັ້ງຕໍ່ໄປທີ່ KiCad ຖືກເປີດຂຶ້ນ, ເສັ້ນທາງໃດໆທີ່ໄດ້ກຳນົດໄວ້ແລ້ວ\n"
+"ໃນຄັ້ງຕໍ່ໄປທີ່ {product} ຖືກເປີດຂຶ້ນ, ເສັ້ນທາງໃດໆທີ່ໄດ້ກຳນົດໄວ້ແລ້ວ\n"
 "ຈະຖືກນຳໃຊ້ ແລະ ການຕັ້ງຄ່າໃດໆໃນກ່ອງຂໍ້ຄວາມກຳນົດຄ່າເສັ້ນທາງ\n"
 "ຈະຖືກລະເລີຍ. ຖ້າທ່ານບໍ່ຕ້ອງການໃຫ້ເປັນແບບນີ້,\n"
 "ໃຫ້ປ່ຽນຊື່ລາຍການທີ່ຂັດແຍ່ງກັນ ຫຼື ລຶບ\n"
@@ -3923,10 +3930,10 @@ msgstr "ຜັງວົງຈອນ"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "ໄຟລ໌ໂຄງການນີ້ມີການລວມກັນຂອງ PCB+ຜັງວົງຈອນ ຫຼາຍອັນ.\n"
-"ເລືອກອັນໃດທີ່ຄວນຈະນຳເຂົ້າ KiCad."
+"ເລືອກອັນໃດທີ່ຄວນຈະນຳເຂົ້າ {product}."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5341,7 +5348,7 @@ msgstr "ບົດສະຫຼຸບ"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6241,8 +6248,8 @@ msgstr "ບໍ່ສາມາດບັນທຶກ %s ໄດ້."
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7099,19 +7106,22 @@ msgstr ""
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "ຕັ້ງຄ່າອັດຕາສ່ວນສຳລັບພື້ນທີ່ອອກແບບ (canvas).\n"
 "\n"
-"ໃນຈໍສະແດງຜົນທີ່ມີຄວາມລະອຽດສູງ (high-DPI) ໃນບາງລະບົບ, KiCad ບໍ່ສາມາດກຳນົດອັດຕາສ່ວນໄດ້ເອງ. "
-"ໃນກໍລະນີນີ້ ທ່ານອາດຈະຕ້ອງຕັ້ງຄ່ານີ້ໃຫ້ກົງກັບອັດຕາສ່ວນ DPI ຂອງລະບົບຂອງທ່ານ. ຄ່າປົກກະຕິແມ່ນ 2.0. \n"
+"ໃນຈໍສະແດງຜົນທີ່ມີຄວາມລະອຽດສູງ (high-DPI) ໃນບາງລະບົບ, {product} "
+"ບໍ່ສາມາດກຳນົດອັດຕາສ່ວນໄດ້ເອງ. ໃນກໍລະນີນີ້ "
+"ທ່ານອາດຈະຕ້ອງຕັ້ງຄ່ານີ້ໃຫ້ກົງກັບອັດຕາສ່ວນ DPI ຂອງລະບົບຂອງທ່ານ. "
+"ຄ່າປົກກະຕິແມ່ນ 2.0. \n"
 "\n"
-"ຖ້າຄ່ານີ້ບໍ່ກົງກັບ DPI ຂອງລະບົບ, ພື້ນທີ່ອອກແບບຈະບໍ່ກົງກັບຂະໜາດປ່ອງຢ້ຽມ ແລະ ຕຳແໜ່ງຂອງເຄີເຊີ."
+"ຖ້າຄ່ານີ້ບໍ່ກົງກັບ DPI ຂອງລະບົບ, ພື້ນທີ່ອອກແບບຈະບໍ່ກົງກັບຂະໜາດປ່ອງຢ້ຽມ ແລະ "
+"ຕຳແໜ່ງຂອງເຄີເຊີ."
 
 #: common/dialogs/panel_common_settings.cpp:123
 msgid ""
@@ -7250,8 +7260,11 @@ msgstr "ປິດການໃຊ້ງານຕົວຊີ້ເມົາສ໌
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
-msgstr "ເມື່ອເປີດໃຊ້, KiCad ຈະໃຊ້ຕົວຊີ້ເມົາສ໌ເລີ່ມຕົ້ນຂອງລະບົບ ແທນທີ່ຕົວຊີ້ແບບກຳນົດເອງ"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
+msgstr ""
+"ເມື່ອເປີດໃຊ້, {product} ຈະໃຊ້ຕົວຊີ້ເມົາສ໌ເລີ່ມຕົ້ນຂອງລະບົບ "
+"ແທນທີ່ຕົວຊີ້ແບບກຳນົດເອງ"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7325,8 +7338,8 @@ msgid "Normal"
 msgstr "ປົກກະຕິ"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "ໃຊ້ຂະໜາດໄອຄອນເລີ່ມຕົ້ນຂອງ KiCad ໃນແຖບເຄື່ອງມື"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "ໃຊ້ຂະໜາດໄອຄອນເລີ່ມຕົ້ນຂອງ {product} ໃນແຖບເຄື່ອງມື"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7443,10 +7456,10 @@ msgstr "ໂຟນເດີຂໍ້ມູນຜູ້ໃຊ້"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 "Project: ເກັບໄຟລ໌ສຳຮອງ ແລະ ໄຟລ໌ບັນທຶກອັດຕະໂນມັດໄວ້ໃນໂຟນເດີໂຄງການ.\n"
-"User: ເກັບພວກມັນໄວ້ໃນໂຟນເດີຂໍ້ມູນຜູ້ໃຊ້ KiCad ຂອງທ່ານ."
+"User: ເກັບພວກມັນໄວ້ໃນໂຟນເດີຂໍ້ມູນຜູ້ໃຊ້ {product} ຂອງທ່ານ."
 
 #: common/dialogs/panel_common_settings_base.cpp:455
 msgid "Maximum total backup size:"
@@ -7465,31 +7478,36 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad ສາມາດລາຍງານຂໍ້ມູນການຂັດຂ້ອງ ແລະ ຂໍ້ມູນເຫດການພິເສດແບບບໍ່ລະບຸຕົວຕົນໄປຫາຜູ້ພັດທະນາ "
-"ເພື່ອຊ່ວຍລະບຸຂໍ້ຜິດພາດທີ່ຮ້າຍແຮງໃນກຸ່ມຜູ້ໃຊ້ຢ່າງມີປະສິດທິພາບ ແລະ ຊ່ວຍວິເຄາະການເຮັດວຽກເພື່ອປັບປຸງ.\n"
+"{product} ສາມາດລາຍງານຂໍ້ມູນການຂັດຂ້ອງ ແລະ "
+"ຂໍ້ມູນເຫດການພິເສດແບບບໍ່ລະບຸຕົວຕົນໄປຫາຜູ້ພັດທະນາ "
+"ເພື່ອຊ່ວຍລະບຸຂໍ້ຜິດພາດທີ່ຮ້າຍແຮງໃນກຸ່ມຜູ້ໃຊ້ຢ່າງມີປະສິດທິພາບ ແລະ "
+"ຊ່ວຍວິເຄາະການເຮັດວຽກເພື່ອປັບປຸງ.\n"
 "\n"
-"ເພື່ອເຊື່ອມໂຍງການລາຍງານອັດຕະໂນມັດຈາກການຕິດຕັ້ງ KiCad ດຽວກັນ, "
-"ຈະມີການສ້າງຕົວລະບຸສະເພາະທີ່ເປັນການສຸ່ມທັງໝົດ ແລະ ໃຊ້ເພື່ອຈຸດປະສົງໃນການລາຍງານການຂັດຂ້ອງເທົ່ານັ້ນ. "
-"ບໍ່ມີຂໍ້ມູນສ່ວນຕົວທີ່ສາມາດລະບຸຕົວຕົນໄດ້ (PII) ລວມທັງທີ່ຢູ່ IP ທີ່ຈະຖືກເກັບໄວ້ ຫຼື ເຊື່ອມຕໍ່ກັບຕົວລະບຸນີ້. "
+"ເພື່ອເຊື່ອມໂຍງການລາຍງານອັດຕະໂນມັດຈາກການຕິດຕັ້ງ {product} ດຽວກັນ, "
+"ຈະມີການສ້າງຕົວລະບຸສະເພາະທີ່ເປັນການສຸ່ມທັງໝົດ ແລະ "
+"ໃຊ້ເພື່ອຈຸດປະສົງໃນການລາຍງານການຂັດຂ້ອງເທົ່ານັ້ນ. "
+"ບໍ່ມີຂໍ້ມູນສ່ວນຕົວທີ່ສາມາດລະບຸຕົວຕົນໄດ້ (PII) ລວມທັງທີ່ຢູ່ IP "
+"ທີ່ຈະຖືກເກັບໄວ້ ຫຼື ເຊື່ອມຕໍ່ກັບຕົວລະບຸນີ້. "
 "ທ່ານສາມາດຕັ້ງຄ່າຕົວລະບຸນີ້ໃໝ່ໄດ້ທຸກເວລາໃນໜ້າການຕັ້ງຄ່າສຳລັບການເກັບກຳຂໍ້ມູນ.\n"
 "\n"
-"ຖ້າທ່ານເລືອກເຂົ້າຮ່ວມດ້ວຍຄວາມສະໝັກໃຈ, KiCad "
+"ຖ້າທ່ານເລືອກເຂົ້າຮ່ວມດ້ວຍຄວາມສະໝັກໃຈ, {product} "
 "ຈະຈັດການສົ່ງລາຍງານດັ່ງກ່າວໂດຍອັດຕະໂນມັດເມື່ອເກີດການຂັດຂ້ອງ ຫຼື ເຫດການຕ່າງໆ. "
-"ໄຟລ໌ການອອກແບບຂອງທ່ານ ເຊັ່ນ ຜັງວົງຈອນ ຫຼື ແຜ່ນ PCB ຈະບໍ່ຖືກແບ່ງປັນໃນຂະບວນການນີ້ເລີຍ."
+"ໄຟລ໌ການອອກແບບຂອງທ່ານ ເຊັ່ນ ຜັງວົງຈອນ ຫຼື ແຜ່ນ PCB "
+"ຈະບໍ່ຖືກແບ່ງປັນໃນຂະບວນການນີ້ເລີຍ."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
 msgid "I agree to provide anonymous reports"
@@ -8446,8 +8464,8 @@ msgstr "ທົ່ວໄປ"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "ກວດສອບການອັບເດດ KiCad ເມື່ອເລີ່ມໂປຣແກຣມ"
+msgid "Check for {product} updates on startup"
+msgstr "ກວດສອບການອັບເດດ {product} ເມື່ອເລີ່ມໂປຣແກຣມ"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8507,10 +8525,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
-"ເມື່ອເປີດໃຊ້ KiCad API, ປລັກອິນ ແລະ ຊອບແວອື່ນໆທີ່ເຮັດວຽກຢູ່ໃນຄອມພິວເຕີນີ້ຈະສາມາດເຊື່ອມຕໍ່ກັບ KiCad "
-"ໄດ້."
+"ເມື່ອເປີດໃຊ້ KiCad API, ປລັກອິນ ແລະ "
+"ຊອບແວອື່ນໆທີ່ເຮັດວຽກຢູ່ໃນຄອມພິວເຕີນີ້ຈະສາມາດເຊື່ອມຕໍ່ກັບ {product} ໄດ້."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8520,10 +8538,11 @@ msgstr "ເປີດໃຊ້ KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "ເປີດໃຊ້ KiCad API. "
-"ການເຮັດແບບນີ້ຈະອະນຸຍາດໃຫ້ຊອບແວພາຍນອກທີ່ເຮັດວຽກຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເຂົ້າເຖິງ KiCad ໄດ້."
+"ການເຮັດແບບນີ້ຈະອະນຸຍາດໃຫ້ຊອບແວພາຍນອກທີ່ເຮັດວຽກຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເຂົ້າເຖິງ "
+"{product} ໄດ້."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8780,8 +8799,8 @@ msgid "Line Style"
 msgstr "ຮູບແບບເສັ້ນ"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
-msgstr "ຕັ້ງສີເປັນໂປ່ງໃສເພື່ອໃຊ້ສີເລີ່ມຕົ້ນຂອງ KiCad."
+msgid "Set color to transparent to use {product} default color."
+msgstr "ຕັ້ງສີເປັນໂປ່ງໃສເພື່ອໃຊ້ສີເລີ່ມຕົ້ນຂອງ {product}."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -8959,18 +8978,18 @@ msgstr "ປີ້ນທິດທາງການຂະຫຍາຍ"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad ມາພ້ອມກັບຊຸດສັນຍະລັກ ແລະ ຫ້ອງສະໝຸດ Footprint ຈຳນວນຫຼວງຫຼາຍທີ່ຄຸ້ມຄອງໂດຍທີມງານ KiCad. "
-"ທ່ານຍັງສາມາດສ້າງຫ້ອງສະໝຸດຂອງທ່ານເອງ ແລະ ຕິດຕັ້ງຈາກພາຍນອກໄດ້ຜ່ານຕົວຈັດການປລັກອິນ ແລະ ເນື້ອຫາ ຫຼື "
-"ແຫຼ່ງອື່ນໆ.\n"
+"{product} ມາພ້ອມກັບຊຸດສັນຍະລັກ ແລະ ຫ້ອງສະໝຸດ Footprint "
+"ຈຳນວນຫຼວງຫຼາຍທີ່ຄຸ້ມຄອງໂດຍທີມງານ KiCad. ທ່ານຍັງສາມາດສ້າງຫ້ອງສະໝຸດຂອງທ່ານເອງ "
+"ແລະ ຕິດຕັ້ງຈາກພາຍນອກໄດ້ຜ່ານຕົວຈັດການປລັກອິນ ແລະ ເນື້ອຫາ ຫຼື ແຫຼ່ງອື່ນໆ.\n"
 "\n"
 "ຕາຕະລາງຫ້ອງສະໝຸດແມ່ນໄຟລ໌ການຕັ້ງຄ່າທີ່ລາຍຊື່ຫ້ອງສະໝຸດທີ່ຈະໂຫຼດ. "
 "ຫ້ອງສະໝຸດທົ່ວໂລກແມ່ນສາມາດໃຊ້ໄດ້ໃນທຸກໂຄງການ ແລະ "
@@ -8982,8 +9001,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>ຕາຕະລາງຫ້ອງສະໝຸດທົ່ວໂລກຕໍ່ໄປນີ້ຈຳເປັນຕ້ອງຖືກສ້າງຂຶ້ນ:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "ທ່ານຕ້ອງການໃຫ້ KiCad ສ້າງພວກມັນແນວໃດ?"
+msgid "How would you like {product} to create them?"
+msgstr "ທ່ານຕ້ອງການໃຫ້ {product} ສ້າງພວກມັນແນວໃດ?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 msgid "Start with the built-in KiCad libraries"
@@ -9008,10 +9027,12 @@ msgstr "ຍ້າຍຫ້ອງສະໝຸດທີ່ຕິດມາກັບ
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
-"ເມື່ອເປີດໃຊ້, KiCad ຈະປ່ຽນແທນການອ້າງອີງທີ່ມີຢູ່ກັບຫ້ອງສະໝຸດທີ່ຕິດມາກັບເຄື່ອງ ດ້ວຍການອ້າງອີງຫາເວີຊັນຫຼ້າສຸດ"
+"ເມື່ອເປີດໃຊ້, {product} "
+"ຈະປ່ຽນແທນການອ້າງອີງທີ່ມີຢູ່ກັບຫ້ອງສະໝຸດທີ່ຕິດມາກັບເຄື່ອງ "
+"ດ້ວຍການອ້າງອີງຫາເວີຊັນຫຼ້າສຸດ"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:62
 msgid "Start with no libraries"
@@ -9020,12 +9041,13 @@ msgstr "ເລີ່ມຕົ້ນໂດຍບໍ່ມີຫ້ອງສະໝ
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
-"ບໍ່ພົບຕາຕະລາງຫ້ອງສະໝຸດທີ່ຕິດມາກັບເຄື່ອງໃນຕຳແໜ່ງທີ່ຄາດໄວ້. ນີ້ມັກຈະໝາຍຄວາມວ່າທ່ານໄດ້ຕິດຕັ້ງຊອບແວ "
-"KiCad ໂດຍບໍ່ໄດ້ຕິດຕັ້ງຫ້ອງສະໝຸດນຳ. ທ່ານສາມາດດຳເນີນການຕັ້ງຄ່າຕໍ່ໄປໄດ້, "
+"ບໍ່ພົບຕາຕະລາງຫ້ອງສະໝຸດທີ່ຕິດມາກັບເຄື່ອງໃນຕຳແໜ່ງທີ່ຄາດໄວ້. "
+"ນີ້ມັກຈະໝາຍຄວາມວ່າທ່ານໄດ້ຕິດຕັ້ງຊອບແວ {product} ໂດຍບໍ່ໄດ້ຕິດຕັ້ງຫ້ອງສະໝຸດນຳ. "
+"ທ່ານສາມາດດຳເນີນການຕັ້ງຄ່າຕໍ່ໄປໄດ້, "
 "ແຕ່ທ່ານຈະຕ້ອງຕິດຕັ້ງຫ້ອງສະໝຸດແຍກຕ່າງຫາກເພື່ອໃຫ້ສາມາດໃຊ້ງານໄດ້."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
@@ -9034,11 +9056,11 @@ msgstr "ອັບເດດ"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
-"ອະນຸຍາດໃຫ້ເຊື່ອມຕໍ່ອິນເຕີເນັດເພື່ອເວັກສອບເວີຊັນໃໝ່ຂອງ KiCad ແລະ ແພັກເກດທີ່ຕິດຕັ້ງຜ່ານຕົວຈັດການປລັກອິນ "
-"ແລະ ເນື້ອຫາ ຫຼື ບໍ່?"
+"ອະນຸຍາດໃຫ້ເຊື່ອມຕໍ່ອິນເຕີເນັດເພື່ອເວັກສອບເວີຊັນໃໝ່ຂອງ {product} ແລະ "
+"ແພັກເກດທີ່ຕິດຕັ້ງຜ່ານຕົວຈັດການປລັກອິນ ແລະ ເນື້ອຫາ ຫຼື ບໍ່?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9047,23 +9069,27 @@ msgstr "ການເກັບກຳຂໍ້ມູນ"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad ສາມາດລາຍງານການເຮັດວຽກທີ່ຜິດພາດ ແລະ ຂໍ້ມູນເຫດການອື່ນໆໂດຍບໍ່ລະບຸຕົວຕົນໃຫ້ກັບທີມພັດທະນາ "
-"ເພື່ອຊ່ວຍລະບຸ ແລະ ແກ້ໄຂຂໍ້ຜິດພາດ ລວມທັງປັບປຸງປະສິດທິພາບ.\n"
+"{product} ສາມາດລາຍງານການເຮັດວຽກທີ່ຜິດພາດ ແລະ "
+"ຂໍ້ມູນເຫດການອື່ນໆໂດຍບໍ່ລະບຸຕົວຕົນໃຫ້ກັບທີມພັດທະນາ ເພື່ອຊ່ວຍລະບຸ ແລະ "
+"ແກ້ໄຂຂໍ້ຜິດພາດ ລວມທັງປັບປຸງປະສິດທິພາບ.\n"
 "\n"
-"ເມື່ອເປີດໃຊ້ການເກັບກຳຂໍ້ມູນ, KiCad ຈະສົ່ງລາຍງານໂດຍອັດຕະໂນມັດເມື່ອມີການເຮັດວຽກທີ່ຜິດພາດ ຫຼື "
-"ເຫດການສຳຄັນເກີດຂຶ້ນ. ລາຍງານເຫຼົ່ານີ້ປະກອບມີລາຍລະອຽດທາງເຕັກນິກກ່ຽວກັບສະຖານະຂອງຊອບແວ KiCad "
-"ໃນຂະນະນັ້ນ. ຈະບໍ່ມີການເກັບກຳຂໍ້ມູນທີ່ສາມາດລະບຸຕົວຕົນໄດ້ (PII) ແລະ ໄຟລ໌ອອກແບບຂອງທ່ານ ເຊັ່ນ "
-"ຜັງວົງຈອນ, PCB ແລະ ຫ້ອງສະໝຸດ ຈະບໍ່ຖືກແບ່ງປັນໃນຂະບວນການນີ້ຢ່າງເດັດຂາດ."
+"ເມື່ອເປີດໃຊ້ການເກັບກຳຂໍ້ມູນ, {product} "
+"ຈະສົ່ງລາຍງານໂດຍອັດຕະໂນມັດເມື່ອມີການເຮັດວຽກທີ່ຜິດພາດ ຫຼື ເຫດການສຳຄັນເກີດຂຶ້ນ. "
+"ລາຍງານເຫຼົ່ານີ້ປະກອບມີລາຍລະອຽດທາງເຕັກນິກກ່ຽວກັບສະຖານະຂອງຊອບແວ {product} "
+"ໃນຂະນະນັ້ນ. ຈະບໍ່ມີການເກັບກຳຂໍ້ມູນທີ່ສາມາດລະບຸຕົວຕົນໄດ້ (PII) ແລະ "
+"ໄຟລ໌ອອກແບບຂອງທ່ານ ເຊັ່ນ ຜັງວົງຈອນ, PCB ແລະ ຫ້ອງສະໝຸດ "
+"ຈະບໍ່ຖືກແບ່ງປັນໃນຂະບວນການນີ້ຢ່າງເດັດຂາດ."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9078,14 +9104,15 @@ msgstr "DPI"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "ເປີດໃຊ້ KiCad API. "
-"ການເຮັດແບບນີ້ຈະອະນຸຍາດໃຫ້ຊອບແວພາຍນອກທີ່ເຮັດວຽກຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເຂົ້າເຖິງ KiCad ໄດ້."
+"ການເຮັດແບບນີ້ຈະອະນຸຍາດໃຫ້ຊອບແວພາຍນອກທີ່ເຮັດວຽກຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເຂົ້າເຖິງ "
+"{product} ໄດ້."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "ທ່ານຕ້ອງການຕັ້ງຄ່າ KiCad ແນວໃດ?"
+msgid "How would you like to configure {product}?"
+msgstr "ທ່ານຕ້ອງການຕັ້ງຄ່າ {product} ແນວໃດ?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9292,7 +9319,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9310,7 +9337,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10682,8 +10709,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "ເສັ້ນທາງພື້ນຖານຂອງຄັງສັນຍະລັກທີ່ຕິດຕັ້ງໃນເຄື່ອງ."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "ໂຟນເດີທີ່ບັນຈຸແມ່ແບບໂຄງການທີ່ຕິດຕັ້ງພ້ອມກັບ KiCad."
+msgid "A directory containing project templates installed with {product}."
+msgstr "ໂຟນເດີທີ່ບັນຈຸແມ່ແບບໂຄງການທີ່ຕິດຕັ້ງພ້ອມກັບ {product}."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10699,25 +10726,28 @@ msgstr "ໂຟນເດີທີ່ບັນຈຸປລັກອິນຈາກ
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"ຖືກກຳນົດພາຍໃນໂດຍ KiCad (ບໍ່ສາມາດແກ້ໄຂໄດ້) ແລະ "
+"ຖືກກຳນົດພາຍໃນໂດຍ {product} (ບໍ່ສາມາດແກ້ໄຂໄດ້) ແລະ "
 "ຖືກຕັ້ງຄ່າເປັນເສັ້ນທາງທີ່ແນ່ນອນຂອງໄຟລ໌ໂຄງການທີ່ກຳລັງເປີດຢູ່. "
-"ຕົວປ່ຽນສະພາບແວດລ້ອມນີ້ສາມາດໃຊ້ເພື່ອກຳນົດໄຟລ໌ ແລະ ເສັ້ນທາງທີ່ກ່ຽວຂ້ອງກັບໂຄງການທີ່ເປີດຢູ່. ຕົວຢ່າງ, $"
-"{KIPRJMOD}/libs/footprints.pretty "
-"ສາມາດຖືກກຳນົດໃຫ້ເປັນໂຟນເດີທີ່ບັນຈຸຫ້ອງສະໝຸດຟຸດພຣິນສະເພາະຂອງໂຄງການທີ່ຊື່ວ່າ footprints.pretty."
+"ຕົວປ່ຽນສະພາບແວດລ້ອມນີ້ສາມາດໃຊ້ເພື່ອກຳນົດໄຟລ໌ ແລະ "
+"ເສັ້ນທາງທີ່ກ່ຽວຂ້ອງກັບໂຄງການທີ່ເປີດຢູ່. ຕົວຢ່າງ, "
+"${KIPRJMOD}/libs/footprints.pretty "
+"ສາມາດຖືກກຳນົດໃຫ້ເປັນໂຟນເດີທີ່ບັນຈຸຫ້ອງສະໝຸດຟຸດພຣິນສະເພາະຂອງໂຄງການທີ່ຊື່ວ່າ "
+"footprints.pretty."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "ໂຟນເດີທີ່ບັນຈຸສະຄຣິບລະບົບທີ່ຕິດຕັ້ງພ້ອມກັບ KiCad."
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr "ໂຟນເດີທີ່ບັນຈຸສະຄຣິບລະບົບທີ່ຕິດຕັ້ງພ້ອມກັບ {product}."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
-msgstr "ໂຟນເດີທີ່ບັນຈຸສະຄຣິບສະເພາະຂອງຜູ້ໃຊ້ທີ່ຕິດຕັ້ງພ້ອມກັບ KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
+msgstr "ໂຟນເດີທີ່ບັນຈຸສະຄຣິບສະເພາະຂອງຜູ້ໃຊ້ທີ່ຕິດຕັ້ງພ້ອມກັບ {product}."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10737,27 +10767,30 @@ msgstr "%s ໃນ '%s', ແຖວ %d, ຕຳແໜ່ງ %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"KiCad ບໍ່ສາມາດເປີດໄຟລ໌ນີ້ໄດ້ ເພາະມັນຖືກສ້າງດ້ວຍເວີຊັນໃໝ່ກວ່າທີ່ທ່ານກຳລັງໃຊ້.\n"
+"{product} ບໍ່ສາມາດເປີດໄຟລ໌ນີ້ໄດ້ "
+"ເພາະມັນຖືກສ້າງດ້ວຍເວີຊັນໃໝ່ກວ່າທີ່ທ່ານກຳລັງໃຊ້.\n"
 "\n"
-"ເພື່ອເປີດມັນ ທ່ານຕ້ອງອັບເກຣດ KiCad ເປັນເວີຊັນວັນທີ %s ຫຼື ໃໝ່ກວ່າ."
+"ເພື່ອເປີດມັນ ທ່ານຕ້ອງອັບເກຣດ {product} ເປັນເວີຊັນວັນທີ %s ຫຼື ໃໝ່ກວ່າ."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad ບໍ່ສາມາດເປີດໄຟລ໌ນີ້ໄດ້ ເພາະມັນຖືກສ້າງດ້ວຍເວີຊັນໃໝ່ກວ່າທີ່ທ່ານກຳລັງໃຊ້.\n"
+"{product} ບໍ່ສາມາດເປີດໄຟລ໌ນີ້ໄດ້ "
+"ເພາະມັນຖືກສ້າງດ້ວຍເວີຊັນໃໝ່ກວ່າທີ່ທ່ານກຳລັງໃຊ້.\n"
 "\n"
-"ເພື່ອເປີດມັນ ທ່ານຕ້ອງອັບເກຣດ KiCad ເປັນເວີຊັນ %s ຫຼື ໃໝ່ກວ່າ (ຮູບແບບໄຟລ໌ວັນທີ %s ຫຼື ໃໝ່ກວ່າ)."
+"ເພື່ອເປີດມັນ ທ່ານຕ້ອງອັບເກຣດ {product} ເປັນເວີຊັນ %s ຫຼື ໃໝ່ກວ່າ "
+"(ຮູບແບບໄຟລ໌ວັນທີ %s ຫຼື ໃໝ່ກວ່າ)."
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -10934,8 +10967,8 @@ msgstr "ບໍ່ສາມາດຢືນຢັນຕົວຕົນໄດ້"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11087,9 +11120,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11341,7 +11374,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11356,7 +11389,7 @@ msgstr "ບໍ່ສາມາດອ່ານສາຂາທາງໄກ."
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11383,7 +11416,7 @@ msgstr "ບໍ່ສາມາດສ້າງຄອມມິດການລວມ
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11533,8 +11566,8 @@ msgstr "ບໍ່ມີຫຍັງໃຫ້ Pull: ຄັງທາງໄກບ�
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -11841,8 +11874,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -11911,7 +11944,7 @@ msgstr "ຄັງປະຫວັດຖືກລັອກໂດຍ %s@%s"
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "ຄັງປະຫວັດຖືກລັອກໂດຍ %s@%s"
 
 #: common/history_lock.cpp:182
@@ -12003,8 +12036,8 @@ msgid "Gestures"
 msgstr "ທ່າທາງ"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad ໄດ້ຮັບການຕອບກັບທີ່ວ່າງເປົ່າ!"
+msgid "{product} received an empty response!"
+msgstr "{product} ໄດ້ຮັບການຕອບກັບທີ່ວ່າງເປົ່າ!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -13744,7 +13777,7 @@ msgid ""
 msgstr "ໄຟລ໌ປັດຈຸບັນຂອງທ່ານຈະຖືກສຳຮອງໄວ້ກ່ອນ ເພື່ອໃຫ້ທ່ານສາມາດຍົກເລີກການກູ້ຄືນໄດ້."
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -13964,16 +13997,17 @@ msgstr "US Ledger 11 x 17ນິ້ວ"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad ບໍ່ສາມາດໃຊ້ງານ '%s'.\n"
+"{product} ບໍ່ສາມາດໃຊ້ງານ '%s'.\n"
 "\n"
-"1. ປິດການໃຊ້ງານ 'Controlled folder access' ໃນການຕັ້ງຄ່າ Windows ຫຼື Group Policy\n"
-"2. ກວດສອບໃຫ້ແນ່ໃຈວ່າບໍ່ມີໂປຣແກຣມປ້ອງກັນໄວຣັດອື່ນລົບກວນ KiCad\n"
+"1. ປິດການໃຊ້ງານ 'Controlled folder access' ໃນການຕັ້ງຄ່າ Windows ຫຼື Group "
+"Policy\n"
+"2. ກວດສອບໃຫ້ແນ່ໃຈວ່າບໍ່ມີໂປຣແກຣມປ້ອງກັນໄວຣັດອື່ນລົບກວນ {product}\n"
 "3. ກວດສອບໃຫ້ແນ່ໃຈວ່າທ່ານໄດ້ຕັ້ງຄ່າສິດການເຂົ້າເຖິງຢ່າງຖືກຕ້ອງ"
 
 #: common/pgm_base.cpp:260
@@ -13997,8 +14031,8 @@ msgid "This language is not supported by the operating system."
 msgstr "ພາສານີ້ບໍ່ໄດ້ຮັບການຮອງຮັບໂດຍລະບົບປະຕິບັດການ."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "ໄຟລ໌ພາສາ KiCad ສຳລັບພາສານີ້ຍັງບໍ່ໄດ້ຮັບການຕິດຕັ້ງ."
+msgid "The {product} language file for this language is not installed."
+msgstr "ໄຟລ໌ພາສາ {product} ສຳລັບພາສານີ້ຍັງບໍ່ໄດ້ຮັບການຕິດຕັ້ງ."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14039,7 +14073,7 @@ msgstr "ເປີດໄຟລ໌ໂມເດວ 3D ບໍ່ສຳເລັດ: 
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14535,42 +14569,45 @@ msgstr "KiCad ແບບດັ້ງເດີມ"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
-"ມີໄຟລ໌ສຳຮອງໜຶ່ງຂອງໂຄງການນີ້ໃຫຍ່ກວ່າຂີດຈຳກັດຂະໜາດສຳຮອງທັງໝົດ. KiCad ໄດ້ເກັບໄຟລ໌ສຳຮອງໃໝ່ໄວ້; "
-"ທ່ານສາມາດເພີ່ມຂີດຈຳກັດໄດ້ໃນສ່ວນ 'ການຕັ້ງຄ່າ'."
+"ມີໄຟລ໌ສຳຮອງໜຶ່ງຂອງໂຄງການນີ້ໃຫຍ່ກວ່າຂີດຈຳກັດຂະໜາດສຳຮອງທັງໝົດ. {product} "
+"ໄດ້ເກັບໄຟລ໌ສຳຮອງໃໝ່ໄວ້; ທ່ານສາມາດເພີ່ມຂີດຈຳກັດໄດ້ໃນສ່ວນ 'ການຕັ້ງຄ່າ'."
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "ຍິນດີຕ້ອນຮັບສູ່ KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "ຍິນດີຕ້ອນຮັບສູ່ {product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad ກຳລັງເລີ່ມຕົ້ນເປັນຄັ້ງທຳອິດ ຫຼື ບາງໄຟລ໌ຕັ້ງຄ່າຫາຍໄປ.\n"
+"{product} ກຳລັງເລີ່ມຕົ້ນເປັນຄັ້ງທຳອິດ ຫຼື ບາງໄຟລ໌ຕັ້ງຄ່າຫາຍໄປ.\n"
 "\n"
 "ມາໃຊ້ເວລາຄາວໜຶ່ງເພື່ອຕັ້ງຄ່າພື້ນຖານບາງຢ່າງ. "
-"ທ່ານສາມາດແກ້ໄຂການຕັ້ງຄ່າເຫຼົ່ານີ້ໄດ້ຕະຫຼອດເວລາໂດຍການເປີດໜ້າຕ່າງ 'ການຕັ້ງຄ່າ' (Preferences)."
+"ທ່ານສາມາດແກ້ໄຂການຕັ້ງຄ່າເຫຼົ່ານີ້ໄດ້ຕະຫຼອດເວລາໂດຍການເປີດໜ້າຕ່າງ 'ການຕັ້ງຄ່າ' "
+"(Preferences)."
 
 #: common/startwizard/startwizard.cpp:113
 msgid "For help, please visit "
 msgstr "ສຳລັບຄວາມຊ່ວຍເຫຼືອ, ກະລຸນາເຂົ້າເບິ່ງ "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "ການຕິດຕັ້ງ KiCad"
+msgid "{product} Setup"
+msgstr "ການຕິດຕັ້ງ {product}"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
-msgstr "ທ່ານແນ່ໃຈບໍ່? ຖ້າທ່ານຍົກເລີກການຕິດຕັ້ງ KiCad, ຄ່າເລີ່ມຕົ້ນຈະຖືກເລືອກໃຫ້ທ່ານໂດຍອັດຕະໂນມັດ."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
+msgstr ""
+"ທ່ານແນ່ໃຈບໍ່? ຖ້າທ່ານຍົກເລີກການຕິດຕັ້ງ {product}, "
+"ຄ່າເລີ່ມຕົ້ນຈະຖືກເລືອກໃຫ້ທ່ານໂດຍອັດຕະໂນມັດ."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -15706,8 +15743,8 @@ msgid "Open product documentation in a web browser"
 msgstr "ເປີດເອກະສານຜະລິດຕະພັນໃນເວັບບຣາວເຊີ"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "ກ່ຽວກັບ KiCad"
+msgid "About {product}"
+msgstr "ກ່ຽວກັບ {product}"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -15797,11 +15834,11 @@ msgstr "ບໍ່ສາມາດສະຫຼັບໄປຫາຕົວຈັດ
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "ບໍ່ພົບໄຟລ໌ຊ່ວຍເຫຼືອ '%s' ຫຼື\n"
 "'%s'.\n"
-"ທ່ານຕ້ອງການເຂົ້າເບິ່ງການຊ່ວຍເຫຼືອອອນລາຍຂອງ KiCad ບໍ່?"
+"ທ່ານຕ້ອງການເຂົ້າເບິ່ງການຊ່ວຍເຫຼືອອອນລາຍຂອງ {product} ບໍ່?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -15811,10 +15848,10 @@ msgstr "ບໍ່ພົບໄຟລ໌"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "ບໍ່ພົບໄຟລ໌ຊ່ວຍເຫຼືອ '%s'.\n"
-"ທ່ານຕ້ອງການເຂົ້າເບິ່ງການຊ່ວຍເຫຼືອອອນລາຍຂອງ KiCad ບໍ່?"
+"ທ່ານຕ້ອງການເຂົ້າເບິ່ງການຊ່ວຍເຫຼືອອອນລາຍຂອງ {product} ບໍ່?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16314,8 +16351,8 @@ msgstr "ຕັ້ງຄີລັດ"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
-msgstr "'%s' ແມ່ນຄີລັດທີ່ KiCad ສະຫງວນໄວ້ ແລະ ບໍ່ສາມາດກຳນົດໄດ້."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
+msgstr "'%s' ແມ່ນຄີລັດທີ່ {product} ສະຫງວນໄວ້ ແລະ ບໍ່ສາມາດກຳນົດໄດ້."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -16836,8 +16873,8 @@ msgstr "ໄຟລ໌ໂຄງການ: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "ບໍ່ໄດ້ເລືອກໂປຣແກຣມແກ້ໄຂຂໍ້ຄວາມໃນ KiCad. ກະລຸນາເລືອກອັນໃດອັນໜຶ່ງ."
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr "ບໍ່ໄດ້ເລືອກໂປຣແກຣມແກ້ໄຂຂໍ້ຄວາມໃນ {product}. ກະລຸນາເລືອກອັນໃດອັນໜຶ່ງ."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -16932,13 +16969,14 @@ msgstr "ຄັງສຳຮອງ: %s:11"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
-"ຟຸດພຣິນບາງອັນທີ່ຖືກກຳນົດເປັນລາຍການແບບເກົ່າທີ່ບໍ່ມີຊື່ຫ້ອງສະໝຸດ. ທ່ານຕ້ອງການໃຫ້ KiCad "
-"ພະຍາຍາມປ່ຽນພວກມັນເປັນຮູບແບບ LIB_ID ໃໝ່ທີ່ຕ້ອງການບໍ່? (ຖ້າທ່ານຕອບວ່າ ບໍ່, "
-"ການກຳນົດເຫຼົ່ານີ້ຈະຖືກລຶບອອກ ແລະ ທ່ານຈະຕ້ອງກຳນົດພວກມັນໃໝ່ດ້ວຍຕົນເອງ.)"
+"ຟຸດພຣິນບາງອັນທີ່ຖືກກຳນົດເປັນລາຍການແບບເກົ່າທີ່ບໍ່ມີຊື່ຫ້ອງສະໝຸດ. "
+"ທ່ານຕ້ອງການໃຫ້ {product} ພະຍາຍາມປ່ຽນພວກມັນເປັນຮູບແບບ LIB_ID "
+"ໃໝ່ທີ່ຕ້ອງການບໍ່? (ຖ້າທ່ານຕອບວ່າ ບໍ່, ການກຳນົດເຫຼົ່ານີ້ຈະຖືກລຶບອອກ ແລະ "
+"ທ່ານຈະຕ້ອງກຳນົດພວກມັນໃໝ່ດ້ວຍຕົນເອງ.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17530,7 +17568,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17540,11 +17578,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17558,7 +17596,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17572,16 +17610,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17607,8 +17646,9 @@ msgstr ""
 "\n"
 "ການຄລິກປຸ່ມ **Generate** ຈະສ້າງໄຟລ໌ BOM ດ້ວຍຕົວສ້າງທີ່ເລືອກ.\n"
 "\n"
-"ການຕັ້ງຄ່າເລີ່ມຕົ້ນມີຕົວເລືອກສະຄຣິບຕົວສ້າງຫຼາຍອັນ, ເຖິງແມ່ນວ່າມີບາງສະຄຣິບເພີ່ມເຕີມທີ່ຕິດຕັ້ງມານຳ KiCad "
-"ແລະ ສາມາດເພີ່ມເຂົ້າໃນລາຍຊື່ໄດ້ດ້ວຍປຸ່ມ **+**.\n"
+"ການຕັ້ງຄ່າເລີ່ມຕົ້ນມີຕົວເລືອກສະຄຣິບຕົວສ້າງຫຼາຍອັນ, "
+"ເຖິງແມ່ນວ່າມີບາງສະຄຣິບເພີ່ມເຕີມທີ່ຕິດຕັ້ງມານຳ {product} ແລະ "
+"ສາມາດເພີ່ມເຂົ້າໃນລາຍຊື່ໄດ້ດ້ວຍປຸ່ມ **+**.\n"
 "\n"
 "**ໝາຍເຫດ:** ໃນ Windows, ມີຕົວເລືອກເພີ່ມເຕີມ **Show console window**. "
 "ເມື່ອບໍ່ໄດ້ໝາຍເລືອກ, ຕົວສ້າງ BOM ຈະເຮັດວຽກໃນປ່ອງຢ້ຽມຄອນໂຊລທີ່ເຊື່ອງໄວ້ ແລະ "
@@ -17617,22 +17657,26 @@ msgstr ""
 "\n"
 "# 3. ຕົວສ້າງແບບກຳນົດເອງ ແລະ ຄຳສັ່ງ (Command lines)\n"
 "\n"
-"ພາຍໃນ KiCad ຈະສ້າງໄຟລ໌ netlist ຊົ່ວຄາວໃນຮູບແບບ XML ທີ່ບັນຈຸຂໍ້ມູນທຸກອົງປະກອບໃນການອອກແບບ. "
-"ສະຄຣິບຕົວສ້າງ BOM ຈະປ່ຽນໄຟລ໌ netlist ຊົ່ວຄາວນັ້ນໃຫ້ເປັນຮູບແບບທີ່ຕ້ອງການ. KiCad ຈະສັ່ງໃຫ້ສະຄຣິບ "
-"BOM ເຮັດວຽກຕາມຄຳສັ່ງທີ່ປ້ອນໄວ້ຢູ່ດ້ານລຸ່ມຂອງກ່ອງຂໍ້ຄວາມ BOM.\n"
+"ພາຍໃນ {product} ຈະສ້າງໄຟລ໌ netlist ຊົ່ວຄາວໃນຮູບແບບ XML "
+"ທີ່ບັນຈຸຂໍ້ມູນທຸກອົງປະກອບໃນການອອກແບບ. ສະຄຣິບຕົວສ້າງ BOM ຈະປ່ຽນໄຟລ໌ netlist "
+"ຊົ່ວຄາວນັ້ນໃຫ້ເປັນຮູບແບບທີ່ຕ້ອງການ. {product} ຈະສັ່ງໃຫ້ສະຄຣິບ BOM "
+"ເຮັດວຽກຕາມຄຳສັ່ງທີ່ປ້ອນໄວ້ຢູ່ດ້ານລຸ່ມຂອງກ່ອງຂໍ້ຄວາມ BOM.\n"
 "\n"
-"ຮູບແບບຄຳສັ່ງຮັບພາລາມິເຕີສຳລັບຊື່ໄຟລ໌. ແຕ່ລະພາລາມິເຕີຈະຖືກແທນທີ່ດ້ວຍເສັ້ນທາງ ຫຼື "
-"ຊື່ໄຟລ໌ສະເພາະຂອງໂຄງການ. ພາລາມິເຕີທີ່ຮອງຮັບມີດັ່ງນີ້:\n"
+"ຮູບແບບຄຳສັ່ງຮັບພາລາມິເຕີສຳລັບຊື່ໄຟລ໌. ແຕ່ລະພາລາມິເຕີຈະຖືກແທນທີ່ດ້ວຍເສັ້ນທາງ "
+"ຫຼື ຊື່ໄຟລ໌ສະເພາະຂອງໂຄງການ. ພາລາມິເຕີທີ່ຮອງຮັບມີດັ່ງນີ້:\n"
 "\n"
-" * `%I`: ເສັ້ນທາງທີ່ແນ່ນອນ ແລະ ຊື່ໄຟລ໌ຂອງ netlist ຊົ່ວຄາວ, ເຊິ່ງເປັນຂໍ້ມູນຂາເຂົ້າຂອງຕົວສ້າງ BOM\n"
+" * `%I`: ເສັ້ນທາງທີ່ແນ່ນອນ ແລະ ຊື່ໄຟລ໌ຂອງ netlist ຊົ່ວຄາວ, "
+"ເຊິ່ງເປັນຂໍ້ມູນຂາເຂົ້າຂອງຕົວສ້າງ BOM\n"
 " * `%O`: ເສັ້ນທາງທີ່ແນ່ນອນ ແລະ ຊື່ໄຟລ໌ຂອງ BOM ຂາອອກ (ໂດຍບໍ່ມີນາມສະກຸນໄຟລ໌)\n"
 " * `%B`: ຊື່ໄຟລ໌ຫຼັກຂອງ BOM ຂາອອກ (ໂດຍບໍ່ມີນາມສະກຸນໄຟລ໌)\n"
 " * `%P`: ເສັ້ນທາງທີ່ແນ່ນອນຂອງໂຟນເດີໂຄງການ, ໂດຍບໍ່ມີເຄື່ອງໝາຍທັບຢູ່ທ້າຍ\n"
 "\n"
-"**ໝາຍເຫດ:** ພາລາມິເຕີ `%O` ບໍ່ລວມນາມສະກຸນໄຟລ໌. KiCad "
-"ຈະພະຍາຍາມຕື່ມນາມສະກຸນທີ່ເໝາະສົມໃຫ້ໂດຍອັດຕະໂນມັດ, ແຕ່ບາງຄັ້ງອາດຈະຕ້ອງຕື່ມເອງ.\n"
+"**ໝາຍເຫດ:** ພາລາມິເຕີ `%O` ບໍ່ລວມນາມສະກຸນໄຟລ໌. {product} "
+"ຈະພະຍາຍາມຕື່ມນາມສະກຸນທີ່ເໝາະສົມໃຫ້ໂດຍອັດຕະໂນມັດ, "
+"ແຕ່ບາງຄັ້ງອາດຈະຕ້ອງຕື່ມເອງ.\n"
 "\n"
-"Python ແມ່ນເຄື່ອງມືທີ່ແນະນຳສຳລັບສະຄຣິບຕົວສ້າງ BOM, ແຕ່ເຄື່ອງມືອື່ນກໍສາມາດໃຊ້ໄດ້ເຊັ່ນກັນ.\n"
+"Python ແມ່ນເຄື່ອງມືທີ່ແນະນຳສຳລັບສະຄຣິບຕົວສ້າງ BOM, "
+"ແຕ່ເຄື່ອງມືອື່ນກໍສາມາດໃຊ້ໄດ້ເຊັ່ນກັນ.\n"
 "\n"
 "## ຕົວຢ່າງຄຳສັ່ງສຳລັບສະຄຣິບ Python\n"
 "\n"
@@ -17642,22 +17686,23 @@ msgstr ""
 "python <ຊື່ໄຟລ໌ສະຄຣິບ> <ຊື່ໄຟລ໌ຂາເຂົ້າ> <ຊື່ໄຟລ໌ຂາອອກ>\n"
 "```\n"
 "\n"
-"ໃນ Windows, ຖ້າສະຄຣິບທີ່ຕ້ອງການສຳລັບ CSV BOM ແມ່ນ `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, ຄຳສັ່ງຈະເປັນ:\n"
+"ໃນ Windows, ຖ້າສະຄຣິບທີ່ຕ້ອງການສຳລັບ CSV BOM ແມ່ນ "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, ຄຳສັ່ງຈະເປັນ:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"ໃນ Linux, ຖ້າສະຄຣິບທີ່ຕ້ອງການສຳລັບ CSV BOM ແມ່ນ `/home/username/kicad/"
-"my_python_script.py`, ຄຳສັ່ງຈະເປັນ:\n"
+"ໃນ Linux, ຖ້າສະຄຣິບທີ່ຕ້ອງການສຳລັບ CSV BOM ແມ່ນ "
+"`/home/username/kicad/my_python_script.py`, ຄຳສັ່ງຈະເປັນ:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
 "```\n"
 "\n"
-"ແນະນຳໃຫ້ໃຊ້ເຄື່ອງໝາຍຄຳເວົ້າ (`\"`) ອ້ອມຮອບພາລາມິເຕີ ໃນກໍລະນີທີ່ຊື່ໄຟລ໌ມີຊ່ອງວ່າງ ຫຼື ອັກສອນພິເສດ.\n"
+"ແນະນຳໃຫ້ໃຊ້ເຄື່ອງໝາຍຄຳເວົ້າ (`\"`) ອ້ອມຮອບພາລາມິເຕີ "
+"ໃນກໍລະນີທີ່ຊື່ໄຟລ໌ມີຊ່ອງວ່າງ ຫຼື ອັກສອນພິເສດ.\n"
 
 #: eeschema/dialogs/dialog_change_symbols.cpp:56
 msgid "Change all symbols in schematic"
@@ -18158,8 +18203,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "KiCad ເວີຊັນນີ້ບໍ່ຮອງຮັບປະເພດວຽກ '%s'."
+msgid "This {product} does not know the database type '%s'."
+msgstr "{product} ເວີຊັນນີ້ບໍ່ຮອງຮັບປະເພດວຽກ '%s'."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23072,18 +23117,19 @@ msgstr "ບໍ່ສາມາດເຮັດການຈັບຄູ່ໃໝ່
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
-"ຜັງວົງຈອນນີ້ກຳລັງໃຊ້ວິທີການໂຫລດສັນຍະລັກແບບເກົ່າ. KiCad "
+"ຜັງວົງຈອນນີ້ກຳລັງໃຊ້ວິທີການໂຫລດສັນຍະລັກແບບເກົ່າ. {product} "
 "ຈະພະຍາຍາມຈັບຄູ່ສັນຍະລັກທີ່ມີຢູ່ໃຫ້ເຂົ້າກັບຕາຕະລາງຄັງສັນຍະລັກໃໝ່. "
-"ການເຮັດແບບນີ້ຈະປ່ຽນແປງບາງໄຟລ໌ໃນໂຄງການ ແລະ ອາດເຮັດໃຫ້ບໍ່ສາມາດໃຊ້ກັບ KiCad ເວີຊັນເກົ່າໄດ້. "
-"ໄຟລ໌ທີ່ຖືກປ່ຽນແປງທັງໝົດຈະຖືກສຳຮອງໄວ້ໃນໂຟນເດີ \"rescue-backup\". ຫາກທ່ານຂ້າມຂັ້ນຕອນນີ້, "
+"ການເຮັດແບບນີ້ຈະປ່ຽນແປງບາງໄຟລ໌ໃນໂຄງການ ແລະ ອາດເຮັດໃຫ້ບໍ່ສາມາດໃຊ້ກັບ KiCad "
+"ເວີຊັນເກົ່າໄດ້. ໄຟລ໌ທີ່ຖືກປ່ຽນແປງທັງໝົດຈະຖືກສຳຮອງໄວ້ໃນໂຟນເດີ "
+"\"rescue-backup\". ຫາກທ່ານຂ້າມຂັ້ນຕອນນີ້, "
 "ທ່ານຈະຕ້ອງໄດ້ຈັບຄູ່ສັນຍະລັກດ້ວຍຕົນເອງ."
 
 #: eeschema/dialogs/dialog_symbol_remap.cpp:217
@@ -23946,10 +23992,12 @@ msgstr "ແກ້ໄຂຕົວຕອງຟຸດປຣິນ"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
-"ຕິດຕັ້ງແຫຼ່ງຂໍ້ມູນຜັງວົງຈອນຈາກຕົວຈັດການປລັກອິນ ແລະ ເນື້ອຫາ. ແຫຼ່ງຂໍ້ມູນຈະຊ່ວຍຂະຫຍາຍຄວາມສາມາດຂອງ "
-"KiCad ໂດຍການເຊື່ອມຕໍ່ກັບຜູ້ໃຫ້ບໍລິການຂໍ້ມູນພາຍນອກ."
+"ຕິດຕັ້ງແຫຼ່ງຂໍ້ມູນຜັງວົງຈອນຈາກຕົວຈັດການປລັກອິນ ແລະ ເນື້ອຫາ. "
+"ແຫຼ່ງຂໍ້ມູນຈະຊ່ວຍຂະຫຍາຍຄວາມສາມາດຂອງ {product} "
+"ໂດຍການເຊື່ອມຕໍ່ກັບຜູ້ໃຫ້ບໍລິການຂໍ້ມູນພາຍນອກ."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
 msgid "No data sources are currently installed."
@@ -25526,10 +25574,10 @@ msgstr "ການຮວມຜັງວົງຈອນ (Sch merge) ຮຽກຮ�
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
-"--interactive ຕ້ອງການການເຮັດວຽກຂອງ KiCad ແບບ GUI; kicad-cli "
+"--interactive ຕ້ອງການການເຮັດວຽກຂອງ {product} ແບບ GUI; kicad-cli "
 "ແບບຄອນໂຊລບໍ່ສາມາດເປີດກ່ອງໂຕ້ຕອບໄດ້.\n"
 
 #: eeschema/eeschema_jobs_handler.cpp:3368
@@ -26244,10 +26292,11 @@ msgstr "ໂຫຼດ '%s' ບໍ່ສຳເລັດ."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "ພົບຂໍ້ຜິດພາດຂະນະທີ່ໂຫຼດຜັງວົງຈອນ ເຊິ່ງໄດ້ຖືກແກ້ໄຂໃຫ້ໂດຍອັດຕະໂນມັດແລ້ວ. "
-"ກະລຸນາບັນທຶກຜັງວົງຈອນເພື່ອສ້ອມແປງໄຟລ໌ທີ່ເສຍຫາຍ ບໍ່ດັ່ງນັ້ນມັນອາດຈະບໍ່ສາມາດໃຊ້ກັບ KiCad ລຸ້ນອື່ນໄດ້."
+"ກະລຸນາບັນທຶກຜັງວົງຈອນເພື່ອສ້ອມແປງໄຟລ໌ທີ່ເສຍຫາຍ "
+"ບໍ່ດັ່ງນັ້ນມັນອາດຈະບໍ່ສາມາດໃຊ້ກັບ {product} ລຸ້ນອື່ນໄດ້."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -27438,10 +27487,13 @@ msgstr "ລາຍການທີ່ເລືອກມີຫຼາຍກວ່າ
 msgid "Update Design Block Group"
 msgstr "ອັບເດດກຸ່ມບລັອກອອກແບບ"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "ຕົວແກ້ໄຂຜັງວົງຈອນ KiCad"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "ຕົວແກ້ໄຂຜັງວົງຈອນ {product}"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -27454,11 +27506,12 @@ msgstr "ໄຟລ໌ຜັງວົງຈອນໃໝ່ຍັງບໍ່ໄດ
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
-"ບໍ່ສາມາດອັບເດດ PCB ໄດ້ ເພາະຕົວແກ້ໄຂຜັງວົງຈອນຖືກເປີດໃນໂໝດສະແຕນອາໂລນ (stand-alone). "
-"ເພື່ອສ້າງ ຫຼື ອັບເດດ PCB ຈາກຜັງວົງຈອນ, ໃຫ້ເປີດໂປຣແກຣມ KiCad ຫຼັກແລ້ວສ້າງໂຄງການ."
+"ບໍ່ສາມາດອັບເດດ PCB ໄດ້ ເພາະຕົວແກ້ໄຂຜັງວົງຈອນຖືກເປີດໃນໂໝດສະແຕນອາໂລນ "
+"(stand-alone). ເພື່ອສ້າງ ຫຼື ອັບເດດ PCB ຈາກຜັງວົງຈອນ, ໃຫ້ເປີດໂປຣແກຣມ "
+"{product} ຫຼັກແລ້ວສ້າງໂຄງການ."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -27859,12 +27912,13 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"ຕົວອັກສອນຂອງ CADSTAR ຕ່າງຈາກຂອງ KiCad. ສິ່ງນີ້ອາດເຮັດໃຫ້ມີບັນຫາໃນການຈັດວາງ. "
-"ກະລຸນາກວດສອບຂໍ້ຄວາມທີ່ນຳເຂົ້າຢ່າງລະອຽດ ແລະ ແກ້ໄຂດ້ວຍຕົນເອງຖ້າຈຳເປັນ."
+"ຕົວອັກສອນຂອງ CADSTAR ຕ່າງຈາກຂອງ {product}. "
+"ສິ່ງນີ້ອາດເຮັດໃຫ້ມີບັນຫາໃນການຈັດວາງ. ກະລຸນາກວດສອບຂໍ້ຄວາມທີ່ນຳເຂົ້າຢ່າງລະອຽດ "
+"ແລະ ແກ້ໄຂດ້ວຍຕົນເອງຖ້າຈຳເປັນ."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:529
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:166
@@ -27879,13 +27933,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"ການອອກແບບນີ້ໃຫຍ່ເກີນໄປ ແລະ ບໍ່ສາມາດນຳເຂົ້າ KiCad ໄດ້. \n"
+"ການອອກແບບນີ້ໃຫຍ່ເກີນໄປ ແລະ ບໍ່ສາມາດນຳເຂົ້າ {product} ໄດ້. \n"
 "ກະລຸນາຫຼຸດຂະໜາດສູງສຸດຂອງການອອກແບບໃນ CADSTAR ໂດຍໄປທີ່: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "ຂະໜາດປັດຈຸບັນ: %.2f, %.2f ມິລິແມັດ. \n"
@@ -27959,11 +28013,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
-"ສັນຍາລັກ '%s' ຖືກປັບຂະໜາດໃນຜັງວົງຈອນ CADSTAR ຕົ້ນສະບັບ ແຕ່ KiCad ບໍ່ຮອງຮັບສິ່ງນີ້. "
-"ເມື່ອມີການໂຫຼດສັນຍາລັກໃໝ່ຈາກຄັງ, ມັນຈະກັບຄືນສູ່ມາດຕາສ່ວນ 1:1 ດັ່ງເດີມ."
+"ສັນຍາລັກ '%s' ຖືກປັບຂະໜາດໃນຜັງວົງຈອນ CADSTAR ຕົ້ນສະບັບ ແຕ່ {product} "
+"ບໍ່ຮອງຮັບສິ່ງນີ້. ເມື່ອມີການໂຫຼດສັນຍາລັກໃໝ່ຈາກຄັງ, ມັນຈະກັບຄືນສູ່ມາດຕາສ່ວນ "
+"1:1 ດັ່ງເດີມ."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -27990,11 +28045,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
-"ສັນຍາລັກ '%s' ຖືກໝຸນເປັນມຸມ %.1f ອົງສາໃນການອອກແບບ CADSTAR ຕົ້ນສະບັບ ແຕ່ KiCad "
-"ຮອງຮັບສະເພາະການໝຸນທີ່ເປັນເທົ່າຕົວຂອງ 90 ອົງສາເທົ່ານັ້ນ. ສາຍໄຟທີ່ເຊື່ອມຕໍ່ຈະຕ້ອງໄດ້ແກ້ໄຂດ້ວຍຕົນເອງ."
+"ສັນຍາລັກ '%s' ຖືກໝຸນເປັນມຸມ %.1f ອົງສາໃນການອອກແບບ CADSTAR ຕົ້ນສະບັບ ແຕ່ "
+"{product} ຮອງຮັບສະເພາະການໝຸນທີ່ເປັນເທົ່າຕົວຂອງ 90 ອົງສາເທົ່ານັ້ນ. "
+"ສາຍໄຟທີ່ເຊື່ອມຕໍ່ຈະຕ້ອງໄດ້ແກ້ໄຂດ້ວຍຕົນເອງ."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -28024,12 +28080,13 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "ລະຫັດບລັອກ %s (ຊື່ບລັອກ: '%s') ຖືກແຕ້ມຢູ່ເທິງແຜ່ນງານ '%s' "
-"ແຕ່ບໍ່ໄດ້ເຊື່ອມໂຍງກັບແຜ່ນງານອື່ນໃນການອອກແບບ. KiCad "
-"ກຳນົດໃຫ້ສັນຍາລັກແຜ່ນງານທັງໝົດຕ້ອງກ່ຽວຂ້ອງກັບແຜ່ນງານໃດໜຶ່ງ, ບລັອກນີ້ຈຶ່ງບໍ່ໄດ້ຖືກໂຫຼດ."
+"ແຕ່ບໍ່ໄດ້ເຊື່ອມໂຍງກັບແຜ່ນງານອື່ນໃນການອອກແບບ. {product} "
+"ກຳນົດໃຫ້ສັນຍາລັກແຜ່ນງານທັງໝົດຕ້ອງກ່ຽວຂ້ອງກັບແຜ່ນງານໃດໜຶ່ງ, "
+"ບລັອກນີ້ຈຶ່ງບໍ່ໄດ້ຖືກໂຫຼດ."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -28485,7 +28542,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -28650,9 +28707,10 @@ msgstr "ໄຟລ໌ຕັ້ງຄ່າຄັງ HTTP %s ບໍ່ມີເລ
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
-msgstr "ໄຟລ໌ຕັ້ງຄ່າຄັງ HTTP %s ໃຊ້ API ເວີຊັນ %s, ແຕ່ KiCad ຕ້ອງການເວີຊັນ %s."
+msgstr ""
+"ໄຟລ໌ຕັ້ງຄ່າຄັງ HTTP %s ໃຊ້ API ເວີຊັນ %s, ແຕ່ {product} ຕ້ອງການເວີຊັນ %s."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -32806,8 +32864,8 @@ msgid "Symbol as SVG..."
 msgstr "ສັນຍະລັກເປັນ SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "ຕົວແກ້ໄຂສັນຍະລັກ KiCad"
+msgid "{product} Symbol Editor"
+msgstr "ຕົວແກ້ໄຂສັນຍະລັກ {product}"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33284,8 +33342,8 @@ msgid "(failed to load)"
 msgstr "(ໂຫຼດບໍ່ສຳເລັດ)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "ຕົວເບິ່ງໄລບຣາຣີສັນຍະລັກ KiCad"
+msgid "{product} Symbol Library Browser"
+msgstr "ຕົວເບິ່ງໄລບຣາຣີສັນຍະລັກ {product}"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -33430,10 +33488,10 @@ msgstr "ເລືອກຢ່າງໜ້ອຍໜຶ່ງຄຸນສົມບ
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "ບໍ່ສາມາດດຶງເນັດລິສ PCB ໄດ້ ເພາະຕົວແກ້ໄຂແຜນຜັງເປີດຢູ່ໃນໂໝດສະແຕນອະໂລນ.\n"
-"ທ່ານຕ້ອງເປີດຕົວຈັດການໂປຣເຈັກ KiCad ແລະ ສ້າງໂປຣເຈັກກ່ອນ."
+"ທ່ານຕ້ອງເປີດຕົວຈັດການໂປຣເຈັກ {product} ແລະ ສ້າງໂປຣເຈັກກ່ອນ."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36112,8 +36170,8 @@ msgstr "ການຕັ້ງຄ່າທົ່ວໄປ: ຕົວກຳນົ�
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "ຍັງບໍ່ໄດ້ເລືອກຕົວແກ້ໄຂຂໍ້ຄວາມໃນ KiCad. ກະລຸນາເລືອກອັນໃດໜຶ່ງ."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "ຍັງບໍ່ໄດ້ເລືອກຕົວແກ້ໄຂຂໍ້ຄວາມໃນ {product}. ກະລຸນາເລືອກອັນໃດໜຶ່ງ."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -37527,10 +37585,13 @@ msgstr "ລຶບປະຫວັດໄຟລ໌ເຈາະຫຼ້າສຸດ
 msgid "Clear Recent Job Files"
 msgstr "ລຶບປະຫວັດໄຟລ໌ວຽກຫຼ້າສຸດ"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad Gerber Viewer (ຕົວເບິ່ງໄຟລ໌ Gerber)"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} Gerber Viewer (ຕົວເບິ່ງໄຟລ໌ Gerber)"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -38333,8 +38394,8 @@ msgid "Shows help message and exits"
 msgstr "ສະແດງຂໍ້ຄວາມຊ່ວຍເຫຼືອແລ້ວອອກ"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
-msgstr "ເຮັດວຽກ KiCad IPC API server ໃນໂໝດບໍ່ມີໜ້າຈໍ (headless)"
+msgid "Run the {product} IPC API server in headless mode"
+msgstr "ເຮັດວຽກ {product} IPC API server ໃນໂໝດບໍ່ມີໜ້າຈໍ (headless)"
 
 #: kicad/cli/command_api_server.cpp:61
 msgid ""
@@ -38563,11 +38624,11 @@ msgstr "ຄິດໄລ່ ແລະ ສະແດງພື້ນທີ່ທອ�
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
-"Internal git merge-driver hook (ຖືກກຳນົດຄ່າອັດຕະໂນມັດໂດຍ KiCad's git integration; "
-"ບໍ່ໄດ້ມີໄວ້ສຳລັບໃຊ້ໂດຍກົງ)."
+"Internal git merge-driver hook (ຖືກກຳນົດຄ່າອັດຕະໂນມັດໂດຍ {product}'s git "
+"integration; ບໍ່ໄດ້ມີໄວ້ສຳລັບໃຊ້ໂດຍກົງ)."
 
 #: kicad/cli/command_git_mergedriver.cpp:57
 msgid "Document kind: pcb, sch, sym, or fp"
@@ -39184,10 +39245,11 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
-"ສ້າງໄຟລ໌ໜຶ່ງ ຫຼື ຫຼາຍໄຟລ໌ ໂດຍມີພຶດຕິກຳຄ້າຍຄືກັບການພລັອດໃນ KiCad GUI. "
+"ສ້າງໄຟລ໌ໜຶ່ງ ຫຼື ຫຼາຍໄຟລ໌ ໂດຍມີພຶດຕິກຳຄ້າຍຄືກັບການພລັອດໃນ {product} GUI. "
 "ເສັ້ນທາງສົ່ງອອກທີ່ລະບຸຈະເປັນໂຟນເດີທີ່ຈະເກັບໄຟລ໌ສົ່ງອອກ."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
@@ -40335,12 +40397,14 @@ msgstr "ກັບຄືນ"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
-msgstr "KiCad %s ພ້ອມໃຫ້ໃຊ້ງານແລ້ວ (ທ່ານມີ %s). ທ່ານຕ້ອງການດາວໂຫຼດດຽວນີ້ເລີຍບໍ່?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
+msgstr ""
+"{product} %s ພ້ອມໃຫ້ໃຊ້ງານແລ້ວ (ທ່ານມີ %s). ທ່ານຕ້ອງການດາວໂຫຼດດຽວນີ້ເລີຍບໍ່?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "ມີ KiCad ເວີຊັນໃໝ່ໃຫ້ໃຊ້ງານແລ້ວ!"
+msgid "A new version of {product} is available!"
+msgstr "ມີ {product} ເວີຊັນໃໝ່ໃຫ້ໃຊ້ງານແລ້ວ!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -40361,8 +40425,10 @@ msgstr "&ເຕືອນຂ້ອຍພາຍຫຼັງ"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
-msgstr "ປິດການແຈ້ງເຕືອນອັບເດດນີ້. ການແຈ້ງເຕືອນຈະສະແດງອີກຄັ້ງເມື່ອທ່ານເປີດ KiCad ໃໝ່."
+"relaunch {product}."
+msgstr ""
+"ປິດການແຈ້ງເຕືອນອັບເດດນີ້. ການແຈ້ງເຕືອນຈະສະແດງອີກຄັ້ງເມື່ອທ່ານເປີດ {product} "
+"ໃໝ່."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -40452,8 +40518,8 @@ msgstr "ເລືອກງານທັງໝົດ"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "KiCad ເວີຊັນນີ້ບໍ່ຮອງຮັບປະເພດວຽກ '%s'."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "{product} ເວີຊັນນີ້ບໍ່ຮອງຮັບປະເພດວຽກ '%s'."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -40905,9 +40971,11 @@ msgstr "ໂຄງການ '%s' ຖືກເປີດຢູ່ແລ້ວໂດ
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
-msgstr "KiCad ພົບການປ່ຽນແປງທີ່ບໍ່ໄດ້ບັນທຶກຈາກເຊສຊັນກ່ອນໜ້າ ເຊິ່ງໃໝ່ກວ່າໄຟລ໌ໂຄງການທີ່ບັນທຶກໄວ້."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
+msgstr ""
+"{product} ພົບການປ່ຽນແປງທີ່ບໍ່ໄດ້ບັນທຶກຈາກເຊສຊັນກ່ອນໜ້າ "
+"ເຊິ່ງໃໝ່ກວ່າໄຟລ໌ໂຄງການທີ່ບັນທຶກໄວ້."
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -41093,8 +41161,8 @@ msgid "Edit local file in text editor"
 msgstr "ແກ້ໄຂໄຟລ໌ພາຍໃນເຄື່ອງດ້ວຍຕົວແກ້ໄຂຂໍ້ຄວາມ"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
-msgid "KiCad Merge Tool"
-msgstr "ເຄື່ອງມືຮວມໄຟລ໌ KiCad"
+msgid "{product} Merge Tool"
+msgstr "ເຄື່ອງມືຮວມໄຟລ໌ {product}"
 
 #: kicad/mergetool_frame.cpp:86
 #, c-format
@@ -41288,9 +41356,10 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
-"ຄຳເຕືອນ: ໂປຣແກຣມເສີມນີ້ຮອງຮັບສະເພາະ Python API ແບບເກົ່າ ແລະ ຈະບໍ່ເຮັດວຽກໃນ KiCad ເວີຊັນນີ້."
+"ຄຳເຕືອນ: ໂປຣແກຣມເສີມນີ້ຮອງຮັບສະເພາະ Python API ແບບເກົ່າ ແລະ ຈະບໍ່ເຮັດວຽກໃນ "
+"{product} ເວີຊັນນີ້."
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
 msgid "Install Pending"
@@ -41360,9 +41429,11 @@ msgstr "ຮັກສາໄຟລ໌ທີ່ດາວໂຫຼດໄວ້"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
-msgstr "ເວີຊັນຂອງແພັກເກັດນີ້ບໍ່ຮອງຮັບກັບເວີຊັນ KiCad ຫຼື ລະບົບຂອງທ່ານ. ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການຕິດຕັ້ງ?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
+msgstr ""
+"ເວີຊັນຂອງແພັກເກັດນີ້ບໍ່ຮອງຮັບກັບເວີຊັນ {product} ຫຼື ລະບົບຂອງທ່ານ. "
+"ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການຕິດຕັ້ງ?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
 #: kicad/pcm/pcm_task_manager.cpp:416
@@ -42403,8 +42474,8 @@ msgid "Layout file is read only."
 msgstr "ໄຟລ໌ແບບຜັງເປັນແບບອ່ານຢ່າງດຽວ."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "ໂປຣແກຣມແກ້ໄຂແຜ່ນຂຽນແບບ KiCad"
+msgid "{product} Drawing Sheet Editor"
+msgstr "ໂປຣແກຣມແກ້ໄຂແຜ່ນຂຽນແບບ {product}"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -45062,8 +45133,8 @@ msgstr ""
 "- IIIb: PEEK, PI, PF (100V <= CTI < 175V)\n"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "ເຄື່ອງມືຄິດເລກ KiCad"
+msgid "{product} Calculator Tools"
+msgstr "ເຄື່ອງມືຄິດເລກ {product}"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -51738,8 +51809,9 @@ msgid "Auto-Match Layers"
 msgstr "ຈັບຄູ່ຊັ້ນອັດຕະໂນມັດ"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "ຈັບຄູ່ຊັ້ນທີ່ຍັງບໍ່ໄດ້ຈັບຄູ່ກັບຊັ້ນທີ່ທຽບເທົ່າໃນ KiCad ໂດຍອັດຕະໂນມັດ."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr ""
+"ຈັບຄູ່ຊັ້ນທີ່ຍັງບໍ່ໄດ້ຈັບຄູ່ກັບຊັ້ນທີ່ທຽບເທົ່າໃນ {product} ໂດຍອັດຕະໂນມັດ."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 msgid "Keep KiCad layer names"
@@ -51949,7 +52021,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -53646,8 +53718,8 @@ msgid "Send project directly"
 msgstr "ສົ່ງໂຄງການໂດຍກົງ"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "ສົ່ງໄຟລ໌ການຜະລິດໃຫ້ຜູ້ຜະລິດຈາກ KiCad"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "ສົ່ງໄຟລ໌ການຜະລິດໃຫ້ຜູ້ຜະລິດຈາກ {product}"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -62086,8 +62158,8 @@ msgid "Filter by pin count (%d)"
 msgstr "ຕອງຕາມຈຳນວນຂາ (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "ຕົວແກ້ໄຂຟຸດພຣິນ KiCad"
+msgid "{product} Footprint Editor"
+msgstr "ຕົວແກ້ໄຂຟຸດພຣິນ {product}"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -62364,8 +62436,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(ແພັດ %s ປະກົດຢູ່ໃນກຸ່ມແພັດ Net-tie ຫຼາຍກວ່າໜຶ່ງກຸ່ມ)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "ຕົວເບິ່ງຄັງສັບຟຸດພຣິນ KiCad"
+msgid "{product} Footprint Library Browser"
+msgstr "ຕົວເບິ່ງຄັງສັບຟຸດພຣິນ {product}"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -64391,8 +64463,8 @@ msgid "Guide Cross"
 msgstr ""
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "KiCad ເຄື່ອງມືແກ້ໄຂ PCB"
+msgid "{product} PCB Editor"
+msgstr "{product} ເຄື່ອງມືແກ້ໄຂ PCB"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -64430,19 +64502,20 @@ msgstr "ບໍ່ພົບຜັງວົງຈອນ (schematic) ສຳລັ�
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
-"ບໍ່ສາມາດອັບເດດ PCB ໄດ້ ເພາະວ່າເຄື່ອງມືແກ້ໄຂ PCB ຖືກເປີດໃນໂໝດ stand-alone. ເພື່ອສ້າງ ຫຼື "
-"ອັບເດດ PCB ຈາກຜັງວົງຈອນ, ທ່ານຕ້ອງເປີດຜ່ານ KiCad project manager ແລະ ສ້າງໂຄງການກ່ອນ."
+"ບໍ່ສາມາດອັບເດດ PCB ໄດ້ ເພາະວ່າເຄື່ອງມືແກ້ໄຂ PCB ຖືກເປີດໃນໂໝດ stand-alone. "
+"ເພື່ອສ້າງ ຫຼື ອັບເດດ PCB ຈາກຜັງວົງຈອນ, ທ່ານຕ້ອງເປີດຜ່ານ {product} project "
+"manager ແລະ ສ້າງໂຄງການກ່ອນ."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
-"ເກີດຂໍ້ຜິດພາດຂະນະອ່ານລາຍການເນັດ. ກະລຸນາລາຍງານບັນຫານີ້ໃຫ້ທີມງານ KiCad ໂດຍໃຊ້ເມນູ ຊ່ວຍເຫຼືອ-"
-">ລາຍງານບັກ."
+"ເກີດຂໍ້ຜິດພາດຂະນະອ່ານລາຍການເນັດ. ກະລຸນາລາຍງານບັນຫານີ້ໃຫ້ທີມງານ {product} "
+"ໂດຍໃຊ້ເມນູ ຊ່ວຍເຫຼືອ->ລາຍງານບັກ."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -64739,11 +64812,11 @@ msgstr "ກຳລັງໂຫຼດໂມເດລ 3D ຂອງອຸປະກ�
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"ພົບການບອກຂະໜາດ (Dimension) ໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ KiCad ທີ່ທຽບເທົ່າ. "
-"ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
+"ພົບການບອກຂະໜາດ (Dimension) ໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ {product} "
+"ທີ່ທຽບເທົ່າ. ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
 msgid "Loading dimension drawings..."
@@ -64824,11 +64897,11 @@ msgstr "ກຳລັງໂຫຼດເຂດພື້ນທີ່ບອດ (boar
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"ພົບເສັ້ນຂອບແບບຂີດໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ KiCad ທີ່ທຽບເທົ່າ. ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User "
-"ຂອງ KiCad."
+"ພົບເສັ້ນຂອບແບບຂີດໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ {product} ທີ່ທຽບເທົ່າ. "
+"ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -64839,21 +64912,21 @@ msgstr "ຍົກເວັ້ນຮູບຊົງຫຼາຍແຈປະເພ
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "ກຳລັງໂຫຼດຫ້ອງສະໝຸດ '%s':\n"
-"ຮອຍຕີນອຸປະກອນ %s ມີເສັ້ນຂອບແບບຂີດໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ KiCad ທີ່ທຽບເທົ່າ. "
-"ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
+"ຮອຍຕີນອຸປະກອນ %s ມີເສັ້ນຂອບແບບຂີດໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ {product} "
+"ທີ່ທຽບເທົ່າ. ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"ຮອຍຕີນອຸປະກອນ %s ມີເສັ້ນຂອບແບບຂີດໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ KiCad ທີ່ທຽບເທົ່າ. "
-"ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
+"ຮອຍຕີນອຸປະກອນ %s ມີເສັ້ນຂອບແບບຂີດໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ {product} "
+"ທີ່ທຽບເທົ່າ. ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -64913,19 +64986,21 @@ msgstr "ແພັດ %s ຂອງຮອຍຕີນອຸປະກອນ %s ມ�
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "ກຳລັງໂຫຼດຫ້ອງສະໝຸດ '%s':\n"
-"ແພັດ %s ຂອງຮອຍຕີນອຸປະກອນ %s ມີການໝູນຮູ %d ອົງສາ. KiCad ຮອງຮັບສະເພາະການໝູນ 90 ອົງສາ."
+"ແພັດ %s ຂອງຮອຍຕີນອຸປະກອນ %s ມີການໝູນຮູ %d ອົງສາ. {product} "
+"ຮອງຮັບສະເພາະການໝູນ 90 ອົງສາ."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"ແພັດ %s ຂອງຮອຍຕີນອຸປະກອນ %s ມີການໝູນຮູ %d ອົງສາ. KiCad ຮອງຮັບສະເພາະການໝູນ 90 ອົງສາ."
+"ແພັດ %s ຂອງຮອຍຕີນອຸປະກອນ %s ມີການໝູນຮູ %d ອົງສາ. {product} "
+"ຮອງຮັບສະເພາະການໝູນ 90 ອົງສາ."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -64958,31 +65033,33 @@ msgstr "ແພັດ %s ຂອງຮອຍຕີນອຸປະກອນ %s ໃ�
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"ພົບແພັດທີ່ບໍ່ແມ່ນທອງແດງ %s ໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ KiCad ທີ່ທຽບເທົ່າ. ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ "
-"Eco1_User ຂອງ KiCad."
+"ພົບແພັດທີ່ບໍ່ແມ່ນທອງແດງ %s ໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ {product} "
+"ທີ່ທຽບເທົ່າ. ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "ກຳລັງໂຫຼດຫ້ອງສະໝຸດ '%s':\n"
-"ພົບແພັດທີ່ບໍ່ແມ່ນທອງແດງ %s ຂອງຮອຍຕີນອຸປະກອນ %s ໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ KiCad ທີ່ທຽບເທົ່າ. "
-"ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
+"ພົບແພັດທີ່ບໍ່ແມ່ນທອງແດງ %s ຂອງຮອຍຕີນອຸປະກອນ %s ໃນຊັ້ນ Altium (%d) "
+"ທີ່ບໍ່ມີຊັ້ນ {product} ທີ່ທຽບເທົ່າ. ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ "
+"KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"ພົບແພັດທີ່ບໍ່ແມ່ນທອງແດງ %s ຂອງຮອຍຕີນອຸປະກອນ %s ໃນຊັ້ນ Altium (%d) ທີ່ບໍ່ມີຊັ້ນ KiCad ທີ່ທຽບເທົ່າ. "
-"ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ KiCad."
+"ພົບແພັດທີ່ບໍ່ແມ່ນທອງແດງ %s ຂອງຮອຍຕີນອຸປະກອນ %s ໃນຊັ້ນ Altium (%d) "
+"ທີ່ບໍ່ມີຊັ້ນ {product} ທີ່ທຽບເທົ່າ. ມັນໄດ້ຖືກຍ້າຍໄປທີ່ຊັ້ນ Eco1_User ຂອງ "
+"KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -65142,7 +65219,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -65193,45 +65271,47 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
-"ການອອກແບບ CADSTAR ນີ້ມີອົງປະກອບ Trunk routing ເຊິ່ງບໍ່ມີໃນ KiCad. "
+"ການອອກແບບ CADSTAR ນີ້ມີອົງປະກອບ Trunk routing ເຊິ່ງບໍ່ມີໃນ {product}. "
 "ອົງປະກອບເຫຼົ່ານີ້ບໍ່ໄດ້ຖືກໂຫຼດມາ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"ການອອກແບບ CADSTAR ນີ້ມີຕົວປ່ຽນ (variants) ທີ່ບໍ່ມີໃນ KiCad. ຈະໂຫຼດສະເພາະຕົວປ່ຽນ '%s' "
-"ເທົ່ານັ້ນ."
+"ການອອກແບບ CADSTAR ນີ້ມີຕົວປ່ຽນ (variants) ທີ່ບໍ່ມີໃນ {product}. "
+"ຈະໂຫຼດສະເພາະຕົວປ່ຽນ '%s' ເທົ່ານັ້ນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
-"ການອອກແບບ CADSTAR ນີ້ມີບລັອກທີ່ນຳໃຊ້ຄືນໃໝ່ (re-use blocks) ເຊິ່ງ KiCad ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າ. "
-"ຂໍ້ມູນບລັອກເຫຼົ່ານີ້ຈະຖືກລະເລີຍໃນລະຫວ່າງການນຳເຂົ້າ."
+"ການອອກແບບ CADSTAR ນີ້ມີບລັອກທີ່ນຳໃຊ້ຄືນໃໝ່ (re-use blocks) ເຊິ່ງ {product} "
+"ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າ. ຂໍ້ມູນບລັອກເຫຼົ່ານີ້ຈະຖືກລະເລີຍໃນລະຫວ່າງການນຳເຂົ້າ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"ຟອນຂອງ CADSTAR ແຕກຕ່າງຈາກ KiCad. ນີ້ອາດຈະເຮັດໃຫ້ເກີດບັນຫາການຈັດວາງ ແລະ ຂໍ້ຜິດພາດ DRC. "
-"ກະລຸນາກວດສອບຂໍ້ຄວາມທີ່ນຳເຂົ້າມາຢ່າງລະອຽດ ແລະ ແກ້ໄຂດ້ວຍຕົນເອງຖ້າຈຳເປັນ."
+"ຟອນຂອງ CADSTAR ແຕກຕ່າງຈາກ {product}. ນີ້ອາດຈະເຮັດໃຫ້ເກີດບັນຫາການຈັດວາງ ແລະ "
+"ຂໍ້ຜິດພາດ DRC. ກະລຸນາກວດສອບຂໍ້ຄວາມທີ່ນຳເຂົ້າມາຢ່າງລະອຽດ ແລະ "
+"ແກ້ໄຂດ້ວຍຕົນເອງຖ້າຈຳເປັນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"ຊັ້ນ CADSTAR '%s' ບໍ່ມີຊັ້ນ KiCad ທີ່ທຽບເທົ່າ. ອົງປະກອບທັງໝົດໃນຊັ້ນນີ້ຖືກຈັບຄູ່ກັບຊັ້ນ KiCad '%s' ແທນ."
+"ຊັ້ນ CADSTAR '%s' ບໍ່ມີຊັ້ນ {product} ທີ່ທຽບເທົ່າ. "
+"ອົງປະກອບທັງໝົດໃນຊັ້ນນີ້ຖືກຈັບຄູ່ກັບຊັ້ນ KiCad '%s' ແທນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -65272,13 +65352,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"ພື້ນທີ່ CADSTAR '%s' ໃນອຸປະກອນຫ້ອງສະໝຸດ '%s' ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າໃນ KiCad. "
-"ພື້ນທີ່ນີ້ບໍ່ແມ່ນທັງເຂດຫ້າມວາງວີອາ (via keepout) ຫຼື ເຂດຫ້າມລາກເສັ້ນ (route keepout). "
-"ພື້ນທີ່ນີ້ຈຶ່ງບໍ່ໄດ້ຖືກນຳເຂົ້າ."
+"ພື້ນທີ່ CADSTAR '%s' ໃນອຸປະກອນຫ້ອງສະໝຸດ '%s' ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າໃນ "
+"{product}. ພື້ນທີ່ນີ້ບໍ່ແມ່ນທັງເຂດຫ້າມວາງວີອາ (via keepout) ຫຼື "
+"ເຂດຫ້າມລາກເສັ້ນ (route keepout). ພື້ນທີ່ນີ້ຈຶ່ງບໍ່ໄດ້ຖືກນຳເຂົ້າ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -65311,21 +65391,21 @@ msgstr "ບໍ່ພົບກຸ່ມຍ່ອຍ %s ໃນແຜນຜັງ�
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"ID ການບອກຂະໜາດ %s ເປັນແບບເຮັດມຸມ (angled dimension) ເຊິ່ງບໍ່ມີໃນ KiCad. "
+"ID ການບອກຂະໜາດ %s ເປັນແບບເຮັດມຸມ (angled dimension) ເຊິ່ງບໍ່ມີໃນ {product}. "
 "ຈະໃຊ້ການບອກຂະໜາດແບບຈັດວາງກົງ (aligned dimension) ແທນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "ID ການບອກຂະໜາດ %s ມີຮູບແບບ 'External' ໃນ CADSTAR. "
-"ຮູບແບບການບອກຂະໜາດພາຍນອກຍັງບໍ່ຮອງຮັບໃນ KiCad. "
+"ຮູບແບບການບອກຂະໜາດພາຍນອກຍັງບໍ່ຮອງຮັບໃນ {product}. "
 "ວັດຖຸການບອກຂະໜາດຈະຖືກນຳເຂົ້າດ້ວຍຮູບແບບພາຍໃນແທນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
@@ -65336,28 +65416,31 @@ msgstr "ພົບປະເພດການບອກຂະໜາດທີ່ບໍ
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
-msgstr "ການບອກຂະໜາດ %s ເປັນແບບມຸມອົງສາ ເຊິ່ງບໍ່ມີໃນ KiCad. ວັດຖຸນີ້ບໍ່ໄດ້ຖືກນຳເຂົ້າ."
+msgstr ""
+"ການບອກຂະໜາດ %s ເປັນແບບມຸມອົງສາ ເຊິ່ງບໍ່ມີໃນ {product}. "
+"ວັດຖຸນີ້ບໍ່ໄດ້ຖືກນຳເຂົ້າ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
-"ພື້ນທີ່ CADSTAR '%s' ຖືກໝາຍວ່າເປັນພື້ນທີ່ວາງອຸປະກອນ (placement area) ໃນ CADSTAR. KiCad "
-"ຍັງບໍ່ຮອງຮັບພື້ນທີ່ວາງອຸປະກອນ. ຈະນຳເຂົ້າສະເພາະອົງປະກອບທີ່ຮອງຮັບສຳລັບພື້ນທີ່ນີ້ເທົ່ານັ້ນ."
+"ພື້ນທີ່ CADSTAR '%s' ຖືກໝາຍວ່າເປັນພື້ນທີ່ວາງອຸປະກອນ (placement area) ໃນ "
+"CADSTAR. {product} ຍັງບໍ່ຮອງຮັບພື້ນທີ່ວາງອຸປະກອນ. "
+"ຈະນຳເຂົ້າສະເພາະອົງປະກອບທີ່ຮອງຮັບສຳລັບພື້ນທີ່ນີ້ເທົ່ານັ້ນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"ພື້ນທີ່ CADSTAR '%s' ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າໃນ KiCad. ບໍ່ຮອງຮັບພື້ນທີ່ວາງອຸປະກອນບໍລິສຸດ (Pure Placement "
-"areas)."
+"ພື້ນທີ່ CADSTAR '%s' ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າໃນ {product}. "
+"ບໍ່ຮອງຮັບພື້ນທີ່ວາງອຸປະກອນບໍລິສຸດ (Pure Placement areas)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -65373,75 +65456,76 @@ msgstr "ບໍ່ພົບສັນຍະລັກເອກະສານໃນຫ
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າ 'Allow in No Routing Areas' ເປີດໄວ້. ການຕັ້ງຄ່ານີ້ບໍ່ມີໃນ "
-"KiCad, ມັນຈຶ່ງຖືກຍົກເວັ້ນ."
+"ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າ 'Allow in No Routing Areas' ເປີດໄວ້. "
+"ການຕັ້ງຄ່ານີ້ບໍ່ມີໃນ {product}, ມັນຈຶ່ງຖືກຍົກເວັ້ນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າ 'Box Isolated Pins' ເປີດໄວ້. ການຕັ້ງຄ່ານີ້ບໍ່ມີໃນ KiCad, "
-"ມັນຈຶ່ງຖືກຍົກເວັ້ນ."
+"ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າ 'Box Isolated Pins' ເປີດໄວ້. "
+"ການຕັ້ງຄ່ານີ້ບໍ່ມີໃນ {product}, ມັນຈຶ່ງຖືກຍົກເວັ້ນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າ 'Automatic Repour' ເປີດໄວ້. ການຕັ້ງຄ່ານີ້ບໍ່ມີໃນ KiCad, "
-"ມັນຈຶ່ງຖືກຍົກເວັ້ນ."
+"ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າ 'Automatic Repour' ເປີດໄວ້. "
+"ການຕັ້ງຄ່ານີ້ບໍ່ມີໃນ {product}, ມັນຈຶ່ງຖືກຍົກເວັ້ນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
-"ເທມເພດ CADSTAR '%s' ມີການກຳນົດຄ່າທີ່ບໍ່ແມ່ນສູນສຳລັບ 'Sliver Width'. ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າໃນ "
-"KiCad, ການຕັ້ງຄ່ານີ້ຈຶ່ງຖືກຍົກເວັ້ນ."
+"ເທມເພດ CADSTAR '%s' ມີການກຳນົດຄ່າທີ່ບໍ່ແມ່ນສູນສຳລັບ 'Sliver Width'. "
+"ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າໃນ {product}, ການຕັ້ງຄ່ານີ້ຈຶ່ງຖືກຍົກເວັ້ນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າທີ່ແຕກຕ່າງກັນລະຫວ່າງ 'Retain Poured Copper - "
-"Disjoint' ແລະ 'Retain Poured Copper - Isolated'. KiCad "
+"Disjoint' ແລະ 'Retain Poured Copper - Isolated'. {product} "
 "ບໍ່ແຍກຄວາມແຕກຕ່າງລະຫວ່າງສອງການຕັ້ງຄ່ານີ້. ການຕັ້ງຄ່າສຳລັບ disjoint copper "
-"ຈະຖືກນຳໃຊ້ມາເປັນພື້ນທີ່ເກາະຕ່ຳສຸດ (minimum island area) ຂອງໂຊນ KiCad."
+"ຈະຖືກນຳໃຊ້ມາເປັນພື້ນທີ່ເກາະຕ່ຳສຸດ (minimum island area) ຂອງໂຊນ {product}."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
-"ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າ thermal relief ແຍກລະຫວ່າງແພັດ ແລະ ວີອາ. KiCad "
-"ຮອງຮັບສະເພາະການຕັ້ງຄ່າດຽວສຳລັບທັງສອງ. ຈະນຳໃຊ້ການຕັ້ງຄ່າຂອງແພັດແທນ."
+"ເທມເພດ CADSTAR '%s' ມີການຕັ້ງຄ່າ thermal relief ແຍກລະຫວ່າງແພັດ ແລະ ວີອາ. "
+"{product} ຮອງຮັບສະເພາະການຕັ້ງຄ່າດຽວສຳລັບທັງສອງ. ຈະນຳໃຊ້ການຕັ້ງຄ່າຂອງແພັດແທນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
-"ເທມເພດ CADSTAR '%s' ມີ thermal reliefs ໃນການອອກແບບເດີມ ແຕ່ຄວາມກວ້າງຂອງຂາ (spoke "
-"width) (%.2f ມມ) ນ້ອຍກວ່າຄວາມໜາຕ່ຳສຸດຂອງໂຊນ (%.2f ມມ). KiCad "
-"ກຳນົດໃຫ້ຮັກສາຄວາມໜາຕ່ຳສຸດຂອງໂຊນໄວ້. ດັ່ງນັ້ນ, ຄວາມໜາຕ່ຳສຸດຈະຖືກນຳໃຊ້ມາເປັນຄວາມກວ້າງຂອງຂາໃໝ່ "
-"ແລະ ຈະມີຜົນເມື່ອມີການຖົມໂຊນຄັ້ງຕໍ່ໄປ."
+"ເທມເພດ CADSTAR '%s' ມີ thermal reliefs ໃນການອອກແບບເດີມ ແຕ່ຄວາມກວ້າງຂອງຂາ "
+"(spoke width) (%.2f ມມ) ນ້ອຍກວ່າຄວາມໜາຕ່ຳສຸດຂອງໂຊນ (%.2f ມມ). {product} "
+"ກຳນົດໃຫ້ຮັກສາຄວາມໜາຕ່ຳສຸດຂອງໂຊນໄວ້. ດັ່ງນັ້ນ, "
+"ຄວາມໜາຕ່ຳສຸດຈະຖືກນຳໃຊ້ມາເປັນຄວາມກວ້າງຂອງຂາໃໝ່ ແລະ "
+"ຈະມີຜົນເມື່ອມີການຖົມໂຊນຄັ້ງຕໍ່ໄປ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2083
 #, c-format
@@ -65455,14 +65539,15 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"ການອອກແບບ CADSTAR ມີອົງປະກອບ COPPER ເຊິ່ງບໍ່ມີໃນ KiCad ໂດຍກົງ. ສິ່ງເຫຼົ່ານີ້ຈະຖືກນຳເຂົ້າເປັນໂຊນ "
-"(Zone) KiCad ຖ້າມັນເປັນການຖົມແບບ solid ຫຼື hatch, ຫຼື ນຳເຂົ້າເປັນເສັ້ນລາຍປຣິນ (Track) "
-"KiCad ຖ້າມັນເປັນພຽງແຕ່ເສັ້ນຂອບທີ່ບໍ່ມີການຖົມ (ທັງແບບເປີດ ຫຼື ປິດ)."
+"ການອອກແບບ CADSTAR ມີອົງປະກອບ COPPER ເຊິ່ງບໍ່ມີໃນ {product} ໂດຍກົງ. "
+"ສິ່ງເຫຼົ່ານີ້ຈະຖືກນຳເຂົ້າເປັນໂຊນ (Zone) {product} ຖ້າມັນເປັນການຖົມແບບ solid "
+"ຫຼື hatch, ຫຼື ນຳເຂົ້າເປັນເສັ້ນລາຍປຣິນ (Track) {product} "
+"ຖ້າມັນເປັນພຽງແຕ່ເສັ້ນຂອບທີ່ບໍ່ມີການຖົມ (ທັງແບບເປີດ ຫຼື ປິດ)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -65493,85 +65578,93 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"ລະຫັດວີອາ CADSTAR '%s' ມີຮູບຊົງທີ່ບໍ່ແມ່ນວົງມົນ. KiCad ຮອງຮັບສະເພາະວີອາຮູບວົງມົນເທົ່ານັ້ນ, "
+"ລະຫັດວີອາ CADSTAR '%s' ມີຮູບຊົງທີ່ບໍ່ແມ່ນວົງມົນ. {product} "
+"ຮອງຮັບສະເພາະວີອາຮູບວົງມົນເທົ່ານັ້ນ, "
 "ດັ່ງນັ້ນວີອາປະເພດນີ້ຈຶ່ງຖືກປ່ຽນເປັນວົງມົນທີ່ມີເສັ້ນຜ່າໃຈກາງ %.2f ມມ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"ລະຫັດການຖົມ (Hatching) CADSTAR '%s' ມີການຖົມ %d ແບບ. KiCad ຮອງຮັບສະເພາະການຖົມ 2 "
-"ແບບ (crosshatching) ທີ່ຫ່າງກັນ 90 ອົງສາ. ການຖົມທີ່ນຳເຂົ້າມາຈະຖືກປ່ຽນເປັນແບບ crosshatched."
+"ລະຫັດການຖົມ (Hatching) CADSTAR '%s' ມີການຖົມ %d ແບບ. {product} "
+"ຮອງຮັບສະເພາະການຖົມ 2 ແບບ (crosshatching) ທີ່ຫ່າງກັນ 90 ອົງສາ. "
+"ການຖົມທີ່ນຳເຂົ້າມາຈະຖືກປ່ຽນເປັນແບບ crosshatched."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
-"ລະຫັດການຖົມ CADSTAR '%s' ມີຄວາມກວ້າງເສັ້ນທີ່ແຕກຕ່າງກັນໃນແຕ່ລະການຖົມ. KiCad "
-"ຮອງຮັບສະເພາະຄວາມກວ້າງດຽວສຳລັບການຖົມ. ການຖົມທີ່ນຳເຂົ້າມາຈະໃຊ້ຄວາມກວ້າງຈາກການກຳນົດອັນທຳອິດ, "
-"ຄື %.2f ມມ."
+"ລະຫັດການຖົມ CADSTAR '%s' ມີຄວາມກວ້າງເສັ້ນທີ່ແຕກຕ່າງກັນໃນແຕ່ລະການຖົມ. "
+"{product} ຮອງຮັບສະເພາະຄວາມກວ້າງດຽວສຳລັບການຖົມ. "
+"ການຖົມທີ່ນຳເຂົ້າມາຈະໃຊ້ຄວາມກວ້າງຈາກການກຳນົດອັນທຳອິດ, ຄື %.2f ມມ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
-"ລະຫັດການຖົມ CADSTAR '%s' ມີຂະໜາດໄລຍະຫ່າງ (step sizes) ທີ່ແຕກຕ່າງກັນໃນແຕ່ລະການຖົມ. "
-"KiCad ຮອງຮັບສະເພາະໄລຍະຫ່າງດຽວ. ການຖົມທີ່ນຳເຂົ້າມາຈະໃຊ້ໄລຍະຫ່າງຈາກການກຳນົດອັນທຳອິດ, ຄື "
-"%.2f ມມ."
+"ລະຫັດການຖົມ CADSTAR '%s' ມີຂະໜາດໄລຍະຫ່າງ (step sizes) "
+"ທີ່ແຕກຕ່າງກັນໃນແຕ່ລະການຖົມ. {product} ຮອງຮັບສະເພາະໄລຍະຫ່າງດຽວ. "
+"ການຖົມທີ່ນຳເຂົ້າມາຈະໃຊ້ໄລຍະຫ່າງຈາກການກຳນົດອັນທຳອິດ, ຄື %.2f ມມ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
-"ການຖົມໃນລະຫັດ CADSTAR '%s' ມີມຸມທີ່ແຕກຕ່າງກັນ %.1f ອົງສາ. KiCad "
-"ຮອງຮັບສະເພາະການຖົມທີ່ຫ່າງກັນ 90 ອົງສາ. ການຖົມທີ່ນຳເຂົ້າມາຈະມີ 2 ການຖົມທີ່ຫ່າງກັນ 90 ອົງສາ "
-"ໂດຍວາງມຸມ %.1f ອົງສາຈາກແນວນອນ."
+"ການຖົມໃນລະຫັດ CADSTAR '%s' ມີມຸມທີ່ແຕກຕ່າງກັນ %.1f ອົງສາ. {product} "
+"ຮອງຮັບສະເພາະການຖົມທີ່ຫ່າງກັນ 90 ອົງສາ. ການຖົມທີ່ນຳເຂົ້າມາຈະມີ 2 "
+"ການຖົມທີ່ຫ່າງກັນ 90 ອົງສາ ໂດຍວາງມຸມ %.1f ອົງສາຈາກແນວນອນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
-msgstr "ID ການບອກຂະໜາດ %s ໃຊ້ປະເພດຫົວໜ່ວຍທີ່ KiCad ບໍ່ຮອງຮັບ. ຈະໃຊ້ຫົວໜ່ວຍມິນລິແມັດແທນ."
+msgstr ""
+"ID ການບອກຂະໜາດ %s ໃຊ້ປະເພດຫົວໜ່ວຍທີ່ {product} ບໍ່ຮອງຮັບ. "
+"ຈະໃຊ້ຫົວໜ່ວຍມິນລິແມັດແທນ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"ການອອກແບບ CADSTAR ມີເນັດທີ່ຖືກກຳນົດ 'Net Class' ໄວ້. KiCad ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າກັບ Net Class "
-"ຂອງ CADSTAR ດັ່ງນັ້ນອົງປະກອບເຫຼົ່ານີ້ຈຶ່ງບໍ່ໄດ້ຖືກນຳເຂົ້າ. ໝາຍເຫດ: 'Net Class' ຂອງ KiCad "
-"ຈະໃກ້ຄຽງກັບ 'Net Route Code' ຂອງ CADSTAR ຫຼາຍກວ່າ (ເຊິ່ງໄດ້ຖືກນຳເຂົ້າສຳລັບທຸກເນັດແລ້ວ)."
+"ການອອກແບບ CADSTAR ມີເນັດທີ່ຖືກກຳນົດ 'Net Class' ໄວ້. {product} "
+"ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າກັບ Net Class ຂອງ CADSTAR "
+"ດັ່ງນັ້ນອົງປະກອບເຫຼົ່ານີ້ຈຶ່ງບໍ່ໄດ້ຖືກນຳເຂົ້າ. ໝາຍເຫດ: 'Net Class' ຂອງ "
+"{product} ຈະໃກ້ຄຽງກັບ 'Net Route Code' ຂອງ CADSTAR ຫຼາຍກວ່າ "
+"(ເຊິ່ງໄດ້ຖືກນຳເຂົ້າສຳລັບທຸກເນັດແລ້ວ)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
-"ການອອກແບບ CADSTAR ມີເນັດທີ່ຖືກກຳນົດ 'Spacing Class' ໄວ້. KiCad ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າກັບ "
-"Spacing Class ຂອງ CADSTAR ດັ່ງນັ້ນອົງປະກອບເຫຼົ່ານີ້ຈຶ່ງບໍ່ໄດ້ຖືກນຳເຂົ້າ. "
-"ກະລຸນາກວດສອບກົດການອອກແບບ ເພາະການຖົມທອງແດງອາດຈະໄດ້ຮັບຜົນກະທົບຈາກສິ່ງນີ້."
+"ການອອກແບບ CADSTAR ມີເນັດທີ່ຖືກກຳນົດ 'Spacing Class' ໄວ້. {product} "
+"ບໍ່ມີສິ່ງທີ່ທຽບເທົ່າກັບ Spacing Class ຂອງ CADSTAR "
+"ດັ່ງນັ້ນອົງປະກອບເຫຼົ່ານີ້ຈຶ່ງບໍ່ໄດ້ຖືກນຳເຂົ້າ. ກະລຸນາກວດສອບກົດການອອກແບບ "
+"ເພາະການຖົມທອງແດງອາດຈະໄດ້ຮັບຜົນກະທົບຈາກສິ່ງນີ້."
 
 #: pcbnew/pcb_io/cadstar/pcb_io_cadstar_archive.h:37
 msgid "CADSTAR PCB Archive files"
@@ -65847,8 +65940,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -65860,7 +65953,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -65870,7 +65963,7 @@ msgstr "ບໍ່ຮອງຮັບຮູບຮ່າງວຽກ: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -66843,10 +66936,10 @@ msgstr "ໄຟລ໌ການຜະລິດ ODB++"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
-"ໄຟລ໌ PADS ປະກາດຊັ້ນທອງແດງ %d ຊັ້ນ; KiCad ຮອງຮັບ %d ຊັ້ນ, "
+"ໄຟລ໌ PADS ປະກາດຊັ້ນທອງແດງ %d ຊັ້ນ; {product} ຮອງຮັບ %d ຊັ້ນ, "
 "ດັ່ງນັ້ນຊັ້ນທີ່ເກີນຈະໃຊ້ຊັ້ນໃນຊັ້ນສຸດທ້າຍຮ່ວມກັນ."
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -66958,8 +67051,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr "ຊັ້ນ P-CAD %u ທີ່ບໍ່ໄດ້ກຳນົດ ໄດ້ຖືກແທນທີ່ດ້ວຍຊັ້ນ drawings."
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad ຮອງຮັບຊັ້ນສັນຍານພຽງແຕ່ 32 ຊັ້ນເທົ່ານັ້ນ."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} ຮອງຮັບຊັ້ນສັນຍານພຽງແຕ່ 32 ຊັ້ນເທົ່ານັ້ນ."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -69240,11 +69333,12 @@ msgstr "ການອັບເດດ PCB ຕ້ອງການຜັງວົງ�
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
-"ບໍ່ສາມາດອັບເດດຜັງວົງຈອນໄດ້ເນື່ອງຈາກ Pcbnew ເປີດຢູ່ໃນໂໝດສະແຕນອາໂລນ (stand-alone). ເພື່ອສ້າງ "
-"ຫຼື ອັບເດດ PCB ຈາກຜັງວົງຈອນ, ທ່ານຕ້ອງເປີດຕົວຈັດການໂຄງການ KiCad ແລະ ສ້າງໂຄງການກ່ອນ."
+"ບໍ່ສາມາດອັບເດດຜັງວົງຈອນໄດ້ເນື່ອງຈາກ Pcbnew ເປີດຢູ່ໃນໂໝດສະແຕນອາໂລນ "
+"(stand-alone). ເພື່ອສ້າງ ຫຼື ອັບເດດ PCB ຈາກຜັງວົງຈອນ, "
+"ທ່ານຕ້ອງເປີດຕົວຈັດການໂຄງການ {product} ແລະ ສ້າງໂຄງການກ່ອນ."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

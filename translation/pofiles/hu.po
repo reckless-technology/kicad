@@ -308,10 +308,13 @@ msgstr "&Nézet"
 msgid "&Preferences"
 msgstr "&Preferenciák"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "KiCad 3D megjelenítő"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "{product} 3D megjelenítő"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2076,8 +2079,9 @@ msgid "Cannot create output directory '%s'."
 msgstr "Kimeneti mappa \"%s\" nem hozható létre."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "Ezt az operációs rendszert a KiCad és függőségei nem támogatják."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr "Ezt az operációs rendszert a {product} és függőségei nem támogatják."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2085,10 +2089,10 @@ msgstr "Nem támogatott operációs rendszer"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
 msgstr ""
-"A rendszeren a KiCad-del kapcsolatos problémákat nem lehet jelenteni a "
+"A rendszeren a {product}-del kapcsolatos problémákat nem lehet jelenteni a "
 "hivatalos hibakövetőnek."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
@@ -2548,10 +2552,10 @@ msgstr "Leírás"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"A KiCad EDA csomag nyílt forráskódú alkalmazások gyűjteménye, amellyel "
+"A {product} EDA csomag nyílt forráskódú alkalmazások gyűjteménye, amellyel "
 "elektronikus kapcsolási rajzok és nyomtatott áramköri lapok hozhatók létre."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
@@ -2587,8 +2591,8 @@ msgid "KiCad forum - "
 msgstr "KiCad fórum - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "A teljes KiCad EDA Suite a"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "A teljes {product} EDA Suite a"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2727,7 +2731,7 @@ msgid "&Copy Version Info"
 msgstr "Verzió informá&ciók másolása"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
+msgid "Copy {product} version info to the clipboard"
 msgstr "KiCAD verzió információk másolása a vágólapra"
 
 #: common/dialog_about/dialog_about_base.cpp:59
@@ -2735,8 +2739,8 @@ msgid "&Report Bug"
 msgstr "Hiba &Bejelentése"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "A KiCad hibájának bejelentése"
+msgid "Report a problem with {product}"
+msgstr "A {product} hibájának bejelentése"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2814,10 +2818,10 @@ msgstr "Automatikus mentés:"
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 #, fuzzy
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"A KiCad nem mentett módosításokat talált az előző munkamenetből, amelyek "
+"A {product} nem mentett módosításokat talált az előző munkamenetből, amelyek "
 "újabbak a mentett projektfájloknál."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
@@ -2957,13 +2961,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"A KiCad következő indításakor a már meghatározott útvonalak\n"
+"A {product} következő indításakor a már meghatározott útvonalak\n"
 "figyelembe lesznek véve, és az útvonal-konfigurációs párbeszédablakban\n"
 "megadott beállítások figyelmen kívül lesznek hagyva. Ha ezt\n"
 "nem kívánta, nevezze át az ütköző bejegyzéseket, vagy távolítsa el\n"
@@ -4014,7 +4018,7 @@ msgstr "Kapcsolási rajz"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "Ez a projekt fájl több NYÁK+Kapcsolási rajz kombinációt is tartalmaz.\n"
 "Válassza ki, hogy melyiket importáljuk."
@@ -5466,7 +5470,7 @@ msgstr "Összegzés"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6371,8 +6375,8 @@ msgstr "Fájl nem olvasható: '%s'"
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7247,18 +7251,19 @@ msgstr "Gerber X2 (kísérleti)"
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "A vászon méretarányának beállítása.\n"
 "\n"
-"Néhány platformon nagy felbontású kijelzőkön a KiCad nem tudja meghatározni "
-"a skálázási tényezőt. Ebben az esetben manuálisan kell beállítani a rendszer "
-"DPI-skálázásával egyező értékre. 2.0 egy általánosan használt érték. \n"
+"Néhány platformon nagy felbontású kijelzőkön a {product} nem tudja "
+"meghatározni a skálázási tényezőt. Ebben az esetben manuálisan kell "
+"beállítani a rendszer DPI-skálázásával egyező értékre. 2.0 egy általánosan "
+"használt érték. \n"
 "\n"
 "Ha ez nem egyezik a rendszer DPI-skálázásával, a vászon nem fog illeszkedni "
 "az ablak méretéhez és a kurzor pozíciójához."
@@ -7407,10 +7412,11 @@ msgstr "Egyéni kurzorok letiltása"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"Ha engedélyezve van, a KiCad az alapértelmezett rendszerkurzorokat használja "
-"az egyéni kurzorok helyett"
+"Ha engedélyezve van, a {product} az alapértelmezett rendszerkurzorokat "
+"használja az egyéni kurzorok helyett"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7486,8 +7492,8 @@ msgid "Normal"
 msgstr "Normál"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "Az alapértelmezett KiCad ikonméret használata az eszköztárakban"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "Az alapértelmezett {product} ikonméret használata az eszköztárakban"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7611,7 +7617,7 @@ msgstr "'%s' nem egy mappa"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 
 #: common/dialogs/panel_common_settings_base.cpp:455
@@ -7632,36 +7638,36 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"A KiCad névtelenül jelentheti az összeomlásokat és különleges eseményeket a "
-"fejlesztőknek, hogy segítse a kritikus hibák hatékonyabb azonosítását és a "
-"szoftver funkcióinak megfigyelését, a továbbfejlesztési irányok kijelölése "
-"érdekében.\n"
+"A {product} névtelenül jelentheti az összeomlásokat és különleges "
+"eseményeket a fejlesztőknek, hogy segítse a kritikus hibák hatékonyabb "
+"azonosítását és a szoftver funkcióinak megfigyelését, a továbbfejlesztési "
+"irányok kijelölése érdekében.\n"
 "\n"
-"Egy adott KiCad telepítésből származó automatikus jelentések "
+"Egy adott {product} telepítésből származó automatikus jelentések "
 "összekapcsolásához egy egyedi azonosító generálódik, amely teljesen "
 "véletlenszerű, és csak összeomlási jelentés céljából használatos. Ehhez az "
 "azonosítóhoz nem tárolódnak vagy kapcsolódnak személyazonosításra alkalmas "
 "adatok (PII), beleértve az IP-címet. Ezt az azonosítót bármikor "
 "visszaállíthatja a megadott gombbal.\n"
 "\n"
-"Ha úgy dönt, hogy önkéntesen részt vesz ebben, a KiCad automatikusan kezeli "
-"az említett jelentéseket összeomlás vagy egyéb események előfordulásakor. A "
-"tervfájlok, például a kapcsolási rajz vagy a NYÁK terv soha nem kerülnek "
-"megosztásra ebben a folyamatban."
+"Ha úgy dönt, hogy önkéntesen részt vesz ebben, a {product} automatikusan "
+"kezeli az említett jelentéseket összeomlás vagy egyéb események "
+"előfordulásakor. A tervfájlok, például a kapcsolási rajz vagy a NYÁK terv "
+"soha nem kerülnek megosztásra ebben a folyamatban."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
 msgid "I agree to provide anonymous reports"
@@ -8637,8 +8643,8 @@ msgstr "Általános"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "KiCad frissítések keresése induláskor"
+msgid "Check for {product} updates on startup"
+msgstr "{product} frissítések keresése induláskor"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8701,10 +8707,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "Ha a KiCad API aktiválva van, a számítógépen futó pluginok és egyéb "
-"programok kapcsolódhatnak a KiCad-hez."
+"programok kapcsolódhatnak a {product}-hez."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8714,10 +8720,10 @@ msgstr "KiCad API engedélyezése"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "KiCad API aktiválása. Ez lehetővé teszi a számítógépre telepített egyéb "
-"programok számára a KiCad elérését."
+"programok számára a {product} elérését."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8978,9 +8984,10 @@ msgid "Line Style"
 msgstr "Vonalstílus"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
+msgid "Set color to transparent to use {product} default color."
 msgstr ""
-"A KiCad alapértelmezett színének használatához állítsa átlátszóra a színt."
+"A {product} alapértelmezett színének használatához állítsa átlátszóra a "
+"színt."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9166,19 +9173,19 @@ msgstr "Fordított nagyítási irány"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"A KiCad a KiCad könyvtárosi csapat által karbantartott, nagyszámú rajzjel- "
-"és lábkiosztás-könyvtárral rendelkezik. Saját könyvtárakat is létrehozhat, "
-"és harmadik felek könyvtárait a beépülőmodul- és tartalomkezelőből vagy más "
-"forrásokból is telepítheti.\n"
+"A {product} a KiCad könyvtárosi csapat által karbantartott, nagyszámú "
+"rajzjel- és lábkiosztás-könyvtárral rendelkezik. Saját könyvtárakat is "
+"létrehozhat, és harmadik felek könyvtárait a beépülőmodul- és "
+"tartalomkezelőből vagy más forrásokból is telepítheti.\n"
 "\n"
 "A könyvtártáblák azok a konfigurációs fájlok, amelyek felsorolják a "
 "betöltendő könyvtárakat. A globális könyvtárak minden projektben elérhetők, "
@@ -9190,8 +9197,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>Az alábbi globális könyvtár táblázatokat létre kell hozni:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "Hogyan szeretné, hogy a KiCad létrehozza őket?"
+msgid "How would you like {product} to create them?"
+msgstr "Hogyan szeretné, hogy a {product} létrehozza őket?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 #, fuzzy
@@ -9219,7 +9226,7 @@ msgstr "Kezdés a beépített KiCad könyvtárakkal (ajánlott)"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
 
@@ -9230,12 +9237,12 @@ msgstr "Kezdés könyvtárak nélkül"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
 "A beépített könyvtár táblázatok nem találhatóak az elvárt helyen. Ez "
-"általában azt jelenti, hogy a KiCad-et a könyvtárak nélkül telepítette. "
+"általában azt jelenti, hogy a {product}-et a könyvtárak nélkül telepítette. "
 "Folytathatja a beállítást, de a könyvtárakat külön telepítenie kell majd, "
 "hogy elérhetőek legyenek."
 
@@ -9245,11 +9252,12 @@ msgstr "Frissítések"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
 "Engedélyezi a csatlakozást az internethez, hogy frissítéseket keressünk a "
-"KiCad-hez és a plugin és tartalomkezelőn keresztül telepített csomagokhoz?"
+"{product}-hez és a plugin és tartalomkezelőn keresztül telepített "
+"csomagokhoz?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9258,23 +9266,24 @@ msgstr "Adatgyűjtés"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"A KiCad névtelenül jelentheti az összeomlásokat és egyéb eseményeket a "
+"A {product} névtelenül jelentheti az összeomlásokat és egyéb eseményeket a "
 "fejlesztőknek, hogy segítse a hibák azonosítását és kijavítását, valamint a "
 "szoftver továbbfejlesztését.\n"
 "\n"
-"Ha engedélyezi az adatgyűjtést, a KiCad automatikusan jelentéseket fog "
+"Ha engedélyezi az adatgyűjtést, a {product} automatikusan jelentéseket fog "
 "küldeni, ha a szoftver összeomlik, vagy egyéb jelentős esemény történik. "
-"Ezen jelentések a KiCad szoftver összeomláskori állapotáról tartalmaznak "
+"Ezen jelentések a {product} szoftver összeomláskori állapotáról tartalmaznak "
 "technikai részleteket. Semmilyen személyes adat (PII) nem kerül begyűjtésre, "
 "valamint a tervezési fájlok, úgy mint kapcsolási rajz, NYÁK-terv vagy "
 "alkatrész-könyvtárak, soha nem kerülnek megosztásra a folyamat során."
@@ -9292,14 +9301,14 @@ msgstr "π csillapító"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "KiCad API aktiválása. Ez lehetővé teszi a számítógépre telepített egyéb "
-"programok számára a KiCad elérését."
+"programok számára a {product} elérését."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "Hogyan szeretné beállítani a KiCad-et?"
+msgid "How would you like to configure {product}?"
+msgstr "Hogyan szeretné beállítani a {product}-et?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9514,7 +9523,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9532,7 +9541,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10930,8 +10939,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "A helyileg telepített rajzjelkönyvtárak kezdő elérési útvonala."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "A KiCad-el feltelepített mintaprojekteket tartalmazó mappa."
+msgid "A directory containing project templates installed with {product}."
+msgstr "A {product}-el feltelepített mintaprojekteket tartalmazó mappa."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10949,28 +10958,30 @@ msgstr ""
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"KiCad által belsőleg definiált (nem szerkeszthető), az aktuálisan betöltött "
-"projekt fájl abszolút elérési útvonalára mutat. Ez a környezeti változó "
-"lehetővé teszi elérési útvonalak relatív megadását, például egy "
-"projektspecifikus lábkiosztás-könyvtár \"${KIPRJMOD}/libs/"
-"footprints.pretty\"-ként definiálható."
+"{product} által belsőleg definiált (nem szerkeszthető), az aktuálisan "
+"betöltött projekt fájl abszolút elérési útvonalára mutat. Ez a környezeti "
+"változó lehetővé teszi elérési útvonalak relatív megadását, például egy "
+"projektspecifikus lábkiosztás-könyvtár "
+"\"${KIPRJMOD}/libs/footprints.pretty\"-ként definiálható."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
+msgid "A directory containing system-wide scripts installed with {product}."
 msgstr ""
-"A KiCad-del együtt telepített rendszerszintű szkripteket tartalmazó könyvtár."
+"A {product}-del együtt telepített rendszerszintű szkripteket tartalmazó "
+"könyvtár."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
 msgstr ""
-"A KiCad-del együtt telepített felhasználó-specifikus szkripteket tartalmazó "
-"könyvtár."
+"A {product}-del együtt telepített felhasználó-specifikus szkripteket "
+"tartalmazó könyvtár."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10990,31 +11001,31 @@ msgstr "%s a(z) '%s' fájlban, %d. sor, %d. eltolás."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"A KiCad nem tudta megnyitni ezt a fájlt, mivel azt a program egy újabb "
+"A {product} nem tudta megnyitni ezt a fájlt, mivel azt a program egy újabb "
 "verziójával hozták létre.\n"
 "\n"
-"A megnyitásához frissítenie kell a KiCad-et egy újabb verzióra: %s vagy "
+"A megnyitásához frissítenie kell a {product}-et egy újabb verzióra: %s vagy "
 "újabb."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"A KiCad nem tudja megnyitni ezt a fájlt, mivel azt a program egy újabb "
+"A {product} nem tudja megnyitni ezt a fájlt, mivel azt a program egy újabb "
 "verziójával hozták létre.\n"
 "\n"
-"A megnyitásához frissítenie kell a KiCad-et legalább a(z) %s verzióra (fájl "
-"formátum %s vagy későbbi)."
+"A megnyitásához frissítenie kell a {product}-et legalább a(z) %s verzióra "
+"(fájl formátum %s vagy későbbi)."
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -11197,8 +11208,8 @@ msgstr "A hitelesítés sikertelen"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11350,9 +11361,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11604,7 +11615,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11619,7 +11630,7 @@ msgstr "Nem sikerült megnyitni a(z) \"%s\" sablon elérési útvonalat"
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11646,7 +11657,7 @@ msgstr "Nem lehet létrehozni a(z) \"%s\" fájlt."
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11797,8 +11808,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -12114,8 +12125,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12184,7 +12195,7 @@ msgstr "Az előzmények tárolóját zárolta: %s@%s"
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "Az előzmények tárolóját zárolta: %s@%s"
 
 #: common/history_lock.cpp:182
@@ -12277,8 +12288,8 @@ msgid "Gestures"
 msgstr "Kézmozdulatok"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "A KiCad üres választ kapott!"
+msgid "{product} received an empty response!"
+msgstr "A {product} üres választ kapott!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -14065,7 +14076,7 @@ msgid ""
 msgstr ""
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14295,10 +14306,10 @@ msgstr "US Ledger méret 17 × 11 hüvelyk"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
 
@@ -14323,8 +14334,8 @@ msgid "This language is not supported by the operating system."
 msgstr "Az operációs rendszer nem támogatja ezt a nyelvet."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "Az ehhez a nyelvhez tartozó KiCad nyelvi fájl nincs telepítve."
+msgid "The {product} language file for this language is not installed."
+msgstr "Az ehhez a nyelvhez tartozó {product} nyelvi fájl nincs telepítve."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14365,7 +14376,7 @@ msgstr "Nem sikerült megnyitni a 3D modellt: %s"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14870,23 +14881,23 @@ msgstr "KiCad Klasszikus"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "Üdvözli a KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "Üdvözli a {product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"Először indítja el a KiCad-et, vagy bizonyos konfigurációs fájlok "
+"Először indítja el a {product}-et, vagy bizonyos konfigurációs fájlok "
 "hiányoznak.\n"
 "\n"
 "Konfiguráljunk pár alapvető beállítást! A beállítások menüpontban bármikor "
@@ -14898,15 +14909,15 @@ msgstr "Segítségért keresse fel: "
 
 #: common/startwizard/startwizard.cpp:187
 #, fuzzy
-msgid "KiCad Setup"
+msgid "{product} Setup"
 msgstr "NYÁK Panel beállítások"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
 msgstr ""
-"Biztos benne?  Ha abbahagyja a KiCad beállítását, az alapértelmezett "
+"Biztos benne?  Ha abbahagyja a {product} beállítását, az alapértelmezett "
 "beállítások lépnek érvénybe."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
@@ -16054,8 +16065,8 @@ msgid "Open product documentation in a web browser"
 msgstr "Termékdokumentáció megnyitása webböngészőben"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "A KiCad névjegye"
+msgid "About {product}"
+msgstr "A {product} névjegye"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -16145,11 +16156,11 @@ msgstr "Önálló módban nem lehet átváltani a projektkezelőre."
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Súgó fájl '%s' vagy\n"
 "'%s' nem található.\n"
-"Szeretné megnyitni a KiCad online súgóját?"
+"Szeretné megnyitni a {product} online súgóját?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -16159,10 +16170,10 @@ msgstr "A fájl nem található"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Súgó fájl '%s' nem található.\n"
-"Szeretné megnyitni a KiCad online súgóját?"
+"Szeretné megnyitni a {product} online súgóját?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16677,8 +16688,9 @@ msgstr "Gyorsbillentyű beállítása"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
-msgstr "A(z) '%s' egy fenntartott gyorsbillentyű a KiCad-ben, nem használható."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
+msgstr ""
+"A(z) '%s' egy fenntartott gyorsbillentyű a {product}-ben, nem használható."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -17205,7 +17217,7 @@ msgstr "Projekt fájl: \"%s\""
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
+msgid "No text editor selected in {product}.  Please choose one."
 msgstr "Nincs szövegszerkesztő kiválasztva. Válasszon egyet."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
@@ -17301,14 +17313,14 @@ msgstr "Könyvtár: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "Néhány hozzárendelt lábkiosztás könyvtárnév nélküli régi bejegyzés. "
-"Szeretné, hogy a KiCad megpróbálja ezeket az új szükséges LIB_ID formátumra "
-"konvertálni? (Ha nemmel válaszol, ezek a hozzárendelések törlődnek, és "
-"manuálisan kell újra hozzárendelnie őket.)"
+"Szeretné, hogy a {product} megpróbálja ezeket az új szükséges LIB_ID "
+"formátumra konvertálni? (Ha nemmel válaszol, ezek a hozzárendelések "
+"törlődnek, és manuálisan kell újra hozzárendelnie őket.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17919,7 +17931,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17929,11 +17941,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17947,7 +17959,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17961,16 +17973,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18000,38 +18013,38 @@ msgstr ""
 "kiválasztott generátorral.\n"
 "\n"
 "Az alapértelmezett beállítások számos generátor szkript lehetőséget "
-"kínálnak, bár néhány további szkript telepítve van a KiCad-del, és a **+** "
-"gombbal adható hozzá a listához.\n"
+"kínálnak, bár néhány további szkript telepítve van a {product}-del, és a "
+"**+** gombbal adható hozzá a listához.\n"
 "\n"
 "**Megjegyzés:** Windows rendszeren van egy további beállítás: **Konzolablak "
-"megjelenítése**. Ha ez a beállítás nincs bejelölve, az anyagjegyzék-"
-"generátorok rejtett konzolablakban futnak, és a kimenet átirányítva "
-"megjelenik a párbeszédablakban. Ha be van jelölve, az anyagjegyzék-"
-"generátorok látható konzolablakban futnak.\n"
+"megjelenítése**. Ha ez a beállítás nincs bejelölve, az "
+"anyagjegyzék-generátorok rejtett konzolablakban futnak, és a kimenet "
+"átirányítva megjelenik a párbeszédablakban. Ha be van jelölve, az "
+"anyagjegyzék-generátorok látható konzolablakban futnak.\n"
 "\n"
 "# 3. Egyéni generátorok és parancssorok\n"
 "\n"
-"A KiCad belsőleg XML formátumú köztes netlista-fájlt hoz létre, amely "
-"tartalmazza a tervezés összes alkatrészének adatait. Egy anyagjegyzék-"
-"generátor szkript a köztes netlista-fájlt a kívánt kimeneti formátumba "
-"alakítja. A KiCad az anyagjegyzék-generátor szkripteket az anyagjegyzék "
-"párbeszédablak alján megadott parancssor szerint futtatja.\n"
+"A {product} belsőleg XML formátumú köztes netlista-fájlt hoz létre, amely "
+"tartalmazza a tervezés összes alkatrészének adatait. Egy "
+"anyagjegyzék-generátor szkript a köztes netlista-fájlt a kívánt kimeneti "
+"formátumba alakítja. A {product} az anyagjegyzék-generátor szkripteket az "
+"anyagjegyzék párbeszédablak alján megadott parancssor szerint futtatja.\n"
 "\n"
 "A parancssori formátum fájlnevekhez fogad el paramétereket. Minden formázási "
 "paramétert egy projektspecifikus elérési út vagy fájlnév helyettesít. A "
 "támogatott formázási paraméterek:\n"
 "\n"
-" * `%I`: a köztes netlista-fájl abszolút elérési útja és neve, amely a BOM-"
-"generátor bemenete\n"
+" * `%I`: a köztes netlista-fájl abszolút elérési útja és neve, amely a "
+"BOM-generátor bemenete\n"
 " * `%O`: a kimeneti BOM-fájl abszolút elérési útja és neve (fájlkiterjesztés "
 "nélkül)\n"
 " * `%B`: a kimeneti BOM-fájl alapneve (fájlkiterjesztés nélkül)\n"
 " * `%P`: a projektkönyvtár abszolút elérési útja, záró perjel nélkül\n"
 "\n"
 "**Megjegyzés:** a `%O` kimeneti fájl paraméter nem tartalmaz "
-"fájlkiterjesztést. A KiCad megpróbál megfelelő kiterjesztést automatikusan "
-"hozzáadni a parancssorhoz, de előfordulhat, hogy kézzel kell kiterjesztést "
-"hozzáadni.\n"
+"fájlkiterjesztést. A {product} megpróbál megfelelő kiterjesztést "
+"automatikusan hozzáadni a parancssorhoz, de előfordulhat, hogy kézzel kell "
+"kiterjesztést hozzáadni.\n"
 "\n"
 "A Python az ajánlott eszköz az anyagjegyzék-generátor szkriptekhez, de más "
 "eszközök is használhatók.\n"
@@ -18044,16 +18057,16 @@ msgstr ""
 "python <szkript fájlneve> <bemeneti fájlnév> <kimeneti fájlnév>\n"
 "```\n"
 "\n"
-"Windows rendszeren, ha a kívánt generátor szkript egy CSV BOM-hoz a `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, a parancssor:\n"
+"Windows rendszeren, ha a kívánt generátor szkript egy CSV BOM-hoz a "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, a parancssor:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"Linux rendszeren, ha a kívánt generátor szkript egy CSV BOM-hoz a `/home/"
-"username/kicad/my_python_script.py`, a parancssor:\n"
+"Linux rendszeren, ha a kívánt generátor szkript egy CSV BOM-hoz a "
+"`/home/username/kicad/my_python_script.py`, a parancssor:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18581,8 +18594,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "A KiCad ezen telepítésében az API támogatás nem lett aktiválva."
+msgid "This {product} does not know the database type '%s'."
+msgstr "A {product} ezen telepítésében az API támogatás nem lett aktiválva."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23594,22 +23607,23 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "Ez a kapcsolási rajz jelenleg a projekt rajzjel-könyvtár lista kikeresési "
-"módszert használja a könyvtári rajzjelek betöltéséhez.  A KiCad megkísérli a "
-"meglévő rajzjeleket az új rajzjel-könyvtár táblázathoz rendelni.  az "
-"átképzés egyes projektfájlokat módosít, és a kapcsolási rajzok esetleg nem "
-"lesznek kompatibilisek a KiCad régebbi verzióival.  minden módosított "
-"fájlról biztonsági másolat készül a projektmappán belüli \"rescue-backup\" "
-"mappába, ha vissza kellene állítani a módosításokat.  ha kihagyja ezt a "
-"lépést, önnek kell manuálisan elvégeznie a rajzjelek átképzését."
+"módszert használja a könyvtári rajzjelek betöltéséhez.  A {product} "
+"megkísérli a meglévő rajzjeleket az új rajzjel-könyvtár táblázathoz "
+"rendelni.  az átképzés egyes projektfájlokat módosít, és a kapcsolási rajzok "
+"esetleg nem lesznek kompatibilisek a KiCad régebbi verzióival.  minden "
+"módosított fájlról biztonsági másolat készül a projektmappán belüli "
+"\"rescue-backup\" mappába, ha vissza kellene állítani a módosításokat.  ha "
+"kihagyja ezt a lépést, önnek kell manuálisan elvégeznie a rajzjelek "
+"átképzését."
 
 #: eeschema/dialogs/dialog_symbol_remap.cpp:217
 #, c-format
@@ -24492,10 +24506,11 @@ msgstr "Lábkiosztás szűrő szerkesztése"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
 "Kapcsolási rajz adatforrások telepítése a bővítmény- és tartalomkezelőből. "
-"Az adatforrások a KiCad-ot bővítik a kapcsolási rajz elemek külső "
+"Az adatforrások a {product}-ot bővítik a kapcsolási rajz elemek külső "
 "adatszolgáltatókhoz való kapcsolásával."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
@@ -26132,7 +26147,7 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
 
@@ -26876,11 +26891,11 @@ msgstr "\"%s\" betöltése sikertelen."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "Hibát találtunk a kapcsolási rajz betöltésekor, amely automatikusan "
 "javításra került. Kérjük, mentse el a kapcsolási rajzot a sérült fájl "
-"javításához, különben más KiCad-verziókkal nem lesz használható."
+"javításához, különben más {product}-verziókkal nem lesz használható."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -28103,9 +28118,12 @@ msgstr "A kijelölt csoport mentése hivatkozott tervblokkba"
 msgid "Update Design Block Group"
 msgstr "Tervezési blokk frissítése panelből"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
+msgstr "Kapcsolási rajz szerkesztő"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
 msgstr "Kapcsolási rajz szerkesztő"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
@@ -28119,12 +28137,12 @@ msgstr "Az új kapcsolási rajz fájl nincs mentve"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "A PCB nem frissíthető, mert a kapcsolási rajz szerkesztő önálló módban van "
 "megnyitva. PCB-k kapcsolási rajzból való létrehozásához/frissítéséhez "
-"indítsa el a fő KiCad alkalmazást, és hozzon létre egy projektet."
+"indítsa el a fő {product} alkalmazást, és hozzon létre egy projektet."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28543,11 +28561,11 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"A CADSTAR betűtípusai különböznek a KiCad által használataktól. Emiatt "
+"A CADSTAR betűtípusai különböznek a {product} által használataktól. Emiatt "
 "várhatóan el fognak csúszni a szöveg elemek. Kérjük, ellenőrizze az "
 "importált elemeket, és korrigálja a helyzetüket, ha szükséges."
 
@@ -28564,13 +28582,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"A terv túl nagy, ezért nem lehet importálni a KiCad-be.\n"
+"A terv túl nagy, ezért nem lehet importálni a {product}-be.\n"
 "Kérjük, csökkentse a maximális tervméretet a CADSTAR-ban az alábbi helyen:\n"
 "Tervezés fül -> tulajdonságok -> terv beállítások -> maximum terv Méret.\n"
 "A jelenlegi terv mérete: %.2f, %.2f mm.\n"
@@ -28648,12 +28666,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
 "A(z) '%s' rajzjel méretezve van az eredeti CADSTAR kapcsolási rajzban, de ez "
-"KiCad-ban nem támogatott. Amikor a rajzjel újra lesz töltve a könyvtárból, "
-"visszaáll az eredeti 1:1 méretarányra."
+"{product}-ban nem támogatott. Amikor a rajzjel újra lesz töltve a "
+"könyvtárból, visszaáll az eredeti 1:1 méretarányra."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28681,12 +28699,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
 "A(z) '%s' rajzjel %.1f fokkal van elforgatva az eredeti CADSTAR tervben, de "
-"a KiCad csak 90 fok többszöröseit támogatja forgatási szögként. A csatlakozó "
-"vezetékeket manuálisan kell javítani."
+"a {product} csak 90 fok többszöröseit támogatja forgatási szögként. A "
+"csatlakozó vezetékeket manuálisan kell javítani."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -28719,11 +28737,11 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "A(z) %s blokkazonosító (Blokk neve: '%s') a '%s' lapon van rajzolva, de "
-"nincs a tervben másik laphoz csatolva. A KiCad megköveteli, hogy minden "
+"nincs a tervben másik laphoz csatolva. A {product} megköveteli, hogy minden "
 "laprajzjel laphoz legyen rendelve, ezért a blokk nem töltődött be."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
@@ -29191,7 +29209,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -29358,10 +29376,10 @@ msgstr "A(z) %s HTTP könyvtár beállítási fájlból hiányzik az API verzió
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
-"A(z) %s HTTP könyvtár beállítási fájl %s verziójú API-t használ, a KiCad "
+"A(z) %s HTTP könyvtár beállítási fájl %s verziójú API-t használ, a {product} "
 "a(z) %s verziót igényli."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
@@ -33204,8 +33222,8 @@ msgid "Symbol as SVG..."
 msgstr "Rajzjel SVG fájlként..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "KiCad Rajzjel szerkesztő"
+msgid "{product} Symbol Editor"
+msgstr "{product} Rajzjel szerkesztő"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33707,8 +33725,8 @@ msgid "(failed to load)"
 msgstr "(betöltés sikertelen)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "KiCad rajzjel könyvtár böngésző"
+msgid "{product} Symbol Library Browser"
+msgstr "{product} rajzjel könyvtár böngésző"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -33858,11 +33876,11 @@ msgstr "Válasszon ki legalább egy tulajdonságot a visszajegyezéshez."
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "Nem lehet lekérni a PCB netlistát, mert a Kapcsolási rajz szerkesztő önálló "
 "módban van megnyitva.\n"
-"El kell indítani a KiCad projektmenedzsert, és létre kell hozni egy "
+"El kell indítani a {product} projektmenedzsert, és létre kell hozni egy "
 "projektet."
 
 #: eeschema/tools/backannotate.cpp:356
@@ -36666,8 +36684,9 @@ msgstr "Hiányzó/hibás fájlkezelő argumentum '%F' az általános beállítá
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "Nincs szövegszerkesztő kiválasztva a KiCad-ban. Kérem válasszon egyet."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr ""
+"Nincs szövegszerkesztő kiválasztva a {product}-ban. Kérem válasszon egyet."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -38098,10 +38117,13 @@ msgstr "Legutóbbi fúrófájlok törlése"
 msgid "Clear Recent Job Files"
 msgstr "Legutóbbi feladatfájlok törlése"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad Gerber Megjelenítő"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} Gerber Megjelenítő"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -38919,7 +38941,7 @@ msgid "Shows help message and exits"
 msgstr "Megjeleníti a súgót és kilép"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
+msgid "Run the {product} IPC API server in headless mode"
 msgstr ""
 
 #: kicad/cli/command_api_server.cpp:61
@@ -39166,7 +39188,7 @@ msgstr "Galvanizált réz kiszámítása"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 
@@ -39818,12 +39840,13 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
-"Egy vagy több fájlt állít elő a KiCad grafikus felületen végzett rajzoláshoz "
-"hasonló módon. A megadott kimeneti útvonal egy könyvtárt jelöl, amelybe a "
-"fájlok kerülnek."
+"Egy vagy több fájlt állít elő a {product} grafikus felületen végzett "
+"rajzoláshoz hasonló módon. A megadott kimeneti útvonal egy könyvtárt jelöl, "
+"amelybe a fájlok kerülnek."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
 #: kicad/cli/command_pcb_export_svg.cpp:201
@@ -41026,13 +41049,14 @@ msgstr "Vissza"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
 msgstr ""
-"A KiCad %s verziója elérhető (jelenlegi verzió: %s). Szeretné letölteni?"
+"A {product} %s verziója elérhető (jelenlegi verzió: %s). Szeretné letölteni?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "A KiCad egy újabb verziója elérhető!"
+msgid "A new version of {product} is available!"
+msgstr "A {product} egy újabb verziója elérhető!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -41053,9 +41077,9 @@ msgstr "&Emlékeztessen később"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
-"Bezárja ezt a frissítési értesítést. A frissítési értesítés a KiCad "
+"Bezárja ezt a frissítési értesítést. A frissítési értesítés a {product} "
 "újraindításakor ismét megjelenik."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
@@ -41146,8 +41170,8 @@ msgstr "Összes feladat kijelölése"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, fuzzy, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "A KiCad ezen telepítésében az API támogatás nem lett aktiválva."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "A {product} ezen telepítésében az API támogatás nem lett aktiválva."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41628,10 +41652,10 @@ msgstr "A '%s' projekt már meg van nyitva '%s' által, itt: '%s'."
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"A KiCad nem mentett módosításokat talált az előző munkamenetből, amelyek "
+"A {product} nem mentett módosításokat talált az előző munkamenetből, amelyek "
 "újabbak a mentett projektfájloknál."
 
 #: kicad/kicad_manager_frame.cpp:1027
@@ -41826,7 +41850,7 @@ msgstr "Helyi fájl szerkesztése szövegszerkesztővel"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
 #, fuzzy
-msgid "KiCad Merge Tool"
+msgid "{product} Merge Tool"
 msgstr "Mérő eszköz"
 
 #: kicad/mergetool_frame.cpp:86
@@ -42023,7 +42047,7 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
@@ -42094,11 +42118,11 @@ msgstr "Letöltött fájl megtartása"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"A csomag ezen verziója inkompatibilis a KiCad telepített verziójával vagy az "
-"operációs rendszerrel. Biztos benne, hogy mégis szeretné telepíteni?"
+"A csomag ezen verziója inkompatibilis a {product} telepített verziójával "
+"vagy az operációs rendszerrel. Biztos benne, hogy mégis szeretné telepíteni?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
 #: kicad/pcm/pcm_task_manager.cpp:416
@@ -43151,8 +43175,8 @@ msgid "Layout file is read only."
 msgstr "Az elrendezés fájl csak olvasható."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "KiCad rajzlap szerkesztő"
+msgid "{product} Drawing Sheet Editor"
+msgstr "{product} rajzlap szerkesztő"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -45793,8 +45817,8 @@ msgid ""
 msgstr ""
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "KiCad elektronikai kalkulátor"
+msgid "{product} Calculator Tools"
+msgstr "{product} elektronikai kalkulátor"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52647,9 +52671,10 @@ msgid "Auto-Match Layers"
 msgstr "Rétegek automatikus illesztése"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
 msgstr ""
-"A nem illesztett rétegek automatikus hozzárendelése a KiCad megfelelőjükhöz."
+"A nem illesztett rétegek automatikus hozzárendelése a {product} "
+"megfelelőjükhöz."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 #, fuzzy
@@ -52866,7 +52891,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -54615,8 +54640,8 @@ msgid "Send project directly"
 msgstr "Projekt közvetlen elküldése"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "Gyártási fájlok elküldése a gyártónak KiCadből"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "Gyártási fájlok elküldése a gyártónak {product}ből"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -62730,8 +62755,8 @@ msgid "Filter by pin count (%d)"
 msgstr "Szűrés lábszám szerint (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "KiCad lábkiosztás szerkesztő"
+msgid "{product} Footprint Editor"
+msgstr "{product} lábkiosztás szerkesztő"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -63023,8 +63048,8 @@ msgstr ""
 "(a(z) %s forrszem egynél több hálózati kötés forrszem-csoportban szerepel)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "KiCad lábkiosztás könyvtár böngésző"
+msgid "{product} Footprint Library Browser"
+msgstr "{product} lábkiosztás könyvtár böngésző"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -65126,8 +65151,8 @@ msgid "Guide Cross"
 msgstr "Kurzor elrejtése"
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "KiCad NYÁK Tervező"
+msgid "{product} PCB Editor"
+msgstr "{product} NYÁK Tervező"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -65166,20 +65191,20 @@ msgstr "Nem találjuk a panelhoz tartozó kapcsolási rajzot."
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "A PCB nem frissíthető, mert a PCB-szerkesztő önálló módban van megnyitva. A "
 "kapcsolási rajzokból való PCB-létrehozáshoz vagy frissítéshez el kell "
-"indítani a KiCad projektkezelőt és létre kell hozni egy projektet."
+"indítani a {product} projektkezelőt és létre kell hozni egy projektet."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
-"Hiba történt a netlista olvasásakor. Kérjük, jelezze ezt a problémát a KiCad "
-"csapatnak a Súgó->Hibajelentés menüponton keresztül."
+"Hiba történt a netlista olvasásakor. Kérjük, jelezze ezt a problémát a "
+"{product} csapatnak a Súgó->Hibajelentés menüponton keresztül."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -65489,11 +65514,11 @@ msgstr "3D modellek betöltése..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"Méret található egy (%d) Altium rétegen, amelynek nincs KiCad megfelelője. "
-"Átkerült a KiCad Eco1_User rétegre."
+"Méret található egy (%d) Altium rétegen, amelynek nincs {product} "
+"megfelelője. Átkerült a KiCad Eco1_User rétegre."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
 msgid "Loading dimension drawings..."
@@ -65573,11 +65598,11 @@ msgstr "Panelrégiók betöltése..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"Szaggatott körvonal található egy (%d) Altium rétegen, amelynek nincs KiCad "
-"megfelelője. Átkerült a KiCad Eco1_User rétegre."
+"Szaggatott körvonal található egy (%d) Altium rétegen, amelynek nincs "
+"{product} megfelelője. Átkerült a KiCad Eco1_User rétegre."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -65589,22 +65614,22 @@ msgstr ""
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Könyvtár betöltése: \"%s\":\n"
 "A(z) %s lábkiosztásban szaggatott körvonal található az Altium rétegben "
-"(%d), amelynek nincs KiCad ekvivalense. Áthelyeztük az Eco1_Felhasználó "
+"(%d), amelynek nincs {product} ekvivalense. Áthelyeztük az Eco1_Felhasználó "
 "KiCad rétegbe."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "A(z) %s lábkiosztásban szaggatott körvonal található az Altium rétegben "
-"(%d), amelynek nincs KiCad ekvivalense. Áthelyeztük az Eco1_Felhasználó "
+"(%d), amelynek nincs {product} ekvivalense. Áthelyeztük az Eco1_Felhasználó "
 "KiCad rétegbe."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
@@ -65674,21 +65699,21 @@ msgstr ""
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "Könyvtár betöltése: \"%s\":\n"
-"A(z) %s lábkiosztás %s forrszeme %d fokkal van elforgatva. A KiCad csak 90 "
-"fokos elforgatást támogat."
+"A(z) %s lábkiosztás %s forrszeme %d fokkal van elforgatva. A {product} csak "
+"90 fokos elforgatást támogat."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"A(z) %s lábkiosztás %s forrszeme %d fokkal van elforgatva. A KiCad csak 90 "
-"fokos elforgatást támogat."
+"A(z) %s lábkiosztás %s forrszeme %d fokkal van elforgatva. A {product} csak "
+"90 fokos elforgatást támogat."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -65723,31 +65748,31 @@ msgstr ""
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"Nem réz %s forrszem található egy (%d) Altium rétegen, amelynek nincs KiCad "
-"megfelelője. Átkerült a KiCad Eco1_User rétegre."
+"Nem réz %s forrszem található egy (%d) Altium rétegen, amelynek nincs "
+"{product} megfelelője. Átkerült a KiCad Eco1_User rétegre."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "A(z) '%s' könyvtár betöltése:\n"
 "A(z) %s lábkiosztás nem réz %s forrszeme egy (%d) Altium rétegen található, "
-"amelynek nincs KiCad megfelelője. Átkerült a KiCad Eco1_User rétegre."
+"amelynek nincs {product} megfelelője. Átkerült a KiCad Eco1_User rétegre."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "A(z) %s lábkiosztás nem réz %s forrszeme egy (%d) Altium rétegen található, "
-"amelynek nincs KiCad megfelelője. Átkerült a KiCad Eco1_User rétegre."
+"amelynek nincs {product} megfelelője. Átkerült a KiCad Eco1_User rétegre."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -65914,7 +65939,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -65967,48 +65993,48 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
-"A CADSTAR terv trunk huzalozási elemeket tartalmaz, amelyeknek nincs KiCad "
-"megfelelőjük. Ezek az elemek nem lettek betöltve."
+"A CADSTAR terv trunk huzalozási elemeket tartalmaz, amelyeknek nincs "
+"{product} megfelelőjük. Ezek az elemek nem lettek betöltve."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"A CADSTAR terv változatokat tartalmaz, amelyeknek nincs KiCad megfelelőjük. "
-"Csak a(z) '%s' változat lett betöltve."
+"A CADSTAR terv változatokat tartalmaz, amelyeknek nincs {product} "
+"megfelelőjük. Csak a(z) '%s' változat lett betöltve."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
 "A CADSTAR terv újrafelhasználható blokkokat tartalmaz, amelyeknek nincs "
-"KiCad megfelelője. Az újrafelhasználható blokkok adatai az importálás során "
-"elvetésre kerültek."
+"{product} megfelelője. Az újrafelhasználható blokkok adatai az importálás "
+"során elvetésre kerültek."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"A CADSTAR és a KiCad eltérő betűtípusokat használnak. Ez, valószínűleg, "
+"A CADSTAR és a {product} eltérő betűtípusokat használnak. Ez, valószínűleg, "
 "igazodási problémákat fog okozni, amelyek DRC hibákhoz vezetnek. Kérjük, "
 "nézze át az importált szöveges elemeket, és szükség esetén javítsa ki ezeket."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"A(z) \"%s\" CADSTAR rétegnek nincs KiCad ekvivalense. A rétegen található "
-"összes alkatrészt a(z) \"%s\" KiCad rétegre helyeztük."
+"A(z) \"%s\" CADSTAR rétegnek nincs {product} ekvivalense. A rétegen "
+"található összes alkatrészt a(z) \"%s\" KiCad rétegre helyeztük."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -66052,12 +66078,12 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
 "A(z) '%s' CADSTAR terület a(z) '%s' könyvtári alkatrészben nem rendelkezik "
-"KiCad megfelelővel. A terület sem via, sem huzalozási tiltott terület. A "
+"{product} megfelelővel. A terület sem via, sem huzalozási tiltott terület. A "
 "terület nem lett importálva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
@@ -66095,22 +66121,22 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"A(z) %s méretazonosító szöges méret, amelynek nincs KiCad megfelelője. "
+"A(z) %s méretazonosító szöges méret, amelynek nincs {product} megfelelője. "
 "Helyette egy igazított méret lett betöltve."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "A(z) %s méretazonosítónak 'Külső' stílusa van CADSTAR-ban. A külső méretek "
-"stílusa még nem támogatott KiCad-ban. A méretobjektum belső méretstílussal "
-"lett importálva."
+"stílusa még nem támogatott {product}-ban. A méretobjektum belső "
+"méretstílussal lett importálva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -66120,31 +66146,31 @@ msgstr "Váratlan dimenzió típus (ID %s). Nem került importálásra."
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
 msgstr ""
-"A(z) %s méret szöges méret, amelynek nincs KiCad megfelelője. Az objektum "
-"nem lett importálva."
+"A(z) %s méret szöges méret, amelynek nincs {product} megfelelője. Az "
+"objektum nem lett importálva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
-"A(z) '%s' CADSTAR terület elhelyezési területként van megjelölve CADSTAR-"
-"ban. Az elhelyezési területek nem támogatottak KiCad-ban. Csak a terület "
-"támogatott elemei lettek importálva."
+"A(z) '%s' CADSTAR terület elhelyezési területként van megjelölve "
+"CADSTAR-ban. Az elhelyezési területek nem támogatottak {product}-ban. Csak a "
+"terület támogatott elemei lettek importálva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"A(z) '%s' CADSTAR területnek nincs KiCad megfelelője. A tisztán elhelyezési "
-"területek nem támogatottak."
+"A(z) '%s' CADSTAR területnek nincs {product} megfelelője. A tisztán "
+"elhelyezési területek nem támogatottak."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -66164,80 +66190,80 @@ msgstr ""
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "A(z) '%s' CADSTAR sablonban az 'Engedélyezés huzalozásmentes területeken' "
-"beállítás aktív. Ennek a beállításnak nincs KiCad megfelelője, ezért "
+"beállítás aktív. Ennek a beállításnak nincs {product} megfelelője, ezért "
 "figyelmen kívül lett hagyva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "A(z) '%s' CADSTAR sablonban az 'Elszigetelt lábak keretbe foglalása' "
-"beállítás aktív. Ennek a beállításnak nincs KiCad megfelelője, ezért "
+"beállítás aktív. Ennek a beállításnak nincs {product} megfelelője, ezért "
 "figyelmen kívül lett hagyva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "A(z) '%s' CADSTAR sablonban az 'Automatikus újraöntés' beállítás aktív. "
-"Ennek a beállításnak nincs KiCad megfelelője, ezért figyelmen kívül lett "
+"Ennek a beállításnak nincs {product} megfelelője, ezért figyelmen kívül lett "
 "hagyva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "A(z) '%s' CADSTAR sablonban a 'Szilánkszélesség' beállítás nem nulla értékre "
-"van állítva. Ennek nincs KiCad megfelelője, ezért a beállítás figyelmen "
+"van állítva. Ennek nincs {product} megfelelője, ezért a beállítás figyelmen "
 "kívül lett hagyva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "A(z) '%s' CADSTAR sablon eltérő beállításokkal rendelkezik az 'Öntött réz "
 "megtartása – szétváló' és az 'Öntött réz megtartása – elszigetelt' opcióhoz. "
-"KiCad nem tesz különbséget e két beállítás között. A szétváló rézre "
-"vonatkozó beállítás a KiCad zóna minimális szigetterületeként lett "
+"{product} nem tesz különbséget e két beállítás között. A szétváló rézre "
+"vonatkozó beállítás a {product} zóna minimális szigetterületeként lett "
 "alkalmazva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
 "A(z) '%s' CADSTAR sablon eltérő hőkönnyítési beállításokkal rendelkezik a "
-"forrszemekre és a viákra vonatkozóan. KiCad csak egyetlen beállítást támogat "
-"mindkettőre. A forrszemekre vonatkozó beállítás lett alkalmazva."
+"forrszemekre és a viákra vonatkozóan. {product} csak egyetlen beállítást "
+"támogat mindkettőre. A forrszemekre vonatkozó beállítás lett alkalmazva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "A(z) '%s' CADSTAR sablon hőkönnyítéseket tartalmaz az eredeti tervben, de a "
 "küllőszélesség (%.2f mm) vékonyabb a zóna minimális vastagságánál (%.2f mm). "
-"KiCad megköveteli a zóna minimális vastagságának megtartását. Ezért a "
+"{product} megköveteli a zóna minimális vastagságának megtartását. Ezért a "
 "minimális vastagság lett alkalmazva az új küllőszélességként, és a következő "
 "zónakitöltéskor lép érvénybe."
 
@@ -66254,15 +66280,15 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"A CADSTAR terv COPPER elemeket tartalmaz, amelyeknek nincs közvetlen KiCad "
-"megfelelőjük. Ezek KiCad zónaként lettek importálva, ha tömören vagy "
-"sraffozva ki vannak töltve, vagy KiCad vezetősávként, ha az alak kitöltetlen "
-"körvonal (nyitott vagy zárt)."
+"A CADSTAR terv COPPER elemeket tartalmaz, amelyeknek nincs közvetlen "
+"{product} megfelelőjük. Ezek {product} zónaként lettek importálva, ha "
+"tömören vagy sraffozva ki vannak töltve, vagy {product} vezetősávként, ha az "
+"alak kitöltetlen körvonal (nyitott vagy zárt)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -66297,22 +66323,22 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"A(z) '%s' CADSTAR via-kódnak eltérő alakja van a meghatározott körtől. KiCad "
-"csak kör alakú viákat támogat, ezért ez a via-típus %.2f mm átmérőjű, kör "
-"alakú viává lett módosítva."
+"A(z) '%s' CADSTAR via-kódnak eltérő alakja van a meghatározott körtől. "
+"{product} csak kör alakú viákat támogat, ezért ez a via-típus %.2f mm "
+"átmérőjű, kör alakú viává lett módosítva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"A(z) '%s' CADSTAR sraffozási kódhoz %d sraffozás van meghatározva. KiCad "
+"A(z) '%s' CADSTAR sraffozási kódhoz %d sraffozás van meghatározva. {product} "
 "csak 2 sraffozást támogat (keresztsraffozás) 90 fokra egymástól. Az "
 "importált sraffozás keresztsraffozott."
 
@@ -66320,23 +66346,24 @@ msgstr ""
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
 "A(z) '%s' CADSTAR sraffozási kódnak eltérő vonalszélességei vannak az egyes "
-"sraffozásokhoz. KiCad csak egyetlen szélességet támogat a sraffozáshoz. Az "
-"importált sraffozás az első sraffozás-definícióban meghatározott szélességet "
-"használja, azaz %.2f mm."
+"sraffozásokhoz. {product} csak egyetlen szélességet támogat a sraffozáshoz. "
+"Az importált sraffozás az első sraffozás-definícióban meghatározott "
+"szélességet használja, azaz %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
 "A(z) '%s' CADSTAR sraffozási kódnak eltérő lépésközei vannak az egyes "
-"sraffozásokhoz. KiCad csak egyetlen lépésközt támogat a sraffozáshoz. Az "
+"sraffozásokhoz. {product} csak egyetlen lépésközt támogat a sraffozáshoz. Az "
 "importált sraffozás az első sraffozás-definícióban meghatározott lépésközt "
 "használja, azaz %.2f mm."
 
@@ -66344,46 +66371,46 @@ msgstr ""
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
 "A(z) '%s' CADSTAR sraffozási kódban a sraffozások szögkülönbsége %.1f fok. "
-"KiCad csak 90 fokos szögtávolságú sraffozást támogat. Az importált "
+"{product} csak 90 fokos szögtávolságú sraffozást támogat. Az importált "
 "sraffozásnak két, 90 fokos szögtávolságra lévő sraffozása van, %.1f fokos "
 "szögben a vízszintestől."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"A(z) %s méretazonosító KiCad-ban nem támogatott mértékegységet használ. "
+"A(z) %s méretazonosító {product}-ban nem támogatott mértékegységet használ. "
 "Helyette milliméter lett alkalmazva."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"A CADSTAR terv 'Hálózatosztály'-lyal rendelkező hálózatokat tartalmaz. KiCad-"
-"nak nincs megfelelője a CADSTAR hálózatosztályának, ezért ezek az elemek nem "
-"lettek importálva. Megjegyzés: a KiCad 'Hálózatosztály' verziója közelebb "
-"áll a CADSTAR 'Hálózat-útvonalkód'-jához (amely az összes hálózathoz "
-"importálva lett)."
+"A CADSTAR terv 'Hálózatosztály'-lyal rendelkező hálózatokat tartalmaz. "
+"{product}-nak nincs megfelelője a CADSTAR hálózatosztályának, ezért ezek az "
+"elemek nem lettek importálva. Megjegyzés: a {product} 'Hálózatosztály' "
+"verziója közelebb áll a CADSTAR 'Hálózat-útvonalkód'-jához (amely az összes "
+"hálózathoz importálva lett)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
 "A CADSTAR terv 'Távolságosztály'-lyal rendelkező hálózatokat tartalmaz. "
-"KiCad-nak nincs megfelelője a CADSTAR távolságosztályának, ezért ezek az "
+"{product}-nak nincs megfelelője a CADSTAR távolságosztályának, ezért ezek az "
 "elemek nem lettek importálva. Kérjük, ellenőrizze a tervezési szabályokat, "
 "mivel a rézzónák érinthetők lehetnek."
 
@@ -66665,8 +66692,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -66678,7 +66705,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -66688,7 +66715,7 @@ msgstr "Nem támogatott via alakzat: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -67707,8 +67734,8 @@ msgstr "ODB++ gyártási fájl"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -67822,8 +67849,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "A KiCad csak 32 jelréteget támogat."
+msgid "{product} only supports 32 signal layers."
+msgstr "A {product} csak 32 jelréteget támogat."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -70173,12 +70200,12 @@ msgstr "A PCB frissítéséhez teljesen annotált kapcsolási rajz szükséges."
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "A kapcsolási rajz nem frissíthető, mert a pcbnew önálló módban fut. A PCB-k "
-"kapcsolási rajzból való létrehozásához vagy frissítéséhez indítsa el a KiCad "
-"projektkezelőt, és hozzon létre egy projektet."
+"kapcsolási rajzból való létrehozásához vagy frissítéséhez indítsa el a "
+"{product} projektkezelőt, és hozzon létre egy projektet."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

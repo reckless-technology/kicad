@@ -55,6 +55,7 @@
 #include <calculator_panels/panel_eseries_display.h>
 #include <calculator_panels/panel_pth_size.h>
 #include "widgets/wx_menubar.h"
+#include <i18n_utility.h>
 
 
 BEGIN_EVENT_TABLE( PCB_CALCULATOR_FRAME, KIWAY_PLAYER )
@@ -70,7 +71,7 @@ PCB_CALCULATOR_FRAME::PCB_CALCULATOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                   wxT( "calculator_tools" ), unityScale ),
     m_lastNotebookPage( -1 )
 {
-    m_aboutTitle = _HKI( "KiCad Calculator Tools" );
+    m_aboutTitle = _HKI( "{product} Calculator Tools" );
 
     SHAPE_POLY_SET dummy;   // A ugly trick to force the linker to include
                             // some methods in code and avoid link errors

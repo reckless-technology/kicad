@@ -96,6 +96,7 @@
 #include "settings/kicad_settings.h"
 
 #include <project/project_file.h>
+#include <i18n_utility.h>
 
 
 #define EDITORS_CAPTION _( "Editors" )
@@ -1039,9 +1040,11 @@ bool KICAD_MANAGER_FRAME::LoadProject( const wxFileName& aProjectFileName )
     {
         wxString head = Kiway().LocalHistory().GetHeadHash( Prj().GetProjectPath() );
 
-        KICAD_MESSAGE_DIALOG dlg( this, _( "KiCad found unsaved changes from your last session that are newer than "
-                                           "the saved project files." ),
-                                  _( "Recover Unsaved Changes" ), wxYES_NO | wxICON_QUESTION );
+        KICAD_MESSAGE_DIALOG dlg(
+                this,
+                _PRODUCT( "{product} found unsaved changes from your last session that are newer than "
+                          "the saved project files." ),
+                _( "Recover Unsaved Changes" ), wxYES_NO | wxICON_QUESTION );
 
         dlg.SetExtendedMessage( _( "This can happen if your previous session ended unexpectedly.\n\n"
                                    "Choose 'Restore' to recover those changes, or 'Discard' to keep the "

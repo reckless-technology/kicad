@@ -35,6 +35,7 @@
 #include <http_lib/http_lib_connection.h>
 #include "sch_io_http_lib.h"
 #include <ki_exception.h>
+#include <i18n_utility.h>
 
 
 static bool fetchCategoryParts( HTTP_LIB_CONNECTION& aConn, const HTTP_LIB_CATEGORY& aCategory,
@@ -552,11 +553,10 @@ void SCH_IO_HTTP_LIB::ensureSettings( const wxString& aSettingsPath )
 
                 if( m_settings->getSupportedAPIVersion() != m_settings->m_Source.api_version )
                 {
-                    THROW_IO_ERRORF( _( "HTTP library settings file %s uses API version %s, but KiCad requires "
-                                        "version %s." ),
-                                     aSettingsPath,
-                                     m_settings->m_Source.api_version,
-                                     m_settings->getSupportedAPIVersion() );
+                    THROW_IO_ERRORF(
+                            _PRODUCT( "HTTP library settings file %s uses API version %s, but {product} requires "
+                                      "version %s." ),
+                            aSettingsPath, m_settings->m_Source.api_version, m_settings->getSupportedAPIVersion() );
                 }
 
                 if( m_settings->m_Source.root_url.empty() )

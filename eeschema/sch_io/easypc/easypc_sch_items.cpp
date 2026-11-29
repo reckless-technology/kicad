@@ -42,6 +42,7 @@
 #include <sch_shape.h>
 #include <sch_text.h>
 #include <string_utils.h>
+#include <i18n_utility.h>
 
 
 namespace EASYPC
@@ -81,8 +82,9 @@ VECTOR2I SCH_FRAME::Map( int64_t aX, int64_t aY ) const
 
     if( std::abs( x ) > COORD_LIMIT || std::abs( y ) > COORD_LIMIT )
     {
-        THROW_IO_ERROR( wxString::Format( _( "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range" ),
-                                          static_cast<long long>( aX ), static_cast<long long>( aY ) ) );
+        THROW_IO_ERROR(
+                wxString::Format( _PRODUCT( "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range" ),
+                                  static_cast<long long>( aX ), static_cast<long long>( aY ) ) );
     }
 
     return VECTOR2I( static_cast<int>( x ), static_cast<int>( y ) );

@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////
 
 #include "panel_packages_and_updates_base.h"
+#include <i18n_utility.h>
 
 ///////////////////////////////////////////////////////////////////////////
 
@@ -27,7 +28,7 @@ PANEL_PACKAGES_AND_UPDATES_BASE::PANEL_PACKAGES_AND_UPDATES_BASE( wxWindow* pare
 	wxBoxSizer* bSizer41;
 	bSizer41 = new wxBoxSizer( wxVERTICAL );
 
-	m_cbKicadUpdate = new wxCheckBox( this, wxID_ANY, _("Check for KiCad updates on startup"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_cbKicadUpdate = new wxCheckBox( this, wxID_ANY, _PRODUCT("Check for {product} updates on startup"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_cbKicadUpdate->SetValue(true);
 	bSizer41->Add( m_cbKicadUpdate, 0, wxTOP|wxBOTTOM|wxLEFT, 5 );
 

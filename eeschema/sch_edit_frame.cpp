@@ -130,6 +130,7 @@
 #include <wx/choicdlg.h>
 #include <wx/textdlg.h>
 #include <wx/generic/treectlg.h>
+#include <i18n_utility.h>
 
 
 #define DIFF_SYMBOLS_DIALOG_NAME wxT( "DiffSymbolsDialog" )
@@ -182,7 +183,7 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_showBorderAndTitleBlock = true;   // true to show sheet references
     m_supportsAutoSave = true;
     m_syncingPcbToSchSelection = false;
-    m_aboutTitle = _HKI( "KiCad Schematic Editor" );
+    m_aboutTitle = _HKI( "{product} Schematic Editor" );
     m_show_search = false;
     // Ensure timer has an owner before binding so it generates events.
     m_crossProbeFlashTimer.SetOwner( this );
@@ -1444,9 +1445,9 @@ void SCH_EDIT_FRAME::OnUpdatePCB()
 {
     if( Kiface().IsSingle() )
     {
-        DisplayError( this,  _( "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-                                "mode. In order to create/update PCBs from schematics, launch the main KiCad "
-                                "application and create a project." ) );
+        DisplayError( this, _PRODUCT( "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
+                                      "mode. In order to create/update PCBs from schematics, launch the main {product} "
+                                      "application and create a project." ) );
         return;
     }
 

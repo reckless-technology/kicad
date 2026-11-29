@@ -83,6 +83,7 @@
 #include <widgets/file_checklist_ctrl.h>
 #include <widgets/std_bitmap_button.h>
 #include <widgets/ui_common.h>
+#include <i18n_utility.h>
 
 
 namespace
@@ -633,10 +634,11 @@ void GIT_COMMIT_PANE::applyStatus( const STATUS& aStatus )
 
     if( m_operationInProgress )
     {
-        setStatusText( wxString::Format( _( "This project is in the middle of a %s that was started outside "
-                                            "KiCad or interrupted. Abandon it to go back to the last commit, "
+        setStatusText(
+                wxString::Format( _PRODUCT( "This project is in the middle of a %s that was started outside "
+                                            "{product} or interrupted. Abandon it to go back to the last commit, "
                                             "or finish it with the program that started it." ),
-                                         operationNoun() ) );
+                                  operationNoun() ) );
         m_emptyLabel->Show( true );
     }
     else if( m_headDetached )

@@ -295,10 +295,13 @@ msgstr "&ხედი"
 msgid "&Preferences"
 msgstr "&პარამეტრები"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "KiCad 3D მნახველი"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "{product} 3D მნახველი"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2059,10 +2062,11 @@ msgid "Cannot create output directory '%s'."
 msgstr "შექმნა გამოტანის საქაღალდე '%s' შეუძლებელია."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
 msgstr ""
-"ეს ოპერაციული სისტემა KiCad-ისა და მისი დამოკიდებულებების მიერ მხარდაჭერილი "
-"არ არის."
+"ეს ოპერაციული სისტემა {product}-ისა და მისი დამოკიდებულებების მიერ "
+"მხარდაჭერილი არ არის."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2070,10 +2074,10 @@ msgstr "მხარდაუჭერელი ოპერაციული �
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
 msgstr ""
-"ამ სისტემაზე KiCad-თან დაკავშირებული პრობლემები ოფიციალურ ხარვეზების "
+"ამ სისტემაზე {product}-თან დაკავშირებული პრობლემები ოფიციალურ ხარვეზების "
 "ტრეკერში ვერ მოხვდება."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
@@ -2525,10 +2529,10 @@ msgstr "აღწერა"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"KiCad EDA კომპლექტი არის ღია კოდის აპლიკაციების ნაკრები ელექტრონული "
+"{product} EDA კომპლექტი არის ღია კოდის აპლიკაციების ნაკრები ელექტრონული "
 "სქემებისა და ნაბეჭდი მიკროსქემების დაფების შესაქმნელად."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
@@ -2564,8 +2568,8 @@ msgid "KiCad forum - "
 msgstr "KiCad-ის ფორუმი - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "სრული KiCad EDA კომპლექტი გამოშვებულია ლიცენზიით"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "სრული {product} EDA კომპლექტი გამოშვებულია ლიცენზიით"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2702,16 +2706,16 @@ msgid "&Copy Version Info"
 msgstr "&კოპირება ვერსია ინფორმაცია"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "KiCad-ის ვერსიის ინფორმაციის კოპირება ბუფერში"
+msgid "Copy {product} version info to the clipboard"
+msgstr "{product}-ის ვერსიის ინფორმაციის კოპირება ბუფერში"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "შეტყობინება შეცდომა&ზე"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "KiCad-ის პრობლემის შეტყობინება"
+msgid "Report a problem with {product}"
+msgstr "{product}-ის პრობლემის შეტყობინება"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2790,10 +2794,10 @@ msgstr "&ავტოშენახვა:"
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 #, fuzzy
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad-მა წინა სესიიდან შეუნახავი ცვლილებები აღმოაჩინა, რომლებიც შენახულ "
+"{product}-მა წინა სესიიდან შეუნახავი ცვლილებები აღმოაჩინა, რომლებიც შენახულ "
 "პროექტის ფაილებზე უფრო ახალია."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
@@ -2933,13 +2937,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"KiCad-ის შემდეგი გაშვებისას, ნებისმიერი წინასწარ განსაზღვრული ბილიკი\n"
+"{product}-ის შემდეგი გაშვებისას, ნებისმიერი წინასწარ განსაზღვრული ბილიკი\n"
 "ძალაში რჩება და ბილიკის კონფიგურაციის დიალოგში განსაზღვრული პარამეტრები\n"
 "იგნორირდება. თუ ეს ქცევა არ იყო თქვენი განზრახვა,\n"
 "დაარქვით სახელი კონფლიქტურ ჩანაწერებს,\n"
@@ -3989,10 +3993,10 @@ msgstr "სქემა"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "ეს პროექტის ფაილი შეიცავს მრავალ PCB+სქემის კომბინაციას.\n"
-"აირჩიეთ, რომელი შემოტანილი იქნას KiCad-ში."
+"აირჩიეთ, რომელი შემოტანილი იქნას {product}-ში."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5436,7 +5440,7 @@ msgstr "შეჯამება"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6336,8 +6340,8 @@ msgstr "ფაილის წაკითხვის შეცდომა: %s
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7209,16 +7213,16 @@ msgstr ""
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "ტილოს მასშტაბის დაყენება.\n"
 "\n"
-"მაღალი DPI ეკრანებზე ზოგიერთ პლატფორმაზე KiCad ვერ განსაზღვრავს "
+"მაღალი DPI ეკრანებზე ზოგიერთ პლატფორმაზე {product} ვერ განსაზღვრავს "
 "მასშტაბირების ფაქტორს. ამ შემთხვევაში შეიძლება დაგჭირდეთ ამ მნიშვნელობის "
 "დაყენება სისტემის DPI მასშტაბირებასთან შესაბამისობაში. 2.0 ხშირად "
 "გამოყენებული მნიშვნელობაა.\n"
@@ -7367,10 +7371,11 @@ msgstr "მომხმარებლის კურსორების გ�
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"ჩართვისას, KiCad მორგებული კურსორების ნაცვლად სისტემის ნაგულისხმევ კურსორებს "
-"გამოიყენებს"
+"ჩართვისას, {product} მორგებული კურსორების ნაცვლად სისტემის ნაგულისხმევ "
+"კურსორებს გამოიყენებს"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7444,8 +7449,8 @@ msgid "Normal"
 msgstr "ნორმალი"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "KiCad-ის ნაგულისხმევი ხატულის ზომის გამოყენება ხელსაწყოთა ზოლებში"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "{product}-ის ნაგულისხმევი ხატულის ზომის გამოყენება ხელსაწყოთა ზოლებში"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7568,7 +7573,7 @@ msgstr "'%s' საქაღალდე არაა"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 
 #: common/dialogs/panel_common_settings_base.cpp:455
@@ -7589,34 +7594,34 @@ msgstr "მბ"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad-ს შეუძლია ანონიმურად გაუგზავნოს ავარიული გაჩერებისა და სპეციალური "
+"{product}-ს შეუძლია ანონიმურად გაუგზავნოს ავარიული გაჩერებისა და სპეციალური "
 "მოვლენების მონაცემები დეველოპერებს, რათა დაეხმაროს კრიტიკული შეცდომების უფრო "
 "ეფექტურად გამოვლენასა და ფუნქციონალობის გაუმჯობესების დაგეგმვას.\n"
 "\n"
-"ერთი და იმავე KiCad ინსტალაციიდან ავტომატური ანგარიშების დასაკავშირებლად "
+"ერთი და იმავე {product} ინსტალაციიდან ავტომატური ანგარიშების დასაკავშირებლად "
 "იქმნება უნიკალური იდენტიფიკატორი, რომელიც სრულიად შემთხვევითია და "
 "გამოიყენება მხოლოდ ავარიული ანგარიშებისთვის. არანაირი პერსონალური ინფორმაცია "
 "(PII) IP მისამართის ჩათვლით არ ინახება და არ უკავშირდება ამ იდენტიფიკატორს. "
 "თქვენ შეგიძლიათ ნებისმიერ დროს განაახლოთ ეს ID მონაცემთა შეგროვების "
 "პარამეტრების გვერდზე.\n"
 "\n"
-"თუ ნებაყოფლობით მიიღებთ მონაწილეობას, KiCad ავტომატურად გაგზავნის ანგარიშებს "
-"ავარიული გაჩერებების ან მოვლენების დროს. თქვენი საპროექტო ფაილები, როგორიცაა "
-"სქემა ან PCB, არასოდეს გაზიარდება ამ პროცესში."
+"თუ ნებაყოფლობით მიიღებთ მონაწილეობას, {product} ავტომატურად გაგზავნის "
+"ანგარიშებს ავარიული გაჩერებების ან მოვლენების დროს. თქვენი საპროექტო "
+"ფაილები, როგორიცაა სქემა ან PCB, არასოდეს გაზიარდება ამ პროცესში."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
 msgid "I agree to provide anonymous reports"
@@ -8596,8 +8601,8 @@ msgstr "ზოგადი"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "გაშვებისას KiCad-ის განახლებების შემოწმება"
+msgid "Check for {product} updates on startup"
+msgstr "გაშვებისას {product}-ის განახლებების შემოწმება"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8661,10 +8666,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "KiCad API-ის ჩართვისას, დანამატებსა და სხვა პროგრამულ უზრუნველყოფას ამ "
-"კომპიუტერზე შეუძლია KiCad-თან დაკავშირება."
+"კომპიუტერზე შეუძლია {product}-თან დაკავშირება."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8674,10 +8679,10 @@ msgstr "ჩართვა KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "KiCad API-ის ჩართვა. ეს საშუალებას მისცემს თქვენს კომპიუტერზე გაშვებულ "
-"მესამე მხარის პროგრამულ უზრუნველყოფას წვდომა ჰქონდეს KiCad-ზე."
+"მესამე მხარის პროგრამულ უზრუნველყოფას წვდომა ჰქონდეს {product}-ზე."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8937,8 +8942,9 @@ msgid "Line Style"
 msgstr "ხაზის სტილი"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
-msgstr "დააყენეთ ფერი გამჭვირვალედ KiCad-ის ნაგულისხმევი ფერის გამოსაყენებლად."
+msgid "Set color to transparent to use {product} default color."
+msgstr ""
+"დააყენეთ ფერი გამჭვირვალედ {product}-ის ნაგულისხმევი ფერის გამოსაყენებლად."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9123,19 +9129,19 @@ msgstr "გადიდების მიმართულების შე�
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad მოყვება სიმბოლოთა და ნაკვალევების ბიბლიოთეკების დიდი ნაკრები, რომელსაც "
-"KiCad-ის ბიბლიოთეკარების ჯგუფი უვლის. თქვენ ასევე შეგიძლიათ შექმნათ საკუთარი "
-"ბიბლიოთეკები და დააინსტალიროთ მესამე მხარის ბიბლიოთეკები დანამატებისა და "
-"კონტენტის მმართველიდან ან სხვა წყაროებიდან.\n"
+"{product} მოყვება სიმბოლოთა და ნაკვალევების ბიბლიოთეკების დიდი ნაკრები, "
+"რომელსაც KiCad-ის ბიბლიოთეკარების ჯგუფი უვლის. თქვენ ასევე შეგიძლიათ შექმნათ "
+"საკუთარი ბიბლიოთეკები და დააინსტალიროთ მესამე მხარის ბიბლიოთეკები "
+"დანამატებისა და კონტენტის მმართველიდან ან სხვა წყაროებიდან.\n"
 "\n"
 "ბიბლიოთეკის ცხრილები არის კონფიგურაციის ფაილები, რომლებიც ჩასატვირთი "
 "ბიბლიოთეკების სიას შეიცავს. გლობალური ბიბლიოთეკები ყველა პროექტში "
@@ -9147,8 +9153,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>საჭიროა შემდეგი გლობალური ბიბლიოთეკის ცხრილების შექმნა:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "როგორ გნებავთ, რომ KiCad-მა შექმნას ისინი?"
+msgid "How would you like {product} to create them?"
+msgstr "როგორ გნებავთ, რომ {product}-მა შექმნას ისინი?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 msgid "Start with the built-in KiCad libraries"
@@ -9175,7 +9181,7 @@ msgstr ""
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
 
@@ -9186,12 +9192,12 @@ msgstr "ბიბლიოთეკების გარეშე დაწყ�
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
 "ჩაშენებული ბიბლიოთეკის ცხრილები მოსალოდნელ ადგილას ვერ მოიძებნა. ეს "
-"ჩვეულებრივ ნიშნავს, რომ KiCad-ის პროგრამა დაინსტალირებულია ბიბლიოთეკების "
+"ჩვეულებრივ ნიშნავს, რომ {product}-ის პროგრამა დაინსტალირებულია ბიბლიოთეკების "
 "გარეშე. შეგიძლიათ გააგრძელოთ კონფიგურაცია, მაგრამ ბიბლიოთეკები ცალკე უნდა "
 "დააინსტალიროთ მათი ხელმისაწვდომობისთვის."
 
@@ -9201,10 +9207,10 @@ msgstr "განახლებები"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
-"ნება დართოთ ინტერნეტთან კავშირს KiCad-ის და დანამატებისა და კონტენტის "
+"ნება დართოთ ინტერნეტთან კავშირს {product}-ის და დანამატებისა და კონტენტის "
 "მმართველის მეშვეობით დაინსტალირებული პაკეტების განახლებული ვერსიების "
 "შესამოწმებლად?"
 
@@ -9215,23 +9221,24 @@ msgstr "მონაცემების შეგროვება"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad-ს შეუძლია ანონიმურად გაუგზავნოს ავარიული გაჩერებისა და სხვა მოვლენების "
-"მონაცემები დეველოპერთა გუნდს, რათა დაეხმაროს შეცდომების იდენტიფიცირებასა და "
-"გამოსწორებას და წარმადობის გაუმჯობესებას.\n"
+"{product}-ს შეუძლია ანონიმურად გაუგზავნოს ავარიული გაჩერებისა და სხვა "
+"მოვლენების მონაცემები დეველოპერთა გუნდს, რათა დაეხმაროს შეცდომების "
+"იდენტიფიცირებასა და გამოსწორებას და წარმადობის გაუმჯობესებას.\n"
 "\n"
-"მონაცემთა შეგროვების ჩართვისას KiCad ავტომატურად გაგზავნის ანგარიშებს "
+"მონაცემთა შეგროვების ჩართვისას {product} ავტომატურად გაგზავნის ანგარიშებს "
 "ავარიული გაჩერებების ან სხვა მნიშვნელოვანი მოვლენების დროს. ეს ანგარიშები "
-"შეიცავს ტექნიკურ დეტალებს KiCad პროგრამული უზრუნველყოფის მდგომარეობის "
+"შეიცავს ტექნიკურ დეტალებს {product} პროგრამული უზრუნველყოფის მდგომარეობის "
 "შესახებ ანგარიშის დროს. არანაირი პერსონალური ინფორმაცია (PII) არ გროვდება, "
 "და თქვენი საპროექტო ფაილები, როგორიცაა სქემები, PCB და ბიბლიოთეკები, "
 "არასოდეს გაზიარდება ამ პროცესში."
@@ -9249,14 +9256,14 @@ msgstr "DPI"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "KiCad API-ის ჩართვა. ეს საშუალებას მისცემს თქვენს კომპიუტერზე გაშვებულ "
-"მესამე მხარის პროგრამულ უზრუნველყოფას წვდომა ჰქონდეს KiCad-ზე."
+"მესამე მხარის პროგრამულ უზრუნველყოფას წვდომა ჰქონდეს {product}-ზე."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "როგორ გნებავთ KiCad-ის კონფიგურაცია?"
+msgid "How would you like to configure {product}?"
+msgstr "როგორ გნებავთ {product}-ის კონფიგურაცია?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9469,7 +9476,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9488,7 +9495,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10885,9 +10892,9 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "ადგილობრივად დაინსტალირებული სიმბოლოს ბიბლიოთეკების ძირითადი ბილიკი."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
+msgid "A directory containing project templates installed with {product}."
 msgstr ""
-"KiCad-თან ერთად დაინსტალირებული პროექტის შაბლონების შემცველი დირექტორია."
+"{product}-თან ერთად დაინსტალირებული პროექტის შაბლონების შემცველი დირექტორია."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10907,28 +10914,31 @@ msgstr ""
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"KiCad-ის მიერ შინაგანად განსაზღვრული (რედაქტირება შეუძლებელია) და მიმდინარე "
-"ჩატვირთული პროექტის ფაილის აბსოლუტური ბილიკის მნიშვნელობა აქვს. ეს გარემოს "
-"ცვლადი შეიძლება გამოყენებული იქნას ფაილებისა და ბილიკების განსაზღვრისათვის "
-"მიმდინარე ჩატვირთულ პროექტთან მიმართებით. მაგალითად, ${KIPRJMOD}/libs/"
-"footprints.pretty შეიძლება განისაზღვროს, როგორც საქაღალდე, რომელიც შეიცავს "
-"პროექტის სპეციფიკურ ნაკვალევის ბიბლიოთეკას სახელად footprints.pretty."
+"{product}-ის მიერ შინაგანად განსაზღვრული (რედაქტირება შეუძლებელია) და "
+"მიმდინარე ჩატვირთული პროექტის ფაილის აბსოლუტური ბილიკის მნიშვნელობა აქვს. ეს "
+"გარემოს ცვლადი შეიძლება გამოყენებული იქნას ფაილებისა და ბილიკების "
+"განსაზღვრისათვის მიმდინარე ჩატვირთულ პროექტთან მიმართებით. მაგალითად, "
+"${KIPRJMOD}/libs/footprints.pretty შეიძლება განისაზღვროს, როგორც საქაღალდე, "
+"რომელიც შეიცავს პროექტის სპეციფიკურ ნაკვალევის ბიბლიოთეკას სახელად "
+"footprints.pretty."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
+msgid "A directory containing system-wide scripts installed with {product}."
 msgstr ""
-"KiCad-თან ერთად დაინსტალირებული სისტემური სკრიპტების შემცველი დირექტორია."
+"{product}-თან ერთად დაინსტალირებული სისტემური სკრიპტების შემცველი დირექტორია."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
 msgstr ""
-"KiCad-თან ერთად დაინსტალირებული მომხმარებლის სკრიპტების შემცველი დირექტორია."
+"{product}-თან ერთად დაინსტალირებული მომხმარებლის სკრიპტების შემცველი "
+"დირექტორია."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10948,29 +10958,30 @@ msgstr "%s '%s'-ში, სტრიქონი %d, წანაცვლებ
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"KiCad-მა ვერ გახსნა ეს ფაილი, რადგან ის შეიქმნა უფრო ახალი ვერსიით, ვიდრე "
-"თქვენ იყენებთ.\n"
+"{product}-მა ვერ გახსნა ეს ფაილი, რადგან ის შეიქმნა უფრო ახალი ვერსიით, "
+"ვიდრე თქვენ იყენებთ.\n"
 "\n"
-"გასახსნელად საჭიროა KiCad-ის განახლება %s ან უფრო გვიანი თარიღის ვერსიამდე."
+"გასახსნელად საჭიროა {product}-ის განახლება %s ან უფრო გვიანი თარიღის "
+"ვერსიამდე."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad-მა ვერ გახსნა ეს ფაილი, რადგან ის შეიქმნა უფრო ახალი ვერსიით, ვიდრე "
-"თქვენ იყენებთ.\n"
+"{product}-მა ვერ გახსნა ეს ფაილი, რადგან ის შეიქმნა უფრო ახალი ვერსიით, "
+"ვიდრე თქვენ იყენებთ.\n"
 "\n"
-"გასახსნელად საჭიროა KiCad-ის განახლება %s ან უფრო ახალ ვერსიამდე (ფაილის "
+"გასახსნელად საჭიროა {product}-ის განახლება %s ან უფრო ახალ ვერსიამდე (ფაილის "
 "ფორმატი %s ან უფრო გვიანი თარიღის)."
 
 #: common/exceptions.cpp:174
@@ -11148,8 +11159,8 @@ msgstr "ავთენტიკაცია შეუძლებელია"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11300,9 +11311,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11554,7 +11565,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11569,7 +11580,7 @@ msgstr "ვერ გავხსენი ნიმუშების ბილ
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11596,7 +11607,7 @@ msgstr "ვერ მოხერხდა შექმნა საქაღა
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11748,8 +11759,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -12063,8 +12074,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12133,7 +12144,7 @@ msgstr "ისტორია საცავი არის დაბლოკ
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "ისტორია საცავი არის დაბლოკილია by %s@%s"
 
 #: common/history_lock.cpp:182
@@ -12227,8 +12238,8 @@ msgid "Gestures"
 msgstr "ჟესტები"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad-მა მიიღო ცარიელი პასუხი!"
+msgid "{product} received an empty response!"
+msgstr "{product}-მა მიიღო ცარიელი პასუხი!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -14013,7 +14024,7 @@ msgid ""
 msgstr ""
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14238,17 +14249,17 @@ msgstr "US Ledger 11 x 17 დუიმი"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad-მა ვერ გამოიყენა '%s'.\n"
+"{product}-მა ვერ გამოიყენა '%s'.\n"
 "\n"
 "1. გამორთეთ 'კონტროლირებადი საქაღალდეებზე წვდომა' Windows-ის პარამეტრებში ან "
 "ჯგუფურ პოლიტიკაში\n"
-"2. დარწმუნდით, რომ სხვა ანტივირუსული პროგრამა არ უშლის ხელს KiCad-ს\n"
+"2. დარწმუნდით, რომ სხვა ანტივირუსული პროგრამა არ უშლის ხელს {product}-ს\n"
 "3. დარწმუნდით, რომ სწორი ნებართვები გაქვთ მითითებული"
 
 #: common/pgm_base.cpp:260
@@ -14272,8 +14283,8 @@ msgid "This language is not supported by the operating system."
 msgstr "ეს ენა ოპერაციულ სისტემაში მხარდაჭერილი არ არის."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "ამ ენის KiCad-ის ენის ფაილი დაინსტალირებული არ არის."
+msgid "The {product} language file for this language is not installed."
+msgstr "ამ ენის {product}-ის ენის ფაილი დაინსტალირებული არ არის."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14314,7 +14325,7 @@ msgstr "ვერ გავხსენი 3D მოდელის ფაილ
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14818,23 +14829,23 @@ msgstr "კლასიკური KiCad"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "მოგესალმებათ KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "მოგესალმებათ {product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad პირველად იხსნება, ან მისი ზოგიერთი კონფიგურაციის ფაილი აკლია.\n"
+"{product} პირველად იხსნება, ან მისი ზოგიერთი კონფიგურაციის ფაილი აკლია.\n"
 "\n"
 "მოდით, ძირითადი პარამეტრები დავაკონფიგურიროთ. ამ პარამეტრების შეცვლა "
 "ნებისმიერ დროს შეგიძლიათ პარამეტრების დიალოგის გახსნით."
@@ -14844,16 +14855,16 @@ msgid "For help, please visit "
 msgstr "დახმარებისთვის ეწვიეთ "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "KiCad-ის კონფიგურაცია"
+msgid "{product} Setup"
+msgstr "{product}-ის კონფიგურაცია"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
 msgstr ""
-"დარწმუნებული ხართ? KiCad-ის კონფიგურაციის გაუქმების შემთხვევაში ნაგულისხმევი "
-"პარამეტრები იქნება არჩეული."
+"დარწმუნებული ხართ? {product}-ის კონფიგურაციის გაუქმების შემთხვევაში "
+"ნაგულისხმევი პარამეტრები იქნება არჩეული."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -15999,8 +16010,8 @@ msgid "Open product documentation in a web browser"
 msgstr "პროდუქტის დოკუმენტაციის გახსნა ვებ-ბრაუზერში"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "KiCad-ის შესახებ"
+msgid "About {product}"
+msgstr "{product}-ის შესახებ"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -16090,11 +16101,11 @@ msgstr "დამოუკიდებელ რეჟიმში პროე�
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "დახმარების ფაილი '%s' ან\n"
 "'%s' ვერ მოიძებნა.\n"
-"გსურთ KiCad-ის ონლაინ დახმარებაზე გადასვლა?"
+"გსურთ {product}-ის ონლაინ დახმარებაზე გადასვლა?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -16104,10 +16115,10 @@ msgstr "ფაილი ვერ მოიძებნა"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "დახმარების ფაილი '%s' ვერ მოიძებნა.\n"
-"გსურთ KiCad-ის ონლაინ დახმარებაზე გადასვლა?"
+"გსურთ {product}-ის ონლაინ დახმარებაზე გადასვლა?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16617,9 +16628,9 @@ msgstr "კლავიატურის მალსახმობის დ�
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
 msgstr ""
-"'%s' არის დარეზერვებული კლავიშთა კომბინაცია KiCad-ში და მისი მინიჭება "
+"'%s' არის დარეზერვებული კლავიშთა კომბინაცია {product}-ში და მისი მინიჭება "
 "შეუძლებელია."
 
 #: common/widgets/widget_hotkey_list.cpp:457
@@ -17147,8 +17158,8 @@ msgstr "პროექტი ფაილი: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "KiCad-ში ტექსტური რედაქტორი არ არის არჩეული. გთხოვთ, აირჩიოთ."
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr "{product}-ში ტექსტური რედაქტორი არ არის არჩეული. გთხოვთ, აირჩიოთ."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -17243,13 +17254,13 @@ msgstr "ბიბლ: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "ზოგიერთი მინიჭებული ნაკვალევი ძველი ფორმატისაა ბიბლიოთეკის სახელების გარეშე. "
-"გსურთ, რომ KiCad-მა სცადოს მათი ახალ საჭირო LIB_ID ფორმატში გარდაქმნა? (თუ "
-"უარს იტყვით, ეს მინიჭებები წაიშლება და ხელით მოგიწევთ ხელახალი მინიჭება.)"
+"გსურთ, რომ {product}-მა სცადოს მათი ახალ საჭირო LIB_ID ფორმატში გარდაქმნა? "
+"(თუ უარს იტყვით, ეს მინიჭებები წაიშლება და ხელით მოგიწევთ ხელახალი მინიჭება.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17851,7 +17862,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17861,11 +17872,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17879,7 +17890,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17893,16 +17904,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17930,7 +17942,7 @@ msgstr ""
 "**გენერაცია** ღილაკზე დაჭერა ქმნის BOM ფაილს არჩეული გენერატორით.\n"
 "\n"
 "ნაგულისხმევი პარამეტრები გვთავაზობს რამდენიმე გენერატორის სკრიპტის ვარიანტს, "
-"თუმცა KiCad-თან ერთად დაინსტალირებული დამატებითი სკრიპტების დამატება "
+"თუმცა {product}-თან ერთად დაინსტალირებული დამატებითი სკრიპტების დამატება "
 "შესაძლებელია **+** ღილაკით.\n"
 "\n"
 "**შენიშვნა:** Windows-ზე არსებობს დამატებითი ვარიანტი **კონსოლის ფანჯრის "
@@ -17941,11 +17953,11 @@ msgstr ""
 "\n"
 "# 3. მორგებული გენერატორები და ბრძანების სტრიქონები\n"
 "\n"
-"KiCad ქმნის შუალედურ ქსელების სიის ფაილს XML ფორმატში, რომელიც შეიცავს "
+"{product} ქმნის შუალედურ ქსელების სიის ფაილს XML ფორმატში, რომელიც შეიცავს "
 "ინფორმაციას პროექტის ყველა კომპონენტის შესახებ. BOM გენერატორის სკრიპტი "
-"გარდაქმნის შუალედურ ქსელების სიის ფაილს სასურველ გამომავალ ფორმატში. KiCad "
-"აშვებს BOM გენერატორის სკრიპტებს BOM დიალოგის ქვედა ნაწილში შეყვანილი "
-"ბრძანების სტრიქონის მიხედვით.\n"
+"გარდაქმნის შუალედურ ქსელების სიის ფაილს სასურველ გამომავალ ფორმატში. "
+"{product} აშვებს BOM გენერატორის სკრიპტებს BOM დიალოგის ქვედა ნაწილში "
+"შეყვანილი ბრძანების სტრიქონის მიხედვით.\n"
 "\n"
 "ბრძანების სტრიქონის ფორმატი იღებს ფაილის სახელების პარამეტრებს. თითოეული "
 "ფორმატირების პარამეტრი იცვლება პროექტის სპეციფიკური ბილიკით ან ფაილის "
@@ -17959,7 +17971,7 @@ msgstr ""
 " * `%P`: პროექტის დირექტორიის აბსოლუტური ბილიკი, ბოლო სლეშის გარეშე\n"
 "\n"
 "**შენიშვნა:** `%O` გამომავალი ფაილის პარამეტრი არ მოიცავს ფაილის "
-"გაფართოებას. KiCad შეეცდება ბრძანების სტრიქონს ავტომატურად დაამატოს "
+"გაფართოებას. {product} შეეცდება ბრძანების სტრიქონს ავტომატურად დაამატოს "
 "შესაბამისი გაფართოება, მაგრამ შეიძლება საჭირო გახდეს გაფართოების ხელით "
 "დამატება.\n"
 "\n"
@@ -17975,16 +17987,17 @@ msgstr ""
 "სახელი>\n"
 "```\n"
 "\n"
-"Windows-ზე, თუ CSV BOM-ის სასურველი გენერატორის სკრიპტია `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, ბრძანების სტრიქონი იქნება:\n"
+"Windows-ზე, თუ CSV BOM-ის სასურველი გენერატორის სკრიპტია "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, ბრძანების სტრიქონი "
+"იქნება:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"Linux-ზე, თუ CSV BOM-ის სასურველი გენერატორის სკრიპტია `/home/username/kicad/"
-"my_python_script.py`, ბრძანების სტრიქონი იქნება:\n"
+"Linux-ზე, თუ CSV BOM-ის სასურველი გენერატორის სკრიპტია "
+"`/home/username/kicad/my_python_script.py`, ბრძანების სტრიქონი იქნება:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18511,8 +18524,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "KiCad-ის ამ ინსტალაციაში API მხარდაჭერა ჩართული არ არის."
+msgid "This {product} does not know the database type '%s'."
+msgstr "{product}-ის ამ ინსტალაციაში API მხარდაჭერა ჩართული არ არის."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23506,22 +23519,22 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "ეს სქემა ამჟამად იყენებს პროექტის სიმბოლოთა ბიბლიოთეკის სიის მეთოდს "
-"ბიბლიოთეკის სიმბოლოების ჩატვირთვისთვის. KiCad შეეცდება არსებული სიმბოლოების "
-"რუქირებას ახალი სიმბოლოთა ბიბლიოთეკის ცხრილის გამოყენებით. რუქირება შეცვლის "
-"ზოგიერთ პროექტის ფაილს და სქემები შეიძლება არ იყოს თავსებადი KiCad-ის ძველ "
-"ვერსიებთან. ყველა შეცვლილი ფაილის სარეზერვო ასლი შეინახება პროექტის "
-"საქაღალდეში \"rescue-backup\" საქაღალდეში, თუ ცვლილებების დაბრუნება "
-"დაგჭირდებათ. თუ ამ ნაბიჯს გამოტოვებთ, სიმბოლოების ხელით რუქირება თქვენ "
-"მოგიწევთ."
+"ბიბლიოთეკის სიმბოლოების ჩატვირთვისთვის. {product} შეეცდება არსებული "
+"სიმბოლოების რუქირებას ახალი სიმბოლოთა ბიბლიოთეკის ცხრილის გამოყენებით. "
+"რუქირება შეცვლის ზოგიერთ პროექტის ფაილს და სქემები შეიძლება არ იყოს "
+"თავსებადი KiCad-ის ძველ ვერსიებთან. ყველა შეცვლილი ფაილის სარეზერვო ასლი "
+"შეინახება პროექტის საქაღალდეში \"rescue-backup\" საქაღალდეში, თუ ცვლილებების "
+"დაბრუნება დაგჭირდებათ. თუ ამ ნაბიჯს გამოტოვებთ, სიმბოლოების ხელით რუქირება "
+"თქვენ მოგიწევთ."
 
 #: eeschema/dialogs/dialog_symbol_remap.cpp:217
 #, c-format
@@ -24401,11 +24414,12 @@ msgstr "ნაკვალევი ფილტრის ჩასწორე�
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
 "სქემის მონაცემთა წყაროების ინსტალაცია მოდულების და კონტენტის მმართველიდან. "
-"მონაცემთა წყაროები აფართოებს KiCad-ს სქემის ელემენტებისა და გარე მონაცემთა "
-"მიმწოდებლების დაკავშირებით."
+"მონაცემთა წყაროები აფართოებს {product}-ს სქემის ელემენტებისა და გარე "
+"მონაცემთა მიმწოდებლების დაკავშირებით."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
 msgid "No data sources are currently installed."
@@ -26032,7 +26046,7 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
 
@@ -26767,11 +26781,11 @@ msgstr "ვერ მოხერხდა ჩატვირთვა '%s'."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "სქემის ჩატვირთვისას აღმოჩნდა შეცდომა, რომელიც ავტომატურად გამოსწორდა. "
 "გთხოვთ, შეინახეთ სქემა დაზიანებული ფაილის შესაკეთებლად, წინააღმდეგ "
-"შემთხვევაში ის შეიძლება არ იყოს გამოყენებადი KiCad-ის სხვა ვერსიებში."
+"შემთხვევაში ის შეიძლება არ იყოს გამოყენებადი {product}-ის სხვა ვერსიებში."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -27991,10 +28005,13 @@ msgstr "მონიშნული ჯგუფის შენახვა მ
 msgid "Update Design Block Group"
 msgstr "დიზაინის ბლოკის განახლება დაფიდან"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "KiCad სქემის რედაქტორი"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "{product} სქემის რედაქტორი"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -28007,11 +28024,11 @@ msgstr "ახალი სქემის ფაილი შეუნახა
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "PCB-ის განახლება შეუძლებელია, რადგან სქემის რედაქტორი დამოუკიდებელ რეჟიმშია "
-"გახსნილი. სქემებიდან PCB-ის შესაქმნელად/განახლებისთვის, გაუშვით KiCad-ის "
+"გახსნილი. სქემებიდან PCB-ის შესაქმნელად/განახლებისთვის, გაუშვით {product}-ის "
 "მთავარი აპლიკაცია და შექმენით პროექტი."
 
 #: eeschema/sch_edit_frame.cpp:1513
@@ -28426,11 +28443,11 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"CADSTAR-ის შრიფტები KiCad-ის შრიფტებისგან განსხვავდება. ეს სავარაუდოდ "
+"CADSTAR-ის შრიფტები {product}-ის შრიფტებისგან განსხვავდება. ეს სავარაუდოდ "
 "გამოიწვევს გასწორების პრობლემებს. გთხოვთ ყურადღებით შეამოწმოთ იმპორტირებული "
 "ტექსტური ელემენტები და საჭიროების შემთხვევაში ხელით შეასწოროთ."
 
@@ -28447,13 +28464,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"დიზაინი ძალიან დიდია და KiCad-ში ვერ იმპორტირდება. \n"
+"დიზაინი ძალიან დიდია და {product}-ში ვერ იმპორტირდება. \n"
 "გთხოვთ შეამციროთ მაქსიმალური დიზაინის ზომა CADSTAR-ში: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "მიმდინარე დიზაინის ზომა: %.2f, %.2f მილიმეტრი. \n"
@@ -28534,12 +28551,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
-"სიმბოლო '%s' თავდაპირველ CADSTAR-ის სქემაში მასშტაბირებულია, მაგრამ ეს KiCad-"
-"ში მხარდაჭერილი არ არის. ბიბლიოთეკიდან ხელახალი ჩატვირთვისას სიმბოლო "
-"თავდაპირველ 1:1 მასშტაბს დაუბრუნდება."
+"სიმბოლო '%s' თავდაპირველ CADSTAR-ის სქემაში მასშტაბირებულია, მაგრამ ეს "
+"{product}-ში მხარდაჭერილი არ არის. ბიბლიოთეკიდან ხელახალი ჩატვირთვისას "
+"სიმბოლო თავდაპირველ 1:1 მასშტაბს დაუბრუნდება."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28568,11 +28585,11 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
 "სიმბოლო '%s' თავდაპირველ CADSTAR-ის დიზაინში %.1f გრადუსით არის მობრუნებული, "
-"მაგრამ KiCad მხოლოდ 90 გრადუსის ჯერადი მობრუნების კუთხეებს უჭერს მხარს. "
+"მაგრამ {product} მხოლოდ 90 გრადუსის ჯერადი მობრუნების კუთხეებს უჭერს მხარს. "
 "დამაკავშირებელი მავთულები ხელით გასწორებას საჭიროებს."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
@@ -28606,12 +28623,12 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "ბლოკის ID %s (ბლოკის სახელი: '%s') ფურცელ '%s'-ზეა დახატული, მაგრამ დიზაინში "
-"სხვა ფურცელთან დაკავშირებული არ არის. KiCad მოითხოვს ფურცლის ყველა სიმბოლოს "
-"ფურცელთან ასოცირებას, ამიტომ ბლოკი არ ჩაიტვირთა."
+"სხვა ფურცელთან დაკავშირებული არ არის. {product} მოითხოვს ფურცლის ყველა "
+"სიმბოლოს ფურცელთან ასოცირებას, ამიტომ ბლოკი არ ჩაიტვირთა."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -29073,7 +29090,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -29238,11 +29255,11 @@ msgstr "HTTP ბიბლიოთეკის პარამეტრები
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
-"HTTP ბიბლიოთეკის პარამეტრების ფაილი %s იყენებს API ვერსიას %s, მაგრამ KiCad "
-"მოითხოვს ვერსიას %s."
+"HTTP ბიბლიოთეკის პარამეტრების ფაილი %s იყენებს API ვერსიას %s, მაგრამ "
+"{product} მოითხოვს ვერსიას %s."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -33470,8 +33487,8 @@ msgid "Symbol as SVG..."
 msgstr "სიმბოლო როგორც SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "KiCad სიმბოლოს რედაქტორი"
+msgid "{product} Symbol Editor"
+msgstr "{product} სიმბოლოს რედაქტორი"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33962,8 +33979,8 @@ msgid "(failed to load)"
 msgstr "(ვერ მოხერხდა ჩატვირთვა)-მდე"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "KiCad სიმბოლოების ბიბლიოთეკის ბრაუზერი"
+msgid "{product} Symbol Library Browser"
+msgstr "{product} სიმბოლოების ბიბლიოთეკის ბრაუზერი"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -34112,11 +34129,11 @@ msgstr "აირჩიეთ სულ მცირე ერთი თვი�
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "PCB ქსელების სია ვერ მიიღება, რადგან სქემის რედაქტორი დამოუკიდებელ რეჟიმში "
 "მუშაობს.\n"
-"უნდა გაუშვათ KiCad პროექტის მმართველი და შექმნათ პროექტი."
+"უნდა გაუშვათ {product} პროექტის მმართველი და შექმნათ პროექტი."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36895,8 +36912,8 @@ msgstr "ფაილ-მენეჯერის არგუმენტი '%F
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "KiCad-ში ტექსტის რედაქტორი არ არის არჩეული. გთხოვთ, აირჩიოთ."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "{product}-ში ტექსტის რედაქტორი არ არის არჩეული. გთხოვთ, აირჩიოთ."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -38328,10 +38345,13 @@ msgstr "ბოლო ბურღის ფაილების გასუფ
 msgid "Clear Recent Job Files"
 msgstr "ბოლო დავალების ფაილების გასუფთავება"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad Gerber მნახველი"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} Gerber მნახველი"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -39143,7 +39163,7 @@ msgid "Shows help message and exits"
 msgstr "აჩვენებს დახმარების შეტყობინებას და გამოდის"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
+msgid "Run the {product} IPC API server in headless mode"
 msgstr ""
 
 #: kicad/cli/command_api_server.cpp:61
@@ -39387,7 +39407,7 @@ msgstr "გამოთვლა მეტალიზაცია სპილ�
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 
@@ -40033,10 +40053,11 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
-"ერთი ან მეტი ფაილის გენერაცია KiCad-ის GUI ნახაზის მსგავსი ქცევით. "
+"ერთი ან მეტი ფაილის გენერაცია {product}-ის GUI ნახაზის მსგავსი ქცევით. "
 "მითითებული გამოტანის ბილიკი განსაზღვრავს დირექტორიას ფაილების შესანახად."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
@@ -41240,12 +41261,14 @@ msgstr "გადასვლა უკან"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
-msgstr "KiCad %s ახლა ხელმისაწვდომია (თქვენ გაქვთ %s). გსურთ ახლა ჩამოტვირთვა?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
+msgstr ""
+"{product} %s ახლა ხელმისაწვდომია (თქვენ გაქვთ %s). გსურთ ახლა ჩამოტვირთვა?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "KiCad-ის ახალი ვერსია ხელმისაწვდომია!"
+msgid "A new version of {product} is available!"
+msgstr "{product}-ის ახალი ვერსია ხელმისაწვდომია!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -41266,10 +41289,10 @@ msgstr "&შეხსენება მოგვიანებით"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
 "განახლების შეტყობინების დახურვა. განახლების შეტყობინება კვლავ გამოჩნდება "
-"KiCad-ის ხელახლა გაშვებისას."
+"{product}-ის ხელახლა გაშვებისას."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -41359,8 +41382,8 @@ msgstr "ყველა დავალების მონიშვნა"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, fuzzy, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "KiCad-ის ამ ინსტალაციაში API მხარდაჭერა ჩართული არ არის."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "{product}-ის ამ ინსტალაციაში API მხარდაჭერა ჩართული არ არის."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41839,10 +41862,10 @@ msgstr "პროექტი '%s' უკვე გახსნილია '%s'
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad-მა წინა სესიიდან შეუნახავი ცვლილებები აღმოაჩინა, რომლებიც შენახულ "
+"{product}-მა წინა სესიიდან შეუნახავი ცვლილებები აღმოაჩინა, რომლებიც შენახულ "
 "პროექტის ფაილებზე უფრო ახალია."
 
 #: kicad/kicad_manager_frame.cpp:1027
@@ -42036,7 +42059,7 @@ msgstr "ლოკალური ფაილის რედაქტირე�
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
 #, fuzzy
-msgid "KiCad Merge Tool"
+msgid "{product} Merge Tool"
 msgstr "მანძილმზომი"
 
 #: kicad/mergetool_frame.cpp:86
@@ -42234,7 +42257,7 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
@@ -42305,11 +42328,11 @@ msgstr "ჩამოტვირთული ფაილის შენარ�
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"ამ პაკეტის ვერსია შეუთავსებელია თქვენს KiCad ვერსიასთან ან პლატფორმასთან. "
-"ნამდვილად გსურთ მისი მაინც დაყენება?"
+"ამ პაკეტის ვერსია შეუთავსებელია თქვენს {product} ვერსიასთან ან "
+"პლატფორმასთან. ნამდვილად გსურთ მისი მაინც დაყენება?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
 #: kicad/pcm/pcm_task_manager.cpp:416
@@ -43363,8 +43386,8 @@ msgid "Layout file is read only."
 msgstr "განლაგების ფაილი მხოლოდ წასაკითხია."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "KiCad სანახაზო ფურცლის რედაქტორი"
+msgid "{product} Drawing Sheet Editor"
+msgstr "{product} სანახაზო ფურცლის რედაქტორი"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -46010,8 +46033,8 @@ msgid ""
 msgstr ""
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "KiCad გამოთვლის ხელსაწყოები"
+msgid "{product} Calculator Tools"
+msgstr "{product} გამოთვლის ხელსაწყოები"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52848,8 +52871,9 @@ msgid "Auto-Match Layers"
 msgstr "ფენების ავტომატური შეთავსება"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "შეუთავსებელი ფენების ავტომატური შეთავსება მათ KiCad-ის ეკვივალენტთან."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr ""
+"შეუთავსებელი ფენების ავტომატური შეთავსება მათ {product}-ის ეკვივალენტთან."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 #, fuzzy
@@ -53065,7 +53089,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -54810,8 +54834,8 @@ msgid "Send project directly"
 msgstr "პროექტის პირდაპირ გაგზავნა"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "საწარმოო ფაილების მწარმოებლისთვის გაგზავნა KiCad-იდან"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "საწარმოო ფაილების მწარმოებლისთვის გაგზავნა {product}-იდან"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -63498,8 +63522,8 @@ msgid "Filter by pin count (%d)"
 msgstr "ფილტრი by საკონტაქტო ღეროების რაოდენობა (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "KiCad ნაკვალევის რედაქტორი"
+msgid "{product} Footprint Editor"
+msgstr "{product} ნაკვალევის რედაქტორი"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -63781,8 +63805,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(ბალიში %s ერთზე მეტ ქსელის შემაერთებელი ბალიშის ჯგუფში გვხვდება)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "KiCad ნაკვალევების ბიბლიოთეკის ბრაუზერი"
+msgid "{product} Footprint Library Browser"
+msgstr "{product} ნაკვალევების ბიბლიოთეკის ბრაუზერი"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -65863,8 +65887,8 @@ msgid "Guide Cross"
 msgstr ""
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "KiCad ნაბეჭდი დაფის რედაქტორი"
+msgid "{product} PCB Editor"
+msgstr "{product} ნაბეჭდი დაფის რედაქტორი"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -65903,20 +65927,20 @@ msgstr "ამ დაფის სქემა ვერ მოიძებნ�
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "PCB-ის განახლება შეუძლებელია, რადგან PCB რედაქტორი დამოუკიდებელ რეჟიმშია "
-"გახსნილი. სქემებიდან PCB-ის შესაქმნელად ან განახლებისთვის, გაუშვით KiCad "
+"გახსნილი. სქემებიდან PCB-ის შესაქმნელად ან განახლებისთვის, გაუშვით {product} "
 "პროექტის მმართველი და შექმენით პროექტი."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
-"ქსელების სიის წაკითხვისას შეცდომა მოხდა. გთხოვთ, შეატყობინოთ ეს KiCad გუნდს "
-"მენიუს საშუალებით: დახმარება->შეცდომის შეტყობინება."
+"ქსელების სიის წაკითხვისას შეცდომა მოხდა. გთხოვთ, შეატყობინოთ ეს {product} "
+"გუნდს მენიუს საშუალებით: დახმარება->შეცდომის შეტყობინება."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -66226,11 +66250,11 @@ msgstr "კომპონენტის 3D მოდელების ჩა�
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"განზომილება ნაპოვნია Altium ფენაზე (%d), რომელსაც KiCad ეკვივალენტი არ აქვს. "
-"გადატანილია KiCad ფენა Eco1_User-ზე."
+"განზომილება ნაპოვნია Altium ფენაზე (%d), რომელსაც {product} ეკვივალენტი არ "
+"აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
 msgid "Loading dimension drawings..."
@@ -66310,11 +66334,11 @@ msgstr "დაფის რეგიონების ჩატვირთვ�
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"წყვეტილი კონტური ნაპოვნია Altium ფენაზე (%d), რომელსაც KiCad ეკვივალენტი არ "
-"აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
+"წყვეტილი კონტური ნაპოვნია Altium ფენაზე (%d), რომელსაც {product} ეკვივალენტი "
+"არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -66325,20 +66349,20 @@ msgstr "იგნორირებულია %d სახეობის პ�
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "ბიბლიოთეკის '%s' ჩატვირთვა:\n"
-"ნაკვალევი %s შეიცავს წყვეტილ კონტურს Altium ფენაზე (%d), რომელსაც KiCad "
+"ნაკვალევი %s შეიცავს წყვეტილ კონტურს Altium ფენაზე (%d), რომელსაც {product} "
 "ეკვივალენტი არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"ნაკვალევი %s შეიცავს წყვეტილ კონტურს Altium ფენაზე (%d), რომელსაც KiCad "
+"ნაკვალევი %s შეიცავს წყვეტილ კონტურს Altium ფენაზე (%d), რომელსაც {product} "
 "ეკვივალენტი არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
@@ -66407,21 +66431,21 @@ msgstr ""
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "ბიბლიოთეკის '%s' ჩატვირთვა:\n"
-"ნაკვალევი %s საკონტაქტო ბალიში %s აქვს ნახვრეტის ბრუნვა %d გრადუსით. KiCad "
-"მხარს უჭერს მხოლოდ 90 გრადუსიან ბრუნვას."
+"ნაკვალევი %s საკონტაქტო ბალიში %s აქვს ნახვრეტის ბრუნვა %d გრადუსით. "
+"{product} მხარს უჭერს მხოლოდ 90 გრადუსიან ბრუნვას."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"ნაკვალევი %s საკონტაქტო ბალიში %s აქვს ნახვრეტის ბრუნვა %d გრადუსით. KiCad "
-"მხარს უჭერს მხოლოდ 90 გრადუსიან ბრუნვას."
+"ნაკვალევი %s საკონტაქტო ბალიში %s აქვს ნახვრეტის ბრუნვა %d გრადუსით. "
+"{product} მხარს უჭერს მხოლოდ 90 გრადუსიან ბრუნვას."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -66454,31 +66478,31 @@ msgstr "ნაკვალევი %s საკონტაქტო ბალ�
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "არასპილენძის საკონტაქტო ბალიში %s ნაპოვნია Altium ფენაზე (%d), რომელსაც "
-"KiCad ეკვივალენტი არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
+"{product} ეკვივალენტი არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "ბიბლიოთეკის '%s' ჩატვირთვა:\n"
 "ნაკვალევის %s არასპილენძის საკონტაქტო ბალიში %s ნაპოვნია Altium ფენაზე (%d), "
-"რომელსაც KiCad ეკვივალენტი არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
+"რომელსაც {product} ეკვივალენტი არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "ნაკვალევის %s არასპილენძის საკონტაქტო ბალიში %s ნაპოვნია Altium ფენაზე (%d), "
-"რომელსაც KiCad ეკვივალენტი არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
+"რომელსაც {product} ეკვივალენტი არ აქვს. გადატანილია KiCad ფენა Eco1_User-ზე."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -66645,7 +66669,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -66698,37 +66723,37 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
-"CADSTAR პროექტი შეიცავს Trunk ტრასირების ელემენტებს, რომლებსაც KiCad-ში "
+"CADSTAR პროექტი შეიცავს Trunk ტრასირების ელემენტებს, რომლებსაც {product}-ში "
 "ეკვივალენტი არ აქვთ. ეს ელემენტები არ ჩაიტვირთა."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"CADSTAR პროექტი შეიცავს ვარიანტებს, რომლებსაც KiCad-ში ეკვივალენტი არ აქვთ. "
-"მხოლოდ ვარიანტი '%s' ჩაიტვირთა."
+"CADSTAR პროექტი შეიცავს ვარიანტებს, რომლებსაც {product}-ში ეკვივალენტი არ "
+"აქვთ. მხოლოდ ვარიანტი '%s' ჩაიტვირთა."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
-"CADSTAR-ის დიზაინი შეიცავს ხელახალი გამოყენების ბლოკებს, რომლებსაც KiCad-ში "
-"ეკვივალენტი არ აქვთ. ხელახალი გამოყენების ბლოკის ინფორმაცია იმპორტისას "
-"გაუქმებულია."
+"CADSTAR-ის დიზაინი შეიცავს ხელახალი გამოყენების ბლოკებს, რომლებსაც "
+"{product}-ში ეკვივალენტი არ აქვთ. ხელახალი გამოყენების ბლოკის ინფორმაცია "
+"იმპორტისას გაუქმებულია."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"CADSTAR შრიფტები განსხვავდება KiCad-ის შრიფტებისგან. ეს, სავარაუდოდ, "
+"CADSTAR შრიფტები განსხვავდება {product}-ის შრიფტებისგან. ეს, სავარაუდოდ, "
 "გამოიწვევს გასწორების პრობლემებს, რამაც შეიძლება DRC შეცდომები გამოიწვიოს. "
 "გთხოვთ, ყურადღებით გადახედოთ შემოტანილ ტექსტურ ელემენტებს და საჭიროების "
 "შემთხვევაში ხელით შეასწოროთ."
@@ -66736,11 +66761,11 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"CADSTAR-ის ფენას '%s' KiCad-ის ეკვივალენტი არ აქვს. ამ ფენის ყველა ელემენტი "
-"ნაცვლად KiCad-ის ფენაზე '%s' გადატანილია."
+"CADSTAR-ის ფენას '%s' {product}-ის ეკვივალენტი არ აქვს. ამ ფენის ყველა "
+"ელემენტი ნაცვლად KiCad-ის ფენაზე '%s' გადატანილია."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -66782,13 +66807,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"CADSTAR არე '%s' ბიბლიოთეკის კომპონენტში '%s' არ აქვს KiCad-ის ეკვივალენტი. "
-"არე არ არის არც გამტარი ნახვრეტის და არც ტრასირების აკრძალული არე. არე არ "
-"შემოტანილა."
+"CADSTAR არე '%s' ბიბლიოთეკის კომპონენტში '%s' არ აქვს {product}-ის "
+"ეკვივალენტი. არე არ არის არც გამტარი ნახვრეტის და არც ტრასირების აკრძალული "
+"არე. არე არ შემოტანილა."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -66826,22 +66851,22 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"განზომილება ID %s არის კუთხიანი განზომილება, რომელსაც KiCad-ში ეკვივალენტი "
-"არ აქვს. სანაცვლოდ ჩაიტვირთა გასწორებული განზომილება."
+"განზომილება ID %s არის კუთხიანი განზომილება, რომელსაც {product}-ში "
+"ეკვივალენტი არ აქვს. სანაცვლოდ ჩაიტვირთა გასწორებული განზომილება."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "განზომილება ID %s აქვს 'External' სტილი CADSTAR-ში. გარე განზომილების "
-"სტილები ჯერ არ არის მხარდაჭერილი KiCad-ში. განზომილების ობიექტი შემოტანილია "
-"შიდა განზომილების სტილით."
+"სტილები ჯერ არ არის მხარდაჭერილი {product}-ში. განზომილების ობიექტი "
+"შემოტანილია შიდა განზომილების სტილით."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -66851,30 +66876,30 @@ msgstr "მოულოდნელი განზომილების ტ�
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
 msgstr ""
-"განზომილება %s არის კუთხური განზომილება, რომელსაც KiCad-ში ეკვივალენტი არ "
-"აქვს. ობიექტი არ შემოტანილა."
+"განზომილება %s არის კუთხური განზომილება, რომელსაც {product}-ში ეკვივალენტი "
+"არ აქვს. ობიექტი არ შემოტანილა."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
 "CADSTAR არე '%s' მონიშნულია როგორც განთავსების არე CADSTAR-ში. განთავსების "
-"არეები არ არის მხარდაჭერილი KiCad-ში. შემოტანილია მხოლოდ მხარდაჭერილი "
+"არეები არ არის მხარდაჭერილი {product}-ში. შემოტანილია მხოლოდ მხარდაჭერილი "
 "ელემენტები ამ არისთვის."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"CADSTAR არე '%s' არ აქვს KiCad ეკვივალენტი. მხოლოდ განთავსების არეები "
+"CADSTAR არე '%s' არ აქვს {product} ეკვივალენტი. მხოლოდ განთავსების არეები "
 "მხარდაუჭერელია."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
@@ -66892,62 +66917,62 @@ msgstr ""
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR შაბლონს '%s' აქვს ჩართული პარამეტრი 'Allow in No Routing Areas'. ამ "
-"პარამეტრს KiCad ეკვივალენტი არ აქვს, ამიტომ იგნორირებულია."
+"პარამეტრს {product} ეკვივალენტი არ აქვს, ამიტომ იგნორირებულია."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR შაბლონს '%s' აქვს ჩართული პარამეტრი 'Box Isolated Pins'. ამ "
-"პარამეტრს KiCad ეკვივალენტი არ აქვს, ამიტომ იგნორირებულია."
+"პარამეტრს {product} ეკვივალენტი არ აქვს, ამიტომ იგნორირებულია."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR შაბლონ '%s'-ს ჩართული აქვს 'ავტომატური ხელახალი შევსების' პარამეტრი. "
-"ამ პარამეტრს KiCad-ში ეკვივალენტი არ აქვს, ამიტომ იგნორირებულია."
+"ამ პარამეტრს {product}-ში ეკვივალენტი არ აქვს, ამიტომ იგნორირებულია."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "CADSTAR-ის შაბლონს '%s' განსაზღვრული აქვს ნულისგან განსხვავებული მნიშვნელობა "
-"'Sliver Width' პარამეტრისთვის. KiCad-ში ამის ეკვივალენტი არ არსებობს, ამიტომ "
-"ეს პარამეტრი იგნორირებულია."
+"'Sliver Width' პარამეტრისთვის. {product}-ში ამის ეკვივალენტი არ არსებობს, "
+"ამიტომ ეს პარამეტრი იგნორირებულია."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "CADSTAR შაბლონს '%s' აქვს განსხვავებული პარამეტრები 'Retain Poured Copper - "
-"Disjoint' და 'Retain Poured Copper - Isolated' ფუნქციებისთვის. KiCad არ "
+"Disjoint' და 'Retain Poured Copper - Isolated' ფუნქციებისთვის. {product} არ "
 "განასხვავებს ამ ორ პარამეტრს. გამოყოფილი სპილენძის პარამეტრი გამოყენებულია "
-"KiCad ზონის მინიმალური კუნძულის ფართობად."
+"{product} ზონის მინიმალური კუნძულის ფართობად."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
 "CADSTAR შაბლონს '%s' აქვს სხვადასხვა პარამეტრები თერმული რელიეფისთვის "
-"საკონტაქტო ბალიშებსა და გამტარ ნახვრეტებში. KiCad მხარს უჭერს მხოლოდ ერთ "
+"საკონტაქტო ბალიშებსა და გამტარ ნახვრეტებში. {product} მხარს უჭერს მხოლოდ ერთ "
 "საერთო პარამეტრს. გამოყენებულია საკონტაქტო ბალიშების პარამეტრი."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
@@ -66955,12 +66980,12 @@ msgstr ""
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "CADSTAR-ის შაბლონს '%s' ორიგინალურ პროექტში აქვს თერმული რელიეფები, მაგრამ "
-"სპიკის სიგანე (%.2f მმ) ზონის მინიმალურ სისქეზე (%.2f მმ) თხელია. KiCad "
+"სპიკის სიგანე (%.2f მმ) ზონის მინიმალურ სისქეზე (%.2f მმ) თხელია. {product} "
 "მოითხოვს ზონის მინიმალური სისქის შენარჩუნებას. ამიტომ მინიმალური სისქე "
 "გამოყენებულია როგორც ახალი სპიკის სიგანე და გამოიყენება ზონების შემდეგ "
 "შევსებისას."
@@ -66977,15 +67002,15 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"CADSTAR პროექტი შეიცავს COPPER ელემენტებს, რომლებსაც KiCad-ში პირდაპირი "
-"ეკვივალენტი არ აქვთ. ისინი შემოტანილია როგორც KiCad ზონა, თუ მყარადაა ან "
-"ჰეშირებულად შევსებული, ან როგორც KiCad ბილიკი, თუ ფორმა შეუვსებელი კონტური "
-"იყო (ღია ან დახურული)."
+"CADSTAR პროექტი შეიცავს COPPER ელემენტებს, რომლებსაც {product}-ში პირდაპირი "
+"ეკვივალენტი არ აქვთ. ისინი შემოტანილია როგორც {product} ზონა, თუ მყარადაა ან "
+"ჰეშირებულად შევსებული, ან როგორც {product} ბილიკი, თუ ფორმა შეუვსებელი "
+"კონტური იყო (ღია ან დახურული)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -67021,90 +67046,91 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"CADSTAR გამტარი ნახვრეტის კოდი '%s' აქვს წრისგან განსხვავებული ფორმა. KiCad "
-"მხარს უჭერს მხოლოდ წრიულ გამტარ ნახვრეტებს, ამიტომ ამ ტიპის გამტარი ნახვრეტი "
-"შეცვლილია წრიული ფორმით %.2f მმ დიამეტრით."
+"CADSTAR გამტარი ნახვრეტის კოდი '%s' აქვს წრისგან განსხვავებული ფორმა. "
+"{product} მხარს უჭერს მხოლოდ წრიულ გამტარ ნახვრეტებს, ამიტომ ამ ტიპის "
+"გამტარი ნახვრეტი შეცვლილია წრიული ფორმით %.2f მმ დიამეტრით."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"CADSTAR შტრიხოვნის კოდი '%s' შეიცავს %d შტრიხოვნას. KiCad მხარს უჭერს მხოლოდ "
-"2 შტრიხოვნას (ჯვარედინი შტრიხოვნა) 90 გრადუსის დაშორებით. შემოტანილი "
+"CADSTAR შტრიხოვნის კოდი '%s' შეიცავს %d შტრიხოვნას. {product} მხარს უჭერს "
+"მხოლოდ 2 შტრიხოვნას (ჯვარედინი შტრიხოვნა) 90 გრადუსის დაშორებით. შემოტანილი "
 "შტრიხოვნა არის ჯვარედინი."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
 "CADSTAR-ის შტრიხვის კოდს '%s' ყოველ შტრიხვაში განსხვავებული ხაზის სიგანე "
-"აქვს. KiCad მხარს უჭერს მხოლოდ ერთ სიგანეს შტრიხვისთვის. შემოტანილი შტრიხვა "
-"იყენებს პირველ შტრიხვის განმარტებაში მითითებულ სიგანეს, ე.ი. %.2f მმ."
+"აქვს. {product} მხარს უჭერს მხოლოდ ერთ სიგანეს შტრიხვისთვის. შემოტანილი "
+"შტრიხვა იყენებს პირველ შტრიხვის განმარტებაში მითითებულ სიგანეს, ე.ი. %.2f მმ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
 "CADSTAR შტრიხოვნის კოდი '%s' აქვს განსხვავებული ბიჯის ზომები თითოეული "
-"შტრიხოვნისთვის. KiCad მხარს უჭერს მხოლოდ ერთ ბიჯის ზომას. შემოტანილი "
+"შტრიხოვნისთვის. {product} მხარს უჭერს მხოლოდ ერთ ბიჯის ზომას. შემოტანილი "
 "შტრიხოვნა იყენებს პირველ შტრიხოვნაში განსაზღვრულ ბიჯის ზომას, ანუ %.2f მმ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
 "CADSTAR შტრიხოვნის კოდი '%s'-ში შტრიხოვნებს აქვთ %.1f გრადუსის კუთხის "
-"სხვაობა. KiCad მხარს უჭერს მხოლოდ 90 გრადუსით დაშორებულ შტრიხოვნას. "
+"სხვაობა. {product} მხარს უჭერს მხოლოდ 90 გრადუსით დაშორებულ შტრიხოვნას. "
 "შემოტანილ შტრიხოვნას აქვს ორი შტრიხოვნა 90 გრადუსით დაშორებული, "
 "ორიენტირებული ჰორიზონტალიდან %.1f გრადუსით."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"განზომილებას ID %s აქვს ერთეულის ტიპი, რომელიც KiCad-ში მხარდაუჭერელია. ამის "
-"ნაცვლად მილიმეტრები იქნა გამოყენებული."
+"განზომილებას ID %s აქვს ერთეულის ტიპი, რომელიც {product}-ში მხარდაუჭერელია. "
+"ამის ნაცვლად მილიმეტრები იქნა გამოყენებული."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"CADSTAR პროექტი შეიცავს ქსელებს 'ქსელის კლასის' მინიჭებით. KiCad-ს არ აქვს "
-"CADSTAR-ის ქსელის კლასის ეკვივალენტი, ამიტომ ეს ელემენტები არ შემოტანილა. "
-"შენიშვნა: KiCad-ის 'ქსელის კლასი' უფრო ახლოსაა CADSTAR-ის 'ქსელის ტრასირების "
-"კოდთან' (რომელიც ყველა ქსელისთვის შემოტანილია)."
+"CADSTAR პროექტი შეიცავს ქსელებს 'ქსელის კლასის' მინიჭებით. {product}-ს არ "
+"აქვს CADSTAR-ის ქსელის კლასის ეკვივალენტი, ამიტომ ეს ელემენტები არ "
+"შემოტანილა. შენიშვნა: {product}-ის 'ქსელის კლასი' უფრო ახლოსაა CADSTAR-ის "
+"'ქსელის ტრასირების კოდთან' (რომელიც ყველა ქსელისთვის შემოტანილია)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
 "CADSTAR პროექტი შეიცავს ქსელებს, რომლებსაც 'Spacing Class' აქვთ მინიჭებული. "
-"KiCad-ში CADSTAR-ის Spacing Class-ის ეკვივალენტი არ არსებობს, ამიტომ ეს "
+"{product}-ში CADSTAR-ის Spacing Class-ის ეკვივალენტი არ არსებობს, ამიტომ ეს "
 "ელემენტები არ იქნა შემოტანილი. გთხოვთ, გადახედოთ პროექტირების წესებს, რადგან "
 "სპილენძის შევსებაზე შეიძლება იმოქმედოს."
 
@@ -67387,8 +67413,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -67400,7 +67426,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -67410,7 +67436,7 @@ msgstr "მხარდაუჭერელია გამტარი ნა�
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -68434,8 +68460,8 @@ msgstr "ODB++ საწარმოო ფაილი"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -68549,8 +68575,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad მხოლოდ 32 სიგნალურ ფენას უჭერს მხარს."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} მხოლოდ 32 სიგნალურ ფენას უჭერს მხარს."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -70876,11 +70902,11 @@ msgstr "PCB-ის განახლებისთვის საჭირო
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "სქემის განახლება შეუძლებელია, რადგან Pcbnew გახსნილია დამოუკიდებელ რეჟიმში. "
-"სქემებიდან PCB-ების შესაქმნელად ან განსაახლებლად უნდა გაუშვათ KiCad-ის "
+"სქემებიდან PCB-ების შესაქმნელად ან განსაახლებლად უნდა გაუშვათ {product}-ის "
 "პროექტის მმართველი და შექმნათ პროექტი."
 
 #: pcbnew/tools/board_editor_control.cpp:947

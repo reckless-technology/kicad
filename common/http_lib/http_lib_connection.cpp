@@ -32,6 +32,7 @@
 
 #include <http_lib/http_lib_connection.h>
 #include <lib_id.h>
+#include <i18n_utility.h>
 
 const char* const traceHTTPLib = "KICAD_HTTP_LIB";
 
@@ -99,7 +100,7 @@ bool HTTP_LIB_CONNECTION::validateHttpLibraryEndpoints()
 
         if( res.length() == 0 )
         {
-            m_lastError += wxString::Format( _( "KiCad received an empty response!" ) + "\n" );
+            m_lastError += wxString::Format( _PRODUCT( "{product} received an empty response!" ) + "\n" );
         }
         else
         {

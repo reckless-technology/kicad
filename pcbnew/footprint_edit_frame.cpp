@@ -102,6 +102,7 @@
 #include <wx/filedlg.h>
 #include <wx/hyperlink.h>
 #include <wx/log.h>
+#include <i18n_utility.h>
 
 BEGIN_EVENT_TABLE( FOOTPRINT_EDIT_FRAME, PCB_BASE_FRAME )
     EVT_MENU( wxID_CLOSE, FOOTPRINT_EDIT_FRAME::CloseFootprintEditor )
@@ -131,7 +132,7 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         m_silentFootprintTabClose( false )
 {
     m_showBorderAndTitleBlock = false;   // true to show the frame references
-    m_aboutTitle = _HKI( "KiCad Footprint Editor" );
+    m_aboutTitle = _HKI( "{product} Footprint Editor" );
     m_editorSettings = nullptr;
 
     // Give an icon

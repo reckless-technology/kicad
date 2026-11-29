@@ -302,10 +302,13 @@ msgstr "&Tampilan"
 msgid "&Preferences"
 msgstr "&Preferensi"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "Penampil 3D KiCad"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "Penampil 3D {product}"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2059,8 +2062,9 @@ msgid "Cannot create output directory '%s'."
 msgstr "Tidak dapat membuat direktori keluaran '%s'."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "Sistem operasi ini tidak didukung oleh KiCad dan dependensinya."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr "Sistem operasi ini tidak didukung oleh {product} dan dependensinya."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2068,11 +2072,11 @@ msgstr "Sistem Operasi Tidak Didukung"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
 msgstr ""
-"Masalah apa pun dengan KiCad di sistem ini tidak dapat dilaporkan ke pelacak "
-"bug resmi."
+"Masalah apa pun dengan {product} di sistem ini tidak dapat dilaporkan ke "
+"pelacak bug resmi."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
 msgid "File Open Warning"
@@ -2532,11 +2536,11 @@ msgstr "Deskripsi"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"KiCad EDA Suite adalah sekumpulan aplikasi sumber terbuka untuk pembuatan "
-"skematik elektronik dan papan sirkuit cetak."
+"{product} EDA Suite adalah sekumpulan aplikasi sumber terbuka untuk "
+"pembuatan skematik elektronik dan papan sirkuit cetak."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
 msgid "KiCad on the web"
@@ -2571,8 +2575,8 @@ msgid "KiCad forum - "
 msgstr "Forum KiCad - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "Keseluruhan KiCad EDA Suite dirilis di bawah"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "Keseluruhan {product} EDA Suite dirilis di bawah"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2708,16 +2712,16 @@ msgid "&Copy Version Info"
 msgstr "&Salin Info Versi"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "Salin info versi KiCad ke papan klip"
+msgid "Copy {product} version info to the clipboard"
+msgstr "Salin info versi {product} ke papan klip"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "Lapo&rkan Kutu"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "Laporkan permasalahan pada KiCad"
+msgid "Report a problem with {product}"
+msgstr "Laporkan permasalahan pada {product}"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2795,11 +2799,11 @@ msgstr "&Otomatis menyimpan:"
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 #, fuzzy
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad menemukan perubahan yang belum disimpan dari sesi terakhir Anda yang "
-"lebih baru dari berkas proyek yang tersimpan."
+"{product} menemukan perubahan yang belum disimpan dari sesi terakhir Anda "
+"yang lebih baru dari berkas proyek yang tersimpan."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
 #, fuzzy
@@ -2938,13 +2942,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"Saat KiCad diluncurkan berikutnya, jalur yang sudah\n"
+"Saat {product} diluncurkan berikutnya, jalur yang sudah\n"
 "ditentukan akan dihormati dan pengaturan apa pun yang ditentukan dalam "
 "dialog\n"
 "konfigurasi jalur akan diabaikan.  Jika Anda tidak menginginkan\n"
@@ -3995,10 +3999,10 @@ msgstr "Skematik"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "Berkas proyek ini berisi beberapa kombinasi PCB+Skematik.\n"
-"Pilih mana yang harus diimpor ke KiCad."
+"Pilih mana yang harus diimpor ke {product}."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5438,7 +5442,7 @@ msgstr "Ringkasan"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6336,8 +6340,8 @@ msgstr "Tidak dapat membaca berkas: %s"
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7201,16 +7205,16 @@ msgstr "Gerber (percobaan)"
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "Atur skala untuk kanvas.\n"
 "\n"
-"Pada layar DPI tinggi di beberapa platform, KiCad tidak dapat menentukan "
+"Pada layar DPI tinggi di beberapa platform, {product} tidak dapat menentukan "
 "faktor penskalaan. Dalam kasus ini Anda mungkin perlu mengaturnya ke nilai "
 "yang sesuai dengan penskalaan DPI sistem Anda. 2.0 adalah nilai yang umum. \n"
 "\n"
@@ -7359,10 +7363,11 @@ msgstr "Nonaktifkan kursor kustom"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"Saat aktif, KiCad akan menggunakan kursor sistem bawaan sebagai pengganti "
-"kursor kustom"
+"Saat aktif, {product} akan menggunakan kursor sistem bawaan sebagai "
+"pengganti kursor kustom"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7437,8 +7442,8 @@ msgid "Normal"
 msgstr "Normal"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "Gunakan ukuran ikon KiCad bawaan di bilah alat"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "Gunakan ukuran ikon {product} bawaan di bilah alat"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7562,7 +7567,7 @@ msgstr "'%s' bukan direktori"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 
 #: common/dialogs/panel_common_settings_base.cpp:455
@@ -7583,36 +7588,36 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad dapat secara anonim melaporkan kerusakan dan data kejadian khusus "
+"{product} dapat secara anonim melaporkan kerusakan dan data kejadian khusus "
 "kepada pengembang untuk membantu mengidentifikasi bug kritis di seluruh "
 "basis pengguna dengan lebih efektif dan membantu membuat profil "
 "fungsionalitas untuk memandu perbaikan.\n"
 "\n"
-"Untuk menghubungkan laporan otomatis dari instalasi KiCad yang sama, sebuah "
-"pengidentifikasi unik yang sepenuhnya acak dibuat dan hanya digunakan untuk "
-"tujuan pelaporan kerusakan. Tidak ada informasi yang dapat mengidentifikasi "
-"pribadi (PII) termasuk alamat IP yang disimpan atau dihubungkan ke "
-"pengidentifikasi ini. Anda dapat mengatur ulang id ini kapan saja di halaman "
-"Preferensi untuk Pengumpulan Data.\n"
+"Untuk menghubungkan laporan otomatis dari instalasi {product} yang sama, "
+"sebuah pengidentifikasi unik yang sepenuhnya acak dibuat dan hanya digunakan "
+"untuk tujuan pelaporan kerusakan. Tidak ada informasi yang dapat "
+"mengidentifikasi pribadi (PII) termasuk alamat IP yang disimpan atau "
+"dihubungkan ke pengidentifikasi ini. Anda dapat mengatur ulang id ini kapan "
+"saja di halaman Preferensi untuk Pengumpulan Data.\n"
 "\n"
-"Jika Anda memilih untuk berpartisipasi secara sukarela, KiCad akan secara "
-"otomatis menangani pengiriman laporan tersebut saat kerusakan atau kejadian "
-"terjadi. Berkas desain Anda seperti skematik atau PCB tidak pernah dibagikan "
-"dalam proses ini."
+"Jika Anda memilih untuk berpartisipasi secara sukarela, {product} akan "
+"secara otomatis menangani pengiriman laporan tersebut saat kerusakan atau "
+"kejadian terjadi. Berkas desain Anda seperti skematik atau PCB tidak pernah "
+"dibagikan dalam proses ini."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
 msgid "I agree to provide anonymous reports"
@@ -8586,8 +8591,8 @@ msgstr "Umum"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "Periksa pembaruan KiCad saat mulai"
+msgid "Check for {product} updates on startup"
+msgstr "Periksa pembaruan {product} saat mulai"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8650,10 +8655,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "Saat KiCad API diaktifkan, plugin dan perangkat lunak lain yang berjalan di "
-"komputer ini dapat terhubung ke KiCad."
+"komputer ini dapat terhubung ke {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8663,10 +8668,10 @@ msgstr "Aktifkan KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "Aktifkan KiCad API. Melakukan ini akan mengizinkan perangkat lunak pihak "
-"ketiga yang berjalan di komputer Anda untuk mengakses KiCad."
+"ketiga yang berjalan di komputer Anda untuk mengakses {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8926,8 +8931,8 @@ msgid "Line Style"
 msgstr "Gaya Garis"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
-msgstr "Atur warna ke transparan untuk menggunakan warna bawaan KiCad."
+msgid "Set color to transparent to use {product} default color."
+msgstr "Atur warna ke transparan untuk menggunakan warna bawaan {product}."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9112,17 +9117,17 @@ msgstr "Balik arah zum"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad hadir dengan sekumpulan pustaka simbol dan footprint yang besar yang "
-"dipelihara oleh tim pustakawan KiCad.  Anda juga dapat membuat pustaka "
+"{product} hadir dengan sekumpulan pustaka simbol dan footprint yang besar "
+"yang dipelihara oleh tim pustakawan KiCad.  Anda juga dapat membuat pustaka "
 "sendiri dan memasang pustaka pihak ketiga dari Manajer Plugin dan Konten "
 "atau sumber lainnya.\n"
 "\n"
@@ -9136,8 +9141,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>Tabel pustaka global berikut perlu dibuat:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "Bagaimana Anda ingin KiCad membuatnya?"
+msgid "How would you like {product} to create them?"
+msgstr "Bagaimana Anda ingin {product} membuatnya?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 #, fuzzy
@@ -9165,7 +9170,7 @@ msgstr "Mulai dengan pustaka KiCad bawaan (disarankan)"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
 
@@ -9176,14 +9181,14 @@ msgstr "Mulai tanpa pustaka"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
 "Tabel pustaka bawaan tidak dapat ditemukan di lokasi yang diharapkan. Ini "
-"biasanya berarti Anda telah memasang perangkat lunak KiCad tanpa memasang "
-"pustakanya. Anda dapat melanjutkan pengaturan, tetapi Anda perlu memasang "
-"pustaka secara terpisah agar tersedia."
+"biasanya berarti Anda telah memasang perangkat lunak {product} tanpa "
+"memasang pustakanya. Anda dapat melanjutkan pengaturan, tetapi Anda perlu "
+"memasang pustaka secara terpisah agar tersedia."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
 msgid "Updates"
@@ -9191,11 +9196,11 @@ msgstr "Pembaruan"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
-"Izinkan koneksi ke Internet untuk memeriksa versi terbaru KiCad dan paket "
-"yang dipasang melalui Manajer Plugin dan Konten?"
+"Izinkan koneksi ke Internet untuk memeriksa versi terbaru {product} dan "
+"paket yang dipasang melalui Manajer Plugin dan Konten?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9204,26 +9209,27 @@ msgstr "Pengumpulan Data"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad dapat secara anonim melaporkan kerusakan dan data kejadian lainnya "
+"{product} dapat secara anonim melaporkan kerusakan dan data kejadian lainnya "
 "kepada tim pengembang untuk membantu mengidentifikasi dan memperbaiki bug "
 "serta meningkatkan kinerja.\n"
 "\n"
-"Saat pengumpulan data diaktifkan, KiCad akan secara otomatis mengirimkan "
+"Saat pengumpulan data diaktifkan, {product} akan secara otomatis mengirimkan "
 "laporan saat kerusakan atau kejadian penting lainnya terjadi. Laporan ini "
-"berisi detail teknis tentang status perangkat lunak KiCad pada saat laporan "
-"dibuat. Tidak ada informasi yang dapat mengidentifikasi pribadi (PII) yang "
-"dikumpulkan, dan berkas desain Anda seperti skematik, PCB, dan pustaka tidak "
-"pernah dibagikan sebagai bagian dari proses ini."
+"berisi detail teknis tentang status perangkat lunak {product} pada saat "
+"laporan dibuat. Tidak ada informasi yang dapat mengidentifikasi pribadi "
+"(PII) yang dikumpulkan, dan berkas desain Anda seperti skematik, PCB, dan "
+"pustaka tidak pernah dibagikan sebagai bagian dari proses ini."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9238,14 +9244,14 @@ msgstr "DPI"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "Aktifkan KiCad API. Melakukan ini akan mengizinkan perangkat lunak pihak "
-"ketiga yang berjalan di komputer Anda untuk mengakses KiCad."
+"ketiga yang berjalan di komputer Anda untuk mengakses {product}."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "Bagaimana Anda ingin mengonfigurasi KiCad?"
+msgid "How would you like to configure {product}?"
+msgstr "Bagaimana Anda ingin mengonfigurasi {product}?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9458,7 +9464,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9476,7 +9482,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10873,8 +10879,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "Path dasar untuk pustaka simbol yang dipasang secara lokal."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "Direktori yang berisi templat proyek yang dipasang bersama KiCad."
+msgid "A directory containing project templates installed with {product}."
+msgstr "Direktori yang berisi templat proyek yang dipasang bersama {product}."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10894,27 +10900,28 @@ msgstr ""
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"Didefinisikan secara internal oleh KiCad (tidak dapat disunting) dan diatur "
-"ke path absolut dari berkas proyek yang sedang dimuat. Variabel lingkungan "
-"ini dapat digunakan untuk mendefinisikan berkas dan path relatif proyek yang "
-"sedang dimuat.  Misalnya, ${KIPRJMOD}/libs/footprints.pretty dapat "
-"didefinisikan sebagai sebuah direktori yang berisi pustaka footprint khusus "
-"proyek bernama footprints.pretty."
+"Didefinisikan secara internal oleh {product} (tidak dapat disunting) dan "
+"diatur ke path absolut dari berkas proyek yang sedang dimuat. Variabel "
+"lingkungan ini dapat digunakan untuk mendefinisikan berkas dan path relatif "
+"proyek yang sedang dimuat.  Misalnya, ${KIPRJMOD}/libs/footprints.pretty "
+"dapat didefinisikan sebagai sebuah direktori yang berisi pustaka footprint "
+"khusus proyek bernama footprints.pretty."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "Direktori yang berisi skrip sistem yang dipasang bersama KiCad."
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr "Direktori yang berisi skrip sistem yang dipasang bersama {product}."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
 msgstr ""
-"Direktori yang berisi skrip khusus pengguna yang dipasang bersama KiCad."
+"Direktori yang berisi skrip khusus pengguna yang dipasang bersama {product}."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10934,30 +10941,30 @@ msgstr "%s di '%s', garis %d, offset %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"KiCad tidak dapat membuka berkas dari versi terbaru.\n"
+"{product} tidak dapat membuka berkas dari versi terbaru.\n"
 "\n"
-"Untuk membukanya, Anda perlu meng-upgrade KiCad ke versi saat ini %s atau "
-"yang lebih baru."
+"Untuk membukanya, Anda perlu meng-upgrade {product} ke versi saat ini %s "
+"atau yang lebih baru."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad tidak dapat membuka berkas ini karena dibuat dengan versi yang lebih "
-"baru dari yang Anda jalankan.\n"
+"{product} tidak dapat membuka berkas ini karena dibuat dengan versi yang "
+"lebih baru dari yang Anda jalankan.\n"
 "\n"
-"Untuk membukanya Anda perlu meningkatkan KiCad ke versi %s atau lebih baru "
-"(format berkas tertanggal %s atau lebih baru)."
+"Untuk membukanya Anda perlu meningkatkan {product} ke versi %s atau lebih "
+"baru (format berkas tertanggal %s atau lebih baru)."
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -11140,8 +11147,8 @@ msgstr "Tidak dapat mengautentikasi"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11292,9 +11299,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11546,7 +11553,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11561,7 +11568,7 @@ msgstr "Tidak dapat membuka jalur templat '%s'"
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11588,7 +11595,7 @@ msgstr "Tidak dapat membaca berkas "
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11739,8 +11746,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -12055,8 +12062,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12125,7 +12132,7 @@ msgstr "Repositori riwayat dikunci oleh %s@%s"
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "Repositori riwayat dikunci oleh %s@%s"
 
 #: common/history_lock.cpp:182
@@ -12217,8 +12224,8 @@ msgid "Gestures"
 msgstr "Gestur"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad menerima respons kosong!"
+msgid "{product} received an empty response!"
+msgstr "{product} menerima respons kosong!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -14002,7 +14009,7 @@ msgid ""
 msgstr ""
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14224,17 +14231,18 @@ msgstr "US Ledger 11 x 17in"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad tidak dapat menggunakan '%s'.\n"
+"{product} tidak dapat menggunakan '%s'.\n"
 "\n"
 "1. Nonaktifkan 'Akses direktori terkontrol' di pengaturan Windows atau "
 "Kebijakan Grup\n"
-"2. Pastikan tidak ada perangkat lunak antivirus lain yang mengganggu KiCad\n"
+"2. Pastikan tidak ada perangkat lunak antivirus lain yang mengganggu "
+"{product}\n"
 "3. Pastikan Anda memiliki izin yang benar"
 
 #: common/pgm_base.cpp:260
@@ -14258,8 +14266,8 @@ msgid "This language is not supported by the operating system."
 msgstr "Bahasa ini tidak didukung oleh sistem operasi."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "Berkas bahasa KiCad untuk bahasa ini belum terpasang."
+msgid "The {product} language file for this language is not installed."
+msgstr "Berkas bahasa {product} untuk bahasa ini belum terpasang."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14300,7 +14308,7 @@ msgstr "Gagal membuka berkas model 3D: %s"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14800,23 +14808,23 @@ msgstr "KiCad Klasik"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "Selamat datang di KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "Selamat datang di {product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad dimulai untuk pertama kali, atau beberapa berkas konfigurasinya "
+"{product} dimulai untuk pertama kali, atau beberapa berkas konfigurasinya "
 "hilang.\n"
 "\n"
 "Mari luangkan waktu untuk mengonfigurasi beberapa pengaturan dasar. Anda "
@@ -14827,16 +14835,16 @@ msgid "For help, please visit "
 msgstr "Untuk bantuan, silakan kunjungi "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "Pengaturan KiCad"
+msgid "{product} Setup"
+msgstr "Pengaturan {product}"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
 msgstr ""
-"Apakah Anda yakin? Jika Anda membatalkan pengaturan KiCad, pengaturan bawaan "
-"akan dipilihkan untuk Anda."
+"Apakah Anda yakin? Jika Anda membatalkan pengaturan {product}, pengaturan "
+"bawaan akan dipilihkan untuk Anda."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -15979,8 +15987,8 @@ msgid "Open product documentation in a web browser"
 msgstr "Buka dokumentasi produk di peramban web"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "Tentang KiCad"
+msgid "About {product}"
+msgstr "Tentang {product}"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -16070,11 +16078,11 @@ msgstr "Tidak dapat beralih ke pengelola proyek dalam mode mandiri."
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "File bantuan '%s' atau\n"
 "'%s' tidak dapat ditemukan.\n"
-"Apakah Anda ingin mengakses bantuan online KiCad?"
+"Apakah Anda ingin mengakses bantuan online {product}?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -16084,10 +16092,10 @@ msgstr "Berkas Tidak Ditemukan"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "File bantuan '%s' tidak dapat ditemukan.\n"
-"Apakah Anda ingin mengakses bantuan online KiCad?"
+"Apakah Anda ingin mengakses bantuan online {product}?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16597,9 +16605,9 @@ msgstr "Setel Pintasan"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
 msgstr ""
-"'%s' adalah tombol pintas yang dicadangkan di KiCad dan tidak dapat "
+"'%s' adalah tombol pintas yang dicadangkan di {product} dan tidak dapat "
 "ditetapkan."
 
 #: common/widgets/widget_hotkey_list.cpp:457
@@ -17130,8 +17138,9 @@ msgstr "Berkas proyek: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "Tidak ada penyunting teks yang dipilih di KiCad. Silakan pilih satu."
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr ""
+"Tidak ada penyunting teks yang dipilih di {product}. Silakan pilih satu."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -17226,12 +17235,12 @@ msgstr "Pustaka: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "Beberapa footprint yang ditetapkan adalah entri lama tanpa nama pustaka. "
-"Apakah Anda ingin KiCad mencoba mengubahnya ke format LIB_ID baru yang "
+"Apakah Anda ingin {product} mencoba mengubahnya ke format LIB_ID baru yang "
 "diperlukan? (Jika Anda menjawab tidak, maka penetapan ini akan dihapus dan "
 "Anda perlu menetapkannya kembali secara manual.)"
 
@@ -17836,7 +17845,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17846,11 +17855,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17864,7 +17873,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17878,16 +17887,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17916,7 +17926,7 @@ msgstr ""
 "dipilih.\n"
 "\n"
 "Pengaturan bawaan menyediakan beberapa opsi skrip generator, meskipun "
-"beberapa skrip tambahan diinstal bersama KiCad dan dapat ditambahkan ke "
+"beberapa skrip tambahan diinstal bersama {product} dan dapat ditambahkan ke "
 "daftar dengan tombol **+**.\n"
 "\n"
 "**Catatan:** Di Windows, terdapat opsi tambahan **Tampilkan jendela "
@@ -17927,11 +17937,11 @@ msgstr ""
 "\n"
 "# 3. Generator kustom dan baris perintah\n"
 "\n"
-"Secara internal, KiCad membuat berkas netlist perantara dalam format XML "
+"Secara internal, {product} membuat berkas netlist perantara dalam format XML "
 "yang berisi informasi tentang semua komponen dalam desain. Skrip generator "
 "BOM mengonversi berkas netlist perantara ke format keluaran yang diinginkan. "
-"KiCad menjalankan skrip generator BOM sesuai baris perintah yang dimasukkan "
-"di bagian bawah dialog BOM.\n"
+"{product} menjalankan skrip generator BOM sesuai baris perintah yang "
+"dimasukkan di bagian bawah dialog BOM.\n"
 "\n"
 "Format baris perintah menerima parameter untuk nama berkas. Setiap parameter "
 "pemformatan diganti dengan jalur atau nama berkas yang spesifik untuk "
@@ -17945,7 +17955,7 @@ msgstr ""
 " * `%P`: jalur absolut dari direktori proyek, tanpa garis miring akhir\n"
 "\n"
 "**Catatan:** parameter berkas keluaran `%O` tidak menyertakan ekstensi "
-"berkas. KiCad akan mencoba menambahkan ekstensi yang sesuai ke baris "
+"berkas. {product} akan mencoba menambahkan ekstensi yang sesuai ke baris "
 "perintah secara otomatis, tetapi ekstensi mungkin perlu ditambahkan secara "
 "manual.\n"
 "\n"
@@ -17960,16 +17970,17 @@ msgstr ""
 "python <nama berkas skrip> <nama berkas masukan> <nama berkas keluaran>\n"
 "```\n"
 "\n"
-"Di Windows, jika skrip generator yang diinginkan untuk BOM CSV adalah `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, baris perintahnya adalah:\n"
+"Di Windows, jika skrip generator yang diinginkan untuk BOM CSV adalah "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, baris perintahnya "
+"adalah:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"Di Linux, jika skrip generator yang diinginkan untuk BOM CSV adalah `/home/"
-"username/kicad/my_python_script.py`, baris perintahnya adalah:\n"
+"Di Linux, jika skrip generator yang diinginkan untuk BOM CSV adalah "
+"`/home/username/kicad/my_python_script.py`, baris perintahnya adalah:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18493,8 +18504,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "Instalasi KiCad ini tidak mengaktifkan dukungan API."
+msgid "This {product} does not know the database type '%s'."
+msgstr "Instalasi {product} ini tidak mengaktifkan dukungan API."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23476,17 +23487,17 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "Skematik ini saat ini menggunakan metode pencarian daftar pustaka simbol "
-"proyek untuk memuat simbol pustaka. KiCad akan mencoba memetakan simbol yang "
-"ada untuk menggunakan tabel pustaka simbol baru. Pemetaan ulang akan "
+"proyek untuk memuat simbol pustaka. {product} akan mencoba memetakan simbol "
+"yang ada untuk menggunakan tabel pustaka simbol baru. Pemetaan ulang akan "
 "mengubah beberapa berkas proyek dan skematik mungkin tidak kompatibel dengan "
 "versi KiCad yang lebih lama. Semua berkas yang diubah akan dicadangkan ke "
 "direktori \"rescue-backup\" di direktori proyek jika Anda perlu "
@@ -24367,10 +24378,11 @@ msgstr "Sunting Penyaring Footprint"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
 "Instal sumber data skematik dari Plugin and Content Manager. Sumber data "
-"memperluas KiCad dengan menghubungkan item skematik ke penyedia data "
+"memperluas {product} dengan menghubungkan item skematik ke penyedia data "
 "eksternal."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
@@ -26006,7 +26018,7 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
 
@@ -26733,11 +26745,11 @@ msgstr "Gagal memuat '%s'."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "Saat memuat skematik, ditemukan kesalahan yang telah diperbaiki secara "
 "otomatis.  Harap simpan skematik untuk memperbaiki berkas yang rusak atau "
-"mungkin berkas itu tidak dapat digunakan dengan versi KiCad lainnya."
+"mungkin berkas itu tidak dapat digunakan dengan versi {product} lainnya."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -27955,10 +27967,13 @@ msgstr "Simpan kumpulan yang dipilih ke blok desain tertaut"
 msgid "Update Design Block Group"
 msgstr "Perbarui Blok Desain dari Papan"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "Penyunting Skematik KiCad"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "Penyunting Skematik {product}"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -27971,12 +27986,12 @@ msgstr "Berkas skematik baru belum disimpan"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "Tidak dapat memperbarui PCB karena Penyunting Skematik dibuka dalam mode "
 "mandiri. Untuk membuat/memperbarui PCB dari skematik, jalankan aplikasi "
-"KiCad utama dan buat proyek."
+"{product} utama dan buat proyek."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28392,11 +28407,11 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"Font CADSTAR berbeda dari yang ada di KiCad. Ini kemungkinan akan "
+"Font CADSTAR berbeda dari yang ada di {product}. Ini kemungkinan akan "
 "mengakibatkan masalah perataan. Harap tinjau elemen teks yang diimpor dengan "
 "cermat dan perbaiki secara manual jika diperlukan."
 
@@ -28413,13 +28428,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"Desain terlalu besar dan tidak dapat diimpor ke KiCad. \n"
+"Desain terlalu besar dan tidak dapat diimpor ke {product}. \n"
 "Kurangi ukuran desain maksimum di CADSTAR dengan navigasi ke: \n"
 "Tab Desain -> Properti -> Opsi Desain -> Ukuran Desain Maksimum. \n"
 "Ukuran Desain saat ini: %.2f, %.2f milimeter. \n"
@@ -28496,12 +28511,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
 "Simbol '%s' diskalakan dalam skematik CADSTAR asli tetapi ini tidak didukung "
-"di KiCad. Saat simbol dimuat ulang dari pustaka, akan kembali ke skala asli "
-"1:1."
+"di {product}. Saat simbol dimuat ulang dari pustaka, akan kembali ke skala "
+"asli 1:1."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28530,12 +28545,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
 "Simbol '%s' diputar sebesar %.1f derajat dalam desain CADSTAR asli tetapi "
-"KiCad hanya mendukung sudut rotasi kelipatan 90 derajat. Kabel penghubung "
-"perlu diperbaiki secara manual."
+"{product} hanya mendukung sudut rotasi kelipatan 90 derajat. Kabel "
+"penghubung perlu diperbaiki secara manual."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -28568,12 +28583,12 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "ID blok %s (Nama Blok: '%s') digambar di lembar '%s' tetapi tidak tertaut ke "
-"lembar lain dalam desain. KiCad mengharuskan semua simbol lembar dikaitkan "
-"dengan lembar, sehingga blok tidak dimuat."
+"lembar lain dalam desain. {product} mengharuskan semua simbol lembar "
+"dikaitkan dengan lembar, sehingga blok tidak dimuat."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -29037,7 +29052,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -29205,10 +29220,10 @@ msgstr "Berkas pengaturan pustaka HTTP %s tidak memiliki nomor versi API."
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
-"Berkas pengaturan pustaka HTTP %s menggunakan versi API %s, tetapi KiCad "
+"Berkas pengaturan pustaka HTTP %s menggunakan versi API %s, tetapi {product} "
 "memerlukan versi %s."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
@@ -33434,8 +33449,8 @@ msgid "Symbol as SVG..."
 msgstr "Simbol sebagai SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "Penyunting Simbol KiCad"
+msgid "{product} Symbol Editor"
+msgstr "Penyunting Simbol {product}"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33926,8 +33941,8 @@ msgid "(failed to load)"
 msgstr "(gagal untuk memuat)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "Browser Pustaka Simbol KiCad"
+msgid "{product} Symbol Library Browser"
+msgstr "Browser Pustaka Simbol {product}"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -34075,11 +34090,11 @@ msgstr "Pilih setidaknya satu properti untuk anotasi balik."
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "Tidak dapat mengambil netlist PCB karena Penyunting Skematik dibuka dalam "
 "mode mandiri.\n"
-"Anda harus menjalankan manajer proyek KiCad dan membuat proyek."
+"Anda harus menjalankan manajer proyek {product} dan membuat proyek."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36852,9 +36867,10 @@ msgstr ""
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
+msgid "No text editor selected in {product}. Please choose one."
 msgstr ""
-"Tidak ada penyunting teks yang dipilih di KiCad. Silakan pilih salah satu."
+"Tidak ada penyunting teks yang dipilih di {product}. Silakan pilih salah "
+"satu."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -38282,10 +38298,13 @@ msgstr "Bersihkan Berkas Drill Baru-baru Ini"
 msgid "Clear Recent Job Files"
 msgstr "Bersihkan Berkas Job Baru-baru Ini"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "Penampil Gerber KiCad"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "Penampil Gerber {product}"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -39096,7 +39115,7 @@ msgid "Shows help message and exits"
 msgstr "Menampilkan pesan bantuan dan keluar"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
+msgid "Run the {product} IPC API server in headless mode"
 msgstr ""
 
 #: kicad/cli/command_api_server.cpp:61
@@ -39338,7 +39357,7 @@ msgstr "Menghitung tembaga berlapis"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 
@@ -39987,11 +40006,12 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
 "Menghasilkan satu atau lebih berkas dengan perilaku serupa dengan plot GUI "
-"KiCad. Jalur keluaran yang diberikan menentukan direktori tempat berkas "
+"{product}. Jalur keluaran yang diberikan menentukan direktori tempat berkas "
 "dapat diekspor."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
@@ -41185,14 +41205,15 @@ msgstr "Kembali"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
 msgstr ""
-"KiCad %s kini tersedia (Anda memiliki %s). Apakah Anda ingin mengunduhnya "
-"sekarang?"
+"{product} %s kini tersedia (Anda memiliki %s). Apakah Anda ingin "
+"mengunduhnya sekarang?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "Versi baru KiCad tersedia!"
+msgid "A new version of {product} is available!"
+msgstr "Versi baru {product} tersedia!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -41214,10 +41235,10 @@ msgstr "&Ingatkan Saya Nanti"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
 "Tutup pemberitahuan pembaruan ini. Pemberitahuan pembaruan akan ditampilkan "
-"kembali saat Anda meluncurkan ulang KiCad."
+"kembali saat Anda meluncurkan ulang {product}."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -41307,8 +41328,8 @@ msgstr "Pilih semua pekerjaan"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, fuzzy, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "Instalasi KiCad ini tidak mengaktifkan dukungan API."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "Instalasi {product} ini tidak mengaktifkan dukungan API."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41779,11 +41800,11 @@ msgstr "Proyek '%s' sudah dibuka oleh '%s' di '%s'."
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad menemukan perubahan yang belum disimpan dari sesi terakhir Anda yang "
-"lebih baru dari berkas proyek yang tersimpan."
+"{product} menemukan perubahan yang belum disimpan dari sesi terakhir Anda "
+"yang lebih baru dari berkas proyek yang tersimpan."
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -41976,7 +41997,7 @@ msgstr "Sunting berkas lokal di penyunting teks"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
 #, fuzzy
-msgid "KiCad Merge Tool"
+msgid "{product} Merge Tool"
 msgstr "Alat Ukur"
 
 #: kicad/mergetool_frame.cpp:86
@@ -42175,7 +42196,7 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
@@ -42246,10 +42267,10 @@ msgstr "Simpan berkas yang diunduh"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"Versi paket ini tidak kompatibel dengan versi atau platform KiCad Anda. "
+"Versi paket ini tidak kompatibel dengan versi atau platform {product} Anda. "
 "Apakah Anda yakin ingin menginstalnya?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
@@ -43302,8 +43323,8 @@ msgid "Layout file is read only."
 msgstr "Berkas tata letak hanya bisa dibaca."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "Penyunting Lembar Gambar KiCad"
+msgid "{product} Drawing Sheet Editor"
+msgstr "Penyunting Lembar Gambar {product}"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -45946,8 +45967,8 @@ msgid ""
 msgstr ""
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "KiCad Alat Kalkulator"
+msgid "{product} Calculator Tools"
+msgstr "{product} Alat Kalkulator"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52769,8 +52790,8 @@ msgid "Auto-Match Layers"
 msgstr "Cocokkan Lapisan Otomatis"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "Cocokkan otomatis lapisan yang belum cocok ke padanannya di KiCad."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr "Cocokkan otomatis lapisan yang belum cocok ke padanannya di {product}."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 #, fuzzy
@@ -52987,7 +53008,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -54725,8 +54746,8 @@ msgid "Send project directly"
 msgstr "Kirim proyek secara langsung"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "Mengirim berkas produksi ke produsen dari KiCad"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "Mengirim berkas produksi ke produsen dari {product}"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -63403,8 +63424,8 @@ msgid "Filter by pin count (%d)"
 msgstr "Saring berdasarkan jumlah pin (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "Penyunting Footprint KiCad"
+msgid "{product} Footprint Editor"
+msgstr "Penyunting Footprint {product}"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -63686,8 +63707,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(pad %s muncul di lebih dari satu kumpulan pad net-tie)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "Penjelajah Pustaka Footprint KiCad"
+msgid "{product} Footprint Library Browser"
+msgstr "Penjelajah Pustaka Footprint {product}"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -65770,8 +65791,8 @@ msgid "Guide Cross"
 msgstr "Kursor"
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "Penyunting PCB KiCad"
+msgid "{product} PCB Editor"
+msgstr "Penyunting PCB {product}"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -65810,20 +65831,20 @@ msgstr "Skematik untuk papan ini tidak dapat ditemukan."
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Tidak dapat memperbarui PCB karena penyunting PCB dibuka dalam mode mandiri. "
 "Untuk membuat atau memperbarui PCB dari skematik, Anda harus menjalankan "
-"manajer proyek KiCad dan membuat proyek."
+"manajer proyek {product} dan membuat proyek."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
 "Menerima kesalahan saat membaca netlist. Harap laporkan masalah ini ke tim "
-"KiCad menggunakan menu Bantuan->Laporkan Bug."
+"{product} menggunakan menu Bantuan->Laporkan Bug."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -66134,10 +66155,10 @@ msgstr "Memuat model 3D komponen..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"Dimensi ditemukan pada lapisan Altium (%d) tanpa padanan KiCad. Telah "
+"Dimensi ditemukan pada lapisan Altium (%d) tanpa padanan {product}. Telah "
 "dipindahkan ke lapisan KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
@@ -66218,11 +66239,11 @@ msgstr "Memuat wilayah papan..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Garis besar putus-putus ditemukan pada lapisan Altium (%d) tanpa padanan "
-"KiCad. Telah dipindahkan ke lapisan KiCad Eco1_User."
+"{product}. Telah dipindahkan ke lapisan KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -66233,21 +66254,21 @@ msgstr "Bentuk poligon jenis %d diabaikan (belum didukung)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Memuat pustaka '%s':\n"
 "Footprint %s berisi garis besar putus-putus pada lapisan Altium (%d) tanpa "
-"padanan KiCad. Telah dipindahkan ke lapisan KiCad Eco1_User."
+"padanan {product}. Telah dipindahkan ke lapisan KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Footprint %s berisi garis besar putus-putus pada lapisan Altium (%d) tanpa "
-"padanan KiCad. Telah dipindahkan ke lapisan KiCad Eco1_User."
+"padanan {product}. Telah dipindahkan ke lapisan KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -66310,21 +66331,21 @@ msgstr "Pad %s footprint %s memiliki lubang persegi (belum didukung)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "Memuat pustaka '%s':\n"
-"Pad %s footprint %s memiliki rotasi lubang %d derajat. KiCad hanya mendukung "
-"rotasi 90 derajat."
+"Pad %s footprint %s memiliki rotasi lubang %d derajat. {product} hanya "
+"mendukung rotasi 90 derajat."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"Pad %s footprint %s memiliki rotasi lubang %d derajat. KiCad hanya mendukung "
-"rotasi 90 derajat."
+"Pad %s footprint %s memiliki rotasi lubang %d derajat. {product} hanya "
+"mendukung rotasi 90 derajat."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -66357,31 +66378,31 @@ msgstr "Pad %s footprint %s menggunakan bentuk pad tidak dikenal."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"Pad non-tembaga %s ditemukan pada lapisan Altium (%d) tanpa padanan KiCad. "
-"Telah dipindahkan ke lapisan KiCad Eco1_User."
+"Pad non-tembaga %s ditemukan pada lapisan Altium (%d) tanpa padanan "
+"{product}. Telah dipindahkan ke lapisan KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Memuat pustaka '%s':\n"
 "Pad non-tembaga %s footprint %s ditemukan pada lapisan Altium (%d) tanpa "
-"padanan KiCad. Telah dipindahkan ke lapisan KiCad Eco1_User."
+"padanan {product}. Telah dipindahkan ke lapisan KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Pad non-tembaga %s footprint %s ditemukan pada lapisan Altium (%d) tanpa "
-"padanan KiCad. Telah dipindahkan ke lapisan KiCad Eco1_User."
+"padanan {product}. Telah dipindahkan ke lapisan KiCad Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -66545,7 +66566,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -66597,36 +66619,36 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
 "Desain CADSTAR berisi elemen perutean Trunk, yang tidak memiliki padanan "
-"KiCad. Elemen-elemen ini tidak dimuat."
+"{product}. Elemen-elemen ini tidak dimuat."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"Desain CADSTAR berisi varian yang tidak memiliki padanan KiCad. Hanya varian "
-"'%s' yang dimuat."
+"Desain CADSTAR berisi varian yang tidak memiliki padanan {product}. Hanya "
+"varian '%s' yang dimuat."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
 "Desain CADSTAR berisi blok penggunaan ulang yang tidak memiliki padanan "
-"KiCad. Informasi blok penggunaan ulang telah dibuang selama impor."
+"{product}. Informasi blok penggunaan ulang telah dibuang selama impor."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"Font CADSTAR berbeda dengan yang ada di KiCad. Ini kemungkinan akan "
+"Font CADSTAR berbeda dengan yang ada di {product}. Ini kemungkinan akan "
 "mengakibatkan masalah perataan yang dapat menyebabkan kesalahan DRC. Harap "
 "tinjau elemen teks yang diimpor dengan cermat dan koreksi secara manual jika "
 "diperlukan."
@@ -66634,11 +66656,11 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"Lapisan CADSTAR '%s' tidak memiliki padanan KiCad. Semua elemen pada lapisan "
-"ini telah dipetakan ke lapisan KiCad '%s'."
+"Lapisan CADSTAR '%s' tidak memiliki padanan {product}. Semua elemen pada "
+"lapisan ini telah dipetakan ke lapisan KiCad '%s'."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -66682,12 +66704,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"Area CADSTAR '%s' dalam komponen pustaka '%s' tidak memiliki padanan KiCad. "
-"Area tersebut bukan area keepout via maupun rute. Area tidak diimpor."
+"Area CADSTAR '%s' dalam komponen pustaka '%s' tidak memiliki padanan "
+"{product}. Area tersebut bukan area keepout via maupun rute. Area tidak "
+"diimpor."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -66724,22 +66747,22 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"Dimensi ID %s adalah dimensi bersudut, yang tidak memiliki padanan KiCad. "
-"Dimensi sejajar dimuat sebagai gantinya."
+"Dimensi ID %s adalah dimensi bersudut, yang tidak memiliki padanan "
+"{product}. Dimensi sejajar dimuat sebagai gantinya."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "Dimensi ID %s memiliki gaya 'External' di CADSTAR. Gaya dimensi eksternal "
-"belum didukung di KiCad. Objek dimensi diimpor dengan gaya dimensi internal "
-"sebagai gantinya."
+"belum didukung di {product}. Objek dimensi diimpor dengan gaya dimensi "
+"internal sebagai gantinya."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -66749,31 +66772,31 @@ msgstr "Tipe dimensi tak terduga (ID %s). Ini tidak diimpor."
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
 msgstr ""
-"Dimensi %s adalah dimensi sudut yang tidak memiliki padanan KiCad. Objek "
+"Dimensi %s adalah dimensi sudut yang tidak memiliki padanan {product}. Objek "
 "tidak diimpor."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
 "Area CADSTAR '%s' ditandai sebagai area penempatan di CADSTAR. Area "
-"penempatan tidak didukung di KiCad. Hanya elemen yang didukung untuk area "
-"yang diimpor."
+"penempatan tidak didukung di {product}. Hanya elemen yang didukung untuk "
+"area yang diimpor."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"Area CADSTAR '%s' tidak memiliki padanan KiCad. Area Penempatan Murni tidak "
-"didukung."
+"Area CADSTAR '%s' tidak memiliki padanan {product}. Area Penempatan Murni "
+"tidak didukung."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -66789,78 +66812,80 @@ msgstr "Tidak dapat menemukan simbol dokumentasi di pustaka (ID Symdef: '%s')"
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "Templat CADSTAR '%s' memiliki pengaturan 'Allow in No Routing Areas' yang "
-"diaktifkan. Pengaturan ini tidak memiliki padanan KiCad, sehingga diabaikan."
+"diaktifkan. Pengaturan ini tidak memiliki padanan {product}, sehingga "
+"diabaikan."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "Templat CADSTAR '%s' memiliki pengaturan 'Box Isolated Pins' yang "
-"diaktifkan. Pengaturan ini tidak memiliki padanan KiCad, sehingga diabaikan."
+"diaktifkan. Pengaturan ini tidak memiliki padanan {product}, sehingga "
+"diabaikan."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "Templat CADSTAR '%s' memiliki pengaturan 'Automatic Repour' yang diaktifkan. "
-"Pengaturan ini tidak memiliki padanan KiCad, sehingga diabaikan."
+"Pengaturan ini tidak memiliki padanan {product}, sehingga diabaikan."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "Templat CADSTAR '%s' memiliki nilai bukan nol yang ditentukan untuk "
-"pengaturan 'Sliver Width'. Tidak ada padanan KiCad untuk ini, sehingga "
+"pengaturan 'Sliver Width'. Tidak ada padanan {product} untuk ini, sehingga "
 "pengaturan ini diabaikan."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "Templat CADSTAR '%s' memiliki pengaturan berbeda untuk 'Retain Poured Copper "
-"- Disjoint' dan 'Retain Poured Copper - Isolated'. KiCad tidak membedakan "
-"kedua pengaturan ini. Pengaturan untuk tembaga terputus telah diterapkan "
-"sebagai area pulau minimum zona KiCad."
+"- Disjoint' dan 'Retain Poured Copper - Isolated'. {product} tidak "
+"membedakan kedua pengaturan ini. Pengaturan untuk tembaga terputus telah "
+"diterapkan sebagai area pulau minimum zona {product}."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
 "Templat CADSTAR '%s' memiliki pengaturan berbeda untuk termal relief pada "
-"pad dan via. KiCad hanya mendukung satu pengaturan tunggal untuk keduanya. "
-"Pengaturan untuk pad telah diterapkan."
+"pad dan via. {product} hanya mendukung satu pengaturan tunggal untuk "
+"keduanya. Pengaturan untuk pad telah diterapkan."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "Templat CADSTAR '%s' memiliki termal relief dalam desain asli tetapi lebar "
-"jari-jari (%.2f mm) lebih tipis dari ketebalan minimum zona (%.2f mm). KiCad "
-"mengharuskan ketebalan minimum zona dipertahankan. Oleh karena itu ketebalan "
-"minimum telah diterapkan sebagai lebar jari-jari baru dan akan diterapkan "
-"saat zona diisi berikutnya."
+"jari-jari (%.2f mm) lebih tipis dari ketebalan minimum zona (%.2f mm). "
+"{product} mengharuskan ketebalan minimum zona dipertahankan. Oleh karena itu "
+"ketebalan minimum telah diterapkan sebagai lebar jari-jari baru dan akan "
+"diterapkan saat zona diisi berikutnya."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2083
 #, c-format
@@ -66875,15 +66900,15 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
 "Desain CADSTAR berisi elemen COPPER, yang tidak memiliki padanan langsung di "
-"KiCad. Elemen-elemen ini telah diimpor sebagai Zona KiCad jika terisi solid "
-"atau arsiran, atau sebagai Trek KiCad jika bentuknya adalah garis besar "
-"tidak terisi (terbuka atau tertutup)."
+"{product}. Elemen-elemen ini telah diimpor sebagai Zona {product} jika "
+"terisi solid atau arsiran, atau sebagai Trek {product} jika bentuknya adalah "
+"garis besar tidak terisi (terbuka atau tertutup)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -66917,34 +66942,34 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
 "Kode via CADSTAR '%s' memiliki bentuk berbeda dari lingkaran yang "
-"ditentukan. KiCad hanya mendukung via melingkar sehingga tipe via ini telah "
-"diubah menjadi via dengan bentuk melingkar berdiameter %.2f mm."
+"ditentukan. {product} hanya mendukung via melingkar sehingga tipe via ini "
+"telah diubah menjadi via dengan bentuk melingkar berdiameter %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"Kode Hatching CADSTAR '%s' memiliki %d arsiran yang ditentukan. KiCad hanya "
-"mendukung 2 arsiran (crosshatching) dengan jarak 90 derajat. Arsiran yang "
-"diimpor adalah crosshatch."
+"Kode Hatching CADSTAR '%s' memiliki %d arsiran yang ditentukan. {product} "
+"hanya mendukung 2 arsiran (crosshatching) dengan jarak 90 derajat. Arsiran "
+"yang diimpor adalah crosshatch."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
 "Kode Hatching CADSTAR '%s' memiliki lebar garis berbeda untuk setiap arsir. "
-"KiCad hanya mendukung satu lebar untuk arsiran. Arsiran yang diimpor "
+"{product} hanya mendukung satu lebar untuk arsiran. Arsiran yang diimpor "
 "menggunakan lebar yang ditentukan dalam definisi arsir pertama, yaitu %.2f "
 "mm."
 
@@ -66952,56 +66977,57 @@ msgstr ""
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
 "Kode Hatching CADSTAR '%s' memiliki ukuran langkah berbeda untuk setiap "
-"arsiran. KiCad hanya mendukung satu ukuran langkah untuk arsiran. Arsiran "
-"yang diimpor menggunakan ukuran langkah yang ditentukan dalam definisi "
-"arsiran pertama, yaitu %.2f mm."
+"arsiran. {product} hanya mendukung satu ukuran langkah untuk arsiran. "
+"Arsiran yang diimpor menggunakan ukuran langkah yang ditentukan dalam "
+"definisi arsiran pertama, yaitu %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
 "Arsiran dalam kode Hatching CADSTAR '%s' memiliki perbedaan sudut %.1f "
-"derajat. KiCad hanya mendukung arsiran 90 derajat terpisah. Arsiran yang "
+"derajat. {product} hanya mendukung arsiran 90 derajat terpisah. Arsiran yang "
 "diimpor memiliki dua arsiran 90 derajat terpisah, berorientasi %.1f derajat "
 "dari horizontal."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"Dimensi ID %s menggunakan tipe satuan yang tidak didukung di KiCad. "
+"Dimensi ID %s menggunakan tipe satuan yang tidak didukung di {product}. "
 "Milimeter diterapkan sebagai gantinya."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"Desain CADSTAR berisi net dengan 'Net Class' yang ditetapkan. KiCad tidak "
-"memiliki padanan untuk Net Class CADSTAR sehingga elemen-elemen ini tidak "
-"diimpor. Catatan: versi 'Net Class' KiCad lebih mendekati 'Net Route Code' "
-"CADSTAR (yang telah diimpor untuk semua net)."
+"Desain CADSTAR berisi net dengan 'Net Class' yang ditetapkan. {product} "
+"tidak memiliki padanan untuk Net Class CADSTAR sehingga elemen-elemen ini "
+"tidak diimpor. Catatan: versi 'Net Class' {product} lebih mendekati 'Net "
+"Route Code' CADSTAR (yang telah diimpor untuk semua net)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
-"Desain CADSTAR berisi net dengan 'Spacing Class' yang ditetapkan. KiCad "
+"Desain CADSTAR berisi net dengan 'Spacing Class' yang ditetapkan. {product} "
 "tidak memiliki padanan untuk Spacing Class CADSTAR sehingga elemen-elemen "
 "ini tidak diimpor. Harap tinjau aturan desain karena copper pour mungkin "
 "terpengaruh oleh ini."
@@ -67276,8 +67302,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -67289,7 +67315,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -67299,7 +67325,7 @@ msgstr "Bentuk via tidak didukung: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -68315,8 +68341,8 @@ msgstr "Berkas Produksi ODB++"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -68429,8 +68455,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad hanya mendukung 32 lapisan sinyal."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} hanya mendukung 32 lapisan sinyal."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -70758,12 +70784,12 @@ msgstr "Memperbarui PCB memerlukan skematik yang sepenuhnya dianotasi."
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Tidak dapat memperbarui skematik karena Pcbnew dibuka dalam mode mandiri. "
 "Untuk membuat atau memperbarui PCB dari skematik, Anda harus membuka manajer "
-"proyek KiCad dan membuat proyek."
+"proyek {product} dan membuat proyek."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

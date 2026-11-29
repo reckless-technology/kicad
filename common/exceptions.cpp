@@ -21,6 +21,7 @@
 #include <wx/string.h>
 #include <wx/translation.h>
 #include <ki_exception.h>
+#include <i18n_utility.h>
 
 
 const wxString IO_ERROR::What() const
@@ -125,18 +126,18 @@ void FUTURE_FORMAT_ERROR::init( const wxString& aRequiredVersion,
 
     if( requiredGenerator.IsEmpty() )
     {
-        problem.Printf( _( "KiCad was unable to open this file because it was created with a more "
-                           "recent version than the one you are running.\n\n"
-                           "To open it you will need to upgrade KiCad to a version dated %s or "
-                           "later." ),
+        problem.Printf( _PRODUCT( "{product} was unable to open this file because it was created with a more "
+                                  "recent version than the one you are running.\n\n"
+                                  "To open it you will need to upgrade {product} to a version dated %s or "
+                                  "later." ),
                         aRequiredVersion );
     }
     else
     {
-        problem.Printf( _( "KiCad was unable to open this file because it was created with a more "
-                           "recent version than the one you are running.\n\n"
-                           "To open it you will need to upgrade KiCad to version %s or "
-                           "later (file format dated %s or later)." ),
+        problem.Printf( _PRODUCT( "{product} was unable to open this file because it was created with a more "
+                                  "recent version than the one you are running.\n\n"
+                                  "To open it you will need to upgrade {product} to version %s or "
+                                  "later (file format dated %s or later)." ),
                         aRequiredGenerator, aRequiredVersion );
     }
 

@@ -396,7 +396,7 @@ void DIALOG_BOM::OnEditGenerator( wxCommandEvent& event [[maybe_unused]] )
     if( !editorname.IsEmpty() )
         ExecuteFile( editorname, pluginFile );
     else
-        wxMessageBox( _( "No text editor selected in KiCad.  Please choose one." ) );
+        wxMessageBox( _PRODUCT( "No text editor selected in {product}.  Please choose one." ) );
 }
 
 

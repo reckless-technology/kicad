@@ -37,6 +37,7 @@
 #include <wx/filedlg.h>
 
 #include <algorithm>
+#include <i18n_utility.h>
 
 /*
  * What follows is a whole lot of ugly to handle various platform GUI deficiences with respect
@@ -119,14 +120,15 @@ PANEL_COMMON_SETTINGS::PANEL_COMMON_SETTINGS( wxWindow* aParent ) :
         m_canvasScaleCtrl->SetIncrement( dpi_scaling_increment );
         m_canvasScaleCtrl->SetValue( DPI_SCALING::GetDefaultScaleFactor() );
 
-        m_canvasScaleCtrl->SetToolTip( _( "Set the scale for the canvas."
-                                          "\n\n"
-                                          "On high-DPI displays on some platforms, KiCad cannot determine the "
-                                          "scaling factor. In this case you may need to set this to a value to "
-                                          "match your system's DPI scaling. 2.0 is a common value. "
-                                          "\n\n"
-                                          "If this does not match the system DPI scaling, the canvas will "
-                                          "not match the window size and cursor position." ) );
+        m_canvasScaleCtrl->SetToolTip(
+                _PRODUCT( "Set the scale for the canvas."
+                          "\n\n"
+                          "On high-DPI displays on some platforms, {product} cannot determine the "
+                          "scaling factor. In this case you may need to set this to a value to "
+                          "match your system's DPI scaling. 2.0 is a common value. "
+                          "\n\n"
+                          "If this does not match the system DPI scaling, the canvas will "
+                          "not match the window size and cursor position." ) );
 
         m_canvasScaleAuto->SetToolTip( _( "Use an automatic value for the canvas scale."
                                           "\n\n"

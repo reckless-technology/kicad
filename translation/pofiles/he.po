@@ -295,10 +295,13 @@ msgstr "&הצג"
 msgid "&Preferences"
 msgstr "&העדפות"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "מציג תלת-ממד של KiCad"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "מציג תלת-ממד של {product}"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2040,8 +2043,9 @@ msgid "Cannot create output directory '%s'."
 msgstr "לא ניתן ליצור את תיקיית הפלט '%s'."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "מערכת הפעלה זו אינה נתמכת על ידי KiCad והתלויות שלה."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr "מערכת הפעלה זו אינה נתמכת על ידי {product} והתלויות שלה."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2049,9 +2053,9 @@ msgstr "מערכת הפעלה לא נתמכת"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
-msgstr "לא ניתן לדווח על בעיות עם KiCad במערכת זו למעקב הבאגים הרשמי."
+msgstr "לא ניתן לדווח על בעיות עם {product} במערכת זו למעקב הבאגים הרשמי."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
 msgid "File Open Warning"
@@ -2502,11 +2506,11 @@ msgstr "תיאור"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"חבילת KiCad EDA היא קבוצה של יישומי קוד פתוח ליצירת סכמות אלקטרוניות ומעגלים "
-"מודפסים."
+"חבילת {product} EDA היא קבוצה של יישומי קוד פתוח ליצירת סכמות אלקטרוניות "
+"ומעגלים מודפסים."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
 msgid "KiCad on the web"
@@ -2541,8 +2545,8 @@ msgid "KiCad forum - "
 msgstr "פורום KiCad - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "חבילת KiCad EDA השלמה משוחררת תחת ה"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "חבילת {product} EDA השלמה משוחררת תחת ה"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2678,16 +2682,16 @@ msgid "&Copy Version Info"
 msgstr "&העתק מידע גרסה"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "העתק את פרטי גרסת KiCad ללוח הגזירים"
+msgid "Copy {product} version info to the clipboard"
+msgstr "העתק את פרטי גרסת {product} ללוח הגזירים"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "&דווח על באג"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "דווח על בעיה עם KiCad"
+msgid "Report a problem with {product}"
+msgstr "דווח על בעיה עם {product}"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2759,11 +2763,11 @@ msgstr "עותק שנשמר אוטומטית"
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad מצא שינויים שנשמרו אוטומטית מפגישה קודמת. בדרך כלל משמעות הדבר היא "
-"ש-KiCad נסגר באופן בלתי צפוי בזמן שהייתה לך עבודה שלא נשמרה."
+"{product} מצא שינויים שנשמרו אוטומטית מפגישה קודמת. בדרך כלל משמעות הדבר היא "
+"ש-{product} נסגר באופן בלתי צפוי בזמן שהייתה לך עבודה שלא נשמרה."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
 msgid "Restore Auto-saved"
@@ -2902,13 +2906,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"בפעם הבאה ש-KiCad יושק, כל הנתיבים שכבר הוגדרו\n"
+"בפעם הבאה ש-{product} יושק, כל הנתיבים שכבר הוגדרו\n"
 "ישמרו וכל ההגדרות שהוגדרו בתיבת הדו-שיח של\n"
 "תצורת הנתיבים יתעלמו. אם לא התכוונת להתנהגות\n"
 "זו, שנה את שם הערכים המתנגשים או הסר את משתני\n"
@@ -3944,10 +3948,10 @@ msgstr "סכימה"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "קובץ פרויקט זה מכיל מספר שילובים של מעגלים מדפסים + שרטוטים סכמטיים.\n"
-"בחר איזה מהם יש לייבא ל-KiCad."
+"בחר איזה מהם יש לייבא ל-{product}."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5372,7 +5376,7 @@ msgstr "סיכום"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6280,8 +6284,8 @@ msgstr "לא ניתן היה לשמור את %s."
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7170,16 +7174,16 @@ msgstr ""
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "הגדר את קנה המידה של אזור הציור.\n"
 "\n"
-"בתצוגות עם DPI גבוה בפלטפורמות מסוימות, KiCad אינה יכולה לקבוע את גורם "
+"בתצוגות עם DPI גבוה בפלטפורמות מסוימות, {product} אינה יכולה לקבוע את גורם "
 "השינוי. במקרה זה ייתכן שתצטרך להגדיר ערך התואם את קנה המידה של ה-DPI במערכת. "
 "2.0 הוא ערך נפוץ.\n"
 "\n"
@@ -7325,9 +7329,11 @@ msgstr "השבת סמנים מותאמים אישית"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"כשמופעל, KiCad ישתמש בסמני ברירת המחדל של המערכת במקום סמנים מותאמים אישית"
+"כשמופעל, {product} ישתמש בסמני ברירת המחדל של המערכת במקום סמנים מותאמים "
+"אישית"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7401,8 +7407,8 @@ msgid "Normal"
 msgstr "רגיל"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "השתמש בגודל הסמלים של KiCad כברירת מחדל בסרגלי הכלים"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "השתמש בגודל הסמלים של {product} כברירת מחדל בסרגלי הכלים"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7521,10 +7527,10 @@ msgstr "תיקיית נתוני המשתמש"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 "פרויקט: אחסן גיבויים וקבצי שמירה אוטומטית בתוך תיקיית הפרויקט.\n"
-"משתמש: אחסן אותם בתיקיית נתוני המשתמש של KiCad."
+"משתמש: אחסן אותם בתיקיית נתוני המשתמש של {product}."
 
 #: common/dialogs/panel_common_settings_base.cpp:455
 msgid "Maximum total backup size:"
@@ -7544,30 +7550,30 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad יכולה לדווח באופן אנונימי על קריסות ונתוני אירועים מיוחדים למפתחים על "
-"מנת לסייע בזיהוי באגים קריטיים ברחבי בסיס המשתמשים בצורה יעילה יותר ולסייע "
-"בפרופיל הפונקציונליות כדי להנחות שיפורים.\n"
+"{product} יכולה לדווח באופן אנונימי על קריסות ונתוני אירועים מיוחדים למפתחים "
+"על מנת לסייע בזיהוי באגים קריטיים ברחבי בסיס המשתמשים בצורה יעילה יותר "
+"ולסייע בפרופיל הפונקציונליות כדי להנחות שיפורים.\n"
 "\n"
-"כדי לקשר דוחות אוטומטיים מאותה התקנת KiCad, נוצר מזהה ייחודי שהוא אקראי "
+"כדי לקשר דוחות אוטומטיים מאותה התקנת {product}, נוצר מזהה ייחודי שהוא אקראי "
 "לחלוטין, ומשמש רק למטרות דיווח על קריסות. אין מידע אישי מזהה (PII) כולל "
 "כתובת IP מאוחסן או מחובר למזהה זה. אתה יכול לאפס את המזהה הזה בכל עת בעמוד "
 "העדפות של איסוף נתונים.\n"
 "\n"
-"אם תבחר להשתתף בהתנדבות, KiCad תטפל אוטומטית בשליחת הדוחות האמורים כאשר "
+"אם תבחר להשתתף בהתנדבות, {product} תטפל אוטומטית בשליחת הדוחות האמורים כאשר "
 "מתרחשים קריסות או אירועים. קבצי העיצוב שלך כגון סכימה או PCB לעולם אינם "
 "משותפים בתהליך זה."
 
@@ -8527,8 +8533,8 @@ msgstr "כללי"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "בדוק עדכוני KiCad בעת הפעלה"
+msgid "Check for {product} updates on startup"
+msgstr "בדוק עדכוני {product} בעת הפעלה"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8588,10 +8594,10 @@ msgstr "API של KiCad"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "כאשר ה-API של KiCad מופעל, תוספים ותוכנות אחרות הפועלות על מחשב זה יכולים "
-"להתחבר ל-KiCad."
+"להתחבר ל-{product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8601,10 +8607,10 @@ msgstr "אפשר KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "הפעל את ה-API של KiCad. פעולה זו תאפשר לתוכנות צד שלישי הפועלות על המחשב שלך "
-"לגשת ל-KiCad."
+"לגשת ל-{product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8861,8 +8867,8 @@ msgid "Line Style"
 msgstr "סגנון קו"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
-msgstr "הגדר צבע כשקוף כדי להשתמש בצבע ברירת המחדל של KiCad."
+msgid "Set color to transparent to use {product} default color."
+msgstr "הגדר צבע כשקוף כדי להשתמש בצבע ברירת המחדל של {product}."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9047,17 +9053,17 @@ msgstr "הפוך כיוון זום"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad מגיע עם אוסף גדול של ספריות סמלים ותצורות רכיב המתוחזקות על ידי צוות "
-"הספרנים של KiCad. ניתן גם ליצור ספריות משלך, ולהתקין ספריות של צד שלישי "
+"{product} מגיע עם אוסף גדול של ספריות סמלים ותצורות רכיב המתוחזקות על ידי "
+"צוות הספרנים של KiCad. ניתן גם ליצור ספריות משלך, ולהתקין ספריות של צד שלישי "
 "ממנהל התוספים והתוכן או ממקורות אחרים.\n"
 "\n"
 "טבלאות ספריות הן קבצי התצורה המפרטים את הספריות שיש לטעון. ספריות גלובליות "
@@ -9069,8 +9075,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>יש ליצור את טבלאות הספריות הגלובליות הבאות:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "כיצד תרצה ש-KiCad ייצור אותן?"
+msgid "How would you like {product} to create them?"
+msgstr "כיצד תרצה ש-{product} ייצור אותן?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 msgid "Start with the built-in KiCad libraries"
@@ -9095,10 +9101,10 @@ msgstr "העבר ספריות מובנות לגרסה האחרונה (מומלץ
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
-"כשמופעל, KiCad יחליף כל הפניה קיימת לספריות מובנות בהפניה לגרסה האחרונה"
+"כשמופעל, {product} יחליף כל הפניה קיימת לספריות מובנות בהפניה לגרסה האחרונה"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:62
 msgid "Start with no libraries"
@@ -9107,13 +9113,13 @@ msgstr "התחל ללא ספריות"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
 "טבלאות הספריות המובנות לא נמצאו במיקום הצפוי. דבר זה מצביע בדרך כלל על כך "
-"שהתקנת את תוכנת KiCad ללא התקנת הספריות. ניתן להמשיך בהגדרה, אך יהיה צורך "
-"להתקין את הספריות בנפרד כדי שיהיו זמינות."
+"שהתקנת את תוכנת {product} ללא התקנת הספריות. ניתן להמשיך בהגדרה, אך יהיה "
+"צורך להתקין את הספריות בנפרד כדי שיהיו זמינות."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
 msgid "Updates"
@@ -9121,11 +9127,11 @@ msgstr "עדכונים"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
-"האם לאפשר חיבורים לאינטרנט לבדיקת גרסאות מעודכנות של KiCad וחבילות שהותקנו "
-"דרך מנהל התוספים והתוכן?"
+"האם לאפשר חיבורים לאינטרנט לבדיקת גרסאות מעודכנות של {product} וחבילות "
+"שהותקנו דרך מנהל התוספים והתוכן?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9134,23 +9140,24 @@ msgstr "איסוף נתונים"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad יכול לדווח באופן אנונימי על קריסות ונתוני אירועים אחרים לצוות הפיתוח "
-"כדי לסייע בזיהוי ותיקון באגים ושיפור ביצועים.\n"
+"{product} יכול לדווח באופן אנונימי על קריסות ונתוני אירועים אחרים לצוות "
+"הפיתוח כדי לסייע בזיהוי ותיקון באגים ושיפור ביצועים.\n"
 "\n"
-"כאשר איסוף נתונים מופעל, KiCad ישלח אוטומטית דיווחים כאשר מתרחשות קריסות או "
-"אירועים בולטים אחרים. דיווחים אלה מכילים פרטים טכניים על מצב תוכנת KiCad "
-"בזמן הדיווח. לא נאסף מידע מזהה אישית (PII), וקבצי העיצוב שלך כגון סכימות, "
-"מעגלים מודפסים וספריות לעולם אינם משותפים כחלק מתהליך זה."
+"כאשר איסוף נתונים מופעל, {product} ישלח אוטומטית דיווחים כאשר מתרחשות קריסות "
+"או אירועים בולטים אחרים. דיווחים אלה מכילים פרטים טכניים על מצב תוכנת "
+"{product} בזמן הדיווח. לא נאסף מידע מזהה אישית (PII), וקבצי העיצוב שלך כגון "
+"סכימות, מעגלים מודפסים וספריות לעולם אינם משותפים כחלק מתהליך זה."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9165,14 +9172,14 @@ msgstr "DPI"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "הפעל את ה-API של KiCad. פעולה זו תאפשר לתוכנות צד שלישי הפועלות על המחשב שלך "
-"לגשת ל-KiCad."
+"לגשת ל-{product}."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "כיצד תרצה להגדיר את KiCad?"
+msgid "How would you like to configure {product}?"
+msgstr "כיצד תרצה להגדיר את {product}?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9382,7 +9389,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9400,7 +9407,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10784,8 +10791,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "הנתיב הבסיסי של ספריות הסמלים המותקנות מקומית."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "תיקייה המכילה תבניות פרויקט שהותקנו עם KiCad."
+msgid "A directory containing project templates installed with {product}."
+msgstr "תיקייה המכילה תבניות פרויקט שהותקנו עם {product}."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10801,25 +10808,26 @@ msgstr "תיקייה המכילה תוספים, ספריות ותוכן להור
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"מוגדר פנימית על ידי KiCad (לא ניתן לעריכה) ומוגדר לנתיב המוחלט של קובץ "
+"מוגדר פנימית על ידי {product} (לא ניתן לעריכה) ומוגדר לנתיב המוחלט של קובץ "
 "הפרויקט הטעון כעת. ניתן להשתמש במשתנה סביבה זה להגדרת קבצים ונתיבים יחסיים "
 "לפרויקט הטעון כעת. לדוגמה, ${KIPRJMOD}/libs/footprints.pretty יכול להיות "
 "מוגדר כתיקייה המכילה ספריית תצורות רכיב ספציפית לפרויקט בשם "
 "footprints.pretty."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "תיקייה המכילה סקריפטים כלל-מערכתיים שהותקנו עם KiCad."
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr "תיקייה המכילה סקריפטים כלל-מערכתיים שהותקנו עם {product}."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
-msgstr "תיקייה המכילה סקריפטים ספציפיים למשתמש שהותקנו עם KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
+msgstr "תיקייה המכילה סקריפטים ספציפיים למשתמש שהותקנו עם {product}."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10839,28 +10847,30 @@ msgstr "%s ב-'%s', שורה %d, היסט %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"KiCad לא הצליח לפתוח קובץ זה מכיוון שנוצר בגרסה חדשה יותר מזו שאתה מריץ.\n"
+"{product} לא הצליח לפתוח קובץ זה מכיוון שנוצר בגרסה חדשה יותר מזו שאתה "
+"מריץ.\n"
 "\n"
-"כדי לפתוח אותו עליך לשדרג את KiCad לגרסה מתאריך %s או מאוחר יותר."
+"כדי לפתוח אותו עליך לשדרג את {product} לגרסה מתאריך %s או מאוחר יותר."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad לא הצליח לפתוח קובץ זה מכיוון שנוצר בגרסה חדשה יותר מזו שאתה מריץ.\n"
+"{product} לא הצליח לפתוח קובץ זה מכיוון שנוצר בגרסה חדשה יותר מזו שאתה "
+"מריץ.\n"
 "\n"
-"כדי לפתוח אותו עליך לשדרג את KiCad לגרסה %s או מאוחר יותר (פורמט קובץ מתאריך "
-"%s או מאוחר יותר)."
+"כדי לפתוח אותו עליך לשדרג את {product} לגרסה %s או מאוחר יותר (פורמט קובץ "
+"מתאריך %s או מאוחר יותר)."
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -11037,8 +11047,8 @@ msgstr "לא ניתן לבצע אימות"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11190,9 +11200,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11444,7 +11454,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11459,7 +11469,7 @@ msgstr "לא ניתן לקרוא את הענף המרוחק."
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11486,7 +11496,7 @@ msgstr "לא ניתן ליצור commit מיזוג: %s"
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11636,8 +11646,8 @@ msgstr "אין מה למשוך: למאגר המרוחק אין ענף התואם
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -11948,8 +11958,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12018,7 +12028,7 @@ msgstr "מאגר ההיסטוריה נעול על ידי %s@%s"
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "מאגר ההיסטוריה נעול על ידי %s@%s"
 
 #: common/history_lock.cpp:182
@@ -12110,8 +12120,8 @@ msgid "Gestures"
 msgstr "מחוות"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad קיבל תגובה ריקה!"
+msgid "{product} received an empty response!"
+msgstr "{product} קיבל תגובה ריקה!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -13864,7 +13874,7 @@ msgstr ""
 "מגרסה זו יישארו ללא שינוי."
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14084,16 +14094,16 @@ msgstr "US Ledger 11 x 17in"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad לא הצליח להשתמש ב-'%s'.\n"
+"{product} לא הצליח להשתמש ב-'%s'.\n"
 "\n"
 "1. השבת 'גישה מבוקרת לתיקיות' בהגדרות Windows או מדיניות קבוצתית\n"
-"2. ודא שאין תוכנת אנטי-וירוס אחרת שמפריעה ל-KiCad\n"
+"2. ודא שאין תוכנת אנטי-וירוס אחרת שמפריעה ל-{product}\n"
 "3. ודא שהרשאות הגישה מוגדרות כהלכה"
 
 #: common/pgm_base.cpp:260
@@ -14117,8 +14127,8 @@ msgid "This language is not supported by the operating system."
 msgstr "שפה זו אינה נתמכת על ידי מערכת ההפעלה."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "קובץ השפה של KiCad עבור שפה זו אינו מותקן."
+msgid "The {product} language file for this language is not installed."
+msgstr "קובץ השפה של {product} עבור שפה זו אינו מותקן."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14159,7 +14169,7 @@ msgstr "נכשל בפתיחת קובץ מודל תלת-ממד: %s"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14656,23 +14666,23 @@ msgstr "KiCad קלאסי"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "ברוכים הבאים ל-KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "ברוכים הבאים ל-{product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad מופעל לראשונה, או שחלק מקבצי התצורה שלו חסרים.\n"
+"{product} מופעל לראשונה, או שחלק מקבצי התצורה שלו חסרים.\n"
 "\n"
 "בואו ניקח רגע להגדיר כמה הגדרות בסיסיות. תוכל תמיד לשנות הגדרות אלה מאוחר "
 "יותר דרך חלון ההעדפות."
@@ -14682,14 +14692,15 @@ msgid "For help, please visit "
 msgstr "לעזרה, בקר באתר "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "התקנת KiCad"
+msgid "{product} Setup"
+msgstr "התקנת {product}"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
-msgstr "האם אתה בטוח? אם תבטל את התקנת KiCad, הגדרות ברירת מחדל ייבחרו עבורך."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
+msgstr ""
+"האם אתה בטוח? אם תבטל את התקנת {product}, הגדרות ברירת מחדל ייבחרו עבורך."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -15826,8 +15837,8 @@ msgid "Open product documentation in a web browser"
 msgstr "פתח תיעוד מוצר בדפדפן אינטרנט"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "אודות KiCad"
+msgid "About {product}"
+msgstr "אודות {product}"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -15917,11 +15928,11 @@ msgstr "לא ניתן לעבור למנהל הפרויקטים במצב עצמא
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "קובץ עזרה '%s' או\n"
 "'%s' לא נמצא.\n"
-"האם ברצונך לגשת לעזרה המקוונת של KiCad?"
+"האם ברצונך לגשת לעזרה המקוונת של {product}?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -15931,10 +15942,10 @@ msgstr "הקובץ לא נמצא"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "קובץ עזרה '%s' לא נמצא.\n"
-"האם ברצונך לגשת לעזרה המקוונת של KiCad?"
+"האם ברצונך לגשת לעזרה המקוונת של {product}?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16440,8 +16451,8 @@ msgstr "הגדר מקש קיצור"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
-msgstr "'%s' הוא מקש קיצור שמור ב-KiCad ולא ניתן להקצותו."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
+msgstr "'%s' הוא מקש קיצור שמור ב-{product} ולא ניתן להקצותו."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -16965,8 +16976,8 @@ msgstr "קובץ פרויקט: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "לא נבחר עורך טקסט ב-KiCad. נא לבחור אחד."
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr "לא נבחר עורך טקסט ב-{product}. נא לבחור אחד."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -17061,13 +17072,13 @@ msgstr "ספרייה: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "חלק מתצורות הרכיבים המשויכות הן רשומות מדור קודם ללא שמות ספרייה. האם תרצה "
-"ש-KiCad ינסה להמיר אותן לפורמט LIB_ID הנדרש החדש? (אם תענה לא, שיוכים אלה "
-"יימחקו ותצטרך לשייך אותם מחדש ידנית.)"
+"ש-{product} ינסה להמיר אותן לפורמט LIB_ID הנדרש החדש? (אם תענה לא, שיוכים "
+"אלה יימחקו ותצטרך לשייך אותם מחדש ידנית.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17658,7 +17669,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17668,11 +17679,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17686,7 +17697,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17700,16 +17711,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17736,7 +17748,8 @@ msgstr ""
 "לחיצה על כפתור **צור** יוצרת קובץ BOM עם המחולל שנבחר.\n"
 "\n"
 "הגדרות ברירת המחדל מציגות מספר אפשרויות סקריפטים למחוללים, אם כי כמה "
-"סקריפטים נוספים מותקנים עם KiCad וניתן להוסיפם לרשימה באמצעות כפתור **+**.\n"
+"סקריפטים נוספים מותקנים עם {product} וניתן להוסיפם לרשימה באמצעות כפתור "
+"**+**.\n"
 "\n"
 "**הערה:** ב-Windows, ישנה אפשרות נוספת **הצג חלון מסוף**. כאשר אפשרות זו "
 "אינה מסומנת, מחוללי BOM פועלים בחלון מסוף מוסתר וכל הפלט מנותב ומודפס בתיבת "
@@ -17744,10 +17757,10 @@ msgstr ""
 "\n"
 "# 3. מחוללים מותאמים אישית ושורות פקודה\n"
 "\n"
-"באופן פנימי, KiCad יוצר קובץ רשימת רשתות ביניים בפורמט XML המכיל מידע על כל "
-"הרכיבים בתכנון. סקריפט מחולל BOM ממיר את קובץ רשימת הרשתות לפורמט הפלט "
-"הרצוי. KiCad מריץ את סקריפטי מחולל ה-BOM בהתאם לשורת הפקודה שהוזנה בתחתית "
-"תיבת הדו-שיח של ה-BOM.\n"
+"באופן פנימי, {product} יוצר קובץ רשימת רשתות ביניים בפורמט XML המכיל מידע על "
+"כל הרכיבים בתכנון. סקריפט מחולל BOM ממיר את קובץ רשימת הרשתות לפורמט הפלט "
+"הרצוי. {product} מריץ את סקריפטי מחולל ה-BOM בהתאם לשורת הפקודה שהוזנה "
+"בתחתית תיבת הדו-שיח של ה-BOM.\n"
 "\n"
 "פורמט שורת הפקודה מקבל פרמטרים לשמות קבצים. כל פרמטר עיצוב מוחלף בנתיב או שם "
 "קובץ ספציפיים לפרויקט. פרמטרי העיצוב הנתמכים הם:\n"
@@ -17757,8 +17770,9 @@ msgstr ""
 " * `%B`: שם קובץ בסיסי של קובץ ה-BOM (ללא סיומת קובץ)\n"
 " * `%P`: נתיב מוחלט של תיקיית הפרויקט, ללא לוכסן נגרר\n"
 "\n"
-"**הערה:** פרמטר קובץ הפלט `%O` אינו כולל סיומת קובץ. KiCad ינסה להוסיף סיומת "
-"מתאימה לשורת הפקודה באופן אוטומטי, אך ייתכן שיהיה צורך להוסיף סיומת ידנית.\n"
+"**הערה:** פרמטר קובץ הפלט `%O` אינו כולל סיומת קובץ. {product} ינסה להוסיף "
+"סיומת מתאימה לשורת הפקודה באופן אוטומטי, אך ייתכן שיהיה צורך להוסיף סיומת "
+"ידנית.\n"
 "\n"
 "Python הוא הכלי המומלץ לסקריפטים של מחולל BOM, אך ניתן להשתמש גם בכלים "
 "אחרים.\n"
@@ -18297,8 +18311,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "גרסה זו של KiCad אינה תומכת בסוג המשימה '%s'."
+msgid "This {product} does not know the database type '%s'."
+msgstr "גרסה זו של {product} אינה תומכת בסוג המשימה '%s'."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23249,16 +23263,16 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "סכימה זו משתמשת כעת בשיטת חיפוש רשימת סמלים של פרויקט לטעינת סמלי ספרייה. "
-"KiCad תנסה למפות את הסמלים הקיימים כדי להשתמש בטבלת ספריית הסמלים החדשה. "
+"{product} תנסה למפות את הסמלים הקיימים כדי להשתמש בטבלת ספריית הסמלים החדשה. "
 "מיפוי מחדש ישנה חלק מקבצי הפרויקט וייתכן שהסכמים לא יהיו תואמים לגרסאות "
 "ישנות יותר של KiCad. כל הקבצים שישתנו יגובו לתיקיית \"הצלה-גיבוי\" בתיקיית "
 "הפרויקט אם תצטרך לבטל שינויים כלשהם. אם תבחר לדלג על שלב זה, תהיה אחראי "
@@ -24125,10 +24139,11 @@ msgstr "ערוך מסנן תצורת רכיב"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
-"התקן מקורות נתוני סכימה ממנהל התוספים והתוכן. מקורות נתונים מרחיבים את KiCad "
-"על ידי קישור פריטי סכימה לספקי נתונים חיצוניים."
+"התקן מקורות נתוני סכימה ממנהל התוספים והתוכן. מקורות נתונים מרחיבים את "
+"{product} על ידי קישור פריטי סכימה לספקי נתונים חיצוניים."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
 msgid "No data sources are currently installed."
@@ -25724,11 +25739,11 @@ msgstr "מיזוג סכימות מחייב שלכל קלט יהיה גיליון
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
-"‎--interactive מחייב תהליך KiCad גרפי; kicad-cli בקונסולה אינו יכול לפתוח "
-"חלונות דו-שיח.\n"
+"‎--interactive מחייב תהליך {product} גרפי; kicad-cli בקונסולה אינו יכול "
+"לפתוח חלונות דו-שיח.\n"
 
 #: eeschema/eeschema_jobs_handler.cpp:3368
 msgid "Merge applier failed to produce a schematic\n"
@@ -26447,10 +26462,10 @@ msgstr "טעינת '%s' נכשלה."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "נמצאה שגיאה בעת טעינת הסכימה שתוקנה אוטומטית. אנא שמור את הסכימה כדי לתקן את "
-"הקובץ הפגום, אחרת ייתכן שלא ניתן יהיה להשתמש בו עם גרסאות אחרות של KiCad."
+"הקובץ הפגום, אחרת ייתכן שלא ניתן יהיה להשתמש בו עם גרסאות אחרות של {product}."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -27650,10 +27665,13 @@ msgstr "%d פריטים שנבחרו דולגו מכיוון שאינם קבוצ
 msgid "Update Design Block Group"
 msgstr "עדכן בלוק עיצוב מהלוח"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "עורך הסכימה של KiCad"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "עורך הסכימה של {product}"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -27666,11 +27684,12 @@ msgstr "קובץ סכימה חדש לא נשמר"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "לא ניתן לעדכן את המעגל המודפס כיוון שעורך הסכימה נפתח במצב עצמאי. כדי "
-"ליצור/לעדכן מעגלים מודפסים מסכימות, הפעל את יישום KiCad הראשי וצור פרויקט."
+"ליצור/לעדכן מעגלים מודפסים מסכימות, הפעל את יישום {product} הראשי וצור "
+"פרויקט."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28080,12 +28099,12 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"גופני CADSTAR שונים מאלו של KiCad. הדבר עלול לגרום לבעיות יישור. אנא בדוק "
-"בקפידה את אלמנטי הטקסט המיובאים ותקן ידנית במידת הצורך."
+"גופני CADSTAR שונים מאלו של {product}. הדבר עלול לגרום לבעיות יישור. אנא "
+"בדוק בקפידה את אלמנטי הטקסט המיובאים ותקן ידנית במידת הצורך."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:529
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:166
@@ -28100,13 +28119,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"העיצוב גדול מדי ולא ניתן לייבא אותו ל-KiCad. \n"
+"העיצוב גדול מדי ולא ניתן לייבא אותו ל-{product}. \n"
 "נא להקטין את גודל העיצוב המקסימלי ב-CADSTAR על ידי ניווט אל: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "גודל עיצוב נוכחי: %.2f, %.2f מילימטרים. \n"
@@ -28181,11 +28200,11 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
-"הסמל '%s' מוגדל בסכימת CADSTAR המקורית אך זה אינו נתמך ב-KiCad. כאשר הסמל "
-"ייטען מחדש מהספרייה, הוא יחזור לקנה המידה המקורי 1:1."
+"הסמל '%s' מוגדל בסכימת CADSTAR המקורית אך זה אינו נתמך ב-{product}. כאשר "
+"הסמל ייטען מחדש מהספרייה, הוא יחזור לקנה המידה המקורי 1:1."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28210,11 +28229,11 @@ msgstr "הסמל '%s' מפנה למזהה גיליון '%s' שאינו קיים 
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
-"הסמל '%s' מסובב בזווית של %.1f מעלות בעיצוב CADSTAR המקורי אך KiCad תומך רק "
-"בזוויות סיבוב שהן כפולות של 90 מעלות. החוטים המחוברים ידרשו תיקון ידני."
+"הסמל '%s' מסובב בזווית של %.1f מעלות בעיצוב CADSTAR המקורי אך {product} תומך "
+"רק בזוויות סיבוב שהן כפולות של 90 מעלות. החוטים המחוברים ידרשו תיקון ידני."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -28247,11 +28266,12 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "מזהה הבלוק %s (שם בלוק: '%s') מצויר בגיליון '%s' אך אינו מקושר לגיליון אחר "
-"בעיצוב. KiCad דורש שכל סמלי הגיליון יהיו משויכים לגיליון, ולכן הבלוק לא נטען."
+"בעיצוב. {product} דורש שכל סמלי הגיליון יהיו משויכים לגיליון, ולכן הבלוק לא "
+"נטען."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -28706,7 +28726,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -28871,9 +28891,10 @@ msgstr "בקובץ הגדרות ספריית HTTP %s חסר מספר גרסת ה
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
-msgstr "קובץ הגדרות ספריית HTTP %s משתמש בגרסת API %s, אך KiCad דורש גרסה %s."
+msgstr ""
+"קובץ הגדרות ספריית HTTP %s משתמש בגרסת API %s, אך {product} דורש גרסה %s."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -33047,8 +33068,8 @@ msgid "Symbol as SVG..."
 msgstr "סמל כ-SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "עורך סמלים של KiCad"
+msgid "{product} Symbol Editor"
+msgstr "עורך סמלים של {product}"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33528,8 +33549,8 @@ msgid "(failed to load)"
 msgstr "(טעינה נכשלה)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "דפדפן ספריות סמלים של KiCad"
+msgid "{product} Symbol Library Browser"
+msgstr "דפדפן ספריות סמלים של {product}"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -33674,10 +33695,10 @@ msgstr "בחר לפחות מאפיין אחד לעדכון לאחור."
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "לא ניתן לאחזר רשימת רשתות ממעגל מודפס כי עורך הסכימה נפתח במצב עצמאי.\n"
-"עליך להפעיל את מנהל הפרויקטים של KiCad וליצור פרויקט."
+"עליך להפעיל את מנהל הפרויקטים של {product} וליצור פרויקט."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36370,8 +36391,8 @@ msgstr "ארגומנט סייר קבצים '%F' חסר או פגום בהגדר�
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "לא נבחר עורך טקסט ב-KiCad. אנא בחר אחד."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "לא נבחר עורך טקסט ב-{product}. אנא בחר אחד."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -37787,10 +37808,13 @@ msgstr "ניקוי קבצי קידוח אחרונים"
 msgid "Clear Recent Job Files"
 msgstr "ניקוי קבצי עבודה אחרונים"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "כלי צפייה בגרבר של KiCad"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "כלי צפייה בגרבר של {product}"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -38594,8 +38618,8 @@ msgid "Shows help message and exits"
 msgstr "מציג הודעת עזרה ויוצא"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
-msgstr "הרץ את שרת ה-IPC API של KiCad במצב ללא ממשק גרפי"
+msgid "Run the {product} IPC API server in headless mode"
+msgstr "הרץ את שרת ה-IPC API של {product} במצב ללא ממשק גרפי"
 
 #: kicad/cli/command_api_server.cpp:61
 msgid ""
@@ -38825,10 +38849,10 @@ msgstr "חשב והצג שטח נחושת"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
-"הוק פנימי של מנהל מיזוג git (מוגדר אוטומטית על ידי שילוב ה-git של KiCad; "
+"הוק פנימי של מנהל מיזוג git (מוגדר אוטומטית על ידי שילוב ה-git של {product}; "
 "אינו מיועד לשימוש ישיר)."
 
 #: kicad/cli/command_git_mergedriver.cpp:57
@@ -39451,10 +39475,11 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
-"מייצר קובץ אחד או יותר בהתנהגות דומה לשרטוט בממשק KiCad. נתיב הפלט הנתון "
+"מייצר קובץ אחד או יותר בהתנהגות דומה לשרטוט בממשק {product}. נתיב הפלט הנתון "
 "מציין ספרייה בה ניתן ליצור קבצים."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
@@ -40609,12 +40634,13 @@ msgstr "חזור"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
-msgstr "KiCad %s זמין כעת (ברשותך %s). האם ברצונך להוריד אותו עכשיו?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
+msgstr "{product} %s זמין כעת (ברשותך %s). האם ברצונך להוריד אותו עכשיו?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "גרסה חדשה של KiCad זמינה!"
+msgid "A new version of {product} is available!"
+msgstr "גרסה חדשה של {product} זמינה!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -40635,8 +40661,8 @@ msgstr "&הזכר לי מאוחר יותר"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
-msgstr "סגור הודעת עדכון זו. הודעת העדכון תוצג שוב כשתפעיל מחדש את KiCad."
+"relaunch {product}."
+msgstr "סגור הודעת עדכון זו. הודעת העדכון תוצג שוב כשתפעיל מחדש את {product}."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -40726,8 +40752,8 @@ msgstr "בחר את כל המשימות"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "גרסה זו של KiCad אינה תומכת בסוג המשימה '%s'."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "גרסה זו של {product} אינה תומכת בסוג המשימה '%s'."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41182,11 +41208,11 @@ msgstr "הפרויקט '%s' כבר פתוח על ידי '%s' ב-'%s'."
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad מצא שינויים שלא נשמרו מהפגישה האחרונה שלך שהם חדשים יותר מקבצי הפרויקט "
-"השמורים."
+"{product} מצא שינויים שלא נשמרו מהפגישה האחרונה שלך שהם חדשים יותר מקבצי "
+"הפרויקט השמורים."
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -41371,8 +41397,8 @@ msgid "Edit local file in text editor"
 msgstr "ערוך קובץ מקומי בעורך טקסט"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
-msgid "KiCad Merge Tool"
-msgstr "כלי המיזוג של KiCad"
+msgid "{product} Merge Tool"
+msgstr "כלי המיזוג של {product}"
 
 #: kicad/mergetool_frame.cpp:86
 #, c-format
@@ -41568,8 +41594,9 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
-msgstr "אזהרה: תוסף זה תומך רק ב-API הפייתון המיושן ולא יפעל בגרסת KiCad זו."
+"this {product} version."
+msgstr ""
+"אזהרה: תוסף זה תומך רק ב-API הפייתון המיושן ולא יפעל בגרסת {product} זו."
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
 msgid "Install Pending"
@@ -41639,11 +41666,11 @@ msgstr "שמור קובץ שהורד"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"גרסת חבילה זו אינה תואמת לגרסת KiCad או לפלטפורמה שלך. האם אתה בטוח שברצונך "
-"להתקין אותה בכל זאת?"
+"גרסת חבילה זו אינה תואמת לגרסת {product} או לפלטפורמה שלך. האם אתה בטוח "
+"שברצונך להתקין אותה בכל זאת?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
 #: kicad/pcm/pcm_task_manager.cpp:416
@@ -42686,8 +42713,8 @@ msgid "Layout file is read only."
 msgstr "קובץ הפריסה הוא לקריאה בלבד."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "עורך גיליון שרטוט של KiCad"
+msgid "{product} Drawing Sheet Editor"
+msgstr "עורך גיליון שרטוט של {product}"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -45344,8 +45371,8 @@ msgstr ""
 "- IIIb: ‏PEEK,‏ PI,‏ PF ‏(100V <= CTI < 175V)\n"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "כלי מחשבון KiCad"
+msgid "{product} Calculator Tools"
+msgstr "כלי מחשבון {product}"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52079,8 +52106,8 @@ msgid "Auto-Match Layers"
 msgstr "התאמה אוטומטית של שכבות"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "התאם אוטומטית שכבות לא מותאמות למקבילה שלהן ב-KiCad."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr "התאם אוטומטית שכבות לא מותאמות למקבילה שלהן ב-{product}."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 msgid "Keep KiCad layer names"
@@ -52296,7 +52323,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -53997,8 +54024,8 @@ msgid "Send project directly"
 msgstr "שלח פרויקט ישירות"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "שולח קבצי ייצור ליצרן מ-KiCad"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "שולח קבצי ייצור ליצרן מ-{product}"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -62574,8 +62601,8 @@ msgid "Filter by pin count (%d)"
 msgstr "סנן לפי מספר פינים (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "עורך תצורת רכיב של KiCad"
+msgid "{product} Footprint Editor"
+msgstr "עורך תצורת רכיב של {product}"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -62854,8 +62881,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(פד %s מופיע ביותר מקבוצת פדי קשר רשת אחת)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "דפדפן ספריות תצורות רכיבים של KiCad"
+msgid "{product} Footprint Library Browser"
+msgstr "דפדפן ספריות תצורות רכיבים של {product}"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -64900,8 +64927,8 @@ msgid "Guide Cross"
 msgstr ""
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "עורך מעגל מודפס KiCad"
+msgid "{product} PCB Editor"
+msgstr "עורך מעגל מודפס {product}"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -64940,19 +64967,20 @@ msgstr "לא ניתן למצוא את הסכימה עבור לוח זה."
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "לא ניתן לעדכן את המעגל המודפס כי העורך פתוח במצב עצמאי. כדי ליצור או לעדכן "
-"מעגלים מודפסים מסכימות, יש להפעיל את מנהל הפרויקטים של KiCad וליצור פרויקט."
+"מעגלים מודפסים מסכימות, יש להפעיל את מנהל הפרויקטים של {product} וליצור "
+"פרויקט."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
-"התקבלה שגיאה בקריאת רשימת רשתות. אנא דווח על בעיה זו לצוות KiCad דרך התפריט "
-"עזרה->דווח על באג."
+"התקבלה שגיאה בקריאת רשימת רשתות. אנא דווח על בעיה זו לצוות {product} דרך "
+"התפריט עזרה->דווח על באג."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -65259,10 +65287,10 @@ msgstr "טוען מודלים תלת-ממדיים של רכיבים..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"מימד נמצא בשכבת Altium ‏(%d) ללא מקבילה ב-KiCad. הוא הועבר לשכבת KiCad‏ "
+"מימד נמצא בשכבת Altium ‏(%d) ללא מקבילה ב-{product}. הוא הועבר לשכבת KiCad‏ "
 "Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
@@ -65343,11 +65371,11 @@ msgstr "טוען אזורי לוח..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"קו מתאר מקווקו נמצא בשכבת Altium ‏(%d) ללא מקבילה ב-KiCad. הוא הועבר לשכבת "
-"KiCad‏ Eco1_User."
+"קו מתאר מקווקו נמצא בשכבת Altium ‏(%d) ללא מקבילה ב-{product}. הוא הועבר "
+"לשכבת KiCad‏ Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -65358,21 +65386,21 @@ msgstr "צורת מצולע מסוג %d התעלמה (עדיין לא נתמכת
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "טוען ספרייה '%s':\n"
 "תצורת הרכיב %s מכילה קו מתאר מקווקו בשכבת Altium‏ (%d) ללא שכבה מקבילה "
-"ב-KiCad. הוא הועבר לשכבת Eco1_User של KiCad."
+"ב-{product}. הוא הועבר לשכבת Eco1_User של KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "תצורת הרכיב %s מכילה קו מתאר מקווקו בשכבת Altium‏ (%d) ללא שכבה מקבילה "
-"ב-KiCad. הוא הועבר לשכבת Eco1_User של KiCad."
+"ב-{product}. הוא הועבר לשכבת Eco1_User של KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -65432,21 +65460,21 @@ msgstr "לפד %s של תצורת הרכיב %s חור מרובע (עדיין ל
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "טוען ספרייה '%s':\n"
-"לפד %s של תצורת הרכיב %s סיבוב חור של %d מעלות. KiCad תומך רק בסיבובים של 90 "
-"מעלות."
+"לפד %s של תצורת הרכיב %s סיבוב חור של %d מעלות. {product} תומך רק בסיבובים "
+"של 90 מעלות."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"לפד %s של תצורת הרכיב %s סיבוב חור של %d מעלות. KiCad תומך רק בסיבובים של 90 "
-"מעלות."
+"לפד %s של תצורת הרכיב %s סיבוב חור של %d מעלות. {product} תומך רק בסיבובים "
+"של 90 מעלות."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -65479,31 +65507,31 @@ msgstr "פד %s של תצורת הרכיב %s משתמש בצורת פד לא י
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"פד לא-נחושתי %s נמצא על שכבת Altium (%d) ללא מקבילה ב-KiCad. הוא הועבר לשכבת "
-"Eco1_User של KiCad."
+"פד לא-נחושתי %s נמצא על שכבת Altium (%d) ללא מקבילה ב-{product}. הוא הועבר "
+"לשכבת Eco1_User של KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "טוען ספרייה '%s':\n"
 "פד לא-נחושתי %s של תצורת הרכיב %s נמצא בשכבת Altium‏ (%d) ללא שכבה מקבילה "
-"ב-KiCad. הוא הועבר לשכבת Eco1_User של KiCad."
+"ב-{product}. הוא הועבר לשכבת Eco1_User של KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "פד לא-נחושתי %s של תצורת הרכיב %s נמצא בשכבת Altium‏ (%d) ללא שכבה מקבילה "
-"ב-KiCad. הוא הועבר לשכבת Eco1_User של KiCad."
+"ב-{product}. הוא הועבר לשכבת Eco1_User של KiCad."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -65663,7 +65691,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -65713,44 +65742,46 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
-"עיצוב CADSTAR מכיל אלמנטי ניתוב Trunk, שאין להם מקבילה ב-KiCad. אלמנטים אלה "
-"לא נטענו."
+"עיצוב CADSTAR מכיל אלמנטי ניתוב Trunk, שאין להם מקבילה ב-{product}. אלמנטים "
+"אלה לא נטענו."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
-msgstr "עיצוב ה-CADSTAR מכיל גרסאות ללא מקבילה ב-KiCad. רק הגרסה '%s' נטענה."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
+msgstr ""
+"עיצוב ה-CADSTAR מכיל גרסאות ללא מקבילה ב-{product}. רק הגרסה '%s' נטענה."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
-"עיצוב CADSTAR מכיל בלוקי שימוש חוזר שאין להם מקבילה ב-KiCad. מידע בלוקי "
+"עיצוב CADSTAR מכיל בלוקי שימוש חוזר שאין להם מקבילה ב-{product}. מידע בלוקי "
 "השימוש החוזר לא נכלל בייבוא."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"גופני CADSTAR שונים מאלה של KiCad. דבר זה עלול לגרום לבעיות יישור שיובילו "
-"לשגיאות DRC. בדוק את רכיבי הטקסט המיובאים בקפידה ותקן ידנית לפי הצורך."
+"גופני CADSTAR שונים מאלה של {product}. דבר זה עלול לגרום לבעיות יישור "
+"שיובילו לשגיאות DRC. בדוק את רכיבי הטקסט המיובאים בקפידה ותקן ידנית לפי "
+"הצורך."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"לשכבת CADSTAR‏ '%s' אין מקבילה ב-KiCad. כל הרכיבים בשכבה זו מופו לשכבת KiCad‏ "
-"'%s' במקום."
+"לשכבת CADSTAR‏ '%s' אין מקבילה ב-{product}. כל הרכיבים בשכבה זו מופו לשכבת "
+"KiCad‏ '%s' במקום."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -65792,12 +65823,12 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"לאזור CADSTAR‏ '%s' ברכיב ספרייה '%s' אין מקבילה ב-KiCad. האזור אינו אזור "
-"אסור לקדחי מעבר או לניתוב. האזור לא יובא."
+"לאזור CADSTAR‏ '%s' ברכיב ספרייה '%s' אין מקבילה ב-{product}. האזור אינו "
+"אזור אסור לקדחי מעבר או לניתוב. האזור לא יובא."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -65832,21 +65863,21 @@ msgstr "לא ניתן למצוא תת-קבוצה %s במפת הקבוצות (מ�
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"מימד בעל מזהה %s הוא מימד זוויתי, שאין לו מקבילה ב-KiCad. מימד מיושר נטען "
-"במקום."
+"מימד בעל מזהה %s הוא מימד זוויתי, שאין לו מקבילה ב-{product}. מימד מיושר "
+"נטען במקום."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "למימד בעל מזהה %s יש סגנון 'External' ב-CADSTAR. סגנונות מימד חיצוניים עדיין "
-"לא נתמכים ב-KiCad. אובייקט המימד יובא עם סגנון מימד פנימי במקום."
+"לא נתמכים ב-{product}. אובייקט המימד יובא עם סגנון מימד פנימי במקום."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -65856,26 +65887,27 @@ msgstr "סוג מימד לא צפוי (מזהה %s). לא יובא."
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
-msgstr "מימד %s הוא מימד זוויתי שאין לו מקבילה ב-KiCad. האובייקט לא יובא."
+msgstr "מימד %s הוא מימד זוויתי שאין לו מקבילה ב-{product}. האובייקט לא יובא."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
 "אזור CADSTAR‏ '%s' מסומן כאזור מיקום ב-CADSTAR. אזורי מיקום אינם נתמכים "
-"ב-KiCad. רק הרכיבים הנתמכים באזור יובאו."
+"ב-{product}. רק הרכיבים הנתמכים באזור יובאו."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
-msgstr "לאזור CADSTAR‏ '%s' אין מקבילה ב-KiCad. אזורי מיקום טהורים אינם נתמכים."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
+msgstr ""
+"לאזור CADSTAR‏ '%s' אין מקבילה ב-{product}. אזורי מיקום טהורים אינם נתמכים."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -65891,74 +65923,74 @@ msgstr "לא ניתן למצוא סמל תיעוד בספרייה (מזהה Symd
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"לתבנית CADSTAR ‏'%s' מופעלת ההגדרה 'Allow in No Routing Areas'. להגדרה זו אין "
-"מקבילה ב-KiCad, ולכן היא לא נלקחה בחשבון."
+"לתבנית CADSTAR ‏'%s' מופעלת ההגדרה 'Allow in No Routing Areas'. להגדרה זו "
+"אין מקבילה ב-{product}, ולכן היא לא נלקחה בחשבון."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "לתבנית CADSTAR‏ '%s' יש הגדרת 'Box Isolated Pins' מופעלת. להגדרה זו אין "
-"מקבילה ב-KiCad, ולכן היא הושמטה."
+"מקבילה ב-{product}, ולכן היא הושמטה."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"לתבנית CADSTAR‏ '%s' יש הגדרת 'Automatic Repour' מופעלת. להגדרה זו אין מקבילה "
-"ב-KiCad, ולכן היא הושמטה."
+"לתבנית CADSTAR‏ '%s' יש הגדרת 'Automatic Repour' מופעלת. להגדרה זו אין "
+"מקבילה ב-{product}, ולכן היא הושמטה."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "לתבנית CADSTAR‏ '%s' יש ערך שאינו אפס עבור הגדרת 'Sliver Width'. אין לכך "
-"מקבילה ב-KiCad, ולכן הגדרה זו הושמטה."
+"מקבילה ב-{product}, ולכן הגדרה זו הושמטה."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
-"לתבנית CADSTAR‏ '%s' יש הגדרות שונות עבור 'שמור נחושת שנשפכה - מנותק' ו-'שמור "
-"נחושת שנשפכה - מבודד'. KiCad אינו מבדיל בין שתי ההגדרות הללו. ההגדרה עבור "
-"נחושת מנותקת הוחלה כשטח האי המינימלי של אזור המילוי של KiCad."
+"לתבנית CADSTAR‏ '%s' יש הגדרות שונות עבור 'שמור נחושת שנשפכה - מנותק' "
+"ו-'שמור נחושת שנשפכה - מבודד'. {product} אינו מבדיל בין שתי ההגדרות הללו. "
+"ההגדרה עבור נחושת מנותקת הוחלה כשטח האי המינימלי של אזור המילוי של {product}."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
-"לתבנית CADSTAR ‏'%s' יש הגדרות שונות לשחרור תרמי בפדים ובקדחי מעבר. KiCad "
-"תומך בהגדרה אחת בלבד עבור שניהם. ההגדרה של הפדים הוחלה."
+"לתבנית CADSTAR ‏'%s' יש הגדרות שונות לשחרור תרמי בפדים ובקדחי מעבר. "
+"{product} תומך בהגדרה אחת בלבד עבור שניהם. ההגדרה של הפדים הוחלה."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "לתבנית CADSTAR‏ '%s' יש שחרורים תרמיים בעיצוב המקורי אך רוחב הזרוע (%.2f "
-"מ\"מ) דק יותר מהעובי המינימלי של אזור המילוי (%.2f מ\"מ). KiCad דורש שמירה "
-"על העובי המינימלי של אזור המילוי. לכן העובי המינימלי הוחל כרוחב הזרוע החדש "
-"ויוחל בפעם הבאה שאזורי המילוי ימולאו."
+"מ\"מ) דק יותר מהעובי המינימלי של אזור המילוי (%.2f מ\"מ). {product} דורש "
+"שמירה על העובי המינימלי של אזור המילוי. לכן העובי המינימלי הוחל כרוחב הזרוע "
+"החדש ויוחל בפעם הבאה שאזורי המילוי ימולאו."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2083
 #, c-format
@@ -65972,14 +66004,14 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"עיצוב CADSTAR מכיל אלמנטי COPPER, שאין להם מקבילה ישירה ב-KiCad. אלו יובאו "
-"כאזור מילוי של KiCad אם מלאים או ממולאים בשריטה, או כמוליך של KiCad אם הצורה "
-"הייתה קו מתאר לא ממולא (פתוח או סגור)."
+"עיצוב CADSTAR מכיל אלמנטי COPPER, שאין להם מקבילה ישירה ב-{product}. אלו "
+"יובאו כאזור מילוי של {product} אם מלאים או ממולאים בשריטה, או כמוליך של "
+"{product} אם הצורה הייתה קו מתאר לא ממולא (פתוח או סגור)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -66010,83 +66042,86 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"לקוד קדח המעבר של CADSTAR‏ '%s' יש צורה שונה מעיגול. KiCad תומך רק בקדחי מעבר "
-"עגולים ולכן סוג קדח מעבר זה שונה לקדח מעבר עגול בקוטר %.2f מ\"מ."
+"לקוד קדח המעבר של CADSTAR‏ '%s' יש צורה שונה מעיגול. {product} תומך רק בקדחי "
+"מעבר עגולים ולכן סוג קדח מעבר זה שונה לקדח מעבר עגול בקוטר %.2f מ\"מ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"לקוד הקו-קו של CADSTAR‏ '%s' יש %d קווים מוגדרים. KiCad תומך רק ב-2 קווים (קו-"
-"קו מוצלב) ב-90 מעלות הפרש. הקו-קו המיובא הוא מוצלב."
+"לקוד הקו-קו של CADSTAR‏ '%s' יש %d קווים מוגדרים. {product} תומך רק ב-2 "
+"קווים (קו-קו מוצלב) ב-90 מעלות הפרש. הקו-קו המיובא הוא מוצלב."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
-"לקוד הקו-קו של CADSTAR‏ '%s' יש רוחבי קו שונים לכל קו. KiCad תומך רק ברוחב "
-"אחד עבור קו-קו. הקו-קו המיובא משתמש ברוחב המוגדר בקו הראשון, כלומר %.2f מ\"מ."
+"לקוד הקו-קו של CADSTAR‏ '%s' יש רוחבי קו שונים לכל קו. {product} תומך רק "
+"ברוחב אחד עבור קו-קו. הקו-קו המיובא משתמש ברוחב המוגדר בקו הראשון, כלומר "
+"%.2f מ\"מ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
-"לקוד הקו-קו של CADSTAR‏ '%s' יש גדלי צעד שונים לכל קו. KiCad תומך רק בגודל "
-"צעד אחד עבור קו-קו. הקו-קו המיובא משתמש בגודל הצעד המוגדר בהגדרת הקו-קו "
-"הראשונה, כלומר %.2f מ\"מ."
+"לקוד הקו-קו של CADSTAR‏ '%s' יש גדלי צעד שונים לכל קו. {product} תומך רק "
+"בגודל צעד אחד עבור קו-קו. הקו-קו המיובא משתמש בגודל הצעד המוגדר בהגדרת "
+"הקו-קו הראשונה, כלומר %.2f מ\"מ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
-"לקווים בקוד הקו-קו של CADSTAR‏ '%s' יש הפרש זוויות של %.1f מעלות. KiCad תומך "
-"רק בקו-קו ב-90 מעלות הפרש. הקו-קו המיובא מכיל שני קווים ב-90 מעלות הפרש, "
-"מכוונים %.1f מעלות מהאופק."
+"לקווים בקוד הקו-קו של CADSTAR‏ '%s' יש הפרש זוויות של %.1f מעלות. {product} "
+"תומך רק בקו-קו ב-90 מעלות הפרש. הקו-קו המיובא מכיל שני קווים ב-90 מעלות "
+"הפרש, מכוונים %.1f מעלות מהאופק."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"מימד בעל מזהה %s משתמש בסוג יחידות שאינו נתמך ב-KiCad. מילימטרים הוחלו במקום."
+"מימד בעל מזהה %s משתמש בסוג יחידות שאינו נתמך ב-{product}. מילימטרים הוחלו "
+"במקום."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"עיצוב ה-CADSTAR מכיל רשתות עם 'Net Class' מוקצה. ל-KiCad אין מקבילה ל-Net "
-"Class של CADSTAR ולכן רכיבים אלה לא יובאו. הערה: 'מחלקת רשת' של KiCad קרובה "
-"יותר ל-'Net Route Code' של CADSTAR (שיובא עבור כל הרשתות)."
+"עיצוב ה-CADSTAR מכיל רשתות עם 'Net Class' מוקצה. ל-{product} אין מקבילה "
+"ל-Net Class של CADSTAR ולכן רכיבים אלה לא יובאו. הערה: 'מחלקת רשת' של "
+"{product} קרובה יותר ל-'Net Route Code' של CADSTAR (שיובא עבור כל הרשתות)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
-"עיצוב ה-CADSTAR מכיל רשתות עם 'Spacing Class' מוקצה. ל-KiCad אין מקבילה "
+"עיצוב ה-CADSTAR מכיל רשתות עם 'Spacing Class' מוקצה. ל-{product} אין מקבילה "
 "ל-Spacing Class של CADSTAR ולכן רכיבים אלה לא יובאו. בדוק את כללי העיצוב "
 "כיוון שאזורי נחושת עלולים להיות מושפעים מכך."
 
@@ -66365,8 +66400,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -66378,7 +66413,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -66388,7 +66423,7 @@ msgstr "צורת קדח מעבר לא נתמכת: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -67374,8 +67409,8 @@ msgstr "קובץ ייצור ODB++"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -67488,8 +67523,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr "שכבת P-CAD לא מוגדרת %u הוחלפה בשכבת השרטוטים."
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad תומך ב-32 שכבות אותות בלבד."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} תומך ב-32 שכבות אותות בלבד."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -69790,11 +69825,11 @@ msgstr "עדכון מעגל מודפס דורש סכימה עם סימון מל�
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "לא ניתן לעדכן סכימה כי Pcbnew פועל במצב עצמאי. כדי ליצור או לעדכן מעגלים "
-"מודפסים מסכימות, יש להפעיל את מנהל הפרויקטים של KiCad וליצור פרויקט."
+"מודפסים מסכימות, יש להפעיל את מנהל הפרויקטים של {product} וליצור פרויקט."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

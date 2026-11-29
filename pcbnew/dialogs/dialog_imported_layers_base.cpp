@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////
 
 #include "dialog_imported_layers_base.h"
+#include <i18n_utility.h>
 
 ///////////////////////////////////////////////////////////////////////////
 
@@ -92,7 +93,7 @@ DIALOG_IMPORTED_LAYERS_BASE::DIALOG_IMPORTED_LAYERS_BASE( wxWindow* parent, wxWi
 	bSizerBottom = new wxBoxSizer( wxHORIZONTAL );
 
 	m_button_automatch = new wxButton( this, wxID_ANY, _("Auto-Match Layers"), wxDefaultPosition, wxDefaultSize, 0 );
-	m_button_automatch->SetToolTip( _("Automatically match any unmatched layers to their KiCad equivalent.") );
+	m_button_automatch->SetToolTip( _PRODUCT("Automatically match any unmatched layers to their {product} equivalent.") );
 
 	bSizerBottom->Add( m_button_automatch, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 

@@ -40,6 +40,7 @@
 #include <wx/url.h>
 #include <wx/utils.h>
 #include <wx/regex.h>
+#include <i18n_utility.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -1040,12 +1041,12 @@ bool WarnUserIfOperatingSystemUnsupported()
     wxLog::FlushActive();
 
     KICAD_MESSAGE_DIALOG dialog( nullptr,
-                                 _( "This operating system is not supported "
-                                    "by KiCad and its dependencies." ),
+                                 _PRODUCT( "This operating system is not supported "
+                                           "by {product} and its dependencies." ),
                                  _( "Unsupported Operating System" ), wxOK | wxICON_EXCLAMATION );
 
-    dialog.SetExtendedMessage( _( "Any issues with KiCad on this system cannot "
-                                  "be reported to the official bugtracker." ) );
+    dialog.SetExtendedMessage( _PRODUCT( "Any issues with {product} on this system cannot "
+                                         "be reported to the official bugtracker." ) );
     dialog.ShowModal();
 
     return true;

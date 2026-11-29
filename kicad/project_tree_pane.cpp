@@ -89,6 +89,7 @@
 
 #include <kiplatform/io.h>
 #include <kiplatform/secrets.h>
+#include <i18n_utility.h>
 
 
 /* Note about the project tree build process:
@@ -1200,7 +1201,7 @@ void PROJECT_TREE_PANE::openInTextEditor( const std::vector<wxString>& aFileName
 
     if( editorname.IsEmpty() )
     {
-        wxMessageBox( _( "No text editor selected in KiCad.  Please choose one." ) );
+        wxMessageBox( _PRODUCT( "No text editor selected in {product}.  Please choose one." ) );
         return;
     }
 

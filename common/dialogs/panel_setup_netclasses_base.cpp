@@ -11,6 +11,7 @@
 #include "widgets/wx_panel.h"
 
 #include "panel_setup_netclasses_base.h"
+#include <i18n_utility.h>
 
 ///////////////////////////////////////////////////////////////////////////
 
@@ -99,7 +100,7 @@ PANEL_SETUP_NETCLASSES_BASE::PANEL_SETUP_NETCLASSES_BASE( wxWindow* parent, wxWi
 
 	buttonBoxSizer->Add( 40, 0, 1, wxEXPAND, 5 );
 
-	m_colorDefaultHelpText = new wxStaticText( m_netclassesPane, wxID_ANY, _("Set color to transparent to use KiCad default color."), wxDefaultPosition, wxDefaultSize, 0 );
+	m_colorDefaultHelpText = new wxStaticText( m_netclassesPane, wxID_ANY, _PRODUCT("Set color to transparent to use {product} default color."), wxDefaultPosition, wxDefaultSize, 0 );
 	m_colorDefaultHelpText->Wrap( -1 );
 	buttonBoxSizer->Add( m_colorDefaultHelpText, 0, wxALIGN_CENTER_VERTICAL|wxBOTTOM|wxRIGHT, 5 );
 

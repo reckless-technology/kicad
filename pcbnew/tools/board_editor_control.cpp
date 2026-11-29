@@ -88,6 +88,7 @@
 #include <wx/log.h>
 
 #include <widgets/legacyfiledlg_netlist_options.h>
+#include <i18n_utility.h>
 
 using namespace std::placeholders;
 
@@ -929,10 +930,10 @@ int BOARD_EDITOR_CONTROL::UpdateSchematicFromPCB( const TOOL_EVENT& aEvent [[may
 {
     if( Kiface().IsSingle() )
     {
-        DisplayErrorMessage( m_frame, _( "Cannot update schematic because Pcbnew is opened in "
-                                         "stand-alone mode. In order to create or update PCBs "
-                                         "from schematics, you must launch the KiCad project "
-                                         "manager and create a project." ) );
+        DisplayErrorMessage( m_frame, _PRODUCT( "Cannot update schematic because Pcbnew is opened in "
+                                                "stand-alone mode. In order to create or update PCBs "
+                                                "from schematics, you must launch the {product} project "
+                                                "manager and create a project." ) );
         return 0;
     }
 

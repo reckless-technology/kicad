@@ -30,6 +30,7 @@
 #include <wx/datetime.h>
 
 #include <git2.h>
+#include <i18n_utility.h>
 
 #define HISTORY_LOCK_TRACE wxT( "KICAD_HISTORY_LOCK" )
 
@@ -166,7 +167,7 @@ bool HISTORY_LOCK_MANAGER::acquireFileLock()
 
     if( !legacyLock.Valid() )
     {
-        m_lockError = _( "History repository is locked by an older KiCad instance." );
+        m_lockError = _PRODUCT( "History repository is locked by an older {product} instance." );
         return false;
     }
 

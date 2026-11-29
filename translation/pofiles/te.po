@@ -293,10 +293,13 @@ msgstr "&వీక్షణ"
 msgid "&Preferences"
 msgstr "&ప్రాధాన్యతలు"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "KiCad 3D వ్యూయర్"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "{product} 3D వ్యూయర్"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2041,8 +2044,9 @@ msgid "Cannot create output directory '%s'."
 msgstr "అవుట్‌పుట్ డైరెక్టరీ '%s' సృష్టించలేకపోయింది."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "ఈ ఆపరేటింగ్ సిస్టమ్‌కు KiCad మరియు దాని అనుబంధాలు మద్దతు ఇవ్వవు."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr "ఈ ఆపరేటింగ్ సిస్టమ్‌కు {product} మరియు దాని అనుబంధాలు మద్దతు ఇవ్వవు."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2050,9 +2054,10 @@ msgstr "మద్దతు లేని ఆపరేటింగ్ సిస్
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
-msgstr "ఈ సిస్టమ్‌లో KiCad తో ఏవైనా సమస్యలు అధికారిక బగ్‌ట్రాకర్‌కు నివేదించలేవు."
+msgstr ""
+"ఈ సిస్టమ్‌లో {product} తో ఏవైనా సమస్యలు అధికారిక బగ్‌ట్రాకర్‌కు నివేదించలేవు."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
 msgid "File Open Warning"
@@ -2503,11 +2508,11 @@ msgstr "వివరణ"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"KiCad EDA సూట్ అనేది ఎలక్ట్రానిక్ స్కీమాటిక్‌లు మరియు ముద్రిత సర్క్యూట్ బోర్డులను రూపొందించడానికి "
-"ఉపయోగించే ఓపెన్ సోర్స్ అప్లికేషన్‌ల సమాహారం."
+"{product} EDA సూట్ అనేది ఎలక్ట్రానిక్ స్కీమాటిక్‌లు మరియు ముద్రిత సర్క్యూట్ "
+"బోర్డులను రూపొందించడానికి ఉపయోగించే ఓపెన్ సోర్స్ అప్లికేషన్‌ల సమాహారం."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
 msgid "KiCad on the web"
@@ -2542,8 +2547,8 @@ msgid "KiCad forum - "
 msgstr "KiCad ఫోరమ్ - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "పూర్తి KiCad EDA సూట్ ఈ క్రింది లైసెన్స్ కింద విడుదలైంది"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "పూర్తి {product} EDA సూట్ ఈ క్రింది లైసెన్స్ కింద విడుదలైంది"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2679,16 +2684,16 @@ msgid "&Copy Version Info"
 msgstr "&వెర్షన్ సమాచారం కాపీ చేయి"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "KiCad వెర్షన్ సమాచారాన్ని క్లిప్‌బోర్డ్‌కు కాపీ చేయి"
+msgid "Copy {product} version info to the clipboard"
+msgstr "{product} వెర్షన్ సమాచారాన్ని క్లిప్‌బోర్డ్‌కు కాపీ చేయి"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "&బగ్ నివేదించు"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "KiCad తో సమస్యను నివేదించు"
+msgid "Report a problem with {product}"
+msgstr "{product} తో సమస్యను నివేదించు"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2764,10 +2769,11 @@ msgstr ""
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 #, fuzzy
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad మీ చివరి సెషన్ నుండి సేవ్ చేయని మార్పులు కనుగొంది, అవి సేవ్ చేయబడిన ప్రాజెక్ట్ ఫైళ్ళ కంటే కొత్తవి."
+"{product} మీ చివరి సెషన్ నుండి సేవ్ చేయని మార్పులు కనుగొంది, అవి సేవ్ "
+"చేయబడిన ప్రాజెక్ట్ ఫైళ్ళ కంటే కొత్తవి."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
 #, fuzzy
@@ -2906,13 +2912,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"తదుపరిసారి KiCad ప్రారంభించినప్పుడు, ఇప్పటికే నిర్వచించబడిన మార్గాలు\n"
+"తదుపరిసారి {product} ప్రారంభించినప్పుడు, ఇప్పటికే నిర్వచించబడిన మార్గాలు\n"
 "గౌరవించబడతాయి మరియు మార్గ కాన్ఫిగరేషన్ సంభాషణలో నిర్వచించిన సెట్టింగులు\n"
 "వదిలివేయబడతాయి.\n"
 "ఈ ప్రవర్తన మీరు ఉద్దేశించకపోతే, వివాదాస్పద ఎంట్రీలను\n"
@@ -3958,10 +3964,10 @@ msgstr "స్కీమాటిక్"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "ఈ ప్రాజెక్ట్ ఫైల్‌లో బహుళ PCB+స్కీమాటిక్ కలయికలు ఉన్నాయి.\n"
-"KiCad లోకి దిగుమతి చేయవలసిన దానిని ఎంచుకోండి."
+"{product} లోకి దిగుమతి చేయవలసిన దానిని ఎంచుకోండి."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5398,7 +5404,7 @@ msgstr "సారాంశం"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6298,8 +6304,8 @@ msgstr "ఫైల్ చదవలేకపోయింది: %s"
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7166,19 +7172,21 @@ msgstr ""
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "క్యాన్వాస్ కోసం స్కేల్ సెట్ చేయండి.\n"
 "\n"
-"కొన్ని ప్లాట్‌ఫాం‌లలో హై-DPI డిస్‌ప్లేలలో, KiCad స్కేలింగ్ కారకాన్ని నిర్ణయించలేకపోవచ్చు. ఈ సందర్భంలో మీరు దీన్ని "
-"మీ సిస్టమ్ DPI స్కేలింగ్‌కు సరిపోలే విలువకు సెట్ చేయవలసి రావచ్చు. 2.0 సాధారణ విలువ. \n"
+"కొన్ని ప్లాట్‌ఫాం‌లలో హై-DPI డిస్‌ప్లేలలో, {product} స్కేలింగ్ కారకాన్ని "
+"నిర్ణయించలేకపోవచ్చు. ఈ సందర్భంలో మీరు దీన్ని మీ సిస్టమ్ DPI స్కేలింగ్‌కు "
+"సరిపోలే విలువకు సెట్ చేయవలసి రావచ్చు. 2.0 సాధారణ విలువ. \n"
 "\n"
-"ఇది సిస్టమ్ DPI స్కేలింగ్‌తో సరిపోలకపోతే, క్యాన్వాస్ విండో పరిమాణం మరియు కర్సర్ స్థానంతో సరిపోలదు."
+"ఇది సిస్టమ్ DPI స్కేలింగ్‌తో సరిపోలకపోతే, క్యాన్వాస్ విండో పరిమాణం మరియు "
+"కర్సర్ స్థానంతో సరిపోలదు."
 
 #: common/dialogs/panel_common_settings.cpp:123
 msgid ""
@@ -7317,8 +7325,11 @@ msgstr "అనుకూల కర్సర్‌లు నిలిపివే�
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
-msgstr "ప్రారంభించినప్పుడు, KiCad అనుకూల కర్సర్‌లకు బదులు డిఫాల్ట్ సిస్టమ్ కర్సర్‌లు ఉపయోగిస్తుంది"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
+msgstr ""
+"ప్రారంభించినప్పుడు, {product} అనుకూల కర్సర్‌లకు బదులు డిఫాల్ట్ సిస్టమ్ "
+"కర్సర్‌లు ఉపయోగిస్తుంది"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
 msgid "Icon theme:"
@@ -7392,8 +7403,8 @@ msgid "Normal"
 msgstr "సాధారణ"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "టూల్‌బార్‌లలో డిఫాల్ట్ KiCad చిహ్న పరిమాణం ఉపయోగించు"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "టూల్‌బార్‌లలో డిఫాల్ట్ {product} చిహ్న పరిమాణం ఉపయోగించు"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7512,7 +7523,7 @@ msgstr "'%s' ఒక డైరెక్టరీ కాదు"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 
 #: common/dialogs/panel_common_settings_base.cpp:455
@@ -7532,31 +7543,35 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad తీవ్రమైన లోపాలను గుర్తించడంలో సహాయపడేందుకు మరియు మెరుగుదలలకు మార్గనిర్దేశం చేయడానికి క్రాష్‌లు "
-"మరియు ప్రత్యేక ఈవెంట్ డేటాను అభివృద్ధి బృందానికి అజ్ఞాతంగా నివేదించగలదు.\n"
+"{product} తీవ్రమైన లోపాలను గుర్తించడంలో సహాయపడేందుకు మరియు మెరుగుదలలకు "
+"మార్గనిర్దేశం చేయడానికి క్రాష్‌లు మరియు ప్రత్యేక ఈవెంట్ డేటాను అభివృద్ధి "
+"బృందానికి అజ్ఞాతంగా నివేదించగలదు.\n"
 "\n"
-"డేటా సేకరణ ప్రారంభించబడినప్పుడు, క్రాష్‌లు లేదా ఈవెంట్‌లు జరిగినప్పుడు KiCad స్వయంచాలకంగా నివేదికలు "
-"పంపుతుంది. అదే KiCad ఇన్‌స్టాల్ నుండి స్వయంచాలక నివేదికలను అనుసంధానించేందుకు, పూర్తిగా యాదృచ్ఛికంగా "
-"ఉత్పత్తి చేయబడిన ప్రత్యేక గుర్తింపు ఉపయోగించబడుతుంది, ఇది క్రాష్ నివేదింపు మాత్రమే ఉద్దేశించినది. IP "
-"చిరునామాతో సహా ఏ వ్యక్తిగత గుర్తింపు సమాచారం (PII) ఈ గుర్తింపుతో నిల్వ చేయబడదు లేదా "
-"అనుసంధానించబడదు. మీరు ఏ సమయంలోనైనా డేటా సేకరణ కొరకు ప్రాధాన్యతల పేజీలో ఈ IDని రీసెట్ చేయవచ్చు.\n"
+"డేటా సేకరణ ప్రారంభించబడినప్పుడు, క్రాష్‌లు లేదా ఈవెంట్‌లు జరిగినప్పుడు "
+"{product} స్వయంచాలకంగా నివేదికలు పంపుతుంది. అదే {product} ఇన్‌స్టాల్ నుండి "
+"స్వయంచాలక నివేదికలను అనుసంధానించేందుకు, పూర్తిగా యాదృచ్ఛికంగా ఉత్పత్తి "
+"చేయబడిన ప్రత్యేక గుర్తింపు ఉపయోగించబడుతుంది, ఇది క్రాష్ నివేదింపు మాత్రమే "
+"ఉద్దేశించినది. IP చిరునామాతో సహా ఏ వ్యక్తిగత గుర్తింపు సమాచారం (PII) ఈ "
+"గుర్తింపుతో నిల్వ చేయబడదు లేదా అనుసంధానించబడదు. మీరు ఏ సమయంలోనైనా డేటా సేకరణ "
+"కొరకు ప్రాధాన్యతల పేజీలో ఈ IDని రీసెట్ చేయవచ్చు.\n"
 "\n"
-"మీరు స్వచ్ఛందంగా పాల్గొనాలని ఎంచుకుంటే, క్రాష్‌లు లేదా ఈవెంట్‌లు జరిగినప్పుడు KiCad స్వయంచాలకంగా "
-"నివేదికలు పంపడాన్ని నిర్వహిస్తుంది. స్కీమాటిక్ లేదా PCB వంటి మీ డిజైన్ ఫైళ్ళు ఈ ప్రక్రియలో ఎప్పుడూ భాగస్వామ్యం "
+"మీరు స్వచ్ఛందంగా పాల్గొనాలని ఎంచుకుంటే, క్రాష్‌లు లేదా ఈవెంట్‌లు "
+"జరిగినప్పుడు {product} స్వయంచాలకంగా నివేదికలు పంపడాన్ని నిర్వహిస్తుంది. "
+"స్కీమాటిక్ లేదా PCB వంటి మీ డిజైన్ ఫైళ్ళు ఈ ప్రక్రియలో ఎప్పుడూ భాగస్వామ్యం "
 "చేయబడవు."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
@@ -8517,8 +8532,8 @@ msgstr "సాధారణ"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "ప్రారంభించినప్పుడు KiCad నవీకరణలు తనిఖీ చేయి"
+msgid "Check for {product} updates on startup"
+msgstr "ప్రారంభించినప్పుడు {product} నవీకరణలు తనిఖీ చేయి"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8578,10 +8593,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
-"KiCad API ప్రారంభించినప్పుడు, ఈ కంప్యూటర్‌లో నడుస్తున్న ప్లగిన్‌లు మరియు ఇతర సాఫ్ట్‌వేర్ KiCad కు "
-"అనుసంధానం అవుతాయి."
+"KiCad API ప్రారంభించినప్పుడు, ఈ కంప్యూటర్‌లో నడుస్తున్న ప్లగిన్‌లు మరియు ఇతర "
+"సాఫ్ట్‌వేర్ {product} కు అనుసంధానం అవుతాయి."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8591,10 +8606,10 @@ msgstr "KiCad API ప్రారంభించు"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
-"KiCad API ప్రారంభించు. అలా చేయడం వలన మీ కంప్యూటర్‌లో నడుస్తున్న మూడవ పక్ష సాఫ్ట్‌వేర్ KiCad ను "
-"యాక్సెస్ చేయగలుగుతుంది."
+"KiCad API ప్రారంభించు. అలా చేయడం వలన మీ కంప్యూటర్‌లో నడుస్తున్న మూడవ పక్ష "
+"సాఫ్ట్‌వేర్ {product} ను యాక్సెస్ చేయగలుగుతుంది."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8852,8 +8867,8 @@ msgid "Line Style"
 msgstr "రేఖా శైలి"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
-msgstr "KiCad డిఫాల్ట్ రంగు ఉపయోగించేందుకు రంగును పారదర్శకంగా సెట్ చేయి."
+msgid "Set color to transparent to use {product} default color."
+msgstr "{product} డిఫాల్ట్ రంగు ఉపయోగించేందుకు రంగును పారదర్శకంగా సెట్ చేయి."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9038,21 +9053,23 @@ msgstr "జూమ్ దిశను తిప్పికొట్టు"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad KiCad లైబ్రేరియన్ బృందం నిర్వహించే చిహ్నం మరియు ఫుట్‌ప్రింట్ లైబ్రరీల పెద్ద సమూహంతో వస్తుంది. "
-"మీరు మీ స్వంత లైబ్రరీలు కూడా రూపొందించవచ్చు, మరియు ప్లగిన్ మరియు కంటెంట్ మేనేజర్ లేదా ఇతర వనరుల "
-"నుండి మూడవ పక్ష వాటిని ఇన్‌స్టాల్ చేయవచ్చు.\n"
+"{product} KiCad లైబ్రేరియన్ బృందం నిర్వహించే చిహ్నం మరియు ఫుట్‌ప్రింట్ "
+"లైబ్రరీల పెద్ద సమూహంతో వస్తుంది. మీరు మీ స్వంత లైబ్రరీలు కూడా "
+"రూపొందించవచ్చు, మరియు ప్లగిన్ మరియు కంటెంట్ మేనేజర్ లేదా ఇతర వనరుల నుండి "
+"మూడవ పక్ష వాటిని ఇన్‌స్టాల్ చేయవచ్చు.\n"
 "\n"
-"లైబ్రరీ పట్టికలు లోడ్ చేయవలసిన లైబ్రరీలను జాబితా చేసే కాన్ఫిగరేషన్ ఫైళ్ళు. గ్లోబల్ లైబ్రరీలు ప్రతి ప్రాజెక్ట్‌లో "
-"అందుబాటులో ఉంటాయి, మరియు అవసరమైతే ప్రాజెక్ట్-నిర్దిష్ట లైబ్రరీలు కూడా జోడించవచ్చు."
+"లైబ్రరీ పట్టికలు లోడ్ చేయవలసిన లైబ్రరీలను జాబితా చేసే కాన్ఫిగరేషన్ ఫైళ్ళు. "
+"గ్లోబల్ లైబ్రరీలు ప్రతి ప్రాజెక్ట్‌లో అందుబాటులో ఉంటాయి, మరియు అవసరమైతే "
+"ప్రాజెక్ట్-నిర్దిష్ట లైబ్రరీలు కూడా జోడించవచ్చు."
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:24
 #: common/dialogs/panel_startwizard_libraries_base.cpp:25
@@ -9060,8 +9077,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>కింది గ్లోబల్ లైబ్రరీ పట్టికలు రూపొందించాలి:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "KiCad వాటిని ఎలా రూపొందించాలని మీరు కోరుకుంటున్నారు?"
+msgid "How would you like {product} to create them?"
+msgstr "{product} వాటిని ఎలా రూపొందించాలని మీరు కోరుకుంటున్నారు?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 #, fuzzy
@@ -9088,7 +9105,7 @@ msgstr "అంతర్నిర్మిత KiCad లైబ్రరీలత�
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
 
@@ -9099,13 +9116,14 @@ msgstr "లైబ్రరీలు లేకుండా ప్రారంభ�
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
-"అంతర్నిర్మిత లైబ్రరీ పట్టికలు అంచనా వేసిన స్థానంలో కనుగొనబడలేదు. సాధారణంగా ఇది మీరు లైబ్రరీలు లేకుండా "
-"KiCad సాఫ్ట్‌వేర్ మాత్రమే ఇన్‌స్టాల్ చేశారని అర్థం. మీరు సెటప్ కొనసాగించవచ్చు, కానీ లైబ్రరీలు అందుబాటులో "
-"ఉండాలంటే వాటిని వేరుగా ఇన్‌స్టాల్ చేయాలి."
+"అంతర్నిర్మిత లైబ్రరీ పట్టికలు అంచనా వేసిన స్థానంలో కనుగొనబడలేదు. సాధారణంగా "
+"ఇది మీరు లైబ్రరీలు లేకుండా {product} సాఫ్ట్‌వేర్ మాత్రమే ఇన్‌స్టాల్ చేశారని "
+"అర్థం. మీరు సెటప్ కొనసాగించవచ్చు, కానీ లైబ్రరీలు అందుబాటులో ఉండాలంటే వాటిని "
+"వేరుగా ఇన్‌స్టాల్ చేయాలి."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
 msgid "Updates"
@@ -9113,11 +9131,12 @@ msgstr "నవీకరణలు"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
-"KiCad మరియు ప్లగిన్ మరియు కంటెంట్ మేనేజర్ ద్వారా ఇన్‌స్టాల్ చేయిన ప్యాకేజీల నవీకరించిన సంస్కరణలు తనిఖీ "
-"చేయడానికి ఇంటర్నెట్‌కు అనుసంధానాలు అనుమతించాలా?"
+"{product} మరియు ప్లగిన్ మరియు కంటెంట్ మేనేజర్ ద్వారా ఇన్‌స్టాల్ చేయిన "
+"ప్యాకేజీల నవీకరించిన సంస్కరణలు తనిఖీ చేయడానికి ఇంటర్నెట్‌కు అనుసంధానాలు "
+"అనుమతించాలా?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9126,23 +9145,27 @@ msgstr "డేటా సేకరణ"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad లోపాలను గుర్తించడానికి మరియు పరిష్కరించడానికి మరియు పనితీరు మెరుగుపరచడానికి క్రాష్‌లు మరియు ఇతర "
-"ఈవెంట్ డేటాను అభివృద్ధి బృందానికి అజ్ఞాతంగా నివేదించగలదు.\n"
+"{product} లోపాలను గుర్తించడానికి మరియు పరిష్కరించడానికి మరియు పనితీరు "
+"మెరుగుపరచడానికి క్రాష్‌లు మరియు ఇతర ఈవెంట్ డేటాను అభివృద్ధి బృందానికి "
+"అజ్ఞాతంగా నివేదించగలదు.\n"
 "\n"
-"డేటా సేకరణ ప్రారంభించబడినప్పుడు, క్రాష్‌లు లేదా ఇతర ముఖ్యమైన ఈవెంట్‌లు జరిగినప్పుడు KiCad "
-"స్వయంచాలకంగా నివేదికలు పంపుతుంది. ఈ నివేదికలలో నివేదన సమయంలో KiCad సాఫ్ట్‌వేర్ స్థితి గురించి సాంకేతిక "
-"వివరాలు ఉంటాయి. ఏ వ్యక్తిగత గుర్తింపు సమాచారం (PII) సేకరించబడదు, మరియు స్కీమాటిక్‌లు, PCBలు మరియు "
-"లైబ్రరీలు వంటి మీ డిజైన్ ఫైళ్ళు ఈ ప్రక్రియలో భాగంగా ఎప్పుడూ భాగస్వామ్యం చేయబడవు."
+"డేటా సేకరణ ప్రారంభించబడినప్పుడు, క్రాష్‌లు లేదా ఇతర ముఖ్యమైన ఈవెంట్‌లు "
+"జరిగినప్పుడు {product} స్వయంచాలకంగా నివేదికలు పంపుతుంది. ఈ నివేదికలలో నివేదన "
+"సమయంలో {product} సాఫ్ట్‌వేర్ స్థితి గురించి సాంకేతిక వివరాలు ఉంటాయి. ఏ "
+"వ్యక్తిగత గుర్తింపు సమాచారం (PII) సేకరించబడదు, మరియు స్కీమాటిక్‌లు, PCBలు "
+"మరియు లైబ్రరీలు వంటి మీ డిజైన్ ఫైళ్ళు ఈ ప్రక్రియలో భాగంగా ఎప్పుడూ "
+"భాగస్వామ్యం చేయబడవు."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9157,14 +9180,14 @@ msgstr "DPI"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
-"KiCad API ప్రారంభించు. అలా చేయడం వలన మీ కంప్యూటర్‌లో నడుస్తున్న మూడవ పక్ష సాఫ్ట్‌వేర్ KiCad ను "
-"యాక్సెస్ చేయగలుగుతుంది."
+"KiCad API ప్రారంభించు. అలా చేయడం వలన మీ కంప్యూటర్‌లో నడుస్తున్న మూడవ పక్ష "
+"సాఫ్ట్‌వేర్ {product} ను యాక్సెస్ చేయగలుగుతుంది."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "KiCad ఎలా కాన్ఫిగర్ చేయాలని మీరు కోరుకుంటున్నారు?"
+msgid "How would you like to configure {product}?"
+msgstr "{product} ఎలా కాన్ఫిగర్ చేయాలని మీరు కోరుకుంటున్నారు?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9378,7 +9401,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9396,7 +9419,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10788,8 +10811,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "స్థానికంగా నిర్వహించిన చిహ్న లైబ్రరీల ప్రాతిపదిక మార్గం."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "KiCad తో అమర్చిన ప్రాజెక్ట్ టెంప్లేట్‌లను కలిగి ఉన్న డైరెక్టరీ."
+msgid "A directory containing project templates installed with {product}."
+msgstr "{product} తో అమర్చిన ప్రాజెక్ట్ టెంప్లేట్‌లను కలిగి ఉన్న డైరెక్టరీ."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10805,25 +10828,31 @@ msgstr "థర్డ్ పార్టీ ప్లగిన్‌లు, ల�
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"KiCad అంతర్గతంగా నిర్వచించబడింది (సవరించలేరు) మరియు ప్రస్తుతం లోడ్ చేయబడిన ప్రాజెక్ట్ ఫైల్ యొక్క "
-"సంపూర్ణ మార్గానికి సెట్ చేయబడింది. ఈ పర్యావరణ వేరియబుల్ ప్రస్తుతం లోడ్ చేయబడిన ప్రాజెక్ట్‌కు సంబంధించి "
-"ఫైళ్ళు మరియు మార్గాలను నిర్వచించడానికి ఉపయోగించవచ్చు. ఉదాహరణకు, ${KIPRJMOD}/libs/"
-"footprints.pretty అనే ఫోల్డర్‌ను footprints.pretty అనే పేరుతో ప్రాజెక్ట్ నిర్దిష్ట ఫుట్‌ప్రింట్ "
-"లైబ్రరీని కలిగి ఉన్న ఫోల్డర్‌గా నిర్వచించవచ్చు."
+"{product} అంతర్గతంగా నిర్వచించబడింది (సవరించలేరు) మరియు ప్రస్తుతం లోడ్ "
+"చేయబడిన ప్రాజెక్ట్ ఫైల్ యొక్క సంపూర్ణ మార్గానికి సెట్ చేయబడింది. ఈ పర్యావరణ "
+"వేరియబుల్ ప్రస్తుతం లోడ్ చేయబడిన ప్రాజెక్ట్‌కు సంబంధించి ఫైళ్ళు మరియు "
+"మార్గాలను నిర్వచించడానికి ఉపయోగించవచ్చు. ఉదాహరణకు, "
+"${KIPRJMOD}/libs/footprints.pretty అనే ఫోల్డర్‌ను footprints.pretty అనే "
+"పేరుతో ప్రాజెక్ట్ నిర్దిష్ట ఫుట్‌ప్రింట్ లైబ్రరీని కలిగి ఉన్న ఫోల్డర్‌గా "
+"నిర్వచించవచ్చు."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "KiCad తో అమర్చిన సిస్టమ్-స్థాయి స్క్రిప్ట్‌లను కలిగి ఉన్న డైరెక్టరీ."
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr ""
+"{product} తో అమర్చిన సిస్టమ్-స్థాయి స్క్రిప్ట్‌లను కలిగి ఉన్న డైరెక్టరీ."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
-msgstr "KiCad తో అమర్చిన వినియోగదారు-నిర్దిష్ట స్క్రిప్ట్‌లను కలిగి ఉన్న డైరెక్టరీ."
+msgid "A directory containing user-specific scripts installed with {product}."
+msgstr ""
+"{product} తో అమర్చిన వినియోగదారు-నిర్దిష్ట స్క్రిప్ట్‌లను కలిగి ఉన్న "
+"డైరెక్టరీ."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10843,27 +10872,31 @@ msgstr "'%s' లో '%s', లైన్ %d, ఆఫ్‌సెట్ %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"మీరు నడుపుతున్న దాని కంటే మరింత ఇటీవలి సంస్కరణతో సృష్టించబడినందున KiCad ఈ ఫైల్ తెరవలేకపోయింది.\n"
+"మీరు నడుపుతున్న దాని కంటే మరింత ఇటీవలి సంస్కరణతో సృష్టించబడినందున {product} "
+"ఈ ఫైల్ తెరవలేకపోయింది.\n"
 "\n"
-"దాన్ని తెరవడానికి మీరు KiCad ని %s తేదీ లేదా తర్వాత సంస్కరణకు అప్‌గ్రేడ్ చేయాలి."
+"దాన్ని తెరవడానికి మీరు {product} ని %s తేదీ లేదా తర్వాత సంస్కరణకు అప్‌గ్రేడ్ "
+"చేయాలి."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"మీరు నడుపుతున్న దాని కంటే మరింత ఇటీవలి సంస్కరణతో సృష్టించబడినందున KiCad ఈ ఫైల్ తెరవలేకపోయింది.\n"
+"మీరు నడుపుతున్న దాని కంటే మరింత ఇటీవలి సంస్కరణతో సృష్టించబడినందున {product} "
+"ఈ ఫైల్ తెరవలేకపోయింది.\n"
 "\n"
-"దాన్ని తెరవడానికి మీరు KiCad సంస్కరణ %s లేదా తర్వాత (ఫైల్ ఫార్మాట్ తేదీ %s లేదా తర్వాత) కు అప్‌గ్రేడ్ చేయాలి."
+"దాన్ని తెరవడానికి మీరు {product} సంస్కరణ %s లేదా తర్వాత (ఫైల్ ఫార్మాట్ తేదీ "
+"%s లేదా తర్వాత) కు అప్‌గ్రేడ్ చేయాలి."
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -11040,8 +11073,8 @@ msgstr "ప్రమాణీకరణ చేయలేకపోయింది"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11192,9 +11225,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11446,7 +11479,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11461,7 +11494,7 @@ msgstr "టెంప్లేట్ మార్గం '%s' తెరవడం �
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11488,7 +11521,7 @@ msgstr "డైరెక్టరీ '%s' సృష్టించలేకపో
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11639,8 +11672,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -11954,8 +11987,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12024,7 +12057,7 @@ msgstr "చరిత్ర రిపోజిటరీ %s@%s చేత లాక
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "చరిత్ర రిపోజిటరీ %s@%s చేత లాక్ చేయబడింది"
 
 #: common/history_lock.cpp:182
@@ -12116,8 +12149,8 @@ msgid "Gestures"
 msgstr "సంజ్ఞలు"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad ఖాళీ స్పందన పొందింది!"
+msgid "{product} received an empty response!"
+msgstr "{product} ఖాళీ స్పందన పొందింది!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -13899,7 +13932,7 @@ msgid ""
 msgstr ""
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14119,16 +14152,18 @@ msgstr "US లెడ్జర్ 11 x 17అంగుళాలు"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad '%s' ఉపయోగించలేకపోయింది.\n"
+"{product} '%s' ఉపయోగించలేకపోయింది.\n"
 "\n"
-"1. Windows సెట్టింగులు లేదా గ్రూప్ పాలసీలో 'నియంత్రిత ఫోల్డర్ యాక్సెస్' నిలిపివేయండి\n"
-"2. ఏ యాంటీవైరస్ సాఫ్ట్‌వేర్ KiCad లో జోక్యం చేసుకోవడం లేదని నిర్ధారించుకోండి\n"
+"1. Windows సెట్టింగులు లేదా గ్రూప్ పాలసీలో 'నియంత్రిత ఫోల్డర్ యాక్సెస్' "
+"నిలిపివేయండి\n"
+"2. ఏ యాంటీవైరస్ సాఫ్ట్‌వేర్ {product} లో జోక్యం చేసుకోవడం లేదని "
+"నిర్ధారించుకోండి\n"
 "3. మీకు సరైన అనుమతులు సెట్ చేయబడ్డాయని నిర్ధారించుకోండి"
 
 #: common/pgm_base.cpp:260
@@ -14152,8 +14187,8 @@ msgid "This language is not supported by the operating system."
 msgstr "ఈ భాష ఆపరేటింగ్ సిస్టమ్ చేత మద్దతు ఇవ్వబడలేదు."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "ఈ భాషకు KiCad భాషా ఫైల్ ఇన్‌స్టాల్ చేయబడలేదు."
+msgid "The {product} language file for this language is not installed."
+msgstr "ఈ భాషకు {product} భాషా ఫైల్ ఇన్‌స్టాల్ చేయబడలేదు."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14194,7 +14229,7 @@ msgstr "3D మాదిరి ఫైల్ తెరవడం విఫలమై
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14689,40 +14724,43 @@ msgstr "KiCad క్లాసిక్"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "KiCad %s కు స్వాగతం"
+msgid "Welcome to {product} %s"
+msgstr "{product} %s కు స్వాగతం"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad మొదటిసారి ప్రారంభమవుతోంది, లేదా దాని కొన్ని కాన్ఫిగరేషన్ ఫైళ్ళు లేవు.\n"
+"{product} మొదటిసారి ప్రారంభమవుతోంది, లేదా దాని కొన్ని కాన్ఫిగరేషన్ ఫైళ్ళు "
+"లేవు.\n"
 "\n"
-"కొన్ని ప్రాథమిక సెట్టింగులు కాన్ఫిగర్ చేద్దాం. మీరు ఎల్లప్పుడూ ప్రాధాన్యతల సంభాషణ పెట్టె తెరవడం ద్వారా ఈ "
-"సెట్టింగులను మార్చవచ్చు."
+"కొన్ని ప్రాథమిక సెట్టింగులు కాన్ఫిగర్ చేద్దాం. మీరు ఎల్లప్పుడూ ప్రాధాన్యతల "
+"సంభాషణ పెట్టె తెరవడం ద్వారా ఈ సెట్టింగులను మార్చవచ్చు."
 
 #: common/startwizard/startwizard.cpp:113
 msgid "For help, please visit "
 msgstr "సహాయం కోసం, దయచేసి సందర్శించండి "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "KiCad సెటప్"
+msgid "{product} Setup"
+msgstr "{product} సెటప్"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
-msgstr "మీకు నిశ్చయంగా ఉందా?  KiCad సెటప్ రద్దు చేస్తే, మీ కోసం డిఫాల్ట్ సెట్టింగులు ఎంచుకోబడతాయి."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
+msgstr ""
+"మీకు నిశ్చయంగా ఉందా?  {product} సెటప్ రద్దు చేస్తే, మీ కోసం డిఫాల్ట్ "
+"సెట్టింగులు ఎంచుకోబడతాయి."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -15859,8 +15897,8 @@ msgid "Open product documentation in a web browser"
 msgstr "వెబ్ బ్రౌజర్‌లో ఉత్పత్తి డాక్యుమెంటేషన్ తెరవు"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "KiCad గురించి"
+msgid "About {product}"
+msgstr "{product} గురించి"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -15950,11 +15988,11 @@ msgstr "స్టాండ్-అలోన్ మోడ్‌లో ప్రా
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "సహాయ ఫైల్ '%s' లేదా\n"
 "'%s' కనుగొనబడలేదు.\n"
-"KiCad ఆన్‌లైన్ సహాయాన్ని యాక్సెస్ చేయాలనుకుంటున్నారా?"
+"{product} ఆన్‌లైన్ సహాయాన్ని యాక్సెస్ చేయాలనుకుంటున్నారా?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -15964,10 +16002,10 @@ msgstr "ఫైల్ కనుగొనబడలేదు"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "సహాయ ఫైల్ '%s' కనుగొనబడలేదు.\n"
-"KiCad ఆన్‌లైన్ సహాయాన్ని యాక్సెస్ చేయాలనుకుంటున్నారా?"
+"{product} ఆన్‌లైన్ సహాయాన్ని యాక్సెస్ చేయాలనుకుంటున్నారా?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16475,8 +16513,8 @@ msgstr "హాట్‌కీ సెట్ చేయి"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
-msgstr "'%s' KiCad లో రిజర్వ్ చేయబడిన హాట్‌కీ, కేటాయించడం సాధ్యం కాదు."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
+msgstr "'%s' {product} లో రిజర్వ్ చేయబడిన హాట్‌కీ, కేటాయించడం సాధ్యం కాదు."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -17000,8 +17038,8 @@ msgstr "ప్రాజెక్ట్ ఫైల్: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "KiCad లో వచన సవరణ సాధనం ఎంచుకోబడలేదు.  దయచేసి ఒకదాన్ని ఎంచుకోండి."
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr "{product} లో వచన సవరణ సాధనం ఎంచుకోబడలేదు.  దయచేసి ఒకదాన్ని ఎంచుకోండి."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -17096,13 +17134,14 @@ msgstr "లైబ్రరీ: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
-"కేటాయించిన కొన్ని ఫుట్‌ప్రింట్లు లైబ్రరీ పేర్లు లేని పాత ఎంట్రీలు. వాటిని కొత్త LIB_ID ఆకృతికి మార్చడానికి "
-"KiCad ప్రయత్నించాలా? (కాదు అంటే, ఈ కేటాయింపులు తొలగించబడతాయి మరియు మీరు వాటిని మళ్ళీ మాన్యువల్‌గా "
-"కేటాయించాల్సి ఉంటుంది.)"
+"కేటాయించిన కొన్ని ఫుట్‌ప్రింట్లు లైబ్రరీ పేర్లు లేని పాత ఎంట్రీలు. వాటిని "
+"కొత్త LIB_ID ఆకృతికి మార్చడానికి {product} ప్రయత్నించాలా? (కాదు అంటే, ఈ "
+"కేటాయింపులు తొలగించబడతాయి మరియు మీరు వాటిని మళ్ళీ మాన్యువల్‌గా కేటాయించాల్సి "
+"ఉంటుంది.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17693,7 +17732,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17703,11 +17742,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17721,7 +17760,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17735,16 +17774,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17757,44 +17797,54 @@ msgstr ""
 "\n"
 "BOM సాధనం డిజైన్‌లోని అన్ని భాగాలను జాబితా చేసే BOM ను రూపొందిస్తుంది.\n"
 "\n"
-"ఈ సాధనం కావలసిన అవుట్‌పుట్ ఆకృతిలో BOM రూపొందించడానికి బాహ్య స్క్రిప్ట్‌ను ఉపయోగిస్తుంది. వేరే స్క్రిప్ట్ "
-"ఎంచుకోవడం ద్వారా BOM ఆకృతీకరణ మారుతుంది.\n"
+"ఈ సాధనం కావలసిన అవుట్‌పుట్ ఆకృతిలో BOM రూపొందించడానికి బాహ్య స్క్రిప్ట్‌ను "
+"ఉపయోగిస్తుంది. వేరే స్క్రిప్ట్ ఎంచుకోవడం ద్వారా BOM ఆకృతీకరణ మారుతుంది.\n"
 "\n"
-"BOM రూపొందించడం గురించి స్కీమాటిక్ సవరణ సాధనం మాన్యువల్‌లో వివరంగా వివరించబడింది.\n"
+"BOM రూపొందించడం గురించి స్కీమాటిక్ సవరణ సాధనం మాన్యువల్‌లో వివరంగా "
+"వివరించబడింది.\n"
 "\n"
 "# 2. వినియోగం\n"
 "\n"
-"**BOM జనరేటర్ స్క్రిప్ట్‌లు** జాబితాలో జనరేటర్ స్క్రిప్ట్ ఎంచుకోండి. ఎంచుకున్న జనరేటర్ వివరాలు సంభాషణ "
-"పెట్టె కుడి వైపు చూపబడతాయి.\n"
+"**BOM జనరేటర్ స్క్రిప్ట్‌లు** జాబితాలో జనరేటర్ స్క్రిప్ట్ ఎంచుకోండి. "
+"ఎంచుకున్న జనరేటర్ వివరాలు సంభాషణ పెట్టె కుడి వైపు చూపబడతాయి.\n"
 "\n"
-"**రూపొందించు** బటన్ నొక్కడం ద్వారా ఎంచుకున్న జనరేటర్‌తో BOM ఫైల్ రూపొందించబడుతుంది.\n"
+"**రూపొందించు** బటన్ నొక్కడం ద్వారా ఎంచుకున్న జనరేటర్‌తో BOM ఫైల్ "
+"రూపొందించబడుతుంది.\n"
 "\n"
-"డిఫాల్ట్ సెట్టింగులు అనేక జనరేటర్ స్క్రిప్ట్ ఎంపికలను అందిస్తాయి, అయినప్పటికీ కొన్ని అదనపు స్క్రిప్ట్‌లు "
-"KiCad తో ఇన్‌స్టాల్ చేయబడతాయి మరియు **+** బటన్తో జాబితాకు జోడించవచ్చు.\n"
+"డిఫాల్ట్ సెట్టింగులు అనేక జనరేటర్ స్క్రిప్ట్ ఎంపికలను అందిస్తాయి, "
+"అయినప్పటికీ కొన్ని అదనపు స్క్రిప్ట్‌లు {product} తో ఇన్‌స్టాల్ చేయబడతాయి "
+"మరియు **+** బటన్తో జాబితాకు జోడించవచ్చు.\n"
 "\n"
-"**గమనిక:** Windows లో, **కన్సోల్ విండో చూపించు** అనే అదనపు ఎంపిక ఉంది. ఈ ఎంపిక "
-"తీసివేయబడినప్పుడు, BOM జనరేటర్లు దాచిన కన్సోల్ విండోలో నడుస్తాయి మరియు ఏ అవుట్‌పుట్ అయినా మళ్ళింపు "
-"చేయబడి సంభాషణ పెట్టెలో ముద్రించబడుతుంది. ఈ ఎంపిక ఎంచుకోబడినప్పుడు, BOM జనరేటర్లు కనిపించే కన్సోల్ "
-"విండోలో నడుస్తాయి.\n"
+"**గమనిక:** Windows లో, **కన్సోల్ విండో చూపించు** అనే అదనపు ఎంపిక ఉంది. ఈ "
+"ఎంపిక తీసివేయబడినప్పుడు, BOM జనరేటర్లు దాచిన కన్సోల్ విండోలో నడుస్తాయి మరియు "
+"ఏ అవుట్‌పుట్ అయినా మళ్ళింపు చేయబడి సంభాషణ పెట్టెలో ముద్రించబడుతుంది. ఈ ఎంపిక "
+"ఎంచుకోబడినప్పుడు, BOM జనరేటర్లు కనిపించే కన్సోల్ విండోలో నడుస్తాయి.\n"
 "\n"
 "# 3. అనుకూల జనరేటర్లు మరియు కమాండ్ లైన్లు\n"
 "\n"
-"అంతర్గతంగా, KiCad డిజైన్‌లోని అన్ని భాగాల గురించి సమాచారం కలిగిన XML ఆకృతిలో మధ్యంతర నెట్‌లిస్ట్ ఫైల్ "
-"రూపొందిస్తుంది. BOM జనరేటర్ స్క్రిప్ట్ మధ్యంతర నెట్‌లిస్ట్ ఫైల్‌ను కావలసిన అవుట్‌పుట్ ఆకృతికి మారుస్తుంది. "
-"KiCad BOM డైలాగ్ దిగువన నమోదు చేసిన కమాండ్ లైన్ ప్రకారం BOM జనరేటర్ స్క్రిప్ట్‌లను నడుపుతుంది.\n"
+"అంతర్గతంగా, {product} డిజైన్‌లోని అన్ని భాగాల గురించి సమాచారం కలిగిన XML "
+"ఆకృతిలో మధ్యంతర నెట్‌లిస్ట్ ఫైల్ రూపొందిస్తుంది. BOM జనరేటర్ స్క్రిప్ట్ "
+"మధ్యంతర నెట్‌లిస్ట్ ఫైల్‌ను కావలసిన అవుట్‌పుట్ ఆకృతికి మారుస్తుంది. "
+"{product} BOM డైలాగ్ దిగువన నమోదు చేసిన కమాండ్ లైన్ ప్రకారం BOM జనరేటర్ "
+"స్క్రిప్ట్‌లను నడుపుతుంది.\n"
 "\n"
-"కమాండ్ లైన్ ఆకృతి ఫైల్ పేర్ల కోసం పారామీటర్లను అంగీకరిస్తుంది. ప్రతి ఆకృతీకరణ పారామీటర్ ప్రాజెక్ట్-నిర్దిష్ట "
-"మార్గం లేదా ఫైల్ పేరుతో భర్తీ చేయబడుతుంది. మద్దతు ఉన్న ఆకృతీకరణ పారామీటర్లు:\n"
+"కమాండ్ లైన్ ఆకృతి ఫైల్ పేర్ల కోసం పారామీటర్లను అంగీకరిస్తుంది. ప్రతి "
+"ఆకృతీకరణ పారామీటర్ ప్రాజెక్ట్-నిర్దిష్ట మార్గం లేదా ఫైల్ పేరుతో భర్తీ "
+"చేయబడుతుంది. మద్దతు ఉన్న ఆకృతీకరణ పారామీటర్లు:\n"
 "\n"
-" * `%I`: మధ్యంతర నెట్‌లిస్ట్ ఫైల్ యొక్క సంపూర్ణ మార్గం మరియు ఫైల్ పేరు, ఇది BOM జనరేటర్‌కు ఇన్‌పుట్\n"
-" * `%O`: అవుట్‌పుట్ BOM ఫైల్ యొక్క సంపూర్ణ మార్గం మరియు ఫైల్ పేరు (ఫైల్ పొడిగింపు లేకుండా)\n"
+" * `%I`: మధ్యంతర నెట్‌లిస్ట్ ఫైల్ యొక్క సంపూర్ణ మార్గం మరియు ఫైల్ పేరు, ఇది "
+"BOM జనరేటర్‌కు ఇన్‌పుట్\n"
+" * `%O`: అవుట్‌పుట్ BOM ఫైల్ యొక్క సంపూర్ణ మార్గం మరియు ఫైల్ పేరు (ఫైల్ "
+"పొడిగింపు లేకుండా)\n"
 " * `%B`: అవుట్‌పుట్ BOM ఫైల్ యొక్క బేస్ ఫైల్ పేరు (ఫైల్ పొడిగింపు లేకుండా)\n"
 " * `%P`: ప్రాజెక్ట్ డైరెక్టరీ యొక్క సంపూర్ణ మార్గం, చివరి స్లాష్ లేకుండా\n"
 "\n"
-"**గమనిక:** `%O` అవుట్‌పుట్ ఫైల్ పారామీటర్‌లో ఫైల్ పొడిగింపు చేర్చబడదు. KiCad స్వయంచాలకంగా కమాండ్ "
-"లైన్‌కు తగిన పొడిగింపు జోడించడానికి ప్రయత్నిస్తుంది, కానీ పొడిగింపును చేతితో జోడించాల్సి రావచ్చు.\n"
+"**గమనిక:** `%O` అవుట్‌పుట్ ఫైల్ పారామీటర్‌లో ఫైల్ పొడిగింపు చేర్చబడదు. "
+"{product} స్వయంచాలకంగా కమాండ్ లైన్‌కు తగిన పొడిగింపు జోడించడానికి "
+"ప్రయత్నిస్తుంది, కానీ పొడిగింపును చేతితో జోడించాల్సి రావచ్చు.\n"
 "\n"
-"BOM జనరేటర్ స్క్రిప్ట్‌ల కోసం పైథాన్ సిఫారసు చేయబడిన సాధనం, కానీ ఇతర సాధనాలు కూడా ఉపయోగించవచ్చు.\n"
+"BOM జనరేటర్ స్క్రిప్ట్‌ల కోసం పైథాన్ సిఫారసు చేయబడిన సాధనం, కానీ ఇతర సాధనాలు "
+"కూడా ఉపయోగించవచ్చు.\n"
 "\n"
 "## పైథాన్ స్క్రిప్ట్‌ల కోసం ఉదాహరణ కమాండ్ లైన్లు\n"
 "\n"
@@ -17804,23 +17854,24 @@ msgstr ""
 "python <స్క్రిప్ట్ ఫైల్ పేరు> <ఇన్‌పుట్ ఫైల్ పేరు> <అవుట్‌పుట్ ఫైల్ పేరు>\n"
 "```\n"
 "\n"
-"Windows లో, CSV BOM కోసం కావలసిన జనరేటర్ స్క్రిప్ట్ `C:"
-"\\Users\\username\\kicad\\my_python_script.py` అయితే, కమాండ్ లైన్ ఇలా ఉంటుంది:\n"
+"Windows లో, CSV BOM కోసం కావలసిన జనరేటర్ స్క్రిప్ట్ "
+"`C:\\Users\\username\\kicad\\my_python_script.py` అయితే, కమాండ్ లైన్ ఇలా "
+"ఉంటుంది:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"Linux లో, CSV BOM కోసం కావలసిన జనరేటర్ స్క్రిప్ట్ `/home/username/kicad/"
-"my_python_script.py` అయితే, కమాండ్ లైన్ ఇలా ఉంటుంది:\n"
+"Linux లో, CSV BOM కోసం కావలసిన జనరేటర్ స్క్రిప్ట్ "
+"`/home/username/kicad/my_python_script.py` అయితే, కమాండ్ లైన్ ఇలా ఉంటుంది:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
 "```\n"
 "\n"
-"ఫైల్ పేర్లలో ఖాళీలు లేదా ప్రత్యేక అక్షరాలు ఉన్న సందర్భంలో ఆర్గ్యుమెంట్‌ల చుట్టూ డబుల్ కొటేషన్ మార్కులు "
-"(`\"`) సిఫారసు చేయబడతాయి.\n"
+"ఫైల్ పేర్లలో ఖాళీలు లేదా ప్రత్యేక అక్షరాలు ఉన్న సందర్భంలో ఆర్గ్యుమెంట్‌ల "
+"చుట్టూ డబుల్ కొటేషన్ మార్కులు (`\"`) సిఫారసు చేయబడతాయి.\n"
 
 #: eeschema/dialogs/dialog_change_symbols.cpp:56
 msgid "Change all symbols in schematic"
@@ -18339,8 +18390,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "ఈ KiCad స్థాపనలో API మద్దతు ప్రారంభించబడలేదు."
+msgid "This {product} does not know the database type '%s'."
+msgstr "ఈ {product} స్థాపనలో API మద్దతు ప్రారంభించబడలేదు."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23290,20 +23341,22 @@ msgstr "ప్రాజెక్ట్ ఫోల్డర్ '%s'కు తగ�
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
-"ఈ స్కీమాటిక్ ప్రస్తుతం లైబ్రరీ చిహ్నాలను లోడ్ చేయడానికి ప్రాజెక్ట్ చిహ్నం లైబ్రరీ జాబితా శోధన పద్ధతిని "
-"ఉపయోగిస్తోంది.  KiCad ఇప్పటికే ఉన్న చిహ్నాలను కొత్త చిహ్నం లైబ్రరీ పట్టికను ఉపయోగించేలా మ్యాప్ చేయడానికి "
-"ప్రయత్నిస్తుంది.  రీమ్యాపింగ్ కొన్ని ప్రాజెక్ట్ ఫైళ్ళను మారుస్తుంది మరియు స్కీమాటిక్‌లు KiCad పాత వెర్షన్‌లతో సహ "
-"మతభేదం కలిగించవచ్చు.  మారిన అన్ని ఫైళ్ళు మీరు మార్పులను వెనక్కి తీసుకోవాల్సి వస్తే ప్రాజెక్ట్ ఫోల్డర్‌లోని "
-"\"rescue-backup\" ఫోల్డర్‌కు బ్యాకప్ చేయబడతాయి.  ఈ దశను దాటవేయడానికి ఎంచుకుంటే, మీరు స్వయంగా "
-"చిహ్నాలను మళ్ళీ మ్యాప్ చేయవలసి ఉంటుంది."
+"ఈ స్కీమాటిక్ ప్రస్తుతం లైబ్రరీ చిహ్నాలను లోడ్ చేయడానికి ప్రాజెక్ట్ చిహ్నం "
+"లైబ్రరీ జాబితా శోధన పద్ధతిని ఉపయోగిస్తోంది.  {product} ఇప్పటికే ఉన్న "
+"చిహ్నాలను కొత్త చిహ్నం లైబ్రరీ పట్టికను ఉపయోగించేలా మ్యాప్ చేయడానికి "
+"ప్రయత్నిస్తుంది.  రీమ్యాపింగ్ కొన్ని ప్రాజెక్ట్ ఫైళ్ళను మారుస్తుంది మరియు "
+"స్కీమాటిక్‌లు KiCad పాత వెర్షన్‌లతో సహ మతభేదం కలిగించవచ్చు.  మారిన అన్ని "
+"ఫైళ్ళు మీరు మార్పులను వెనక్కి తీసుకోవాల్సి వస్తే ప్రాజెక్ట్ ఫోల్డర్‌లోని "
+"\"rescue-backup\" ఫోల్డర్‌కు బ్యాకప్ చేయబడతాయి.  ఈ దశను దాటవేయడానికి "
+"ఎంచుకుంటే, మీరు స్వయంగా చిహ్నాలను మళ్ళీ మ్యాప్ చేయవలసి ఉంటుంది."
 
 #: eeschema/dialogs/dialog_symbol_remap.cpp:217
 #, c-format
@@ -24166,10 +24219,12 @@ msgstr "ఫుట్‌ప్రింట్ ఫిల్టర్ సవరి�
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
-"ప్లగిన్ మరియు కంటెంట్ నిర్వాహకం నుండి స్కీమాటిక్ డేటా మూలాలను స్థాపించండి. డేటా మూలాలు స్కీమాటిక్ అంశాలను "
-"బాహ్య డేటా సరఫరాదారులకు అనుసంధానించడం ద్వారా KiCad ను విస్తరిస్తాయి."
+"ప్లగిన్ మరియు కంటెంట్ నిర్వాహకం నుండి స్కీమాటిక్ డేటా మూలాలను స్థాపించండి. "
+"డేటా మూలాలు స్కీమాటిక్ అంశాలను బాహ్య డేటా సరఫరాదారులకు అనుసంధానించడం ద్వారా "
+"{product} ను విస్తరిస్తాయి."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
 msgid "No data sources are currently installed."
@@ -25785,7 +25840,7 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
 
@@ -26508,10 +26563,11 @@ msgstr "'%s' లోడ్ చేయడం వైఫల్యం చెంది�
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
-"స్కీమాటిక్ లోడ్ చేయడంలో స్వయంచాలకంగా సరిచేయబడిన లోపం కనుగొనబడింది. విరిగిన ఫైల్‌ను రిపేర్ చేయడానికి స్కీమాటిక్‌ను "
-"భద్రపరచండి, లేకుంటే KiCad యొక్క ఇతర వెర్షన్‌లతో ఉపయోగించడం సాధ్యం కాకపోవచ్చు."
+"స్కీమాటిక్ లోడ్ చేయడంలో స్వయంచాలకంగా సరిచేయబడిన లోపం కనుగొనబడింది. విరిగిన "
+"ఫైల్‌ను రిపేర్ చేయడానికి స్కీమాటిక్‌ను భద్రపరచండి, లేకుంటే {product} యొక్క "
+"ఇతర వెర్షన్‌లతో ఉపయోగించడం సాధ్యం కాకపోవచ్చు."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -27713,10 +27769,13 @@ msgstr "ఎంచుకున్న సమూహాన్ని లింక్ 
 msgid "Update Design Block Group"
 msgstr "బోర్డు నుండి డిజైన్ బ్లాక్ నవీకరించు"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "KiCad స్కీమాటిక్ సవరణ సాధనం"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "{product} స్కీమాటిక్ సవరణ సాధనం"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -27729,11 +27788,12 @@ msgstr "కొత్త స్కీమాటిక్ ఫైల్ భద్ర
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
-"స్కీమాటిక్ సవరణ సాధనం స్వతంత్ర మోడ్‌లో తెరవబడి ఉన్నందున PCB నవీకరించడం సాధ్యం కాదు. స్కీమాటిక్‌ల నుండి "
-"PCBలు రూపొందించడానికి/నవీకరించడానికి, ప్రధాన KiCad అప్లికేషన్ ప్రారంభించి ప్రాజెక్ట్ రూపొందించండి."
+"స్కీమాటిక్ సవరణ సాధనం స్వతంత్ర మోడ్‌లో తెరవబడి ఉన్నందున PCB నవీకరించడం "
+"సాధ్యం కాదు. స్కీమాటిక్‌ల నుండి PCBలు రూపొందించడానికి/నవీకరించడానికి, ప్రధాన "
+"{product} అప్లికేషన్ ప్రారంభించి ప్రాజెక్ట్ రూపొందించండి."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28142,12 +28202,13 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"CADSTAR ఫాంట్‌లు KiCad లోని వాటికి భిన్నంగా ఉన్నాయి. దీనివల్ల సమలేఖన సమస్యలు తలెత్తవచ్చు. దిగుమతి "
-"చేయబడిన వచన అంశాలను జాగ్రత్తగా సమీక్షించి అవసరమైతే మాన్యువల్‌గా సరిచేయండి."
+"CADSTAR ఫాంట్‌లు {product} లోని వాటికి భిన్నంగా ఉన్నాయి. దీనివల్ల సమలేఖన "
+"సమస్యలు తలెత్తవచ్చు. దిగుమతి చేయబడిన వచన అంశాలను జాగ్రత్తగా సమీక్షించి "
+"అవసరమైతే మాన్యువల్‌గా సరిచేయండి."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:529
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:166
@@ -28162,13 +28223,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"డిజైన్ చాలా పెద్దగా ఉంది మరియు KiCad లో దిగుమతి చేయడం సాధ్యం కాదు. \n"
+"డిజైన్ చాలా పెద్దగా ఉంది మరియు {product} లో దిగుమతి చేయడం సాధ్యం కాదు. \n"
 "CADSTAR లో గరిష్ట డిజైన్ పరిమాణాన్ని తగ్గించండి: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "ప్రస్తుత డిజైన్ పరిమాణం: %.2f, %.2f మిల్లీమీటర్లు. \n"
@@ -28243,11 +28304,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
-"చిహ్నం '%s' అసలు CADSTAR స్కీమాటిక్‌లో స్కేల్ చేయబడింది కానీ KiCad లో ఇది మద్దతు ఇవ్వబడదు. లైబ్రరీ "
-"నుండి చిహ్నం మళ్ళీ లోడ్ అయినప్పుడు, అది అసలు 1:1 స్కేల్‌కు తిరిగి వస్తుంది."
+"చిహ్నం '%s' అసలు CADSTAR స్కీమాటిక్‌లో స్కేల్ చేయబడింది కానీ {product} లో "
+"ఇది మద్దతు ఇవ్వబడదు. లైబ్రరీ నుండి చిహ్నం మళ్ళీ లోడ్ అయినప్పుడు, అది అసలు "
+"1:1 స్కేల్‌కు తిరిగి వస్తుంది."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28272,11 +28334,12 @@ msgstr "చిహ్నం '%s' డిజైన్‌లో లేని షీ�
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
-"చిహ్నం '%s' అసలు CADSTAR డిజైన్‌లో %.1f డిగ్రీల కోణంలో తిప్పబడింది కానీ KiCad 90 డిగ్రీల గుణకాలు "
-"మాత్రమే మద్దతు ఇస్తుంది. అనుసంధాన తీగలను మాన్యువల్‌గా సరిదిద్దాల్సి ఉంటుంది."
+"చిహ్నం '%s' అసలు CADSTAR డిజైన్‌లో %.1f డిగ్రీల కోణంలో తిప్పబడింది కానీ "
+"{product} 90 డిగ్రీల గుణకాలు మాత్రమే మద్దతు ఇస్తుంది. అనుసంధాన తీగలను "
+"మాన్యువల్‌గా సరిదిద్దాల్సి ఉంటుంది."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
 #, c-format
@@ -28309,11 +28372,12 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
-"బ్లాక్ ID %s (బ్లాక్ పేరు: '%s') షీట్ '%s' పై గీయబడింది కానీ డిజైన్‌లో మరొక షీట్‌కు లింక్ చేయబడలేదు. "
-"KiCad లో అన్ని షీట్ చిహ్నాలు ఒక షీట్‌తో అనుసంధానించబడి ఉండాలి, కాబట్టి బ్లాక్ లోడ్ చేయబడలేదు."
+"బ్లాక్ ID %s (బ్లాక్ పేరు: '%s') షీట్ '%s' పై గీయబడింది కానీ డిజైన్‌లో మరొక "
+"షీట్‌కు లింక్ చేయబడలేదు. {product} లో అన్ని షీట్ చిహ్నాలు ఒక షీట్‌తో "
+"అనుసంధానించబడి ఉండాలి, కాబట్టి బ్లాక్ లోడ్ చేయబడలేదు."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -28764,7 +28828,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -28929,10 +28993,11 @@ msgstr "HTTP లైబ్రరీ సెట్టింగుల ఫైల్ %
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
-"HTTP లైబ్రరీ సెట్టింగుల ఫైల్ %s API వెర్షన్ %s ఉపయోగిస్తోంది, కానీ KiCad కు వెర్షన్ %s అవసరం."
+"HTTP లైబ్రరీ సెట్టింగుల ఫైల్ %s API వెర్షన్ %s ఉపయోగిస్తోంది, కానీ {product} "
+"కు వెర్షన్ %s అవసరం."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -33104,8 +33169,8 @@ msgid "Symbol as SVG..."
 msgstr "SVG గా చిహ్నం..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "KiCad చిహ్న సవరణ సాధనం"
+msgid "{product} Symbol Editor"
+msgstr "{product} చిహ్న సవరణ సాధనం"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33586,8 +33651,8 @@ msgid "(failed to load)"
 msgstr "(లోడ్ చేయడం విఫలమైంది)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "KiCad చిహ్న లైబ్రరీ బ్రౌజర్"
+msgid "{product} Symbol Library Browser"
+msgstr "{product} చిహ్న లైబ్రరీ బ్రౌజర్"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -33732,10 +33797,11 @@ msgstr "బ్యాక్ అనొటేషన్ చేయడానికి 
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
-"స్కీమాటిక్ సవరణ సాధనం స్వతంత్ర మోడ్‌లో తెరవబడినందున PCB నెట్‌లిస్ట్ తీసుకోలేరు.\n"
-"KiCad ప్రాజెక్ట్ మేనేజర్ ప్రారంభించి ప్రాజెక్ట్ సృష్టించాలి."
+"స్కీమాటిక్ సవరణ సాధనం స్వతంత్ర మోడ్‌లో తెరవబడినందున PCB నెట్‌లిస్ట్ "
+"తీసుకోలేరు.\n"
+"{product} ప్రాజెక్ట్ మేనేజర్ ప్రారంభించి ప్రాజెక్ట్ సృష్టించాలి."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36470,8 +36536,8 @@ msgstr "సాధారణ సెట్టింగులలో ఫైల్ ఎ
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "KiCad లో వచన సవరణ సాధనం ఎంచుకోబడలేదు. దయచేసి ఒకటి ఎంచుకోండి."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "{product} లో వచన సవరణ సాధనం ఎంచుకోబడలేదు. దయచేసి ఒకటి ఎంచుకోండి."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -37892,10 +37958,13 @@ msgstr "ఇటీవలి డ్రిల్ ఫైళ్ళు తొలగి
 msgid "Clear Recent Job Files"
 msgstr "ఇటీవలి జాబ్ ఫైళ్ళు తొలగించు"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad గెర్బర్ వ్యూయర్"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} గెర్బర్ వ్యూయర్"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -38702,7 +38771,7 @@ msgid "Shows help message and exits"
 msgstr "సహాయ సందేశాన్ని చూపించి నిష్క్రమిస్తుంది"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
+msgid "Run the {product} IPC API server in headless mode"
 msgstr ""
 
 #: kicad/cli/command_api_server.cpp:61
@@ -38943,7 +39012,7 @@ msgstr "పూత వేయబడిన రాగిని లెక్కిస
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 
@@ -39562,11 +39631,13 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
-"KiCad GUI ప్లాటింగ్‌కు సమానమైన విధంగా ఒకటి లేదా అంతకంటే ఎక్కువ ఫైళ్ళు రూపొందిస్తుంది. ఇచ్చిన "
-"అవుట్‌పుట్ మార్గం ఫైళ్ళు అవుట్‌పుట్ అయ్యే డైరెక్టరీని పేర్కొంటుంది."
+"{product} GUI ప్లాటింగ్‌కు సమానమైన విధంగా ఒకటి లేదా అంతకంటే ఎక్కువ ఫైళ్ళు "
+"రూపొందిస్తుంది. ఇచ్చిన అవుట్‌పుట్ మార్గం ఫైళ్ళు అవుట్‌పుట్ అయ్యే డైరెక్టరీని "
+"పేర్కొంటుంది."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
 #: kicad/cli/command_pcb_export_svg.cpp:201
@@ -40728,14 +40799,15 @@ msgstr "వెనక్కు వెళ్ళు"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
 msgstr ""
-"KiCad %s ఇప్పుడు అందుబాటులో ఉంది (మీ వద్ద %s ఉంది). మీరు ఇప్పుడు దాన్ని డౌన్‌లోడ్ "
-"చేయాలనుకుంటున్నారా?"
+"{product} %s ఇప్పుడు అందుబాటులో ఉంది (మీ వద్ద %s ఉంది). మీరు ఇప్పుడు దాన్ని "
+"డౌన్‌లోడ్ చేయాలనుకుంటున్నారా?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "KiCad యొక్క కొత్త సంస్కరణ అందుబాటులో ఉంది!"
+msgid "A new version of {product} is available!"
+msgstr "{product} యొక్క కొత్త సంస్కరణ అందుబాటులో ఉంది!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -40756,9 +40828,10 @@ msgstr "తర్వాత &గుర్తు చేయి"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
-"ఈ నవీకరణ నోటీసు మూయు. మీరు KiCad మళ్ళీ తెరిచినప్పుడు నవీకరణ నోటీసు మళ్ళీ చూపించబడుతుంది."
+"ఈ నవీకరణ నోటీసు మూయు. మీరు {product} మళ్ళీ తెరిచినప్పుడు నవీకరణ నోటీసు మళ్ళీ "
+"చూపించబడుతుంది."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -40848,8 +40921,8 @@ msgstr "అన్ని జాబ్‌లు ఎంచుకో"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, fuzzy, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "ఈ KiCad స్థాపనలో API మద్దతు ప్రారంభించబడలేదు."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "ఈ {product} స్థాపనలో API మద్దతు ప్రారంభించబడలేదు."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41313,10 +41386,11 @@ msgstr "ప్రాజెక్ట్ '%s' ఇప్పటికే '%s' వద
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad మీ చివరి సెషన్ నుండి సేవ్ చేయని మార్పులు కనుగొంది, అవి సేవ్ చేయబడిన ప్రాజెక్ట్ ఫైళ్ళ కంటే కొత్తవి."
+"{product} మీ చివరి సెషన్ నుండి సేవ్ చేయని మార్పులు కనుగొంది, అవి సేవ్ "
+"చేయబడిన ప్రాజెక్ట్ ఫైళ్ళ కంటే కొత్తవి."
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -41509,7 +41583,7 @@ msgstr "స్థానిక ఫైల్‌ను టెక్స్ట్ స
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
 #, fuzzy
-msgid "KiCad Merge Tool"
+msgid "{product} Merge Tool"
 msgstr "కొలత సాధనం"
 
 #: kicad/mergetool_frame.cpp:86
@@ -41704,7 +41778,7 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
@@ -41774,11 +41848,11 @@ msgstr "డౌన్‌లోడ్ చేసిన ఫైల్ ఉంచు"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"ఈ ప్యాకేజీ వెర్షన్ మీ KiCad వెర్షన్ లేదా ప్లాట్‌ఫారమ్‌తో అనుకూలంగా లేదు. మీరు అయినప్పటికీ దీన్ని ఇన్‌స్టాల్ "
-"చేయాలనుకుంటున్నారా?"
+"ఈ ప్యాకేజీ వెర్షన్ మీ {product} వెర్షన్ లేదా ప్లాట్‌ఫారమ్‌తో అనుకూలంగా లేదు. "
+"మీరు అయినప్పటికీ దీన్ని ఇన్‌స్టాల్ చేయాలనుకుంటున్నారా?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
 #: kicad/pcm/pcm_task_manager.cpp:416
@@ -42825,8 +42899,8 @@ msgid "Layout file is read only."
 msgstr "లేఔట్ ఫైల్ చదవడానికి మాత్రమే."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "KiCad డ్రాయింగ్ షీట్ సవరణ సాధనం"
+msgid "{product} Drawing Sheet Editor"
+msgstr "{product} డ్రాయింగ్ షీట్ సవరణ సాధనం"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -45437,8 +45511,8 @@ msgid ""
 msgstr ""
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "KiCad కాలిక్యులేటర్ సాధనాలు"
+msgid "{product} Calculator Tools"
+msgstr "{product} కాలిక్యులేటర్ సాధనాలు"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52186,8 +52260,9 @@ msgid "Auto-Match Layers"
 msgstr "పొరలను స్వయంచాలకంగా సరిపోల్చు"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "సరిపోలని పొరలన్నింటినీ వాటి KiCad సమానమైనవాటితో స్వయంచాలకంగా సరిపోల్చు."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr ""
+"సరిపోలని పొరలన్నింటినీ వాటి {product} సమానమైనవాటితో స్వయంచాలకంగా సరిపోల్చు."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 #, fuzzy
@@ -52403,7 +52478,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -54107,8 +54182,8 @@ msgid "Send project directly"
 msgstr "ప్రాజెక్ట్‌ను నేరుగా పంపు"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "KiCad నుండి తయారీదారుకు ఉత్పత్తి ఫైళ్ళు పంపిస్తుంది"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "{product} నుండి తయారీదారుకు ఉత్పత్తి ఫైళ్ళు పంపిస్తుంది"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -62625,8 +62700,8 @@ msgid "Filter by pin count (%d)"
 msgstr "పిన్ లెక్క ద్వారా వడపోత (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "KiCad ఫుట్‌ప్రింట్ సవరణ సాధనం"
+msgid "{product} Footprint Editor"
+msgstr "{product} ఫుట్‌ప్రింట్ సవరణ సాధనం"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -62906,8 +62981,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(ప్యాడ్ %s ఒకటి కంటే ఎక్కువ నెట్-టై ప్యాడ్ సమూహాలలో కనిపిస్తోంది)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "KiCad ఫుట్‌ప్రింట్ లైబ్రరీ బ్రౌజర్"
+msgid "{product} Footprint Library Browser"
+msgstr "{product} ఫుట్‌ప్రింట్ లైబ్రరీ బ్రౌజర్"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -64954,8 +65029,8 @@ msgid "Guide Cross"
 msgstr ""
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "KiCad PCB సవరణ సాధనం"
+msgid "{product} PCB Editor"
+msgstr "{product} PCB సవరణ సాధనం"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -64994,19 +65069,20 @@ msgstr "ఈ బోర్డుకు స్కీమాటిక్ కనుగ
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
-"PCB సవరణ సాధనం స్వతంత్ర మోడ్‌లో తెరవబడినందున PCB నవీకరించలేరు. స్కీమాటిక్‌ల నుండి PCBలు తయారు "
-"చేయడానికి లేదా నవీకరించడానికి, KiCad ప్రాజెక్ట్ మేనేజర్ తెరిచి ప్రాజెక్ట్ తయారు చేయాలి."
+"PCB సవరణ సాధనం స్వతంత్ర మోడ్‌లో తెరవబడినందున PCB నవీకరించలేరు. స్కీమాటిక్‌ల "
+"నుండి PCBలు తయారు చేయడానికి లేదా నవీకరించడానికి, {product} ప్రాజెక్ట్ "
+"మేనేజర్ తెరిచి ప్రాజెక్ట్ తయారు చేయాలి."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
-"నెట్‌లిస్ట్ చదువుతున్నప్పుడు లోపం వచ్చింది.  మెను Help->Report Bug ద్వారా KiCad బృందానికి ఈ "
-"సమస్యను నివేదించండి."
+"నెట్‌లిస్ట్ చదువుతున్నప్పుడు లోపం వచ్చింది.  మెను Help->Report Bug ద్వారా "
+"{product} బృందానికి ఈ సమస్యను నివేదించండి."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -65314,11 +65390,11 @@ msgstr "భాగాల 3D మాదిరులు లోడవుతున్�
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"KiCad సమాన రూపం లేని Altium పొర (%d) పై కొలత కనుగొనబడింది. ఇది KiCad పొర Eco1_User కు "
-"తరలించబడింది."
+"{product} సమాన రూపం లేని Altium పొర (%d) పై కొలత కనుగొనబడింది. ఇది KiCad పొర "
+"Eco1_User కు తరలించబడింది."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
 msgid "Loading dimension drawings..."
@@ -65398,11 +65474,11 @@ msgstr "బోర్డు ప్రాంతాలు లోడవుతున�
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"KiCad సమాన రూపం లేని Altium పొర (%d) పై డ్యాష్ వెలుపలి రేఖ కనుగొనబడింది. ఇది KiCad పొర "
-"Eco1_User కు తరలించబడింది."
+"{product} సమాన రూపం లేని Altium పొర (%d) పై డ్యాష్ వెలుపలి రేఖ కనుగొనబడింది. "
+"ఇది KiCad పొర Eco1_User కు తరలించబడింది."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -65413,21 +65489,21 @@ msgstr "%d రకం బహుభుజి ఆకారం విస్మరి
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "లైబ్రరీ '%s' లోడవుతోంది:\n"
-"ఫుట్‌ప్రింట్ %s లో KiCad సమాన రూపం లేని Altium పొర (%d) పై డ్యాష్ వెలుపలి రేఖ ఉంది. ఇది KiCad "
-"పొర Eco1_User కు తరలించబడింది."
+"ఫుట్‌ప్రింట్ %s లో {product} సమాన రూపం లేని Altium పొర (%d) పై డ్యాష్ "
+"వెలుపలి రేఖ ఉంది. ఇది KiCad పొర Eco1_User కు తరలించబడింది."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"ఫుట్‌ప్రింట్ %s లో KiCad సమాన రూపం లేని Altium పొర (%d) పై డ్యాష్ వెలుపలి రేఖ ఉంది. ఇది KiCad "
-"పొర Eco1_User కు తరలించబడింది."
+"ఫుట్‌ప్రింట్ %s లో {product} సమాన రూపం లేని Altium పొర (%d) పై డ్యాష్ "
+"వెలుపలి రేఖ ఉంది. ఇది KiCad పొర Eco1_User కు తరలించబడింది."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -65487,21 +65563,21 @@ msgstr "ఫుట్‌ప్రింట్ %s ప్యాడ్ %s కి చ
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "లైబ్రరీ '%s' లోడవుతోంది:\n"
-"ఫుట్‌ప్రింట్ %s ప్యాడ్ %s కి %d డిగ్రీల రంధ్రం తిరుగుడు ఉంది. KiCad కేవలం 90 డిగ్రీల తిరుగుళ్ళను "
-"మాత్రమే మద్దతు చేస్తుంది."
+"ఫుట్‌ప్రింట్ %s ప్యాడ్ %s కి %d డిగ్రీల రంధ్రం తిరుగుడు ఉంది. {product} "
+"కేవలం 90 డిగ్రీల తిరుగుళ్ళను మాత్రమే మద్దతు చేస్తుంది."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"ఫుట్‌ప్రింట్ %s ప్యాడ్ %s కి %d డిగ్రీల రంధ్రం తిరుగుడు ఉంది. KiCad కేవలం 90 డిగ్రీల తిరుగుళ్ళను "
-"మాత్రమే మద్దతు చేస్తుంది."
+"ఫుట్‌ప్రింట్ %s ప్యాడ్ %s కి %d డిగ్రీల రంధ్రం తిరుగుడు ఉంది. {product} "
+"కేవలం 90 డిగ్రీల తిరుగుళ్ళను మాత్రమే మద్దతు చేస్తుంది."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -65534,31 +65610,31 @@ msgstr "ఫుట్‌ప్రింట్ %s ప్యాడ్ %s తెల�
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"నాన్-రాగి ప్యాడ్ %s ఒక Altium లేయర్ (%d) లో కనుగొనబడింది, దానికి KiCad సమానం లేదు. దాన్ని KiCad "
-"లేయర్ Eco1_User కు తరలించారు."
+"నాన్-రాగి ప్యాడ్ %s ఒక Altium లేయర్ (%d) లో కనుగొనబడింది, దానికి {product} "
+"సమానం లేదు. దాన్ని KiCad లేయర్ Eco1_User కు తరలించారు."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "లైబ్రరీ '%s' లోడవుతోంది:\n"
-"ఫుట్‌ప్రింట్ %s రాగి కాని ప్యాడ్ %s కనుగొనబడింది, KiCad సమాన రూపం లేని Altium పొర (%d) పై. ఇది "
-"KiCad పొర Eco1_User కు తరలించబడింది."
+"ఫుట్‌ప్రింట్ %s రాగి కాని ప్యాడ్ %s కనుగొనబడింది, {product} సమాన రూపం లేని "
+"Altium పొర (%d) పై. ఇది KiCad పొర Eco1_User కు తరలించబడింది."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"ఫుట్‌ప్రింట్ %s రాగి కాని ప్యాడ్ %s కనుగొనబడింది, KiCad సమాన రూపం లేని Altium పొర (%d) పై. ఇది "
-"KiCad పొర Eco1_User కు తరలించబడింది."
+"ఫుట్‌ప్రింట్ %s రాగి కాని ప్యాడ్ %s కనుగొనబడింది, {product} సమాన రూపం లేని "
+"Altium పొర (%d) పై. ఇది KiCad పొర Eco1_User కు తరలించబడింది."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -65720,7 +65796,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -65770,45 +65847,47 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
-"CADSTAR డిజైన్‌లో ట్రంక్ రూటింగ్ మూలకాలు ఉన్నాయి, వాటికి KiCad సమాన రూపం లేదు. ఈ మూలకాలు లోడ్ "
-"చేయబడలేదు."
+"CADSTAR డిజైన్‌లో ట్రంక్ రూటింగ్ మూలకాలు ఉన్నాయి, వాటికి {product} సమాన రూపం "
+"లేదు. ఈ మూలకాలు లోడ్ చేయబడలేదు."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"CADSTAR డిజైన్‌లో వేరియంట్లు ఉన్నాయి వాటికి KiCad సమాన రూపం లేదు. '%s' వేరియంట్ మాత్రమే లోడ్ చేయబడింది."
+"CADSTAR డిజైన్‌లో వేరియంట్లు ఉన్నాయి వాటికి {product} సమాన రూపం లేదు. '%s' "
+"వేరియంట్ మాత్రమే లోడ్ చేయబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
-"CADSTAR డిజైన్‌లో రీ-యూజ్ బ్లాక్‌లు ఉన్నాయి, వాటికి KiCad సమానం లేదు. దిగుమతి సమయంలో రీ-యూజ్ బ్లాక్ "
-"సమాచారం విస్మరించబడింది."
+"CADSTAR డిజైన్‌లో రీ-యూజ్ బ్లాక్‌లు ఉన్నాయి, వాటికి {product} సమానం లేదు. "
+"దిగుమతి సమయంలో రీ-యూజ్ బ్లాక్ సమాచారం విస్మరించబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"CADSTAR ఫాంట్‌లు KiCad లోనివాటికంటే భిన్నంగా ఉన్నాయి. ఇది DRC లోపాలకు దారితీయగల సమలేఖన సమస్యలకు "
-"దారితీయవచ్చు. దిగుమతి చేయబడిన టెక్స్ట్ మూలకాలను జాగ్రత్తగా సమీక్షించి అవసరమైతే మాన్యువల్‌గా సరిచేయండి."
+"CADSTAR ఫాంట్‌లు {product} లోనివాటికంటే భిన్నంగా ఉన్నాయి. ఇది DRC లోపాలకు "
+"దారితీయగల సమలేఖన సమస్యలకు దారితీయవచ్చు. దిగుమతి చేయబడిన టెక్స్ట్ మూలకాలను "
+"జాగ్రత్తగా సమీక్షించి అవసరమైతే మాన్యువల్‌గా సరిచేయండి."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"CADSTAR పొర '%s'కు KiCad సమాన రూపం లేదు. ఈ పొరలోని అన్ని మూలకాలు బదులుగా KiCad పొర '%s' "
-"కు మ్యాప్ చేయబడ్డాయి."
+"CADSTAR పొర '%s'కు {product} సమాన రూపం లేదు. ఈ పొరలోని అన్ని మూలకాలు బదులుగా "
+"KiCad పొర '%s' కు మ్యాప్ చేయబడ్డాయి."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -65849,12 +65928,12 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"లైబ్రరీ భాగం '%s' లో CADSTAR ప్రాంతం '%s' కి KiCad సమానం లేదు. ఈ ప్రాంతం వయా లేదా రూట్ "
-"కీప్‌అవుట్ ప్రాంతం కాదు. ఈ ప్రాంతం దిగుమతి చేయబడలేదు."
+"లైబ్రరీ భాగం '%s' లో CADSTAR ప్రాంతం '%s' కి {product} సమానం లేదు. ఈ ప్రాంతం "
+"వయా లేదా రూట్ కీప్‌అవుట్ ప్రాంతం కాదు. ఈ ప్రాంతం దిగుమతి చేయబడలేదు."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -65889,20 +65968,22 @@ msgstr "గ్రూప్ మ్యాప్‌లో సబ్ గ్రూప
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"కొలత ID %s ఒక కోణీయ కొలత, దానికి KiCad సమాన రూపం లేదు. బదులుగా సమలేఖన కొలత లోడ్ చేయబడింది."
+"కొలత ID %s ఒక కోణీయ కొలత, దానికి {product} సమాన రూపం లేదు. బదులుగా సమలేఖన "
+"కొలత లోడ్ చేయబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
-"కొలత ID %s CADSTAR లో 'బాహ్య' శైలిని కలిగి ఉంది. బాహ్య కొలత శైలులు KiCad లో ఇంకా మద్దతు లేవు. "
-"కొలత వస్తువు బదులుగా అంతర్గత కొలత శైలితో దిగుమతి చేయబడింది."
+"కొలత ID %s CADSTAR లో 'బాహ్య' శైలిని కలిగి ఉంది. బాహ్య కొలత శైలులు {product} "
+"లో ఇంకా మద్దతు లేవు. కొలత వస్తువు బదులుగా అంతర్గత కొలత శైలితో దిగుమతి "
+"చేయబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -65912,27 +65993,31 @@ msgstr "అనూహ్య కొలత రకం (ID %s). ఇది దిగ�
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
-msgstr "కొలత %s ఒక కోణీయ కొలత వాటికి KiCad సమాన రూపం లేదు. వస్తువు దిగుమతి చేయబడలేదు."
+msgstr ""
+"కొలత %s ఒక కోణీయ కొలత వాటికి {product} సమాన రూపం లేదు. వస్తువు దిగుమతి "
+"చేయబడలేదు."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
-"CADSTAR ప్రాంతం '%s' CADSTAR లో ప్లేస్‌మెంట్ ప్రాంతంగా గుర్తించబడింది. ప్లేస్‌మెంట్ ప్రాంతాలకు KiCad "
-"లో మద్దతు లేదు. ప్రాంతానికి మద్దతు ఉన్న మూలకాలు మాత్రమే దిగుమతి చేయబడ్డాయి."
+"CADSTAR ప్రాంతం '%s' CADSTAR లో ప్లేస్‌మెంట్ ప్రాంతంగా గుర్తించబడింది. "
+"ప్లేస్‌మెంట్ ప్రాంతాలకు {product} లో మద్దతు లేదు. ప్రాంతానికి మద్దతు ఉన్న "
+"మూలకాలు మాత్రమే దిగుమతి చేయబడ్డాయి."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"CADSTAR ప్రాంతం '%s'కు KiCad సమాన రూపం లేదు. స్వచ్ఛమైన ప్లేస్‌మెంట్ ప్రాంతాలకు మద్దతు లేదు."
+"CADSTAR ప్రాంతం '%s'కు {product} సమాన రూపం లేదు. స్వచ్ఛమైన ప్లేస్‌మెంట్ "
+"ప్రాంతాలకు మద్దతు లేదు."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -65948,74 +66033,79 @@ msgstr "లైబ్రరీలో డాక్యుమెంటేషన్ �
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"CADSTAR టెంప్లేట్ '%s'లో 'నో రూటింగ్ ప్రాంతాలలో అనుమతించు' అమర్పు ప్రారంభించబడింది. ఈ అమర్పుకు "
-"KiCad సమాన రూపం లేదు, కాబట్టి ఇది విస్మరించబడింది."
+"CADSTAR టెంప్లేట్ '%s'లో 'నో రూటింగ్ ప్రాంతాలలో అనుమతించు' అమర్పు "
+"ప్రారంభించబడింది. ఈ అమర్పుకు {product} సమాన రూపం లేదు, కాబట్టి ఇది "
+"విస్మరించబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"CADSTAR టెంప్లేట్ '%s'లో 'బాక్స్ ఐసొలేటెడ్ పిన్స్' అమర్పు ప్రారంభించబడింది. ఈ అమర్పుకు KiCad సమాన "
-"రూపం లేదు, కాబట్టి ఇది విస్మరించబడింది."
+"CADSTAR టెంప్లేట్ '%s'లో 'బాక్స్ ఐసొలేటెడ్ పిన్స్' అమర్పు ప్రారంభించబడింది. "
+"ఈ అమర్పుకు {product} సమాన రూపం లేదు, కాబట్టి ఇది విస్మరించబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"CADSTAR టెంప్లేట్ '%s' కి 'Automatic Repour' సెట్టింగ్ ప్రారంభించబడి ఉంది. ఈ సెట్టింగ్‌కు KiCad "
-"సమానం లేదు, కాబట్టి దాన్ని విస్మరించారు."
+"CADSTAR టెంప్లేట్ '%s' కి 'Automatic Repour' సెట్టింగ్ ప్రారంభించబడి ఉంది. ఈ "
+"సెట్టింగ్‌కు {product} సమానం లేదు, కాబట్టి దాన్ని విస్మరించారు."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
-"CADSTAR టెంప్లేట్ '%s' లో 'Sliver Width' సెట్టింగ్ కోసం శూన్యేతర విలువ నిర్వచించబడింది. దీనికి "
-"KiCad సమానమైనది లేదు, కాబట్టి ఈ సెట్టింగ్ విస్మరించబడింది."
+"CADSTAR టెంప్లేట్ '%s' లో 'Sliver Width' సెట్టింగ్ కోసం శూన్యేతర విలువ "
+"నిర్వచించబడింది. దీనికి {product} సమానమైనది లేదు, కాబట్టి ఈ సెట్టింగ్ "
+"విస్మరించబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
-"CADSTAR టెంప్లేట్ '%s' 'అసంబద్ధ రాగిని నిలుపు' మరియు 'ఒంటరి రాగిని నిలుపు' అమర్పులకు వేర్వేరు "
-"సెట్టింగులు కలిగి ఉంది. KiCad ఈ రెండు సెట్టింగుల మధ్య తేడాను గుర్తించదు. అసంబద్ధ రాగి అమర్పు "
-"KiCad జోన్ యొక్క కనిష్ట ద్వీపం వైశాల్యంగా వర్తింపబడింది."
+"CADSTAR టెంప్లేట్ '%s' 'అసంబద్ధ రాగిని నిలుపు' మరియు 'ఒంటరి రాగిని నిలుపు' "
+"అమర్పులకు వేర్వేరు సెట్టింగులు కలిగి ఉంది. {product} ఈ రెండు సెట్టింగుల మధ్య "
+"తేడాను గుర్తించదు. అసంబద్ధ రాగి అమర్పు {product} జోన్ యొక్క కనిష్ట ద్వీపం "
+"వైశాల్యంగా వర్తింపబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
-"CADSTAR టెంప్లేట్ '%s' ప్యాడ్‌లు మరియు వయాలలో థర్మల్ రిలీఫ్‌కు భిన్నమైన సెట్టింగులు కలిగి ఉంది. KiCad "
-"రెండింటికీ ఒకే సెట్టింగును మాత్రమే మద్దతు చేస్తుంది. ప్యాడ్‌ల సెట్టింగ్ వర్తింపజేయబడింది."
+"CADSTAR టెంప్లేట్ '%s' ప్యాడ్‌లు మరియు వయాలలో థర్మల్ రిలీఫ్‌కు భిన్నమైన "
+"సెట్టింగులు కలిగి ఉంది. {product} రెండింటికీ ఒకే సెట్టింగును మాత్రమే మద్దతు "
+"చేస్తుంది. ప్యాడ్‌ల సెట్టింగ్ వర్తింపజేయబడింది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
-"CADSTAR టెంప్లేట్ '%s' అసలు డిజైన్‌లో థర్మల్ రిలీఫ్‌లు కలిగి ఉంది కానీ స్పోక్ వెడల్పు (%.2f మి.మీ.) జోన్ "
-"కనిష్ట మందం (%.2f మి.మీ.) కంటే తక్కువగా ఉంది. KiCad జోన్ కనిష్ట మందాన్ని సంరక్షించాలని అవసరం. "
-"కాబట్టి కనిష్ట మందం కొత్త స్పోక్ వెడల్పుగా వర్తింపజేయబడింది మరియు జోన్‌లు తదుపరిసారి నింపబడినప్పుడు అది "
-"వర్తింపజేయబడుతుంది."
+"CADSTAR టెంప్లేట్ '%s' అసలు డిజైన్‌లో థర్మల్ రిలీఫ్‌లు కలిగి ఉంది కానీ "
+"స్పోక్ వెడల్పు (%.2f మి.మీ.) జోన్ కనిష్ట మందం (%.2f మి.మీ.) కంటే తక్కువగా "
+"ఉంది. {product} జోన్ కనిష్ట మందాన్ని సంరక్షించాలని అవసరం. కాబట్టి కనిష్ట "
+"మందం కొత్త స్పోక్ వెడల్పుగా వర్తింపజేయబడింది మరియు జోన్‌లు తదుపరిసారి "
+"నింపబడినప్పుడు అది వర్తింపజేయబడుతుంది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2083
 #, c-format
@@ -66029,13 +66119,14 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"CADSTAR డిజైన్‌లో COPPER మూలకాలు ఉన్నాయి, వాటికి KiCad లో నేరుగా సమాన రూపం లేదు. ఇవి ఘన లేదా హ్యాచ్ "
-"నిండినవైతే KiCad జోన్‌గా, ఆకారం నింపబడని వెలుపలి రేఖ (తెరిచిన లేదా మూసివేసిన) అయితే KiCad ట్రాక్‌గా దిగుమతి "
+"CADSTAR డిజైన్‌లో COPPER మూలకాలు ఉన్నాయి, వాటికి {product} లో నేరుగా సమాన "
+"రూపం లేదు. ఇవి ఘన లేదా హ్యాచ్ నిండినవైతే {product} జోన్‌గా, ఆకారం నింపబడని "
+"వెలుపలి రేఖ (తెరిచిన లేదా మూసివేసిన) అయితే {product} ట్రాక్‌గా దిగుమతి "
 "చేయబడ్డాయి."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
@@ -66067,87 +66158,94 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"CADSTAR వయా కోడ్ '%s' వృత్తం కంటే భిన్నమైన ఆకారాన్ని కలిగి ఉంది. KiCad వృత్తాకార వయాలను మాత్రమే "
-"మద్దతు చేయడంతో ఈ వయా రకాన్ని %.2f mm వ్యాసంతో వృత్తాకార ఆకారంలో వయాగా మార్చారు."
+"CADSTAR వయా కోడ్ '%s' వృత్తం కంటే భిన్నమైన ఆకారాన్ని కలిగి ఉంది. {product} "
+"వృత్తాకార వయాలను మాత్రమే మద్దతు చేయడంతో ఈ వయా రకాన్ని %.2f mm వ్యాసంతో "
+"వృత్తాకార ఆకారంలో వయాగా మార్చారు."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"CADSTAR హ్యాచింగ్ కోడ్ '%s' లో %d హ్యాచ్‌లు నిర్వచించబడ్డాయి. KiCad 90 డిగ్రీల దూరంలో ఉండే 2 "
-"హ్యాచ్‌లకు (క్రాస్‌హ్యాచింగ్) మాత్రమే మద్దతు ఇస్తుంది. దిగుమతి చేయబడిన హ్యాచింగ్ క్రాస్‌హ్యాచ్డ్గా ఉంది."
+"CADSTAR హ్యాచింగ్ కోడ్ '%s' లో %d హ్యాచ్‌లు నిర్వచించబడ్డాయి. {product} 90 "
+"డిగ్రీల దూరంలో ఉండే 2 హ్యాచ్‌లకు (క్రాస్‌హ్యాచింగ్) మాత్రమే మద్దతు ఇస్తుంది. "
+"దిగుమతి చేయబడిన హ్యాచింగ్ క్రాస్‌హ్యాచ్డ్గా ఉంది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
-"CADSTAR హ్యాచింగ్ కోడ్ '%s' లో ప్రతి హ్యాచ్‌కు వేర్వేరు రేఖా వెడల్పులు ఉన్నాయి. KiCad హ్యాచింగ్ కోసం ఒకే "
-"వెడల్పును మాత్రమే మద్దతు ఇస్తుంది. దిగుమతి చేయబడిన హ్యాచింగ్ మొదటి హ్యాచ్ నిర్వచనంలో నిర్వచించిన వెడల్పు "
+"CADSTAR హ్యాచింగ్ కోడ్ '%s' లో ప్రతి హ్యాచ్‌కు వేర్వేరు రేఖా వెడల్పులు "
+"ఉన్నాయి. {product} హ్యాచింగ్ కోసం ఒకే వెడల్పును మాత్రమే మద్దతు ఇస్తుంది. "
+"దిగుమతి చేయబడిన హ్యాచింగ్ మొదటి హ్యాచ్ నిర్వచనంలో నిర్వచించిన వెడల్పు "
 "ఉపయోగిస్తుంది, అంటే %.2f మి.మీ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
-"CADSTAR హ్యాచింగ్ కోడ్ '%s' ప్రతి హ్యాచ్‌కు వేర్వేరు స్టెప్ పరిమాణాలు కలిగి ఉంది. KiCad హ్యాచింగ్‌కు ఒకే "
-"స్టెప్ పరిమాణాన్ని మాత్రమే మద్దతు ఇస్తుంది. దిగుమతి చేయబడిన హ్యాచింగ్ మొదటి హ్యాచింగ్ నిర్వచనంలో నిర్వచించబడిన "
-"స్టెప్ పరిమాణాన్ని ఉపయోగిస్తుంది, అంటే %.2f మి.మీ."
+"CADSTAR హ్యాచింగ్ కోడ్ '%s' ప్రతి హ్యాచ్‌కు వేర్వేరు స్టెప్ పరిమాణాలు కలిగి "
+"ఉంది. {product} హ్యాచింగ్‌కు ఒకే స్టెప్ పరిమాణాన్ని మాత్రమే మద్దతు ఇస్తుంది. "
+"దిగుమతి చేయబడిన హ్యాచింగ్ మొదటి హ్యాచింగ్ నిర్వచనంలో నిర్వచించబడిన స్టెప్ "
+"పరిమాణాన్ని ఉపయోగిస్తుంది, అంటే %.2f మి.మీ."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
-"CADSTAR హ్యాచింగ్ కోడ్ '%s' లోని హ్యాచ్‌లు %.1f డిగ్రీల కోణ వ్యత్యాసాన్ని కలిగి ఉన్నాయి. KiCad 90 డిగ్రీల "
-"దూరంలో ఉండే హ్యాచింగ్‌కు మాత్రమే మద్దతు ఇస్తుంది. దిగుమతి చేయబడిన హ్యాచింగ్ 90 డిగ్రీల దూరంలో ఉండే "
-"రెండు హ్యాచ్‌లను కలిగి ఉంది, అడ్డం నుండి %.1f డిగ్రీలు వాలుగా ఉంటుంది."
+"CADSTAR హ్యాచింగ్ కోడ్ '%s' లోని హ్యాచ్‌లు %.1f డిగ్రీల కోణ వ్యత్యాసాన్ని "
+"కలిగి ఉన్నాయి. {product} 90 డిగ్రీల దూరంలో ఉండే హ్యాచింగ్‌కు మాత్రమే మద్దతు "
+"ఇస్తుంది. దిగుమతి చేయబడిన హ్యాచింగ్ 90 డిగ్రీల దూరంలో ఉండే రెండు హ్యాచ్‌లను "
+"కలిగి ఉంది, అడ్డం నుండి %.1f డిగ్రీలు వాలుగా ఉంటుంది."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"కొలత ID %s KiCad లో మద్దతు లేని యూనిట్ రకాన్ని ఉపయోగిస్తోంది. బదులుగా మిల్లీమీటర్లు వర్తింపబడ్డాయి."
+"కొలత ID %s {product} లో మద్దతు లేని యూనిట్ రకాన్ని ఉపయోగిస్తోంది. బదులుగా "
+"మిల్లీమీటర్లు వర్తింపబడ్డాయి."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"CADSTAR డిజైన్ 'Net Class' కేటాయించబడిన నెట్‌లను కలిగి ఉంది. KiCad కి CADSTAR యొక్క Net "
-"Class కి సమానమైనది లేదు కాబట్టి ఈ అంశాలు దిగుమతి చేయబడలేదు. గమనిక: KiCad యొక్క 'Net Class' "
-"వెర్షన్ CADSTAR యొక్క 'Net Route Code' కి దగ్గరగా ఉంటుంది (ఇది అన్ని నెట్‌ల కోసం దిగుమతి "
-"చేయబడింది)."
+"CADSTAR డిజైన్ 'Net Class' కేటాయించబడిన నెట్‌లను కలిగి ఉంది. {product} కి "
+"CADSTAR యొక్క Net Class కి సమానమైనది లేదు కాబట్టి ఈ అంశాలు దిగుమతి "
+"చేయబడలేదు. గమనిక: {product} యొక్క 'Net Class' వెర్షన్ CADSTAR యొక్క 'Net "
+"Route Code' కి దగ్గరగా ఉంటుంది (ఇది అన్ని నెట్‌ల కోసం దిగుమతి చేయబడింది)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
-"CADSTAR డిజైన్‌లో 'స్పేసింగ్ క్లాస్' కేటాయించిన నెట్‌లు ఉన్నాయి. KiCad లో CADSTAR యొక్క స్పేసింగ్ క్లాస్‌కు "
-"సమాన రూపం లేదు కాబట్టి ఈ మూలకాలు దిగుమతి చేయబడలేదు. రాగి పోతలు ప్రభావితమవుతాయని డిజైన్ నియమాలను "
-"సమీక్షించండి."
+"CADSTAR డిజైన్‌లో 'స్పేసింగ్ క్లాస్' కేటాయించిన నెట్‌లు ఉన్నాయి. {product} "
+"లో CADSTAR యొక్క స్పేసింగ్ క్లాస్‌కు సమాన రూపం లేదు కాబట్టి ఈ మూలకాలు "
+"దిగుమతి చేయబడలేదు. రాగి పోతలు ప్రభావితమవుతాయని డిజైన్ నియమాలను సమీక్షించండి."
 
 #: pcbnew/pcb_io/cadstar/pcb_io_cadstar_archive.h:37
 msgid "CADSTAR PCB Archive files"
@@ -66418,8 +66516,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -66431,7 +66529,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -66441,7 +66539,7 @@ msgstr "మద్దతు లేని వయా ఆకారం: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -67422,8 +67520,8 @@ msgstr "ODB++ ఉత్పత్తి ఫైల్"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -67535,8 +67633,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad కేవలం 32 సిగ్నల్ పొరలకు మాత్రమే మద్దతు ఇస్తుంది."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} కేవలం 32 సిగ్నల్ పొరలకు మాత్రమే మద్దతు ఇస్తుంది."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -69843,11 +69941,12 @@ msgstr "PCB నవీకరించడానికి పూర్తిగా 
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
-"Pcbnew స్వతంత్ర మోడ్‌లో తెరవబడినందున స్కీమాటిక్ నవీకరించలేము. స్కీమాటిక్‌ల నుండి PCBలను సృష్టించడానికి "
-"లేదా నవీకరించడానికి, మీరు KiCad ప్రాజెక్ట్ మేనేజర్‌ను ప్రారంభించి ప్రాజెక్ట్‌ను సృష్టించాలి."
+"Pcbnew స్వతంత్ర మోడ్‌లో తెరవబడినందున స్కీమాటిక్ నవీకరించలేము. స్కీమాటిక్‌ల "
+"నుండి PCBలను సృష్టించడానికి లేదా నవీకరించడానికి, మీరు {product} ప్రాజెక్ట్ "
+"మేనేజర్‌ను ప్రారంభించి ప్రాజెక్ట్‌ను సృష్టించాలి."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

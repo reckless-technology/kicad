@@ -25,6 +25,7 @@
 #include <kiface_base.h>
 #include <string_utils.h>
 #include <wx/crt.h>
+#include <i18n_utility.h>
 
 #define ARG_MODE_SINGLE "--mode-single"
 #define ARG_MODE_MULTI "--mode-multi"
@@ -109,9 +110,9 @@ CLI::PCB_EXPORT_PS_COMMAND::PCB_EXPORT_PS_COMMAND() :
             .flag();
 
     m_argParser.add_argument( ARG_MODE_MULTI )
-            .help( UTF8STDSTR( _( "Generates one or more files with behavior similar to the KiCad "
-                                  "GUI plotting. The given output path specifies a directory in "
-                                  "which files may be output." ) ) )
+            .help( UTF8STDSTR( _PRODUCT( "Generates one or more files with behavior similar to the {product} "
+                                         "GUI plotting. The given output path specifies a directory in "
+                                         "which files may be output." ) ) )
             .flag();
 
     m_argParser.add_argument( "-C", ARG_TRACK_WIDTH_CORRECTION )

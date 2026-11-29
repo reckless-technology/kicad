@@ -65,6 +65,7 @@
 #include <kiplatform/ui.h>
 
 #include "widgets/kistatusbar.h"
+#include <i18n_utility.h>
 
 #if defined(__linux__) || defined(__FreeBSD__)
 #include <spacenav/spnav_2d_plugin.h>
@@ -103,7 +104,7 @@ PL_EDITOR_FRAME::PL_EDITOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     m_showBorderAndTitleBlock   = true; // true for reference drawings.
     DS_DATA_MODEL::GetTheInstance().m_EditMode = true;
-    m_aboutTitle = _HKI( "KiCad Drawing Sheet Editor" );
+    m_aboutTitle = _HKI( "{product} Drawing Sheet Editor" );
 
     // Give an icon
     wxIcon icon;

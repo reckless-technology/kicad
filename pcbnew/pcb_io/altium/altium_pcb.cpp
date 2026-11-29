@@ -79,6 +79,7 @@
 
 #include <limits>
 #include <unordered_set>
+#include <i18n_utility.h>
 
 
 constexpr double BOLD_FACTOR = 1.75;    // CSS font-weight-normal is 400; bold is 700
@@ -3113,10 +3114,11 @@ void ALTIUM_PCB::HelperParseDimensions6Linear( const ADIMENSION6& aElem )
     {
         if( m_reporter )
         {
-            m_reporter->Report( wxString::Format(
-                    _( "Dimension found on an Altium layer (%d) with no KiCad equivalent. "
-                           "It has been moved to KiCad layer Eco1_User." ), aElem.layer ),
-                        RPT_SEVERITY_INFO );
+            m_reporter->Report(
+                    wxString::Format( _PRODUCT( "Dimension found on an Altium layer (%d) with no {product} equivalent. "
+                                                "It has been moved to KiCad layer Eco1_User." ),
+                                      aElem.layer ),
+                    RPT_SEVERITY_INFO );
         }
 
         klayer = Eco1_User;
@@ -3220,10 +3222,11 @@ void ALTIUM_PCB::HelperParseDimensions6Radial(const ADIMENSION6 &aElem)
     {
         if( m_reporter )
         {
-            m_reporter->Report( wxString::Format(
-                _( "Dimension found on an Altium layer (%d) with no KiCad equivalent. "
-                   "It has been moved to KiCad layer Eco1_User." ),
-                aElem.layer ), RPT_SEVERITY_INFO );
+            m_reporter->Report(
+                    wxString::Format( _PRODUCT( "Dimension found on an Altium layer (%d) with no {product} equivalent. "
+                                                "It has been moved to KiCad layer Eco1_User." ),
+                                      aElem.layer ),
+                    RPT_SEVERITY_INFO );
         }
 
         klayer = Eco1_User;
@@ -3301,8 +3304,9 @@ void ALTIUM_PCB::HelperParseDimensions6Leader( const ADIMENSION6& aElem )
         if( m_reporter )
         {
             wxString msg;
-            msg.Printf( _( "Dimension found on an Altium layer (%d) with no KiCad equivalent. "
-                          "It has been moved to KiCad layer Eco1_User." ), aElem.layer );
+            msg.Printf( _PRODUCT( "Dimension found on an Altium layer (%d) with no {product} equivalent. "
+                                  "It has been moved to KiCad layer Eco1_User." ),
+                        aElem.layer );
             m_reporter->Report( msg, RPT_SEVERITY_ERROR );
         }
 
@@ -3400,8 +3404,9 @@ void ALTIUM_PCB::HelperParseDimensions6Datum( const ADIMENSION6& aElem )
         if( m_reporter )
         {
             wxString msg;
-            msg.Printf( _( "Dimension found on an Altium layer (%d) with no KiCad equivalent. "
-                           "It has been moved to KiCad layer Eco1_User." ), aElem.layer );
+            msg.Printf( _PRODUCT( "Dimension found on an Altium layer (%d) with no {product} equivalent. "
+                                  "It has been moved to KiCad layer Eco1_User." ),
+                        aElem.layer );
             m_reporter->Report( msg, RPT_SEVERITY_INFO );
         }
 
@@ -3431,8 +3436,9 @@ void ALTIUM_PCB::HelperParseDimensions6Center( const ADIMENSION6& aElem )
         if( m_reporter )
         {
             wxString msg;
-            msg.Printf( _( "Dimension found on an Altium layer (%d) with no KiCad equivalent. "
-                           "It has been moved to KiCad layer Eco1_User." ), aElem.layer );
+            msg.Printf( _PRODUCT( "Dimension found on an Altium layer (%d) with no {product} equivalent. "
+                                  "It has been moved to KiCad layer Eco1_User." ),
+                        aElem.layer );
             m_reporter->Report( msg, RPT_SEVERITY_INFO );
         }
 
@@ -4327,8 +4333,9 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToBoardItem( const AREGION6& aElem, co
             if( m_reporter )
             {
                 wxString msg;
-                msg.Printf( _( "Dashed outline found on an Altium layer (%d) with no KiCad equivalent. "
-                               "It has been moved to KiCad layer Eco1_User." ), aElem.layer );
+                msg.Printf( _PRODUCT( "Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+                                      "It has been moved to KiCad layer Eco1_User." ),
+                            aElem.layer );
                 m_reporter->Report( msg, RPT_SEVERITY_ERROR );
             }
 
@@ -4444,12 +4451,10 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItem( FOOTPRINT*      aFoot
                 if( m_reporter )
                 {
                     wxString msg;
-                    msg.Printf( _( "Loading library '%s':\n"
-                                 "Footprint %s contains a dashed outline on Altium layer (%d) with "
-                                 "no KiCad equivalent. It has been moved to KiCad layer Eco1_User." ),
-                              m_library,
-                              m_footprintName,
-                              aElem.layer );
+                    msg.Printf( _PRODUCT( "Loading library '%s':\n"
+                                          "Footprint %s contains a dashed outline on Altium layer (%d) with "
+                                          "no {product} equivalent. It has been moved to KiCad layer Eco1_User." ),
+                                m_library, m_footprintName, aElem.layer );
                     m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
             }
@@ -4458,10 +4463,9 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItem( FOOTPRINT*      aFoot
                 if( m_reporter )
                 {
                     wxString msg;
-                    msg.Printf( _( "Footprint %s contains a dashed outline on Altium layer (%d) with "
-                                 "no KiCad equivalent. It has been moved to KiCad layer Eco1_User." ),
-                              aFootprint->GetReference(),
-                              aElem.layer );
+                    msg.Printf( _PRODUCT( "Footprint %s contains a dashed outline on Altium layer (%d) with "
+                                          "no {product} equivalent. It has been moved to KiCad layer Eco1_User." ),
+                                aFootprint->GetReference(), aElem.layer );
                     m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
             }
@@ -5297,15 +5301,15 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
 
                         if( !m_footprintName.IsEmpty() )
                         {
-                            msg.Printf( _( "Loading library '%s':\n"
-                                           "Footprint %s pad %s has a hole-rotation of %d degrees. "
-                                           "KiCad only supports 90 degree rotations." ),
+                            msg.Printf( _PRODUCT( "Loading library '%s':\n"
+                                                  "Footprint %s pad %s has a hole-rotation of %d degrees. "
+                                                  "{product} only supports 90 degree rotations." ),
                                         m_library, m_footprintName, aElem.name, KiROUND( holeRotation.AsDegrees() ) );
                         }
                         else
                         {
-                            msg.Printf( _( "Footprint %s pad %s has a hole-rotation of %d degrees. "
-                                           "KiCad only supports 90 degree rotations." ),
+                            msg.Printf( _PRODUCT( "Footprint %s pad %s has a hole-rotation of %d degrees. "
+                                                  "{product} only supports 90 degree rotations." ),
                                         aFootprint->GetReference(), aElem.name, KiROUND( holeRotation.AsDegrees() ) );
                         }
 
@@ -5333,13 +5337,10 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
                         if( m_reporter )
                         {
                             wxString msg;
-                            msg.Printf( _( "Loading library '%s':\n"
-                                           "Footprint %s pad %s has a hole-rotation of %d degrees. "
-                                           "KiCad only supports 90 degree rotations." ),
-                                        m_library,
-                                        m_footprintName,
-                                        aElem.name,
-                                        KiROUND( slotRotation.AsDegrees() ) );
+                            msg.Printf( _PRODUCT( "Loading library '%s':\n"
+                                                  "Footprint %s pad %s has a hole-rotation of %d degrees. "
+                                                  "{product} only supports 90 degree rotations." ),
+                                        m_library, m_footprintName, aElem.name, KiROUND( slotRotation.AsDegrees() ) );
                             m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
                         }
                     }
@@ -5348,11 +5349,9 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
                         if( m_reporter )
                         {
                             wxString msg;
-                            msg.Printf( _( "Footprint %s pad %s has a hole-rotation of %d degrees. "
-                                           "KiCad only supports 90 degree rotations." ),
-                                        aFootprint->GetReference(),
-                                        aElem.name,
-                                        KiROUND( slotRotation.AsDegrees() ) );
+                            msg.Printf( _PRODUCT( "Footprint %s pad %s has a hole-rotation of %d degrees. "
+                                                  "{product} only supports 90 degree rotations." ),
+                                        aFootprint->GetReference(), aElem.name, KiROUND( slotRotation.AsDegrees() ) );
                             m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
                         }
                     }
@@ -5716,9 +5715,9 @@ void ALTIUM_PCB::ConvertPads6ToBoardItemOnNonCopper( const APAD6& aElem )
         if( m_reporter )
         {
             wxString msg;
-            msg.Printf( _( "Non-copper pad %s found on an Altium layer (%d) with no KiCad "
-                         "equivalent. It has been moved to KiCad layer Eco1_User." ),
-                      aElem.name, aElem.layer );
+            msg.Printf( _PRODUCT( "Non-copper pad %s found on an Altium layer (%d) with no {product} "
+                                  "equivalent. It has been moved to KiCad layer Eco1_User." ),
+                        aElem.name, aElem.layer );
             m_reporter->Report( msg, RPT_SEVERITY_INFO );
         }
 
@@ -5744,13 +5743,10 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnNonCopper( FOOTPRINT* aFootprint, 
             if( m_reporter )
             {
                 wxString msg;
-                msg.Printf( _( "Loading library '%s':\n"
-                             "Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
-                             "KiCad equivalent. It has been moved to KiCad layer Eco1_User." ),
-                          m_library,
-                          m_footprintName,
-                          aElem.name,
-                          aElem.layer );
+                msg.Printf( _PRODUCT( "Loading library '%s':\n"
+                                      "Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+                                      "{product} equivalent. It has been moved to KiCad layer Eco1_User." ),
+                            m_library, m_footprintName, aElem.name, aElem.layer );
                 m_reporter->Report( msg, RPT_SEVERITY_INFO );
             }
         }
@@ -5759,11 +5755,9 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnNonCopper( FOOTPRINT* aFootprint, 
             if( m_reporter )
             {
                 wxString msg;
-                msg.Printf( _( "Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
-                             "KiCad equivalent. It has been moved to KiCad layer Eco1_User." ),
-                          aFootprint->GetReference(),
-                          aElem.name,
-                          aElem.layer );
+                msg.Printf( _PRODUCT( "Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+                                      "{product} equivalent. It has been moved to KiCad layer Eco1_User." ),
+                            aFootprint->GetReference(), aElem.name, aElem.layer );
                 m_reporter->Report( msg, RPT_SEVERITY_INFO );
             }
         }

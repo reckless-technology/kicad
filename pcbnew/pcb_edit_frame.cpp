@@ -163,6 +163,7 @@
 #include <toolbars_pcb_editor.h>
 
 #include <richio.h>
+#include <i18n_utility.h>
 
 using namespace std::placeholders;
 
@@ -248,7 +249,7 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // assume dirty
     m_ZoneFillsDirty = true;
 
-    m_aboutTitle = _HKI( "KiCad PCB Editor" );
+    m_aboutTitle = _HKI( "{product} PCB Editor" );
 
     // Must be created before the menus are created.
     if( ADVANCED_CFG::GetCfg().m_ShowPcbnewExportNetlist )
@@ -2776,9 +2777,9 @@ bool PCB_EDIT_FRAME::FetchNetlistFromSchematic( NETLIST& aNetlist, const wxStrin
 
     if( standalone == 0 )
     {
-        DisplayErrorMessage( this, _( "Cannot update the PCB because PCB editor is opened in stand-alone mode. "
-                                      "In order to create or update PCBs from schematics, you must launch the "
-                                      "KiCad project manager and create a project." ) );
+        DisplayErrorMessage( this, _PRODUCT( "Cannot update the PCB because PCB editor is opened in stand-alone mode. "
+                                             "In order to create or update PCBs from schematics, you must launch the "
+                                             "{product} project manager and create a project." ) );
         return false;       // Not in standalone mode
     }
 
@@ -2831,8 +2832,9 @@ bool PCB_EDIT_FRAME::FetchNetlistFromSchematic( NETLIST& aNetlist, const wxStrin
         // Do not translate extra_info strings.  These are for developers
         wxString extra_info = e.Problem() + wxT( " : " ) + e.What() + wxT( " at " ) + e.Where();
 
-        DisplayErrorMessage( this, _( "Received an error while reading netlist.  Please report this issue to "
-                                      "the KiCad team using the menu Help->Report Bug." ),
+        DisplayErrorMessage( this,
+                             _PRODUCT( "Received an error while reading netlist.  Please report this issue to "
+                                       "the {product} team using the menu Help->Report Bug." ),
                              extra_info );
         return false;
     }

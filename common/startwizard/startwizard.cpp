@@ -35,6 +35,7 @@
 #include <startwizard/startwizard_provider_settings.h>
 #include <ui_events.h>
 #include <wx/hyperlink.h>
+#include <i18n_utility.h>
 
 
 class STARTWIZARD_PAGE : public wxWizardPageSimple
@@ -94,7 +95,7 @@ public:
         m_mainSizer = new wxBoxSizer( wxVERTICAL );
 
         wxStaticText* pageTitle = new wxStaticText(
-                this, -1, wxString::Format( _( "Welcome to KiCad %s" ), GetMajorMinorVersion() ) );
+                this, -1, wxString::Format( _PRODUCT( "Welcome to {product} %s" ), GetMajorMinorVersion() ) );
         pageTitle->SetFont(
                 wxFont( 14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD ) );
         m_mainSizer->Add( pageTitle, 0, wxALIGN_CENTRE | wxALL, 5 );
@@ -103,10 +104,12 @@ public:
                                                       wxDefaultSize, wxLI_HORIZONTAL );
         m_mainSizer->Add( pageDivider, 0, wxEXPAND | wxALL, 5 );
 
-        m_welcomeText = new wxStaticText( this, -1,
-            _( "KiCad is starting for the first time, or some of its configuration files are missing.\n\n"
-               "Let's take a moment to configure some basic settings.  You can always modify these "
-               "settings later by opening the Preferences dialog." ) );
+        m_welcomeText = new wxStaticText(
+                this, -1,
+                _PRODUCT(
+                        "{product} is starting for the first time, or some of its configuration files are missing.\n\n"
+                        "Let's take a moment to configure some basic settings.  You can always modify these "
+                        "settings later by opening the Preferences dialog." ) );
         m_mainSizer->Add( m_welcomeText, 0, wxEXPAND | wxALL, 5 );
 
         wxBoxSizer* helpSizer = new wxBoxSizer( wxHORIZONTAL );
@@ -184,7 +187,7 @@ void STARTWIZARD::CheckAndRun( wxWindow* aParent )
     // A second modal inside RunWizard makes GTK fail
     wxLog::FlushActive();
 
-    m_wizard = new wxWizard( aParent, wxID_ANY, _( "KiCad Setup" ) );
+    m_wizard = new wxWizard( aParent, wxID_ANY, _PRODUCT( "{product} Setup" ) );
     m_wizard->SetWindowStyleFlag( wxRESIZE_BORDER );
 
     STARTWIZARD_WELCOME_PAGE* firstPage = new STARTWIZARD_WELCOME_PAGE( m_wizard );
@@ -245,21 +248,21 @@ void STARTWIZARD::CheckAndRun( wxWindow* aParent )
     firstPage->SetWrap( pageSize.x );
 
     m_wizard->Bind( wxEVT_WIZARD_CANCEL,
-            [&]( wxWizardEvent& aEvt )
-            {
-                if( IsOK( aParent, _( "Are you sure?  If you cancel KiCad setup, default settings "
-                                      "will be chosen for you." ) ) )
-                {
-                    for( std::unique_ptr<STARTWIZARD_PROVIDER>& provider : m_providers )
+                    [&]( wxWizardEvent& aEvt )
                     {
-                        provider->ApplyDefaults();
-                    }
-                }
-                else
-                {
-                    aEvt.Veto();
-                }
-            } );
+                        if( IsOK( aParent, _PRODUCT( "Are you sure?  If you cancel {product} setup, default settings "
+                                                     "will be chosen for you." ) ) )
+                        {
+                            for( std::unique_ptr<STARTWIZARD_PROVIDER>& provider : m_providers )
+                            {
+                                provider->ApplyDefaults();
+                            }
+                        }
+                        else
+                        {
+                            aEvt.Veto();
+                        }
+                    } );
 
     int languageBefore = Pgm().GetSelectedLanguageIdentifier();
 

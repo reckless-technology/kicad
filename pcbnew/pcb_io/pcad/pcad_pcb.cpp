@@ -33,6 +33,7 @@
 #include <xnode.h>
 
 #include <wx/string.h>
+#include <i18n_utility.h>
 
 namespace PCAD2KICAD {
 
@@ -882,7 +883,7 @@ void PCAD_PCB::ExtractLayerStackup( wxXmlDocument* aXmlDoc )
         }
 
         if( m_layersStackup.size() > 32 )
-            THROW_IO_ERROR( _( "KiCad only supports 32 signal layers." ) );
+            THROW_IO_ERROR( _PRODUCT( "{product} only supports 32 signal layers." ) );
     }
 }
 

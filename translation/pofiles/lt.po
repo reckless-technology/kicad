@@ -323,10 +323,13 @@ msgstr "&Vaizdas"
 msgid "&Preferences"
 msgstr "&Nustatymai"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "KiCad 3D žiūryklė"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "{product} 3D žiūryklė"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2089,8 +2092,9 @@ msgid "Cannot create output directory '%s'."
 msgstr "Nepavyksta sukurti išvesties katalogo '%s'."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "Ši operacinė sistema nėra palaikoma KiCad ir jo priklausomybių."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr "Ši operacinė sistema nėra palaikoma {product} ir jo priklausomybių."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2098,10 +2102,10 @@ msgstr "Nepalaikoma operacinė sistema"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
 msgstr ""
-"Apie bet kokias KiCad problemas šioje sistemoje negalima pranešti "
+"Apie bet kokias {product} problemas šioje sistemoje negalima pranešti "
 "oficialiame klaidų sekiklyje."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
@@ -2561,11 +2565,11 @@ msgstr "Aprašymas"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"KiCad EDA rinkinys yra atviro kodo programų rinkinys, skirtas elektroninių "
-"schemų ir spausdintinių plokščių kūrimui."
+"{product} EDA rinkinys yra atviro kodo programų rinkinys, skirtas "
+"elektroninių schemų ir spausdintinių plokščių kūrimui."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
 msgid "KiCad on the web"
@@ -2600,8 +2604,8 @@ msgid "KiCad forum - "
 msgstr "KiCad forumas – "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "Visas KiCad EDA rinkinys yra išleistas pagal"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "Visas {product} EDA rinkinys yra išleistas pagal"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2738,16 +2742,16 @@ msgid "&Copy Version Info"
 msgstr "&Kopijuoti versijos informaciją"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "Kopijuoti KiCad versijos informaciją į iškarpinę"
+msgid "Copy {product} version info to the clipboard"
+msgstr "Kopijuoti {product} versijos informaciją į iškarpinę"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "&Pranešti apie klaidą"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "Pranešti apie KiCad problemą"
+msgid "Report a problem with {product}"
+msgstr "Pranešti apie {product} problemą"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2825,11 +2829,11 @@ msgstr "& Automatinis išsaugojimas:"
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 #, fuzzy
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad rado neišsaugotų pakeitimų iš paskutinės sesijos, kurie yra naujesni "
-"nei išsaugoti projekto failai."
+"{product} rado neišsaugotų pakeitimų iš paskutinės sesijos, kurie yra "
+"naujesni nei išsaugoti projekto failai."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
 #, fuzzy
@@ -2968,13 +2972,14 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"Kitą kartą paleidus KiCad, visi jau apibrėžti keliai bus naudojami, o kelių\n"
+"Kitą kartą paleidus {product}, visi jau apibrėžti keliai bus naudojami, o "
+"kelių\n"
 "konfigūracijos dialoge apibrėžti nustatymai bus ignoruojami. Jei šis\n"
 "elgesys nepageidautinas, pervardykite prieštaraujančius įrašus arba\n"
 "pašalinkite išorines aplinkos kintamąsias iš sistemos."
@@ -4024,10 +4029,10 @@ msgstr "Schema"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "Šiame projekto faile yra kelios PCB+Schemos kombinacijos.\n"
-"Pasirinkite, kurią importuoti į KiCad."
+"Pasirinkite, kurią importuoti į {product}."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5473,7 +5478,7 @@ msgstr "Santrauka"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6385,8 +6390,8 @@ msgstr "Nepavyko perskaityti failo: %s"
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7271,18 +7276,18 @@ msgstr "Gerberas (labai eksperimentinis)"
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "Nustatyti drobės mastelį.\n"
 "\n"
-"Kai kuriose platformose su didelės raiškos ekranais KiCad negali nustatyti "
-"mastelio koeficiento. Tokiu atveju gali tekti nurodyti reikšmę, atitinkančią "
-"jūsų sistemos DPI mastelį. Dažnai naudojama reikšmė yra 2,0. \n"
+"Kai kuriose platformose su didelės raiškos ekranais {product} negali "
+"nustatyti mastelio koeficiento. Tokiu atveju gali tekti nurodyti reikšmę, "
+"atitinkančią jūsų sistemos DPI mastelį. Dažnai naudojama reikšmė yra 2,0. \n"
 "\n"
 "Jei ši reikšmė neatitinka sistemos DPI mastelio, drobė nesutaps su lango "
 "dydžiu ir žymeklio padėtimi."
@@ -7432,9 +7437,10 @@ msgstr "Išjungti pasirinktinius žymeklius"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"Kai įjungta, KiCad naudos numatytuosius sistemos žymeklius vietoje "
+"Kai įjungta, {product} naudos numatytuosius sistemos žymeklius vietoje "
 "pasirinktinių"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
@@ -7511,8 +7517,8 @@ msgid "Normal"
 msgstr "Įprastas"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "Naudoti numatytąjį KiCad piktogramų dydį įrankių juostose"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "Naudoti numatytąjį {product} piktogramų dydį įrankių juostose"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7635,7 +7641,7 @@ msgstr "'%s' nėra katalogas"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 
 #: common/dialogs/panel_common_settings_base.cpp:455
@@ -7656,34 +7662,35 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad gali anonimiškai siųsti programos gedimų ir ypatingų įvykių duomenis "
-"kūrėjams, siekdamas veiksmingiau nustatyti kritinius klaidų atvejus ir "
-"tobulinti funkcionalumą.\n"
+"{product} gali anonimiškai siųsti programos gedimų ir ypatingų įvykių "
+"duomenis kūrėjams, siekdamas veiksmingiau nustatyti kritinius klaidų atvejus "
+"ir tobulinti funkcionalumą.\n"
 "\n"
-"Siekiant susieti automatines ataskaitas iš to paties KiCad diegimo, "
+"Siekiant susieti automatines ataskaitas iš to paties {product} diegimo, "
 "sugeneruojamas visiškai atsitiktinis unikalus identifikatorius, naudojamas "
 "tik gedimų ataskaitoms. Jokie asmenį identifikuojantys duomenys (PII), "
 "įskaitant IP adresą, nėra saugomi ar siejami su šiuo identifikatoriumi. Šį "
 "identifikatorių galite atstatyti bet kuriuo metu Nustatymų puslapyje "
 "skiltyje Duomenų rinkimas.\n"
 "\n"
-"Jei nusprendžiate savanoriškai dalyvauti, KiCad automatiškai siųs minėtas "
-"ataskaitas įvykus gedimams ar įvykiams. Jūsų projektų failai, pavyzdžiui, "
-"schemos ar spausdintinės plokštės, šiame procese niekada nebendrinama."
+"Jei nusprendžiate savanoriškai dalyvauti, {product} automatiškai siųs "
+"minėtas ataskaitas įvykus gedimams ar įvykiams. Jūsų projektų failai, "
+"pavyzdžiui, schemos ar spausdintinės plokštės, šiame procese niekada "
+"nebendrinama."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
 msgid "I agree to provide anonymous reports"
@@ -8656,8 +8663,8 @@ msgstr "Bendra"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "Tikrinti KiCad naujinimus paleidžiant"
+msgid "Check for {product} updates on startup"
+msgstr "Tikrinti {product} naujinimus paleidžiant"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8720,10 +8727,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "Kai KiCad API įjungta, papildiniai ir kita šiame kompiuteryje veikianti "
-"programinė įranga gali prisijungti prie KiCad."
+"programinė įranga gali prisijungti prie {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8733,10 +8740,10 @@ msgstr "Įjungti KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "Įjungti KiCad API. Tai leis trečiųjų šalių programinei įrangai, veikiančiai "
-"jūsų kompiuteryje, pasiekti KiCad."
+"jūsų kompiuteryje, pasiekti {product}."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8998,9 +9005,9 @@ msgid "Line Style"
 msgstr "Linijos stilius"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
+msgid "Set color to transparent to use {product} default color."
 msgstr ""
-"Nustatykite skaidrią spalvą, jei norite naudoti numatytąją KiCad spalvą."
+"Nustatykite skaidrią spalvą, jei norite naudoti numatytąją {product} spalvą."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9185,19 +9192,19 @@ msgstr "Apversti priartinimo kryptį"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad pateikiamas su dideliu simbolių ir korpusų bibliotekų rinkiniu, kurį "
-"prižiūri KiCad bibliotekų komanda. Taip pat galite kurti savo bibliotekas ir "
-"diegti trečiųjų šalių bibliotekas iš Papildinių ir turinio tvarkyklės ar "
-"kitų šaltinių.\n"
+"{product} pateikiamas su dideliu simbolių ir korpusų bibliotekų rinkiniu, "
+"kurį prižiūri KiCad bibliotekų komanda. Taip pat galite kurti savo "
+"bibliotekas ir diegti trečiųjų šalių bibliotekas iš Papildinių ir turinio "
+"tvarkyklės ar kitų šaltinių.\n"
 "\n"
 "Bibliotekų lentelės yra konfigūracijos failai, kuriuose išvardytos "
 "įkrautinos bibliotekos. Globalios bibliotekos pasiekiamos kiekviename "
@@ -9209,8 +9216,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>Reikia sukurti šias globalias bibliotekų lenteles:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "Kaip norėtumėte, kad KiCad jas sukurtų?"
+msgid "How would you like {product} to create them?"
+msgstr "Kaip norėtumėte, kad {product} jas sukurtų?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 #, fuzzy
@@ -9238,7 +9245,7 @@ msgstr "Pradėti su integruotomis KiCad bibliotekomis (rekomenduojama)"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
 
@@ -9249,14 +9256,14 @@ msgstr "Pradėti be bibliotekų"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
 "Integruotos bibliotekų lentelės nerasta tikėtinoje vietoje. Paprastai tai "
-"reiškia, kad KiCad programinė įranga buvo įdiegta neįdiegiant bibliotekų. "
-"Galite tęsti sąranką, tačiau norėdami naudotis bibliotekomis turėsite jas "
-"įdiegti atskirai."
+"reiškia, kad {product} programinė įranga buvo įdiegta neįdiegiant "
+"bibliotekų. Galite tęsti sąranką, tačiau norėdami naudotis bibliotekomis "
+"turėsite jas įdiegti atskirai."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
 msgid "Updates"
@@ -9264,11 +9271,11 @@ msgstr "Naujinimai"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
 "Leisti prisijungti prie interneto, kad būtų patikrinta, ar yra atnaujintų "
-"KiCad versijų ir per Papildinių ir turinio tvarkyklę įdiegtų paketų?"
+"{product} versijų ir per Papildinių ir turinio tvarkyklę įdiegtų paketų?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9277,25 +9284,26 @@ msgstr "Duomenų rinkimas"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad gali anonimiškai pranešti kūrimo komandai apie gedimus ir kitus "
+"{product} gali anonimiškai pranešti kūrimo komandai apie gedimus ir kitus "
 "įvykius, kad padėtų nustatyti ir taisyti klaidas bei gerinti veikimą.\n"
 "\n"
-"Įjungus duomenų rinkimą, KiCad automatiškai siųs ataskaitas įvykus gedimams "
-"ar kitiems svarbiems įvykiams. Ataskaitose yra techniniai duomenys apie "
-"KiCad programinės įrangos būseną ataskaitų siuntimo metu. Jokie asmenį "
-"identifikuojantys duomenys (PII) nerenkamas, o jūsų projektavimo failai, "
-"pvz., schemos, Spausdintinės plokštės ir bibliotekos, šio proceso metu "
-"niekada nėra dalinami."
+"Įjungus duomenų rinkimą, {product} automatiškai siųs ataskaitas įvykus "
+"gedimams ar kitiems svarbiems įvykiams. Ataskaitose yra techniniai duomenys "
+"apie {product} programinės įrangos būseną ataskaitų siuntimo metu. Jokie "
+"asmenį identifikuojantys duomenys (PII) nerenkamas, o jūsų projektavimo "
+"failai, pvz., schemos, Spausdintinės plokštės ir bibliotekos, šio proceso "
+"metu niekada nėra dalinami."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9310,14 +9318,14 @@ msgstr "PI formos"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "Įjungti KiCad API. Tai leis trečiųjų šalių programinei įrangai, veikiančiai "
-"jūsų kompiuteryje, pasiekti KiCad."
+"jūsų kompiuteryje, pasiekti {product}."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "Kaip norėtumėte sukonfigūruoti KiCad?"
+msgid "How would you like to configure {product}?"
+msgstr "Kaip norėtumėte sukonfigūruoti {product}?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9533,7 +9541,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9551,7 +9559,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10948,8 +10956,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "Bazinis kelias, kuriame yra vietinės simbolių bibliotekos."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "Katalogas su KiCad įdiegtais projektų šablonais."
+msgid "A directory containing project templates installed with {product}."
+msgstr "Katalogas su {product} įdiegtais projektų šablonais."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10969,26 +10977,27 @@ msgstr ""
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"Viduje apibrėžtas „KiCad“ (negalima redaguoti) ir nustatomas pagal absoliutų "
-"šiuo metu įkelto projekto failo kelią. Šis aplinkos kintamasis gali būti "
-"naudojamas nustatyti failus ir kelius, palyginti su šiuo metu įkeltu "
-"projektu. Pvz., $ {KIPRJMOD} /libs/footprints.pretty galima apibrėžti kaip "
-"aplanką, kuriame yra konkrečiam projektui skirta korpusų biblioteka, "
+"Viduje apibrėžtas „{product}“ (negalima redaguoti) ir nustatomas pagal "
+"absoliutų šiuo metu įkelto projekto failo kelią. Šis aplinkos kintamasis "
+"gali būti naudojamas nustatyti failus ir kelius, palyginti su šiuo metu "
+"įkeltu projektu. Pvz., $ {KIPRJMOD} /libs/footprints.pretty galima apibrėžti "
+"kaip aplanką, kuriame yra konkrečiam projektui skirta korpusų biblioteka, "
 "pavadinta footprints.pretty."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
-msgstr "Katalogas su KiCad įdiegtais sisteminiais skriptais."
+msgid "A directory containing system-wide scripts installed with {product}."
+msgstr "Katalogas su {product} įdiegtais sisteminiais skriptais."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
-msgstr "Katalogas su KiCad įdiegtais vartotojo skriptais."
+msgid "A directory containing user-specific scripts installed with {product}."
+msgstr "Katalogas su {product} įdiegtais vartotojo skriptais."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -11008,30 +11017,30 @@ msgstr "%s faile '%s', eilutė %d, poslinkis %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
-"KiCad nepavyko atidaryti šio failo, nes jis buvo sukurtas naujesne versija "
-"nei ta, kurią naudojate.\n"
+"{product} nepavyko atidaryti šio failo, nes jis buvo sukurtas naujesne "
+"versija nei ta, kurią naudojate.\n"
 "\n"
-"Norint jį atidaryti, reikia atnaujinti KiCad iki versijos, datuotos %s ar "
-"vėliau."
+"Norint jį atidaryti, reikia atnaujinti {product} iki versijos, datuotos %s "
+"ar vėliau."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad nepavyko atidaryti šio failo, nes jis buvo sukurtas naujesne versija "
-"nei ta, kurią naudojate.\n"
+"{product} nepavyko atidaryti šio failo, nes jis buvo sukurtas naujesne "
+"versija nei ta, kurią naudojate.\n"
 "\n"
-"Norint jį atidaryti, reikia atnaujinti KiCad iki versijos %s ar vėlesnės "
+"Norint jį atidaryti, reikia atnaujinti {product} iki versijos %s ar vėlesnės "
 "(failo formatas datuotas %s ar vėliau)."
 
 #: common/exceptions.cpp:174
@@ -11212,8 +11221,8 @@ msgstr "Nepavyko autentifikuotis"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11365,9 +11374,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11619,7 +11628,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11634,7 +11643,7 @@ msgstr "Nepavyko atverti šablono kelio '%s'"
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11661,7 +11670,7 @@ msgstr "Nepavyko sukurti failo „%s“."
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11812,8 +11821,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -12127,8 +12136,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12197,7 +12206,7 @@ msgstr "Istorijos saugykla užrakinta naudotojo %s@%s"
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "Istorijos saugykla užrakinta naudotojo %s@%s"
 
 #: common/history_lock.cpp:182
@@ -12290,8 +12299,8 @@ msgid "Gestures"
 msgstr "Gestai"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad gavo tuščią atsakymą!"
+msgid "{product} received an empty response!"
+msgstr "{product} gavo tuščią atsakymą!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -14077,7 +14086,7 @@ msgid ""
 msgstr ""
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14306,17 +14315,18 @@ msgstr "US Ledger 11 x 17in"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad nepavyko naudoti '%s'.\n"
+"{product} nepavyko naudoti '%s'.\n"
 "\n"
 "1. Išjunkite 'Kontroliuojamą aplankų prieigą' Windows nustatymuose arba "
 "grupės politikoje\n"
-"2. Įsitikinkite, kad jokia antivirusinė programinė įranga netrukdo KiCad\n"
+"2. Įsitikinkite, kad jokia antivirusinė programinė įranga netrukdo "
+"{product}\n"
 "3. Įsitikinkite, kad turite tinkamus teisių nustatymus"
 
 #: common/pgm_base.cpp:260
@@ -14340,8 +14350,8 @@ msgid "This language is not supported by the operating system."
 msgstr "Ši kalba nepalaikoma operacinės sistemos."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "Šios kalbos KiCad kalbos failas nėra įdiegtas."
+msgid "The {product} language file for this language is not installed."
+msgstr "Šios kalbos {product} kalbos failas nėra įdiegtas."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14382,7 +14392,7 @@ msgstr "Nepavyko atverti 3D modelio failo: %s"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14882,23 +14892,24 @@ msgstr "KiCad klasikinė"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "Sveiki atvykę į KiCad %s"
+msgid "Welcome to {product} %s"
+msgstr "Sveiki atvykę į {product} %s"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad paleidžiamas pirmą kartą arba trūksta kai kurių konfigūracijos failų.\n"
+"{product} paleidžiamas pirmą kartą arba trūksta kai kurių konfigūracijos "
+"failų.\n"
 "\n"
 "Skirkime akimirką pagrindinių nustatymų konfigūravimui. Šiuos nustatymus "
 "visada galite pakeisti atidarę dialogo langą Nustatymai."
@@ -14908,16 +14919,16 @@ msgid "For help, please visit "
 msgstr "Pagalbos ieškokite čia: "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "KiCad sąranka"
+msgid "{product} Setup"
+msgstr "{product} sąranka"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
 msgstr ""
-"Ar tikrai? Jei atšauksite KiCad sąranką, numatytieji nustatymai bus parinkti "
-"automatiškai."
+"Ar tikrai? Jei atšauksite {product} sąranką, numatytieji nustatymai bus "
+"parinkti automatiškai."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -16068,8 +16079,8 @@ msgid "Open product documentation in a web browser"
 msgstr "Atverti produkto dokumentaciją žiniatinklio naršyklėje"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "Apie KiCad"
+msgid "About {product}"
+msgstr "Apie {product}"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -16159,11 +16170,11 @@ msgstr "Nepavyksta pereiti prie projektų tvarkyklės autonominiu režimu."
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Pagalbos failas '%s' arba\n"
 "'%s' nerastas.\n"
-"Ar norite naudoti KiCad žiniatinklio pagalbą?"
+"Ar norite naudoti {product} žiniatinklio pagalbą?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -16173,10 +16184,10 @@ msgstr "Failas nerastas"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Pagalbos failas '%s' nerastas.\n"
-"Ar norite naudoti KiCad žiniatinklio pagalbą?"
+"Ar norite naudoti {product} žiniatinklio pagalbą?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16687,9 +16698,9 @@ msgstr "Nustatyti sparčiąjį klavišą"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
 msgstr ""
-"'%s' yra rezervuotas KiCad spartusis klavišas ir negali būti priskirtas."
+"'%s' yra rezervuotas {product} spartusis klavišas ir negali būti priskirtas."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -17217,8 +17228,8 @@ msgstr "Projekto failas: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "KiCad nenustatytas tekstų redaktorius. Pasirinkite jį."
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr "{product} nenustatytas tekstų redaktorius. Pasirinkite jį."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -17313,14 +17324,14 @@ msgstr "Bibl.: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "Kai kurie priskirti korpusai yra pasenusio formato įrašai be bibliotekų "
-"pavadinimų. Ar norite, kad KiCad bandytų juos konvertuoti į naują reikalingą "
-"LIB_ID formatą? (Jei atsakysite ne, šie priskyrimai bus išvalyti ir juos "
-"reikės priskirti iš naujo rankiniu būdu.)"
+"pavadinimų. Ar norite, kad {product} bandytų juos konvertuoti į naują "
+"reikalingą LIB_ID formatą? (Jei atsakysite ne, šie priskyrimai bus išvalyti "
+"ir juos reikės priskirti iš naujo rankiniu būdu.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17919,7 +17930,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17929,11 +17940,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17947,7 +17958,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17961,16 +17972,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17998,8 +18010,8 @@ msgstr ""
 "generatoriumi.\n"
 "\n"
 "Numatytieji nustatymai siūlo kelis generatoriaus skriptų variantus, nors kai "
-"kurie papildomi skriptai įdiegiami kartu su KiCad ir gali būti pridėti prie "
-"sąrašo mygtuku **+**.\n"
+"kurie papildomi skriptai įdiegiami kartu su {product} ir gali būti pridėti "
+"prie sąrašo mygtuku **+**.\n"
 "\n"
 "**Pastaba:** Windows sistemoje yra papildoma parinktis **Rodyti konsolės "
 "langą**. Kai ši parinktis išjungta, BOM generatoriai veikia paslėptame "
@@ -18008,10 +18020,10 @@ msgstr ""
 "\n"
 "# 3. Pasirinktiniai generatoriai ir komandų eilutės\n"
 "\n"
-"Vidiniam naudojimui KiCad sukuria tarpinį grandinių sąrašo failą XML "
+"Vidiniam naudojimui {product} sukuria tarpinį grandinių sąrašo failą XML "
 "formatu, kuriame yra informacija apie visus projekto komponentus. BOM "
 "generatoriaus skriptas konvertuoja tarpinį grandinių sąrašo failą į norimą "
-"išvesties formatą. KiCad vykdo BOM generatoriaus skriptus pagal komandų "
+"išvesties formatą. {product} vykdo BOM generatoriaus skriptus pagal komandų "
 "eilutę, įvestą BOM dialogo apačioje.\n"
 "\n"
 "Komandų eilutės formatas priima parametrus failų vardams. Kiekvienas "
@@ -18025,9 +18037,9 @@ msgstr ""
 " * `%B`: bazinis išvesties BOM failo vardas (be failo plėtinio)\n"
 " * `%P`: absoliutus projekto katalogo kelias, be galinio pasvirojo brūkšnio\n"
 "\n"
-"**Pastaba:** `%O` išvesties failo parametras neapima failo plėtinio. KiCad "
-"bandys automatiškai pridėti tinkamą plėtinį prie komandų eilutės, tačiau "
-"plėtinį gali tekti pridėti rankiniu būdu.\n"
+"**Pastaba:** `%O` išvesties failo parametras neapima failo plėtinio. "
+"{product} bandys automatiškai pridėti tinkamą plėtinį prie komandų eilutės, "
+"tačiau plėtinį gali tekti pridėti rankiniu būdu.\n"
 "\n"
 "Python yra rekomenduojamas BOM generatoriaus skriptų įrankis, tačiau galima "
 "naudoti ir kitus įrankius.\n"
@@ -18041,16 +18053,17 @@ msgstr ""
 "vardas>\n"
 "```\n"
 "\n"
-"Windows sistemoje, jei norimas CSV BOM generatoriaus skriptas yra `C:"
-"\\Users\\naudotojas\\kicad\\mano_python_skriptas.py`, komandų eilutė būtų:\n"
+"Windows sistemoje, jei norimas CSV BOM generatoriaus skriptas yra "
+"`C:\\Users\\naudotojas\\kicad\\mano_python_skriptas.py`, komandų eilutė "
+"būtų:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\naudotojas\\kicad\\mano_python_skriptas.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"Linux sistemoje, jei norimas CSV BOM generatoriaus skriptas yra `/home/"
-"naudotojas/kicad/mano_python_skriptas.py`, komandų eilutė būtų:\n"
+"Linux sistemoje, jei norimas CSV BOM generatoriaus skriptas yra "
+"`/home/naudotojas/kicad/mano_python_skriptas.py`, komandų eilutė būtų:\n"
 "\n"
 "```\n"
 "python /home/naudotojas/kicad/mano_python_skriptas.py \"%I\" \"%O.csv\"\n"
@@ -18578,8 +18591,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "Šiame KiCad dieginyje API palaikymas neįjungtas."
+msgid "This {product} does not know the database type '%s'."
+msgstr "Šiame {product} dieginyje API palaikymas neįjungtas."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23584,13 +23597,13 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "Ši schema šiuo metu naudoja projekto simbolių bibliotekų sąrašo paieškos "
 "metodą bibliotekos simboliams įkelti. KiCad mėgins automatiškai pakeisti "
@@ -24484,10 +24497,11 @@ msgstr "Redaguoti korpuso filtrą"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
 "Įdiegti schemos duomenų šaltinius iš Papildinių ir turinio tvarkyklės. "
-"Duomenų šaltiniai plečia KiCad galimybes siejant schemos elementus su "
+"Duomenų šaltiniai plečia {product} galimybes siejant schemos elementus su "
 "išoriniais duomenų teikėjais."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
@@ -26127,7 +26141,7 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
 
@@ -26858,11 +26872,11 @@ msgstr "Nepavyko įkelti '%s'."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "Įkeliant schemą rasta klaida, kuri buvo automatiškai ištaisyta. Išsaugokite "
 "schemą, kad sutaisytumėte sugadintą failą, kitaip jis gali būti "
-"nesuderinamas su kitomis KiCad versijomis."
+"nesuderinamas su kitomis {product} versijomis."
 
 #: eeschema/files-io.cpp:564
 msgid "Illegal entry found in project file symbol library list."
@@ -28079,10 +28093,13 @@ msgstr "Išsaugoti pasirinktą grupę susietame projektavimo bloke"
 msgid "Update Design Block Group"
 msgstr "Atnaujinti projektavimo bloką iš plokštės"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "KiCad schemų redaktorius"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "{product} schemų redaktorius"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -28095,12 +28112,12 @@ msgstr "Naujas schemos failas neišsaugotas"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "Nepavyksta atnaujinti spausdintinės plokštės, nes schemų redaktorius veikia "
 "savarankišku režimu. Norėdami kurti arba atnaujinti spausdintas plokštes iš "
-"schemų, paleiskite pagrindinę KiCad programą ir sukurkite projektą."
+"schemų, paleiskite pagrindinę {product} programą ir sukurkite projektą."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28514,11 +28531,11 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"CADSTAR šriftai skiriasi nuo KiCad naudojamų. Tai greičiausiai sukels "
+"CADSTAR šriftai skiriasi nuo {product} naudojamų. Tai greičiausiai sukels "
 "lygiavimo problemų. Atidžiai peržiūrėkite importuotus teksto elementus ir, "
 "jei reikia, pataisykite rankiniu būdu."
 
@@ -28535,13 +28552,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
 "Maximum permitted design size: %.2f, %.2f millimeters.\n"
 msgstr ""
-"Projektas per didelis ir negali būti importuotas į KiCad. \n"
+"Projektas per didelis ir negali būti importuotas į {product}. \n"
 "Sumažinkite maksimalų projekto dydį CADSTAR programoje: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Dabartinis projekto dydis: %.2f, %.2f milimetrų. \n"
@@ -28618,12 +28635,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
 "Simbolis '%s' yra pakeisto mastelio originalioje CADSTAR schemoje, tačiau "
-"tai nepalaikoma KiCad. Iš naujo įkeliant simbolį iš bibliotekos, jis grįš į "
-"pradinį 1:1 mastelį."
+"tai nepalaikoma {product}. Iš naujo įkeliant simbolį iš bibliotekos, jis "
+"grįš į pradinį 1:1 mastelį."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28651,11 +28668,11 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
 "Simbolis '%s' pasuktas %.1f laipsnių kampu originaliame CADSTAR projekte, "
-"tačiau KiCad palaiko tik 90 laipsnių kartotinius pasukimo kampus. "
+"tačiau {product} palaiko tik 90 laipsnių kartotinius pasukimo kampus. "
 "Jungiamuosius laidus reikės pataisyti rankiniu būdu."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2250
@@ -28689,12 +28706,12 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "Blokas ID %s (bloko pavadinimas: '%s') nubraižytas lape '%s', tačiau "
-"nesusijęs su kitu projekto lapu. KiCad reikalauja, kad visi lapų simboliai "
-"būtų susieti su lapu, todėl blokas nebuvo įkeltas."
+"nesusijęs su kitu projekto lapu. {product} reikalauja, kad visi lapų "
+"simboliai būtų susieti su lapu, todėl blokas nebuvo įkeltas."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
 #, c-format
@@ -29159,7 +29176,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -29328,11 +29345,11 @@ msgstr "HTTP bibliotekos nustatymų faile %s trūksta API versijos numerio."
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
-"HTTP bibliotekos nustatymų failas %s naudoja API versiją %s, tačiau KiCad "
-"reikalauja versijos %s."
+"HTTP bibliotekos nustatymų failas %s naudoja API versiją %s, tačiau "
+"{product} reikalauja versijos %s."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -33546,8 +33563,8 @@ msgid "Symbol as SVG..."
 msgstr "Simbolis kaip SVG..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "KiCad simbolių redaktorius"
+msgid "{product} Symbol Editor"
+msgstr "{product} simbolių redaktorius"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -34041,8 +34058,8 @@ msgid "(failed to load)"
 msgstr "(nepavyko įkelti)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "KiCad simbolių bibliotekos naršyklė"
+msgid "{product} Symbol Library Browser"
+msgstr "{product} simbolių bibliotekos naršyklė"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -34191,11 +34208,11 @@ msgstr "Pasirinkite bent vieną savybę atvirkštinei anotacijai."
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "Nepavyko gauti spausdintinės plokštės grandinių sąrašo, nes schemos "
 "redaktorius atidarytas autonominiu režimu.\n"
-"Turite paleisti KiCad projekto tvarkytuvę ir sukurti projektą."
+"Turite paleisti {product} projekto tvarkytuvę ir sukurti projektą."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36982,8 +36999,8 @@ msgstr ""
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "KiCad nenustatytas tekstų redaktorius. Pasirinkite vieną."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "{product} nenustatytas tekstų redaktorius. Pasirinkite vieną."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -38414,10 +38431,13 @@ msgstr "Valyti naujausius gręžimo failus"
 msgid "Clear Recent Job Files"
 msgstr "Valyti naujausius užduočių failus"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad Gerber žiūryklė"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} Gerber žiūryklė"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -39232,7 +39252,7 @@ msgid "Shows help message and exits"
 msgstr "Rodo pagalbos pranešimą ir baigia darbą"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
+msgid "Run the {product} IPC API server in headless mode"
 msgstr ""
 
 #: kicad/cli/command_api_server.cpp:61
@@ -39475,7 +39495,7 @@ msgstr "Skaičiuojamas dengtas varis"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 
@@ -40124,11 +40144,13 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
-"Generuoja vieną ar daugiau failų, panašiai kaip KiCad grafinėje aplinkoje. "
-"Nurodytas išvesties kelias nurodo katalogą, į kurį gali būti išvesti failai."
+"Generuoja vieną ar daugiau failų, panašiai kaip {product} grafinėje "
+"aplinkoje. Nurodytas išvesties kelias nurodo katalogą, į kurį gali būti "
+"išvesti failai."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
 #: kicad/cli/command_pcb_export_svg.cpp:201
@@ -41334,13 +41356,15 @@ msgstr "Grįžti atgal"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
 msgstr ""
-"KiCad %s dabar pasiekiamas (jūs turite %s). Ar norite jį atsisiųsti dabar?"
+"{product} %s dabar pasiekiamas (jūs turite %s). Ar norite jį atsisiųsti "
+"dabar?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "Yra nauja KiCad versija!"
+msgid "A new version of {product} is available!"
+msgstr "Yra nauja {product} versija!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -41361,10 +41385,10 @@ msgstr "&Priminti vėliau"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
 "Uždaryti šį atnaujinimo pranešimą. Pranešimas bus rodomas vėl, kai iš naujo "
-"paleisite KiCad."
+"paleisite {product}."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
 msgid "&View Details"
@@ -41454,8 +41478,8 @@ msgstr "Pažymėti visas užduotis"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, fuzzy, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "Šiame KiCad dieginyje API palaikymas neįjungtas."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "Šiame {product} dieginyje API palaikymas neįjungtas."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41936,11 +41960,11 @@ msgstr "Projektas '%s' jau atidarytas '%s' adresu '%s'."
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad rado neišsaugotų pakeitimų iš paskutinės sesijos, kurie yra naujesni "
-"nei išsaugoti projekto failai."
+"{product} rado neišsaugotų pakeitimų iš paskutinės sesijos, kurie yra "
+"naujesni nei išsaugoti projekto failai."
 
 #: kicad/kicad_manager_frame.cpp:1027
 msgid "Recover Unsaved Changes"
@@ -42140,7 +42164,7 @@ msgstr "Redaguoti vietinį failą teksto redaktoriuje"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
 #, fuzzy
-msgid "KiCad Merge Tool"
+msgid "{product} Merge Tool"
 msgstr "Matavimo įrankis"
 
 #: kicad/mergetool_frame.cpp:86
@@ -42336,7 +42360,7 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
@@ -42407,10 +42431,10 @@ msgstr "Palikti atsisiųstą failą"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"Ši paketo versija nesuderinama su jūsų KiCad versija arba platforma. Ar "
+"Ši paketo versija nesuderinama su jūsų {product} versija arba platforma. Ar "
 "tikrai norite ją įdiegti?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
@@ -43474,8 +43498,8 @@ msgid "Layout file is read only."
 msgstr "Maketo failas yra tik skaitomas."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "KiCad braižymo lapo redaktorius"
+msgid "{product} Drawing Sheet Editor"
+msgstr "{product} braižymo lapo redaktorius"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -46110,8 +46134,8 @@ msgid ""
 msgstr ""
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "KiCad skaičiuotuvo įrankiai"
+msgid "{product} Calculator Tools"
+msgstr "{product} skaičiuotuvo įrankiai"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52932,8 +52956,8 @@ msgid "Auto-Match Layers"
 msgstr "Automatiškai susieti sluoksnius"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "Automatiškai susieti nesusietų sluoksnius su jų KiCad atitikmeniu."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr "Automatiškai susieti nesusietų sluoksnius su jų {product} atitikmeniu."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 #, fuzzy
@@ -53150,7 +53174,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -54901,8 +54925,8 @@ msgid "Send project directly"
 msgstr "Siųsti projektą tiesiogiai"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "Siunčia gamybos failus gamintojui iš KiCad"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "Siunčia gamybos failus gamintojui iš {product}"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -63600,8 +63624,8 @@ msgid "Filter by pin count (%d)"
 msgstr "Filtruoti pagal kontaktų skaičių (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "KiCad korpusų redaktorius"
+msgid "{product} Footprint Editor"
+msgstr "{product} korpusų redaktorius"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -63885,8 +63909,8 @@ msgstr ""
 "(aikštelė %s yra daugiau nei vienoje grandinių jungties aikštelių grupėje)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "KiCad korpusų bibliotekos naršyklė"
+msgid "{product} Footprint Library Browser"
+msgstr "{product} korpusų bibliotekos naršyklė"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -65966,8 +65990,8 @@ msgid "Guide Cross"
 msgstr "Slėpti žymeklį"
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "KiCad spausdintinių plokščių redaktorius"
+msgid "{product} PCB Editor"
+msgstr "{product} spausdintinių plokščių redaktorius"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -66006,21 +66030,21 @@ msgstr "Šios plokštės schema nerasta."
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Nepavyksta atnaujinti spausdintinės plokštės, nes plokštės redaktorius "
 "atidarytas savarankišku režimu. Norėdami kurti arba atnaujinti spausdintines "
-"plokštes pagal schemas, paleiskite KiCad projektų tvarkytuvą ir sukurkite "
-"projektą."
+"plokštes pagal schemas, paleiskite {product} projektų tvarkytuvą ir "
+"sukurkite projektą."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
-"Skaitant grandinių sąrašą įvyko klaida. Praneškite apie šią problemą KiCad "
-"komandai naudodami meniu Pagalba→Pranešti apie klaidą."
+"Skaitant grandinių sąrašą įvyko klaida. Praneškite apie šią problemą "
+"{product} komandai naudodami meniu Pagalba→Pranešti apie klaidą."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -66331,10 +66355,10 @@ msgstr "Įkeliami komponentų 3D modeliai..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"Matmuo rastas Altium sluoksnyje (%d), kuriam nėra KiCad atitikmens. Jis "
+"Matmuo rastas Altium sluoksnyje (%d), kuriam nėra {product} atitikmens. Jis "
 "perkeltas į KiCad sluoksnį Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
@@ -66415,10 +66439,10 @@ msgstr "Įkeliamos plokštės sritys..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"Brūkšniuotas kontūras rastas Altium sluoksnyje (%d), kuriam nėra KiCad "
+"Brūkšniuotas kontūras rastas Altium sluoksnyje (%d), kuriam nėra {product} "
 "atitikmens. Jis perkeltas į KiCad sluoksnį Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
@@ -66430,21 +66454,21 @@ msgstr "Praleista %d tipo daugiakampio forma (dar nepalaikoma)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Įkeliama biblioteka '%s':\n"
 "Korpusas %s turi brūkšniuotą kontūrą Altium sluoksnyje (%d), kuriam nėra "
-"KiCad atitikmens. Jis perkeltas į KiCad sluoksnį Eco1_User."
+"{product} atitikmens. Jis perkeltas į KiCad sluoksnį Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Korpusas %s turi brūkšniuotą kontūrą Altium sluoksnyje (%d), kuriam nėra "
-"KiCad atitikmens. Jis perkeltas į KiCad sluoksnį Eco1_User."
+"{product} atitikmens. Jis perkeltas į KiCad sluoksnį Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -66507,21 +66531,21 @@ msgstr "Korpuso %s aikštelė %s turi kvadratinį gręžinį (dar nepalaikoma)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "Įkeliama biblioteka '%s':\n"
-"Korpuso %s aikštelė %s turi gręžinio pasukimą %d laipsnių. KiCad palaiko tik "
-"90 laipsnių pasukimą."
+"Korpuso %s aikštelė %s turi gręžinio pasukimą %d laipsnių. {product} palaiko "
+"tik 90 laipsnių pasukimą."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"Korpuso %s aikštelė %s turi gręžinio pasukimą %d laipsnių. KiCad palaiko tik "
-"90 laipsnių pasukimą."
+"Korpuso %s aikštelė %s turi gręžinio pasukimą %d laipsnių. {product} palaiko "
+"tik 90 laipsnių pasukimą."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -66554,31 +66578,31 @@ msgstr "Korpuso %s aikštelė %s naudoja nežinomą aikštelės formą."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"Nevario aikštelė %s rasta Altium sluoksnyje (%d), kuriam nėra KiCad "
+"Nevario aikštelė %s rasta Altium sluoksnyje (%d), kuriam nėra {product} "
 "atitikmens. Ji perkelta į KiCad sluoksnį Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Įkeliama biblioteka '%s':\n"
 "Korpuso %s nevario aikštelė %s rasta Altium sluoksnyje (%d), kuriam nėra "
-"KiCad atitikmens. Ji perkelta į KiCad sluoksnį Eco1_User."
+"{product} atitikmens. Ji perkelta į KiCad sluoksnį Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "Korpuso %s nevario aikštelė %s rasta Altium sluoksnyje (%d), kuriam nėra "
-"KiCad atitikmens. Ji perkelta į KiCad sluoksnį Eco1_User."
+"{product} atitikmens. Ji perkelta į KiCad sluoksnį Eco1_User."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -66743,7 +66767,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -66795,48 +66820,48 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
 msgstr ""
 "CADSTAR projekte yra Trunk trasavimo elementų, kuriems nėra atitikmens "
-"KiCad. Šie elementai nebuvo įkelti."
+"{product}. Šie elementai nebuvo įkelti."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"CADSTAR projekte yra variantų, kuriems nėra atitikmens KiCad. Įkeltas tik "
-"variantas '%s'."
+"CADSTAR projekte yra variantų, kuriems nėra atitikmens {product}. Įkeltas "
+"tik variantas '%s'."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
-"CADSTAR projektas turi pakartotinio naudojimo blokų, kuriems nėra KiCad "
+"CADSTAR projektas turi pakartotinio naudojimo blokų, kuriems nėra {product} "
 "atitikmens. Pakartotinio naudojimo blokų informacija buvo atmesta "
 "importavimo metu."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"CADSTAR šriftai skiriasi nuo KiCad naudojamų. Tai greičiausiai sukels "
+"CADSTAR šriftai skiriasi nuo {product} naudojamų. Tai greičiausiai sukels "
 "lygiavimo problemų, kurios gali sukelti DRC klaidas. Atidžiai peržiūrėkite "
 "importuotus teksto elementus ir, jei reikia, pataisykite rankiniu būdu."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"CADSTAR sluoksnis '%s' neturi KiCad atitikmens. Visi šio sluoksnio elementai "
-"vietoj to susieti su KiCad sluoksniu '%s'."
+"CADSTAR sluoksnis '%s' neturi {product} atitikmens. Visi šio sluoksnio "
+"elementai vietoj to susieti su KiCad sluoksniu '%s'."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
 #, c-format
@@ -66880,11 +66905,11 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"CADSTAR sritis '%s' bibliotekos komponente '%s' neturi KiCad atitikmens. "
+"CADSTAR sritis '%s' bibliotekos komponente '%s' neturi {product} atitikmens. "
 "Sritis nėra nei perkojų, nei trasavimo draudžiamoji zona. Sritis nebuvo "
 "importuota."
 
@@ -66923,22 +66948,22 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"Matmuo ID %s yra pasviręs matmuo, kuriam nėra atitikmens KiCad. Vietoje jo "
-"buvo įkeltas lygiagretintas matmuo."
+"Matmuo ID %s yra pasviręs matmuo, kuriam nėra atitikmens {product}. Vietoje "
+"jo buvo įkeltas lygiagretintas matmuo."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "Matmens ID %s turi 'Išorinį' stilių CADSTAR programoje. Išoriniai matmenų "
-"stiliai dar nepalaikomi KiCad. Matmens objektas buvo importuotas su vidiniu "
-"matmenų stiliumi."
+"stiliai dar nepalaikomi {product}. Matmens objektas buvo importuotas su "
+"vidiniu matmenų stiliumi."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -66948,29 +66973,29 @@ msgstr "Netikėtas matmenų tipas (ID %s). Jis nebuvo importuotas."
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
 msgstr ""
-"Matmuo %s yra kampinis matmuo, kuriam nėra atitikmens KiCad. Objektas nebuvo "
-"importuotas."
+"Matmuo %s yra kampinis matmuo, kuriam nėra atitikmens {product}. Objektas "
+"nebuvo importuotas."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
 "CADSTAR sritis '%s' pažymėta kaip išdėstymo sritis CADSTAR. Išdėstymo sritys "
-"nepalaikomos KiCad. Buvo importuoti tik palaikomi srities elementai."
+"nepalaikomos {product}. Buvo importuoti tik palaikomi srities elementai."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"CADSTAR sritis '%s' neturi atitikmens KiCad. Grynos išdėstymo sritys "
+"CADSTAR sritis '%s' neturi atitikmens {product}. Grynos išdėstymo sritys "
 "nepalaikomos."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
@@ -66987,77 +67012,78 @@ msgstr "Nepavyko rasti dokumentacijos simbolio bibliotekoje (Symdef ID: '%s')"
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR šablone „%s“ įjungtas parametras „Leisti jokiose maršrutų srityse“. "
-"Šis nustatymas neturi „KiCad“ atitikmens, todėl jis buvo ignoruojamas."
+"Šis nustatymas neturi „{product}“ atitikmens, todėl jis buvo ignoruojamas."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR šablone '%s' įjungtas nustatymas 'Dėžutės izoliuotos aikštelės'. Šis "
-"nustatymas neturi atitikmens KiCad, todėl buvo ignoruotas."
+"nustatymas neturi atitikmens {product}, todėl buvo ignoruotas."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR šablonas '%s' turi įjungtą nustatymą 'Automatic Repour'. Šis "
-"nustatymas neturi KiCad atitikmens, todėl jis buvo praleistas."
+"nustatymas neturi {product} atitikmens, todėl jis buvo praleistas."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "CADSTAR šablonas '%s' turi nustatymui 'Sliver Width' nustatytą nulinę "
-"reikšmę. KiCad neturi šio nustatymo atitikmens, todėl jis buvo nepaisytas."
+"reikšmę. {product} neturi šio nustatymo atitikmens, todėl jis buvo "
+"nepaisytas."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "CADSTAR šablonas '%s' turi skirtingus 'Retain Poured Copper - Disjoint' ir "
-"'Retain Poured Copper - Isolated' nustatymus. KiCad neskirtina tarp šių "
+"'Retain Poured Copper - Isolated' nustatymus. {product} neskirtina tarp šių "
 "dviejų nustatymų. Atskirto vario nustatymas pritaikytas kaip minimalus salos "
-"plotas KiCad zonai."
+"plotas {product} zonai."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
 "CADSTAR šablonas '%s' turi skirtingus terminio reljefo nustatymus aikštelėms "
-"ir perkojoms. KiCad palaiko tik vieną bendrą nustatymą abiem. Pritaikytas "
-"aikštelių nustatymas."
+"ir perkojoms. {product} palaiko tik vieną bendrą nustatymą abiem. "
+"Pritaikytas aikštelių nustatymas."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "CADSTAR šablonas '%s' originaliame projekte turi terminių reljefų, tačiau "
 "stipinų plotis (%.2f mm) yra mažesnis nei minimalus zonos storis (%.2f mm). "
-"KiCad reikalauja išlaikyti minimalų zonos storį. Todėl minimalus storis buvo "
-"pritaikytas kaip naujas stipinų plotis ir bus taikomas kitą kartą užpildant "
-"zonas."
+"{product} reikalauja išlaikyti minimalų zonos storį. Todėl minimalus storis "
+"buvo pritaikytas kaip naujas stipinų plotis ir bus taikomas kitą kartą "
+"užpildant zonas."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2083
 #, c-format
@@ -67072,14 +67098,14 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"CADSTAR projektas turi COPPER elementų, kuriems nėra tiesioginio KiCad "
-"atitikmens. Jie importuoti kaip KiCad zona, jei užpildyti solidžiai arba "
-"šrafuotai, arba kaip KiCad takelis, jei forma buvo neužpildytas kontūras "
+"CADSTAR projektas turi COPPER elementų, kuriems nėra tiesioginio {product} "
+"atitikmens. Jie importuoti kaip {product} zona, jei užpildyti solidžiai arba "
+"šrafuotai, arba kaip {product} takelis, jei forma buvo neužpildytas kontūras "
 "(atviras arba uždaras)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
@@ -67116,22 +67142,22 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"CADSTAR perkojų kodas '%s' turi kitą formą nei apibrėžtas apskritimas. KiCad "
-"palaiko tik apvalias perkojis, todėl šis perkojų tipas pakeistas į apvalią "
-"perkojį, kurios diametras %.2f mm."
+"CADSTAR perkojų kodas '%s' turi kitą formą nei apibrėžtas apskritimas. "
+"{product} palaiko tik apvalias perkojis, todėl šis perkojų tipas pakeistas į "
+"apvalią perkojį, kurios diametras %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"CADSTAR šrafavimo kodo '%s' yra %d šrafų. KiCad palaiko tik 2 šrafus "
+"CADSTAR šrafavimo kodo '%s' yra %d šrafų. {product} palaiko tik 2 šrafus "
 "(kryžminį šrafavimą) 90 laipsnių atstumu. Importuotas šrafavimas yra "
 "kryžminis."
 
@@ -67139,68 +67165,69 @@ msgstr ""
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
 "CADSTAR brūkšniavimo kodas '%s' turi skirtingus linijų pločius kiekvienam "
-"brūkšniui. KiCad palaiko tik vieną brūkšniavimo plotį. Importuotas "
+"brūkšniui. {product} palaiko tik vieną brūkšniavimo plotį. Importuotas "
 "brūkšniavimas naudoja pirmosios brūkšnio apibrėžties plotį, t. y. %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
 "CADSTAR šrafavimo kodo '%s' kiekvienas šrafas turi skirtingą žingsnio dydį. "
-"KiCad palaiko tik vieną žingsnio dydį šrafavimui. Importuotas šrafavimas "
+"{product} palaiko tik vieną žingsnio dydį šrafavimui. Importuotas šrafavimas "
 "naudoja pirmame šrafavimo apibrėžime nurodytą žingsnio dydį, t. y. %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
-"CADSTAR šrafavimo kodo '%s' šrafai turi %.1f laipsnių kampo skirtumą. KiCad "
-"palaiko tik šrafavimą 90 laipsnių atstumu. Importuotas šrafavimas turi du "
-"šrafus 90 laipsnių atstumu, pasuktas %.1f laipsnių nuo horizontalės."
+"CADSTAR šrafavimo kodo '%s' šrafai turi %.1f laipsnių kampo skirtumą. "
+"{product} palaiko tik šrafavimą 90 laipsnių atstumu. Importuotas šrafavimas "
+"turi du šrafus 90 laipsnių atstumu, pasuktas %.1f laipsnių nuo horizontalės."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"Matmuo ID %s naudoja vienetų tipą, kuris nepalaikomas KiCad. Vietoje jo "
+"Matmuo ID %s naudoja vienetų tipą, kuris nepalaikomas {product}. Vietoje jo "
 "pritaikyti milimetrai."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"CADSTAR projektas turi grandinių su priskirta 'Net Class'. KiCad neturi "
+"CADSTAR projektas turi grandinių su priskirta 'Net Class'. {product} neturi "
 "CADSTAR 'Net Class' atitikmens, todėl šie elementai nebuvo importuoti. "
-"Pastaba: KiCad 'Net Class' atitinka CADSTAR 'Net Route Code' (kuris buvo "
+"Pastaba: {product} 'Net Class' atitinka CADSTAR 'Net Route Code' (kuris buvo "
 "importuotas visoms grandinėms)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
-"CADSTAR projektas turi grandinių su priskirta 'Spacing Class'. KiCad neturi "
-"CADSTAR 'Spacing Class' atitikmens, todėl šie elementai nebuvo importuoti. "
-"Prašome peržiūrėti projektavimo taisykles, nes vario užpildai gali būti "
-"paveikti."
+"CADSTAR projektas turi grandinių su priskirta 'Spacing Class'. {product} "
+"neturi CADSTAR 'Spacing Class' atitikmens, todėl šie elementai nebuvo "
+"importuoti. Prašome peržiūrėti projektavimo taisykles, nes vario užpildai "
+"gali būti paveikti."
 
 #: pcbnew/pcb_io/cadstar/pcb_io_cadstar_archive.h:37
 msgid "CADSTAR PCB Archive files"
@@ -67471,8 +67498,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -67484,7 +67511,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -67494,7 +67521,7 @@ msgstr "Nepalaikoma perkojaus forma: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -68508,8 +68535,8 @@ msgstr "ODB++ gamybos failas"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -68626,8 +68653,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad palaiko tik 32 signalų sluoksnius."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} palaiko tik 32 signalų sluoksnius."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -70953,12 +70980,12 @@ msgstr ""
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Nepavyksta atnaujinti schemos, nes Pcbnew veikia autonominiu režimu. Norint "
 "kurti arba atnaujinti spausdintines plokštes pagal schemas, reikia paleisti "
-"KiCad projektų tvarkytuvę ir sukurti projektą."
+"{product} projektų tvarkytuvę ir sukurti projektą."
 
 #: pcbnew/tools/board_editor_control.cpp:947
 #, c-format

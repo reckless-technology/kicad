@@ -331,10 +331,13 @@ msgstr "&Görünüm"
 msgid "&Preferences"
 msgstr "&Tercihler"
 
-#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:66
 msgid "KiCad 3D Viewer"
 msgstr "KiCad 3B Görüntüleyici"
+
+#: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:105
+msgid "{product} 3D Viewer"
+msgstr "{product} 3B Görüntüleyici"
 
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:182
 #: 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp:658
@@ -2088,8 +2091,10 @@ msgid "Cannot create output directory '%s'."
 msgstr "Çıktı dizini oluşturulamıyor '%s'."
 
 #: common/common.cpp:1043
-msgid "This operating system is not supported by KiCad and its dependencies."
-msgstr "Bu işletim sistemi KiCad ve bağımlılıkları tarafından desteklenmez."
+msgid ""
+"This operating system is not supported by {product} and its dependencies."
+msgstr ""
+"Bu işletim sistemi {product} ve bağımlılıkları tarafından desteklenmez."
 
 #: common/common.cpp:1045
 msgid "Unsupported Operating System"
@@ -2097,10 +2102,10 @@ msgstr "Desteklenmeyen İşletim Sistemi"
 
 #: common/common.cpp:1047
 msgid ""
-"Any issues with KiCad on this system cannot be reported to the official "
+"Any issues with {product} on this system cannot be reported to the official "
 "bugtracker."
 msgstr ""
-"Bu sistemde KiCad ile ilgili herhangi bir sorun resmi hata takipçisine "
+"Bu sistemde {product} ile ilgili herhangi bir sorun resmi hata takipçisine "
 "bildirilemez."
 
 #: common/confirm.cpp:44 common/confirm.cpp:50
@@ -2552,10 +2557,10 @@ msgstr "Açıklama"
 
 #: common/dialog_about/AboutDialog_main.cpp:1071
 msgid ""
-"The KiCad EDA Suite is a set of open source applications for the creation of "
-"electronic schematics and printed circuit boards."
+"The {product} EDA Suite is a set of open source applications for the "
+"creation of electronic schematics and printed circuit boards."
 msgstr ""
-"KiCad EDA Paketi, elektronik şemaların ve baskı devre kartlarının "
+"{product} EDA Paketi, elektronik şemaların ve baskı devre kartlarının "
 "oluşturulmasına yönelik açık kaynaklı uygulamalar paketidir."
 
 #: common/dialog_about/AboutDialog_main.cpp:1079
@@ -2591,8 +2596,8 @@ msgid "KiCad forum - "
 msgstr "KiCad forumu - "
 
 #: common/dialog_about/AboutDialog_main.cpp:1132
-msgid "The complete KiCad EDA Suite is released under the"
-msgstr "KiCad EDA Paketinin tamamı"
+msgid "The complete {product} EDA Suite is released under the"
+msgstr "{product} EDA Paketinin tamamı"
 
 #: common/dialog_about/AboutDialog_main.cpp:1134
 msgid "GNU General Public License (GPL) version 3 or any later version"
@@ -2728,16 +2733,16 @@ msgid "&Copy Version Info"
 msgstr "&Sürüm Bilgisini &Kopyala"
 
 #: common/dialog_about/dialog_about_base.cpp:55
-msgid "Copy KiCad version info to the clipboard"
-msgstr "KiCad sürüm bilgisini panoya kopyala"
+msgid "Copy {product} version info to the clipboard"
+msgstr "{product} sürüm bilgisini panoya kopyala"
 
 #: common/dialog_about/dialog_about_base.cpp:59
 msgid "&Report Bug"
 msgstr "Hata &Bildir"
 
 #: common/dialog_about/dialog_about_base.cpp:60 common/tool/actions.cpp:1458
-msgid "Report a problem with KiCad"
-msgstr "KiCad ile ilgili bir sorun bildir"
+msgid "Report a problem with {product}"
+msgstr "{product} ile ilgili bir sorun bildir"
 
 #: common/dialog_about/dialog_about_base.cpp:64 common/tool/actions.cpp:1451
 msgid "Donate"
@@ -2811,11 +2816,11 @@ msgstr "Otomatik kaydedilmiş kopya"
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:18
 msgid ""
-"KiCad found auto-saved changes from a previous session. This usually means "
-"KiCad closed unexpectedly while you had unsaved work."
+"{product} found auto-saved changes from a previous session. This usually "
+"means {product} closed unexpectedly while you had unsaved work."
 msgstr ""
-"KiCad önceki bir oturumdan otomatik kaydedilmiş değişiklikler buldu. Bu "
-"genellikle, kaydedilmemiş işleriniz varken KiCad'in beklenmedik şekilde "
+"{product} önceki bir oturumdan otomatik kaydedilmiş değişiklikler buldu. Bu "
+"genellikle, kaydedilmemiş işleriniz varken {product}'in beklenmedik şekilde "
 "kapandığı anlamına gelir."
 
 #: common/dialogs/dialog_autosave_recovery_base.cpp:28
@@ -2964,13 +2969,13 @@ msgstr ""
 
 #: common/dialogs/dialog_configure_paths.cpp:348
 msgid ""
-"The next time KiCad is launched, any paths that have already\n"
+"The next time {product} is launched, any paths that have already\n"
 "been defined are honored and any settings defined in the path\n"
 "configuration dialog are ignored.  If you did not intend for\n"
 "this behavior, either rename any conflicting entries or remove\n"
 "the external environment variable(s) from your system."
 msgstr ""
-"KiCad bir dahaki sefere başlatıldığında, önceden tanımlanmış\n"
+"{product} bir dahaki sefere başlatıldığında, önceden tanımlanmış\n"
 "tüm yollar geçerli olacak ve yol yapılandırma iletişim\n"
 "kutusunda tanımlanan tüm ayarlar yok sayılacaktır.\n"
 "Eğer bu davranışı istemiyorsanız, çakışan girdileri yeniden\n"
@@ -4012,10 +4017,10 @@ msgstr "Şematik"
 #: common/dialogs/dialog_import_choose_project_base.cpp:18
 msgid ""
 "This project file contains multiple PCB+Schematic combinations.\n"
-"Choose which one should be imported to KiCad."
+"Choose which one should be imported to {product}."
 msgstr ""
 "Bu proje dosyası birden fazla Baskı Devre+Şematik kombinasyonu içerir.\n"
-"Hangisinin KiCad'e aktarılacağını seçin."
+"Hangisinin {product}'e aktarılacağını seçin."
 
 #: common/dialogs/dialog_import_choose_project_base.h:48
 msgid "Choose Project to Import"
@@ -5447,7 +5452,7 @@ msgstr "Özet"
 #: common/dialogs/git/git_commit_pane.cpp:577
 #, c-format
 msgid ""
-"This project is in the middle of a %s that was started outside KiCad or "
+"This project is in the middle of a %s that was started outside {product} or "
 "interrupted. Abandon it to go back to the last commit, or finish it with the "
 "program that started it."
 msgstr ""
@@ -6356,8 +6361,8 @@ msgstr "%s kaydedilemedi."
 #: common/dialogs/git/git_status_entries.cpp:980
 #, c-format
 msgid ""
-"'%s' is not a plain text file. KiCad compares design files and text files "
-"only, so there is no comparison to show."
+"'%s' is not a plain text file. {product} compares design files and text "
+"files only, so there is no comparison to show."
 msgstr ""
 
 #: common/dialogs/git/git_status_entries.cpp:1016
@@ -7231,16 +7236,16 @@ msgstr ""
 msgid ""
 "Set the scale for the canvas.\n"
 "\n"
-"On high-DPI displays on some platforms, KiCad cannot determine the scaling "
-"factor. In this case you may need to set this to a value to match your "
-"system's DPI scaling. 2.0 is a common value. \n"
+"On high-DPI displays on some platforms, {product} cannot determine the "
+"scaling factor. In this case you may need to set this to a value to match "
+"your system's DPI scaling. 2.0 is a common value. \n"
 "\n"
 "If this does not match the system DPI scaling, the canvas will not match the "
 "window size and cursor position."
 msgstr ""
 "Tuvalin ölçeğini ayarlayın.\n"
 "\n"
-"Bazı platformlardaki yüksek DPI'lı ekranlarda, KiCad ölçekleme faktörünü "
+"Bazı platformlardaki yüksek DPI'lı ekranlarda, {product} ölçekleme faktörünü "
 "belirleyemez. Bu durumda, bunu sisteminizin DPI ölçeklendirme ile eşleşecek "
 "bir değere ayarlamanız gerekebilir. 2.0 ortak bir değerdir. \n"
 "\n"
@@ -7391,9 +7396,10 @@ msgstr "Özel imleçleri devre dışı bırak"
 
 #: common/dialogs/panel_common_settings_base.cpp:196
 msgid ""
-"When enabled, KiCad will use default system cursors instead of custom ones"
+"When enabled, {product} will use default system cursors instead of custom "
+"ones"
 msgstr ""
-"Etkinleştirildiğinde, KiCad özel imleçler yerine varsayılan sistem "
+"Etkinleştirildiğinde, {product} özel imleçler yerine varsayılan sistem "
 "imleçlerini kullanacaktır"
 
 #: common/dialogs/panel_common_settings_base.cpp:203
@@ -7469,8 +7475,8 @@ msgid "Normal"
 msgstr "Normal"
 
 #: common/dialogs/panel_common_settings_base.cpp:239
-msgid "Use the default KiCad icon size in the toolbars"
-msgstr "Araç çubuklarında varsayılan KiCad simge boyutunu kullan"
+msgid "Use the default {product} icon size in the toolbars"
+msgstr "Araç çubuklarında varsayılan {product} simge boyutunu kullan"
 
 #: common/dialogs/panel_common_settings_base.cpp:243
 #: eeschema/dialogs/panel_setup_formatting_base.cpp:158
@@ -7593,11 +7599,11 @@ msgstr "Kullanıcı veri dizini"
 #: common/dialogs/panel_common_settings_base.cpp:451
 msgid ""
 "Project: store backups and autosave files inside the project directory.\n"
-"User: store them in your KiCad user data directory."
+"User: store them in your {product} user data directory."
 msgstr ""
 "Proje: Yedeklemeleri ve otomatik kaydetme dosyalarını proje dizini içinde "
 "saklar.\n"
-"Kullanıcı: Bunları KiCad kullanıcı veri dizininizde saklar."
+"Kullanıcı: Bunları {product} kullanıcı veri dizininizde saklar."
 
 #: common/dialogs/panel_common_settings_base.cpp:455
 msgid "Maximum total backup size:"
@@ -7617,26 +7623,26 @@ msgstr "MB"
 
 #: common/dialogs/panel_data_collection_base.cpp:20
 msgid ""
-"KiCad can anonymously report crashes and special event data to developers in "
-"order to aid identifying critical bugs across the user base more effectively "
-"and help profile functionality to guide improvements.\n"
+"{product} can anonymously report crashes and special event data to "
+"developers in order to aid identifying critical bugs across the user base "
+"more effectively and help profile functionality to guide improvements.\n"
 "\n"
-"To link automatic reports from the same KiCad install, a unique identifier "
-"is generated that is completely random, and is only used for the purposes of "
-"crash reporting. No personally identifiable information (PII) including IP "
-"address is stored or connected to this identifier. You may reset this id at "
-"anytime on the Preferences page for Data Collection.\n"
+"To link automatic reports from the same {product} install, a unique "
+"identifier is generated that is completely random, and is only used for the "
+"purposes of crash reporting. No personally identifiable information (PII) "
+"including IP address is stored or connected to this identifier. You may "
+"reset this id at anytime on the Preferences page for Data Collection.\n"
 "\n"
-"If you choose to voluntarily participate, KiCad will automatically handle "
-"sending said reports when crashes or events occur. Your design files such as "
-"schematic or PCB are never shared in this process."
+"If you choose to voluntarily participate, {product} will automatically "
+"handle sending said reports when crashes or events occur. Your design files "
+"such as schematic or PCB are never shared in this process."
 msgstr ""
-"KiCad, kullanıcı tabanı genelindeki kritik hataları daha etkin bir şekilde "
-"belirlemeye yardımcı olmak ve iyileştirmelere rehberlik edecek işlevsellik "
-"profilini çıkarmak için çökmeleri ve özel etkinlik verilerini "
+"{product}, kullanıcı tabanı genelindeki kritik hataları daha etkin bir "
+"şekilde belirlemeye yardımcı olmak ve iyileştirmelere rehberlik edecek "
+"işlevsellik profilini çıkarmak için çökmeleri ve özel etkinlik verilerini "
 "geliştiricilere anonim olarak bildirebilir.\n"
 "\n"
-"Aynı KiCad kurulumundan gelen otomatik raporları ilişkilendirmek için, "
+"Aynı {product} kurulumundan gelen otomatik raporları ilişkilendirmek için, "
 "tamamen rastgele oluşturulmuş ve yalnızca çökme raporlama amacıyla "
 "kullanılan benzersiz bir tanımlayıcı oluşturulur. IP adresi dahil hiçbir "
 "kişisel olarak tanımlanabilir bilgi (PII) depolanmaz veya bu tanımlayıcıya "
@@ -7644,7 +7650,7 @@ msgstr ""
 "sıfırlayabilirsiniz.\n"
 "\n"
 "Gönüllü olarak katılmayı seçerseniz, çökme veya etkinlik meydana geldiğinde "
-"KiCad bu raporların gönderilmesini otomatik olarak yönetecektir. Şematik "
+"{product} bu raporların gönderilmesini otomatik olarak yönetecektir. Şematik "
 "veya PCB gibi tasarım dosyalarınız bu süreçte asla paylaşılmaz."
 
 #: common/dialogs/panel_data_collection_base.cpp:24
@@ -8615,8 +8621,8 @@ msgstr "Genel"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:30
 #: common/dialogs/panel_startwizard_privacy_base.cpp:27
-msgid "Check for KiCad updates on startup"
-msgstr "Başlangıçta KiCad güncellemelerini kontrol et"
+msgid "Check for {product} updates on startup"
+msgstr "Başlangıçta {product} güncellemelerini kontrol et"
 
 #: common/dialogs/panel_packages_and_updates_base.cpp:40
 #: kicad/pcm/dialogs/dialog_pcm.cpp:235
@@ -8679,10 +8685,10 @@ msgstr "KiCad API"
 #: common/dialogs/panel_plugin_settings_base.cpp:27
 msgid ""
 "When the KiCad API is enabled, plugins and other software running on this "
-"computer can connect to KiCad."
+"computer can connect to {product}."
 msgstr ""
 "KiCad API etkinleştirildiğinde, bu bilgisayarda çalışan eklentiler ve diğer "
-"yazılımlar KiCad'e bağlanabilir."
+"yazılımlar {product}'e bağlanabilir."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:31
 #: common/dialogs/panel_startwizard_privacy_base.cpp:55 kicad/pcm/pcm.cpp:1403
@@ -8692,10 +8698,10 @@ msgstr "KiCad API'sini Etkinleştir"
 #: common/dialogs/panel_plugin_settings_base.cpp:32
 msgid ""
 "Enable the KiCad API.  Doing so will allow third-party software running on "
-"your computer to access KiCad."
+"your computer to access {product}."
 msgstr ""
 "KiCad API'sini etkinleştirin.  Bunu yapmak, bilgisayarınızda çalışan üçüncü "
-"taraf yazılımların KiCad'e erişmesine izin verecektir."
+"taraf yazılımların {product}'e erişmesine izin verecektir."
 
 #: common/dialogs/panel_plugin_settings_base.cpp:42
 msgid "Python Interpreter"
@@ -8954,8 +8960,9 @@ msgid "Line Style"
 msgstr "Çizgi Stili"
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:102
-msgid "Set color to transparent to use KiCad default color."
-msgstr "KiCad varsayılan rengini kullanmak için rengi saydam olarak ayarlayın."
+msgid "Set color to transparent to use {product} default color."
+msgstr ""
+"{product} varsayılan rengini kullanmak için rengi saydam olarak ayarlayın."
 
 #: common/dialogs/panel_setup_netclasses_base.cpp:109
 msgid "Import colors from schematic"
@@ -9140,16 +9147,16 @@ msgstr "Yakınlaştırma yönünü tersine çevir"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:20
 msgid ""
-"KiCad comes with a large set of symbol and footprint libraries maintained by "
-"the KiCad librarian team.  You may also create your own libraries, and "
-"install third-party ones from the Plugin and Content Manager or other "
-"sources.\n"
+"{product} comes with a large set of symbol and footprint libraries "
+"maintained by the KiCad librarian team.  You may also create your own "
+"libraries, and install third-party ones from the Plugin and Content Manager "
+"or other sources.\n"
 "\n"
 "Library tables are the configuration files which list the libraries to be "
 "loaded. Global libraries are available in every project, and you may also "
 "add project-specific libraries if desired."
 msgstr ""
-"KiCad, KiCad kütüphaneci ekibi tarafından sürdürülen büyük bir sembol ve "
+"{product}, KiCad kütüphaneci ekibi tarafından sürdürülen büyük bir sembol ve "
 "ayak izi kütüphanesi seti ile gelir. Ayrıca kendi kütüphanelerinizi "
 "oluşturabilir ve Eklenti ve İçerik Yöneticisi veya diğer kaynaklardan üçüncü "
 "taraf olanları yükleyebilirsiniz.\n"
@@ -9164,8 +9171,8 @@ msgid "<b>The following global library tables need to be created:</b>"
 msgstr "<b>Aşağıdaki genel kütüphane tablolarının oluşturulması gerekiyor:</b>"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:37
-msgid "How would you like KiCad to create them?"
-msgstr "KiCad'in bunları nasıl oluşturmasını istersiniz?"
+msgid "How would you like {product} to create them?"
+msgstr "{product}'in bunları nasıl oluşturmasını istersiniz?"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:41
 msgid "Start with the built-in KiCad libraries"
@@ -9191,10 +9198,10 @@ msgstr "Yerleşik kütüphaneleri en son sürüme geçir (önerilir)"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:55
 msgid ""
-"When enabled, KiCad will replace any existing references to built-in "
+"When enabled, {product} will replace any existing references to built-in "
 "libraries with references to the latest version"
 msgstr ""
-"Etkinleştirildiğinde, KiCad yerleşik kütüphanelere yapılan mevcut tüm "
+"Etkinleştirildiğinde, {product} yerleşik kütüphanelere yapılan mevcut tüm "
 "referansları en son sürüme yapılan referanslarla değiştirir"
 
 #: common/dialogs/panel_startwizard_libraries_base.cpp:62
@@ -9204,14 +9211,14 @@ msgstr "Kütüphanesiz başla"
 #: common/dialogs/panel_startwizard_libraries_base.cpp:75
 msgid ""
 "The built-in library tables could not be found in the expected location. "
-"This usually means that you have installed the KiCad software without also "
-"installing the libraries. You can proceed with setup, but you will need to "
-"install the libraries separately in order for them to be available."
+"This usually means that you have installed the {product} software without "
+"also installing the libraries. You can proceed with setup, but you will need "
+"to install the libraries separately in order for them to be available."
 msgstr ""
-"Dahili kütüphane tabloları beklenen konumda bulunamadı. Bu genellikle KiCad "
-"yazılımını kütüphaneleri kurmadan yüklediğiniz anlamına gelir. Kuruluma "
-"devam edebilirsiniz, ancak kütüphanelerin kullanılabilir olması için bunları "
-"ayrıca yüklemeniz gerekecektir."
+"Dahili kütüphane tabloları beklenen konumda bulunamadı. Bu genellikle "
+"{product} yazılımını kütüphaneleri kurmadan yüklediğiniz anlamına gelir. "
+"Kuruluma devam edebilirsiniz, ancak kütüphanelerin kullanılabilir olması "
+"için bunları ayrıca yüklemeniz gerekecektir."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:21
 msgid "Updates"
@@ -9219,12 +9226,12 @@ msgstr "Güncellemeler"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:23
 msgid ""
-"Allow connections to the Internet to check for updated versions of KiCad and "
-"packages installed through the Plugin and Content Manager?"
+"Allow connections to the Internet to check for updated versions of {product} "
+"and packages installed through the Plugin and Content Manager?"
 msgstr ""
-"KiCad'in ve Eklenti ve İçerik Yöneticisi aracılığıyla yüklenen paketlerin "
-"güncel sürümlerini kontrol etmek için internet bağlantılarına izin verilsin "
-"mi?"
+"{product}'in ve Eklenti ve İçerik Yöneticisi aracılığıyla yüklenen "
+"paketlerin güncel sürümlerini kontrol etmek için internet bağlantılarına "
+"izin verilsin mi?"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:36
 #: common/eda_base_frame.cpp:1609
@@ -9233,25 +9240,27 @@ msgstr "Veri Toplama"
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:38
 msgid ""
-"KiCad can anonymously report crashes and other event data to the development "
-"team in order to help identify and fix bugs and improve performance.\n"
+"{product} can anonymously report crashes and other event data to the "
+"development team in order to help identify and fix bugs and improve "
+"performance.\n"
 "\n"
-"When data collection is enabled, KiCad will automatically send reports when "
-"crashes or other notable events occur. These reports contain technical "
-"details about the state of the KiCad software at the time of the report. No "
-"personally identifiable information (PII) is collected, and your design "
+"When data collection is enabled, {product} will automatically send reports "
+"when crashes or other notable events occur. These reports contain technical "
+"details about the state of the {product} software at the time of the report. "
+"No personally identifiable information (PII) is collected, and your design "
 "files such as schematics, PCBs, and libraries are never shared as part of "
 "this process."
 msgstr ""
-"KiCad, hataların belirlenmesine ve düzeltilmesine, ayrıca performansın "
+"{product}, hataların belirlenmesine ve düzeltilmesine, ayrıca performansın "
 "iyileştirilmesine yardımcı olmak amacıyla, çökmeleri ve diğer olay "
 "verilerini anonim olarak geliştirme ekibine bildirebilir. \n"
 "\n"
-"Veri toplama etkinleştirildiğinde, KiCad çökmeler veya diğer önemli olaylar "
-"meydana geldiğinde otomatik olarak rapor gönderir. Bu raporlar, raporun "
-"oluşturulduğu zamanki KiCad yazılımının durumu hakkında teknik ayrıntılar "
-"içerir. Kişisel olarak tanımlanabilir hiçbir bilgi (PII) toplanmaz ve "
-"şemalar, PCB'ler ve kütüphaneler gibi tasarım dosyalarınız asla paylaşılmaz."
+"Veri toplama etkinleştirildiğinde, {product} çökmeler veya diğer önemli "
+"olaylar meydana geldiğinde otomatik olarak rapor gönderir. Bu raporlar, "
+"raporun oluşturulduğu zamanki {product} yazılımının durumu hakkında teknik "
+"ayrıntılar içerir. Kişisel olarak tanımlanabilir hiçbir bilgi (PII) "
+"toplanmaz ve şemalar, PCB'ler ve kütüphaneler gibi tasarım dosyalarınız asla "
+"paylaşılmaz."
 
 #: common/dialogs/panel_startwizard_privacy_base.cpp:42
 msgid "Enable anonymous data collection"
@@ -9266,14 +9275,14 @@ msgstr "DPI"
 #, fuzzy
 msgid ""
 "The KiCad API allows plugins and third-party software on your computer to "
-"access KiCad."
+"access {product}."
 msgstr ""
 "KiCad API'sini etkinleştirin.  Bunu yapmak, bilgisayarınızda çalışan üçüncü "
-"taraf yazılımların KiCad'e erişmesine izin verecektir."
+"taraf yazılımların {product}'e erişmesine izin verecektir."
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:21
-msgid "How would you like to configure KiCad?"
-msgstr "KiCad'i nasıl yapılandırmak istersiniz?"
+msgid "How would you like to configure {product}?"
+msgstr "{product}'i nasıl yapılandırmak istersiniz?"
 
 #: common/dialogs/panel_startwizard_settings_base.cpp:25
 msgid "Import settings from a previous version at:"
@@ -9484,7 +9493,7 @@ msgid ""
 "One of the files being merged was written by an older version of KiCad.\n"
 "\n"
 "The merged file is written in the current file format, whichever side is "
-"kept. KiCad cannot write the older format back."
+"kept. {product} cannot write the older format back."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:378
@@ -9502,7 +9511,7 @@ msgid "The graphics driver was reset and OpenGL could not be restored"
 msgstr ""
 
 #: common/draw_panel_gal.cpp:475
-msgid "Restart KiCad to use accelerated graphics again."
+msgid "Restart {product} to use accelerated graphics again."
 msgstr ""
 
 #: common/draw_panel_gal.cpp:479 common/draw_panel_gal.cpp:1426
@@ -10891,8 +10900,8 @@ msgid "The base path of the locally installed symbol libraries."
 msgstr "Yerel olarak yüklenen sembol kütüphanelerinin temel yolu."
 
 #: common/env_vars.cpp:135
-msgid "A directory containing project templates installed with KiCad."
-msgstr "KiCad ile yüklenen proje şablonlarını içeren bir dizin."
+msgid "A directory containing project templates installed with {product}."
+msgstr "{product} ile yüklenen proje şablonlarını içeren bir dizin."
 
 #: common/env_vars.cpp:138
 msgid ""
@@ -10912,28 +10921,30 @@ msgstr ""
 
 #: common/env_vars.cpp:144
 msgid ""
-"Internally defined by KiCad (cannot be edited) and is set to the absolute "
-"path of the currently loaded project file.  This environment variable can be "
-"used to define files and paths relative to the currently loaded project.  "
-"For instance, ${KIPRJMOD}/libs/footprints.pretty can be defined as a folder "
-"containing a project specific footprint library named footprints.pretty."
+"Internally defined by {product} (cannot be edited) and is set to the "
+"absolute path of the currently loaded project file.  This environment "
+"variable can be used to define files and paths relative to the currently "
+"loaded project.  For instance, ${KIPRJMOD}/libs/footprints.pretty can be "
+"defined as a folder containing a project specific footprint library named "
+"footprints.pretty."
 msgstr ""
-"KiCad tarafından dahili olarak tanımlanır (düzenlenemez) ve şu anda yüklü "
-"olan proje dosyasının mutlak yoluna ayarlanır.  Bu ortam değişkeni, şu anda "
-"yüklü olan projeye göre dosyaları ve yolları tanımlamak için "
+"{product} tarafından dahili olarak tanımlanır (düzenlenemez) ve şu anda "
+"yüklü olan proje dosyasının mutlak yoluna ayarlanır.  Bu ortam değişkeni, şu "
+"anda yüklü olan projeye göre dosyaları ve yolları tanımlamak için "
 "kullanılabilir.  Örneğin, ${KIPRJMOD}/libs/footprints.pretty, "
 "footprints.pretty adlı projeye özgü ayak izi kütüphanesi içeren bir klasör "
 "olarak tanımlanabilir."
 
 #: common/env_vars.cpp:150
-msgid "A directory containing system-wide scripts installed with KiCad."
+msgid "A directory containing system-wide scripts installed with {product}."
 msgstr ""
-"KiCad ile birlikte kurulan, sistem genelindeki betiklerin bulunduğu dizin."
+"{product} ile birlikte kurulan, sistem genelindeki betiklerin bulunduğu "
+"dizin."
 
 #: common/env_vars.cpp:153
-msgid "A directory containing user-specific scripts installed with KiCad."
+msgid "A directory containing user-specific scripts installed with {product}."
 msgstr ""
-"KiCad ile birlikte kurulan, kullanıcıya özel betiklerin bulunduğu dizin."
+"{product} ile birlikte kurulan, kullanıcıya özel betiklerin bulunduğu dizin."
 
 #: common/env_vars.cpp:156
 #, c-format
@@ -10953,30 +10964,30 @@ msgstr "%s içinde '%s', satır %d, sütun %d."
 #: common/exceptions.cpp:128
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to a version dated %s or later."
+"To open it you will need to upgrade {product} to a version dated %s or later."
 msgstr ""
 "Dosya, çalıştırdığınız Kicad sürümünden daha yeni bir sürümle "
 "oluşturulduğundan bu dosyayı açamadı.\n"
 "\n"
-"Açmak için KiCad'i %s veya sonraki bir sürüme yükseltmeniz gerekir."
+"Açmak için {product}'i %s veya sonraki bir sürüme yükseltmeniz gerekir."
 
 #: common/exceptions.cpp:136
 #, c-format
 msgid ""
-"KiCad was unable to open this file because it was created with a more recent "
-"version than the one you are running.\n"
+"{product} was unable to open this file because it was created with a more "
+"recent version than the one you are running.\n"
 "\n"
-"To open it you will need to upgrade KiCad to version %s or later (file "
+"To open it you will need to upgrade {product} to version %s or later (file "
 "format dated %s or later)."
 msgstr ""
-"KiCad bu dosyayı açamadı çünkü dosya, kullandığınız sürümden daha yeni bir "
-"sürümle oluşturulmuş.\n"
+"{product} bu dosyayı açamadı çünkü dosya, kullandığınız sürümden daha yeni "
+"bir sürümle oluşturulmuş.\n"
 "\n"
-"Açmak için KiCad'i sürüm %s veya daha yenisine (dosya formatı tarihi %s veya "
-"daha sonrası) yükseltmeniz gerekecek."
+"Açmak için {product}'i sürüm %s veya daha yenisine (dosya formatı tarihi %s "
+"veya daha sonrası) yükseltmeniz gerekecek."
 
 #: common/exceptions.cpp:174
 msgid "Full error text:"
@@ -11153,8 +11164,8 @@ msgstr "Kimlik doğrulanamıyor"
 #: common/git/kicad_git_common.cpp:2866
 #, c-format
 msgid ""
-"KiCad could not read the key %s presented, so the connection was not made. "
-"Ask your administrator which host key the server uses."
+"{product} could not read the key %s presented, so the connection was not "
+"made. Ask your administrator which host key the server uses."
 msgstr ""
 
 #: common/git/kicad_git_common.cpp:2888
@@ -11306,9 +11317,9 @@ msgstr ""
 #: common/git/kigit_failure.cpp:270
 #, c-format
 msgid ""
-"%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-"offered none that %s accepts. Create or choose a key, and add its .pub to "
-"your account on %s."
+"%s did not accept any SSH key. {product} found no key files, and your SSH "
+"agent offered none that %s accepts. Create or choose a key, and add its .pub "
+"to your account on %s."
 msgstr ""
 
 #: common/git/kigit_failure.cpp:276
@@ -11560,7 +11571,7 @@ msgstr ""
 
 #: common/git/libgit_backend.cpp:587
 msgid ""
-"The staged files changed outside KiCad while this ran. Nothing was "
+"The staged files changed outside {product} while this ran. Nothing was "
 "committed. Review the changes and try again."
 msgstr ""
 
@@ -11575,7 +11586,7 @@ msgstr "Uzak dal okunamadı."
 #: common/git/libgit_backend.cpp:719
 msgid ""
 "The commit was created, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:729
@@ -11602,7 +11613,7 @@ msgstr "Birleştirme işlemi oluşturulamadı: %s"
 #: common/git/libgit_backend.cpp:840
 msgid ""
 "The commit was amended, but the list of staged files was left alone, because "
-"the staged files changed outside KiCad while this ran."
+"the staged files changed outside {product} while this ran."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:850
@@ -11753,8 +11764,8 @@ msgstr ""
 #: common/git/libgit_backend.cpp:1838
 #, c-format
 msgid ""
-"The changes being fetched keep '%s' in Git LFS, which KiCad cannot read or "
-"write. Use git on the command line for this repository."
+"The changes being fetched keep '%s' in Git LFS, which {product} cannot read "
+"or write. Use git on the command line for this repository."
 msgstr ""
 
 #: common/git/libgit_backend.cpp:1860
@@ -12067,8 +12078,8 @@ msgstr ""
 #: common/git/project_git_utils.cpp:384
 #, c-format
 msgid ""
-"This project keeps '%s' in Git LFS, which KiCad cannot read or write. Use "
-"git on the command line for this repository."
+"This project keeps '%s' in Git LFS, which {product} cannot read or write. "
+"Use git on the command line for this repository."
 msgstr ""
 
 #: common/grid_tricks.cpp:391 common/tool/actions.cpp:309
@@ -12137,7 +12148,7 @@ msgstr "Geçmiş deposu %s@%s tarafından kilitlendi"
 
 #: common/history_lock.cpp:169
 #, fuzzy
-msgid "History repository is locked by an older KiCad instance."
+msgid "History repository is locked by an older {product} instance."
 msgstr "Geçmiş deposu %s@%s tarafından kilitlendi"
 
 #: common/history_lock.cpp:182
@@ -12230,8 +12241,8 @@ msgid "Gestures"
 msgstr "Hareketler"
 
 #: common/http_lib/http_lib_connection.cpp:102
-msgid "KiCad received an empty response!"
-msgstr "KiCad boş bir yanıt aldı!"
+msgid "{product} received an empty response!"
+msgstr "{product} boş bir yanıt aldı!"
 
 #: common/http_lib/http_lib_connection.cpp:115
 #: common/http_lib/http_lib_connection.cpp:174
@@ -14006,7 +14017,7 @@ msgid ""
 msgstr ""
 
 #: common/model_preview_manager.cpp:107
-msgid "3D model previews require setup for this KiCad version."
+msgid "3D model previews require setup for this {product} version."
 msgstr ""
 
 #: common/model_preview_manager.cpp:108
@@ -14227,17 +14238,17 @@ msgstr "US Ledger 11 x 17in"
 #: common/paths.cpp:517
 #, c-format
 msgid ""
-"KiCad was unable to use '%s'.\n"
+"{product} was unable to use '%s'.\n"
 "\n"
 "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
-"2. Make sure no other antivirus software interferes with KiCad\n"
+"2. Make sure no other antivirus software interferes with {product}\n"
 "3. Make sure you have correct permissions set up"
 msgstr ""
-"KiCad '%s' klasörünü kullanamadı.\n"
+"{product} '%s' klasörünü kullanamadı.\n"
 "\n"
 "1. Windows ayarlarında veya Grup İlkesinde 'Denetimli klasör erişimini' "
 "devre dışı bırakın\n"
-"2. Başka bir antivirüs yazılımının KiCad ile çakışmadığından emin olun\n"
+"2. Başka bir antivirüs yazılımının {product} ile çakışmadığından emin olun\n"
 "3. Doğru izinlerin ayarlandığından emin olun"
 
 #: common/pgm_base.cpp:260
@@ -14261,8 +14272,8 @@ msgid "This language is not supported by the operating system."
 msgstr "Bu dil işletim sistemi tarafından desteklenmiyor."
 
 #: common/pgm_base.cpp:668 common/pgm_base.cpp:709
-msgid "The KiCad language file for this language is not installed."
-msgstr "Bu dil için KiCad dil dosyası kurulu değil."
+msgid "The {product} language file for this language is not installed."
+msgstr "Bu dil için {product} dil dosyası kurulu değil."
 
 #: common/pgm_base.cpp:921 common/pgm_base.cpp:941
 msgid "Loading Design Block Libraries"
@@ -14303,7 +14314,7 @@ msgstr "3B model dosyası açılamadı: %s"
 
 #: common/project.cpp:125
 msgid ""
-"The git repository holding this project has no working folder, so KiCad "
+"The git repository holding this project has no working folder, so {product} "
 "cannot use it. Clone the repository normally and open the project from the "
 "clone."
 msgstr ""
@@ -14804,23 +14815,23 @@ msgstr "KiCad Kasik"
 #: common/settings/settings_manager.cpp:1819
 msgid ""
 "One backup of this project is larger than the total backup size limit.  "
-"KiCad kept the new backup; increase the limit in Preferences."
+"{product} kept the new backup; increase the limit in Preferences."
 msgstr ""
 
 #: common/startwizard/startwizard.cpp:97
 #, c-format
-msgid "Welcome to KiCad %s"
-msgstr "KiCad %s Hoş Geldiniz"
+msgid "Welcome to {product} %s"
+msgstr "{product} %s Hoş Geldiniz"
 
 #: common/startwizard/startwizard.cpp:107
 msgid ""
-"KiCad is starting for the first time, or some of its configuration files are "
-"missing.\n"
+"{product} is starting for the first time, or some of its configuration files "
+"are missing.\n"
 "\n"
 "Let's take a moment to configure some basic settings.  You can always modify "
 "these settings later by opening the Preferences dialog."
 msgstr ""
-"KiCad ilk kez başlatılıyor veya bazı yapılandırma dosyaları eksik.\n"
+"{product} ilk kez başlatılıyor veya bazı yapılandırma dosyaları eksik.\n"
 "\n"
 "Birkaç temel ayarı yapılandıralım.  Bu ayarları daha sonra Tercihler "
 "iletişim kutusunu açarak her zaman değiştirebilirsiniz."
@@ -14830,16 +14841,16 @@ msgid "For help, please visit "
 msgstr "Yardım için lütfen ziyaret edin "
 
 #: common/startwizard/startwizard.cpp:187
-msgid "KiCad Setup"
-msgstr "KiCad Kurulumu"
+msgid "{product} Setup"
+msgstr "{product} Kurulumu"
 
 #: common/startwizard/startwizard.cpp:250
 msgid ""
-"Are you sure?  If you cancel KiCad setup, default settings will be chosen "
-"for you."
+"Are you sure?  If you cancel {product} setup, default settings will be "
+"chosen for you."
 msgstr ""
-"Emin misiniz?  KiCad kurulumunu iptal ederseniz, varsayılan ayarlar sizin "
-"için seçilecektir."
+"Emin misiniz?  {product} kurulumunu iptal ederseniz, varsayılan ayarlar "
+"sizin için seçilecektir."
 
 #: common/startwizard/startwizard_provider_libraries.cpp:162
 msgid "Symbol library table"
@@ -15986,8 +15997,8 @@ msgid "Open product documentation in a web browser"
 msgstr "Ürün belgelerini web tarayıcısında açın"
 
 #: common/tool/actions.cpp:1428
-msgid "About KiCad"
-msgstr "KiCad Hakkında"
+msgid "About {product}"
+msgstr "{product} Hakkında"
 
 #: common/tool/actions.cpp:1437
 msgid "List Hotkeys..."
@@ -16078,11 +16089,11 @@ msgstr "Bağımsız modunda proje yöneticisine geçilemiyor."
 msgid ""
 "Help file '%s' or\n"
 "'%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "Yardım dosyası '%s' veya\n"
 "'%s' bulunamadı.\n"
-"KiCad çevrimiçi yardımına erişmek ister misiniz?"
+"{product} çevrimiçi yardımına erişmek ister misiniz?"
 
 #: common/tool/common_control.cpp:330 common/tool/common_control.cpp:350
 msgid "File Not Found"
@@ -16092,10 +16103,10 @@ msgstr "Dosya bulunamadı"
 #, c-format
 msgid ""
 "Help file '%s' could not be found.\n"
-"Do you want to access the KiCad online help?"
+"Do you want to access the {product} online help?"
 msgstr ""
 "'%s' yardım dosyası bulunamadı.\n"
-"KiCad çevrimiçi yardımına erişmek ister misiniz?"
+"{product} çevrimiçi yardımına erişmek ister misiniz?"
 
 #: common/tool/common_control.cpp:385
 #, c-format
@@ -16606,8 +16617,8 @@ msgstr "Kısayol Tuşu Ayarla"
 
 #: common/widgets/widget_hotkey_list.cpp:394
 #, c-format
-msgid "'%s' is a reserved hotkey in KiCad and cannot be assigned."
-msgstr "'%s' KiCad'de ayrılmış bir kısayol tuşudur ve atanamaz."
+msgid "'%s' is a reserved hotkey in {product} and cannot be assigned."
+msgstr "'%s' {product}'de ayrılmış bir kısayol tuşudur ve atanamaz."
 
 #: common/widgets/widget_hotkey_list.cpp:457
 #: pcbnew/dialogs/panel_setup_via_stacks_base.cpp:52
@@ -17136,8 +17147,8 @@ msgstr "Proje dosyası: '%s'"
 #: eeschema/dialogs/dialog_bom.cpp:399
 #: gerbview/tools/gerbview_inspection_tool.cpp:183
 #: kicad/project_tree_pane.cpp:1077
-msgid "No text editor selected in KiCad.  Please choose one."
-msgstr "KiCad'de metin düzenleyicisi seçilmedi.  Lütfen birini seçin."
+msgid "No text editor selected in {product}.  Please choose one."
+msgstr "{product}'de metin düzenleyicisi seçilmedi.  Lütfen birini seçin."
 
 #: cvpcb/dialogs/dialog_config_equfiles.cpp:211
 msgid "Footprint Association File"
@@ -17232,14 +17243,14 @@ msgstr "Lib: %s"
 #: cvpcb/readwrite_dlgs.cpp:114
 msgid ""
 "Some of the assigned footprints are legacy entries with no library names. "
-"Would you like KiCad to attempt to convert them to the new required LIB_ID "
-"format? (If you answer no, then these assignments will be cleared and you "
-"will need to re-assign them manually.)"
+"Would you like {product} to attempt to convert them to the new required "
+"LIB_ID format? (If you answer no, then these assignments will be cleared and "
+"you will need to re-assign them manually.)"
 msgstr ""
 "Atanan ayak izlerinden bazıları kitaplık adı olmayan eski girdilerdir. "
-"KiCad'in bunları yeni gerekli LIB_ID biçimine dönüştürmeyi denemesini ister "
-"misiniz? (Hayır yanıtını verirseniz, bu atamalar temizlenecek ve bunları el "
-"ile yeniden atamanız gerekir.)"
+"{product}'in bunları yeni gerekli LIB_ID biçimine dönüştürmeyi denemesini "
+"ister misiniz? (Hayır yanıtını verirseniz, bu atamalar temizlenecek ve "
+"bunları el ile yeniden atamanız gerekir.)"
 
 #: cvpcb/readwrite_dlgs.cpp:143
 #, c-format
@@ -17841,7 +17852,7 @@ msgid ""
 "generator.\n"
 "\n"
 "The default settings present several generator script options, although some "
-"additional scripts are installed with KiCad and can be added to the list "
+"additional scripts are installed with {product} and can be added to the list "
 "with the **+** button.\n"
 "\n"
 "**Note:** On Windows, there is an additional option **Show console window**. "
@@ -17851,11 +17862,11 @@ msgid ""
 "\n"
 "# 3. Custom generators and command lines\n"
 "\n"
-"Internally, KiCad creates an intermediate netlist file in XML format that "
-"contains information about all of the components in the design. A BOM "
+"Internally, {product} creates an intermediate netlist file in XML format "
+"that contains information about all of the components in the design. A BOM "
 "generator script converts the intermediate netlist file to the desired "
-"output format. KiCad runs the BOM generator scripts according to the command "
-"line entered at the bottom of the BOM dialog.\n"
+"output format. {product} runs the BOM generator scripts according to the "
+"command line entered at the bottom of the BOM dialog.\n"
 "\n"
 "The command line format accepts parameters for filenames. Each formatting "
 "parameter is replaced with a project-specific path or filename. The "
@@ -17869,7 +17880,7 @@ msgid ""
 " * `%P`: absolute path of the project directory, without trailing slash\n"
 "\n"
 "**Note:** the `%O` output file parameter does not include a file extension. "
-"KiCad will attempt to add an appropriate extension to the command line "
+"{product} will attempt to add an appropriate extension to the command line "
 "automatically, but an extension may need to be added by hand.\n"
 "\n"
 "Python is the recommended tool for BOM generator scripts, but other tools "
@@ -17883,16 +17894,17 @@ msgid ""
 "python <script file name> <input filename> <output filename>\n"
 "```\n"
 "\n"
-"On Windows, if the desired generator script for a CSV BOM is `C:"
-"\\Users\\username\\kicad\\my_python_script.py`, the command line would be:\n"
+"On Windows, if the desired generator script for a CSV BOM is "
+"`C:\\Users\\username\\kicad\\my_python_script.py`, the command line would "
+"be:\n"
 "\n"
 "```\n"
 "python.exe C:\\Users\\username\\kicad\\my_python_script.py \"%I\" "
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"On Linux, if the desired generator script for a CSV BOM is `/home/username/"
-"kicad/my_python_script.py`, the command line would be:\n"
+"On Linux, if the desired generator script for a CSV BOM is "
+"`/home/username/kicad/my_python_script.py`, the command line would be:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -17923,8 +17935,8 @@ msgstr ""
 "oluşturulur.\n"
 "\n"
 "Varsayılan ayarlar birkaç oluşturucu betiği seçeneği sunar; bununla birlikte "
-"KiCad ile bazı ek betikler de yüklenir ve bunlar **+** düğmesi ile listeye "
-"eklenebilir.\n"
+"{product} ile bazı ek betikler de yüklenir ve bunlar **+** düğmesi ile "
+"listeye eklenebilir.\n"
 "\n"
 "**Not:** Windows'ta ek bir **Konsol penceresini göster** seçeneği vardır. Bu "
 "seçeneğin işareti kaldırıldığında, BOM oluşturucular gizli bir konsol "
@@ -17934,10 +17946,10 @@ msgstr ""
 "\n"
 "# 3. Özel oluşturucular ve komut satırları\n"
 "\n"
-"Dahili olarak KiCad, tasarımdaki tüm bileşenler hakkında bilgi içeren XML "
-"formatında bir ara ağ listesi (netlist) dosyası oluşturur. Bir BOM "
+"Dahili olarak {product}, tasarımdaki tüm bileşenler hakkında bilgi içeren "
+"XML formatında bir ara ağ listesi (netlist) dosyası oluşturur. Bir BOM "
 "oluşturucu betiği, ara ağ listesi dosyasını istenen çıktı formatına "
-"dönüştürür. KiCad, BOM oluşturucu betiklerini BOM iletişim kutusunun alt "
+"dönüştürür. {product}, BOM oluşturucu betiklerini BOM iletişim kutusunun alt "
 "kısmına girilen komut satırına göre çalıştırır.\n"
 "\n"
 "Komut satırı formatı, dosya adları için parametreleri kabul eder. Her "
@@ -17951,9 +17963,9 @@ msgstr ""
 " * `%B`: çıktı BOM dosyasının temel dosya adı (dosya uzantısı olmadan)\n"
 " * `%P`: proje dizininin mutlak yolu, sondaki eğik çizgi olmadan\n"
 "\n"
-"**Not:** `%O` çıktı dosyası parametresi bir dosya uzantısı içermez. KiCad, "
-"komut satırına otomatik olarak uygun bir uzantı eklemeye çalışacaktır, ancak "
-"bir uzantının elle eklenmesi gerekebilir.\n"
+"**Not:** `%O` çıktı dosyası parametresi bir dosya uzantısı içermez. "
+"{product}, komut satırına otomatik olarak uygun bir uzantı eklemeye "
+"çalışacaktır, ancak bir uzantının elle eklenmesi gerekebilir.\n"
 "\n"
 "Python, BOM oluşturucu betikleri için önerilen araçtır, ancak diğer araçlar "
 "da kullanılabilir.\n"
@@ -17966,8 +17978,8 @@ msgstr ""
 "python <betik_dosya_adı> <girdi_dosya_adı> <çıktı_dosya_adı>\n"
 "```\n"
 "\n"
-"Windows'ta, bir CSV BOM'u için istenen oluşturucu betiği `C:"
-"\\Users\\username\\kicad\\my_python_script.py` ise, komut satırı şöyle "
+"Windows'ta, bir CSV BOM'u için istenen oluşturucu betiği "
+"`C:\\Users\\username\\kicad\\my_python_script.py` ise, komut satırı şöyle "
 "olacaktır:\n"
 "\n"
 "```\n"
@@ -17975,8 +17987,8 @@ msgstr ""
 "\"%O.csv\"\n"
 "```\n"
 "\n"
-"Linux'ta, bir CSV BOM'u için istenen oluşturucu betiği `/home/username/kicad/"
-"my_python_script.py`, komut satırı şöyle olacaktır:\n"
+"Linux'ta, bir CSV BOM'u için istenen oluşturucu betiği "
+"`/home/username/kicad/my_python_script.py`, komut satırı şöyle olacaktır:\n"
 "\n"
 "```\n"
 "python /home/username/kicad/my_python_script.py \"%I\" \"%O.csv\"\n"
@@ -18499,8 +18511,8 @@ msgstr ""
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:201
 #, fuzzy, c-format
-msgid "This KiCad does not know the database type '%s'."
-msgstr "Bu KiCad kurulumunda API desteği etkinleştirilmemiş."
+msgid "This {product} does not know the database type '%s'."
+msgstr "Bu {product} kurulumunda API desteği etkinleştirilmemiş."
 
 #: eeschema/dialogs/dialog_database_lib_settings.cpp:205
 msgid ""
@@ -23493,16 +23505,16 @@ msgstr ""
 #: eeschema/dialogs/dialog_symbol_remap.cpp:75
 msgid ""
 "This schematic currently uses the project symbol library list look up method "
-"for loading library symbols.  KiCad will attempt to map the existing symbols "
-"to use the new symbol library table.  Remapping will change some project "
-"files and schematics may not be compatible with older versions of KiCad.  "
-"All files that are changed will be backed up to the \"rescue-backup\" folder "
-"in the project folder should you need to revert any changes.  If you choose "
-"to skip this step, you will be responsible for manually remapping the "
-"symbols."
+"for loading library symbols.  {product} will attempt to map the existing "
+"symbols to use the new symbol library table.  Remapping will change some "
+"project files and schematics may not be compatible with older versions of "
+"KiCad.  All files that are changed will be backed up to the "
+"\"rescue-backup\" folder in the project folder should you need to revert any "
+"changes.  If you choose to skip this step, you will be responsible for "
+"manually remapping the symbols."
 msgstr ""
 "Bu şema şu anda kütüphane sembollerini yüklemek için proje sembol "
-"kütüphanesi listesi arama yöntemini kullanıyor. KiCad, mevcut sembolleri "
+"kütüphanesi listesi arama yöntemini kullanıyor. {product}, mevcut sembolleri "
 "yeni sembol kütüphanesi tablosunu kullanacak şekilde eşlemeye çalışacaktır. "
 "Yeniden eşleme bazı proje dosyalarını değiştirecektir ve şematikler KiCad'in "
 "eski sürümleriyle uyumlu olmayabilir. Değiştirilen tüm dosyalar, herhangi "
@@ -24394,11 +24406,12 @@ msgstr "Ayak İzi Filtresini Düzenle"
 #: eeschema/dialogs/panel_sch_data_sources.cpp:50
 msgid ""
 "Install schematic data sources from the Plugin and Content Manager. Data "
-"sources extend KiCad by linking schematic items to external data providers."
+"sources extend {product} by linking schematic items to external data "
+"providers."
 msgstr ""
 "Eklenti ve İçerik Yöneticisi'nden şematik veri kaynaklarını yükleyin. Veri "
-"kaynakları, şematik öğeleri harici veri sağlayıcılarına bağlayarak KiCad'i "
-"genişletir."
+"kaynakları, şematik öğeleri harici veri sağlayıcılarına bağlayarak "
+"{product}'i genişletir."
 
 #: eeschema/dialogs/panel_sch_data_sources.cpp:124
 msgid "No data sources are currently installed."
@@ -26027,7 +26040,7 @@ msgstr ""
 
 #: eeschema/eeschema_jobs_handler.cpp:3263 pcbnew/pcbnew_jobs_handler.cpp:4391
 msgid ""
-"--interactive requires a GUI KiCad process; the console kicad-cli cannot "
+"--interactive requires a GUI {product} process; the console kicad-cli cannot "
 "open dialogs.\n"
 msgstr ""
 
@@ -26754,7 +26767,7 @@ msgstr "'%s' yüklenemedi."
 msgid ""
 "An error was found when loading the schematic that has been automatically "
 "fixed.  Please save the schematic to repair the broken file or it may not be "
-"usable with other versions of KiCad."
+"usable with other versions of {product}."
 msgstr ""
 "Otomatik olarak düzeltilen şemayı yüklerken bir hata bulundu.   Lütfen bozuk "
 "dosyayı onarmak için şemayı kaydedin veya kicad'in diğer sürümleriyle "
@@ -27975,10 +27988,13 @@ msgstr "Seçili grubu bağlantılı tasarım bloğuna kaydet"
 msgid "Update Design Block Group"
 msgstr "Karttan Tasarım Bloğunu Güncelle"
 
-#: eeschema/sch_edit_frame.cpp:183
 #: resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in:56
 msgid "KiCad Schematic Editor"
 msgstr "KiCad Şema Düzenleyici"
+
+#: eeschema/sch_edit_frame.cpp:183
+msgid "{product} Schematic Editor"
+msgstr "{product} Şema Düzenleyici"
 
 #: eeschema/sch_edit_frame.cpp:258 eeschema/sch_edit_frame.cpp:2251
 msgid "Schematic Hierarchy"
@@ -27991,12 +28007,12 @@ msgstr "Yeni şematik dosya kaydedilmedi"
 #: eeschema/sch_edit_frame.cpp:1427
 msgid ""
 "Cannot update the PCB because the Schematic Editor is opened in stand-alone "
-"mode. In order to create/update PCBs from schematics, launch the main KiCad "
-"application and create a project."
+"mode. In order to create/update PCBs from schematics, launch the main "
+"{product} application and create a project."
 msgstr ""
 "Şematik Düzenleyici bağımsız modda açıldığı için Baskı Devre "
 "güncellenemiyor. Şematiklerden Baskı Devre oluşturmak/güncellemek için ana "
-"KiCad uygulamasını başlatın ve bir proje oluşturun."
+"{product} uygulamasını başlatın ve bir proje oluşturun."
 
 #: eeschema/sch_edit_frame.cpp:1513
 msgid "New Schematic"
@@ -28408,13 +28424,13 @@ msgstr ""
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:524
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues. Please review the imported text elements carefully and "
-"correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues. Please review the imported text elements "
+"carefully and correct manually if required."
 msgstr ""
-"CADSTAR yazı tipleri KiCad'dekilerden farklıdır. Bu durum büyük olasılıkla "
-"hizalama sorunlarına yol açacaktır. Lütfen içe aktarılan metin ögelerini "
-"dikkatlice inceleyin ve gerekirse elle düzeltin."
+"CADSTAR yazı tipleri {product}'dekilerden farklıdır. Bu durum büyük "
+"olasılıkla hizalama sorunlarına yol açacaktır. Lütfen içe aktarılan metin "
+"ögelerini dikkatlice inceleyin ve gerekirse elle düzeltin."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:529
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:166
@@ -28429,7 +28445,7 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:77
 #, c-format
 msgid ""
-"The design is too large and cannot be imported into KiCad. \n"
+"The design is too large and cannot be imported into {product}. \n"
 "Please reduce the maximum design size in CADSTAR by navigating to: \n"
 "Design Tab -> Properties -> Design Options -> Maximum Design Size. \n"
 "Current Design size: %.2f, %.2f millimeters. \n"
@@ -28513,12 +28529,12 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is scaled in the original CADSTAR schematic but this is not "
-"supported in KiCad. When the symbol is reloaded from the library, it will "
-"revert to the original 1:1 scale."
+"supported in {product}. When the symbol is reloaded from the library, it "
+"will revert to the original 1:1 scale."
 msgstr ""
-"Sembol '%s' orijinal CADSTAR şematiğinde ölçeklendirilmiş ancak bu KiCad'de "
-"desteklenmiyor. Sembol kütüphaneden yeniden yüklendiğinde, orijinal 1:1 "
-"ölçeğine geri dönecektir."
+"Sembol '%s' orijinal CADSTAR şematiğinde ölçeklendirilmiş ancak bu "
+"{product}'de desteklenmiyor. Sembol kütüphaneden yeniden yüklendiğinde, "
+"orijinal 1:1 ölçeğine geri dönecektir."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:1479
 #, c-format
@@ -28546,8 +28562,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Symbol '%s' is rotated by an angle of %.1f degrees in the original CADSTAR "
-"design but KiCad only supports rotation angles multiples of 90 degrees. The "
-"connecting wires will need manual fixing."
+"design but {product} only supports rotation angles multiples of 90 degrees. "
+"The connecting wires will need manual fixing."
 msgstr ""
 "'%s' sembolü %.1f derece'lik bir açıyla döndürülür.orijinal CADSTAR "
 "tasarımında , ancak KıCad yalnızca 90 derecenin katları dönme açılarını "
@@ -28584,11 +28600,11 @@ msgstr ""
 #, c-format
 msgid ""
 "The block ID %s (Block name: '%s') is drawn on sheet '%s' but is not linked "
-"to another sheet in the design. KiCad requires all sheet symbols to be "
+"to another sheet in the design. {product} requires all sheet symbols to be "
 "associated to a sheet, so the block was not loaded."
 msgstr ""
 "Blok Kimliği %s (Blok adı: '%s') '%s' sayfasında çizilir, ancak tasarımdaki "
-"başka bir sayfaya bağlı değildir. KiCad, tüm sayfa sembollerinin bir "
+"başka bir sayfaya bağlı değildir. {product}, tüm sayfa sembollerinin bir "
 "sayfayla ilişkilendirilmesini gerektirir, bu nedenle blok yüklenmedi."
 
 #: eeschema/sch_io/cadstar/cadstar_sch_archive_loader.cpp:2563
@@ -29051,7 +29067,7 @@ msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:84
 #, c-format
-msgid "Easy-PC point (%lld, %lld) is outside KiCad's coordinate range"
+msgid "Easy-PC point (%lld, %lld) is outside {product}'s coordinate range"
 msgstr ""
 
 #: eeschema/sch_io/easypc/easypc_sch_items.cpp:631
@@ -29216,11 +29232,11 @@ msgstr "HTTP kütüphane ayarları dosyası %s'nin API sürüm numarası eksik."
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:555
 #, c-format
 msgid ""
-"HTTP library settings file %s uses API version %s, but KiCad requires "
+"HTTP library settings file %s uses API version %s, but {product} requires "
 "version %s."
 msgstr ""
-"HTTP kütüphane ayarları dosyası %s, API sürümü %s'yi kullanıyor, ancak KiCad "
-"sürüm %s gerektiriyor."
+"HTTP kütüphane ayarları dosyası %s, API sürümü %s'yi kullanıyor, ancak "
+"{product} sürüm %s gerektiriyor."
 
 #: eeschema/sch_io/http_lib/sch_io_http_lib.cpp:563
 #, c-format
@@ -33435,8 +33451,8 @@ msgid "Symbol as SVG..."
 msgstr "SVG olarak sembol..."
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:177
-msgid "KiCad Symbol Editor"
-msgstr "KiCad Sembol Düzenleyici"
+msgid "{product} Symbol Editor"
+msgstr "{product} Sembol Düzenleyici"
 
 #: eeschema/symbol_editor/symbol_edit_frame.cpp:361
 msgid "Library changes are unsaved"
@@ -33932,8 +33948,8 @@ msgid "(failed to load)"
 msgstr "(yüklenemedi)"
 
 #: eeschema/symbol_viewer_frame.cpp:112
-msgid "KiCad Symbol Library Browser"
-msgstr "KiCad Sembol Kütüphanesi Tarayıcısı"
+msgid "{product} Symbol Library Browser"
+msgstr "{product} Sembol Kütüphanesi Tarayıcısı"
 
 #: eeschema/symbol_viewer_frame.cpp:173
 msgid ""
@@ -34082,11 +34098,11 @@ msgstr "Ek açıklama eklemek için en az bir özellik seçin."
 msgid ""
 "Cannot fetch PCB netlist because Schematic Editor is opened in stand-alone "
 "mode.\n"
-"You must launch the KiCad project manager and create a project."
+"You must launch the {product} project manager and create a project."
 msgstr ""
 "Şematik Düzenleyici tek başına modda açıldığından Baskı Devre ağ listesi "
 "alınamıyor.\n"
-"KiCad proje yöneticisini başlatmalı ve bir proje oluşturmalısınız."
+"{product} proje yöneticisini başlatmalı ve bir proje oluşturmalısınız."
 
 #: eeschema/tools/backannotate.cpp:356
 #, c-format
@@ -36854,8 +36870,8 @@ msgstr "Ortak ayarlarda eksik veya hatalı dosya gezgini argümanı '%F'."
 
 #: eeschema/tools/symbol_editor_control.cpp:522
 #: pcbnew/tools/footprint_editor_control.cpp:843
-msgid "No text editor selected in KiCad. Please choose one."
-msgstr "KiCad'de metin düzenleyici seçilmemiş. Lütfen bir tane seçin."
+msgid "No text editor selected in {product}. Please choose one."
+msgstr "{product}'de metin düzenleyici seçilmemiş. Lütfen bir tane seçin."
 
 #: eeschema/tools/symbol_editor_control.cpp:600
 #: eeschema/widgets/panel_symbol_chooser.cpp:782
@@ -38288,10 +38304,13 @@ msgstr "Son kullanılan Delme Dosyalarını Temizle"
 msgid "Clear Recent Job Files"
 msgstr "Son kullanılan İş Dosyalarını Temizle"
 
-#: gerbview/gerbview_frame.cpp:97
 #: resources/linux/launchers/org.kicad.gerbview.desktop.in:10
 msgid "KiCad Gerber Viewer"
 msgstr "KiCad Gerber Görüntüleyici"
+
+#: gerbview/gerbview_frame.cpp:97
+msgid "{product} Gerber Viewer"
+msgstr "{product} Gerber Görüntüleyici"
 
 #: gerbview/gerbview_frame.cpp:672
 msgid "Drawing layer not in use"
@@ -39101,8 +39120,8 @@ msgid "Shows help message and exits"
 msgstr "Yardım mesajını gösterir ve çıkar"
 
 #: kicad/cli/command_api_server.cpp:56
-msgid "Run the KiCad IPC API server in headless mode"
-msgstr "KiCad IPC API sunucusunu başsız modda çalıştır"
+msgid "Run the {product} IPC API server in headless mode"
+msgstr "{product} IPC API sunucusunu başsız modda çalıştır"
 
 #: kicad/cli/command_api_server.cpp:61
 msgid ""
@@ -39347,7 +39366,7 @@ msgstr "Bakır alanını hesapla ve göster"
 
 #: kicad/cli/command_git_mergedriver.cpp:52
 msgid ""
-"Internal git merge-driver hook (configured automatically by KiCad's git "
+"Internal git merge-driver hook (configured automatically by {product}'s git "
 "integration; not intended for direct use)."
 msgstr ""
 
@@ -40002,11 +40021,13 @@ msgstr ""
 #: kicad/cli/command_pcb_export_ps.cpp:112
 #: kicad/cli/command_pcb_export_svg.cpp:118
 msgid ""
-"Generates one or more files with behavior similar to the KiCad GUI plotting. "
-"The given output path specifies a directory in which files may be output."
+"Generates one or more files with behavior similar to the {product} GUI "
+"plotting. The given output path specifies a directory in which files may be "
+"output."
 msgstr ""
-"KiCad GUI çizim işlemine benzer şekilde bir veya daha fazla dosya oluşturur. "
-"Belirtilen çıktı yolu, dosyaların kaydedileceği bir dizini belirtir."
+"{product} GUI çizim işlemine benzer şekilde bir veya daha fazla dosya "
+"oluşturur. Belirtilen çıktı yolu, dosyaların kaydedileceği bir dizini "
+"belirtir."
 
 #: kicad/cli/command_pcb_export_dxf.cpp:189
 #: kicad/cli/command_pcb_export_svg.cpp:201
@@ -41209,14 +41230,15 @@ msgstr "Geri Dön"
 #: kicad/dialogs/dialog_update_notice.cpp:34
 #, c-format
 msgid ""
-"KiCad %s is now available (you have %s). Would you like to download it now?"
+"{product} %s is now available (you have %s). Would you like to download it "
+"now?"
 msgstr ""
-"KiCad %s şimdi kullanılabilir (%s'ye sahipsiniz). Şimdi indirmek ister "
+"{product} %s şimdi kullanılabilir (%s'ye sahipsiniz). Şimdi indirmek ister "
 "misiniz?"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:30
-msgid "A new version of KiCad is available!"
-msgstr "KiCad'in yeni bir sürümü çıktı!"
+msgid "A new version of {product} is available!"
+msgstr "{product}'in yeni bir sürümü çıktı!"
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:52
 msgid "&Skip This Version"
@@ -41237,9 +41259,9 @@ msgstr "Bana Daha Sonra &Hatırlat"
 #: kicad/dialogs/dialog_update_notice_base.cpp:61
 msgid ""
 "Close this update notice. The update notice will be shown again when you "
-"relaunch KiCad."
+"relaunch {product}."
 msgstr ""
-"Bu güncelleme bildirimini kapat. Güncelleme bildirimi, KiCad'i yeniden "
+"Bu güncelleme bildirimini kapat. Güncelleme bildirimi, {product}'i yeniden "
 "başlattığınızda tekrar gösterilecektir."
 
 #: kicad/dialogs/dialog_update_notice_base.cpp:65
@@ -41330,8 +41352,8 @@ msgstr "Tüm işleri seç"
 
 #: kicad/dialogs/panel_jobset.cpp:706
 #, fuzzy, c-format
-msgid "This version of KiCad does not support the '%s' job type."
-msgstr "Bu KiCad kurulumunda API desteği etkinleştirilmemiş."
+msgid "This version of {product} does not support the '%s' job type."
+msgstr "Bu {product} kurulumunda API desteği etkinleştirilmemiş."
 
 #: kicad/dialogs/panel_jobset.cpp:753
 msgid "Job Types"
@@ -41810,10 +41832,10 @@ msgstr "Proje '%s' zaten '%s' tarafından '%s' konumunda açık."
 
 #: kicad/kicad_manager_frame.cpp:1025
 msgid ""
-"KiCad found unsaved changes from your last session that are newer than the "
-"saved project files."
+"{product} found unsaved changes from your last session that are newer than "
+"the saved project files."
 msgstr ""
-"KiCad, son oturumunuzdan bu yana kaydedilmemiş ve kaydedilmiş proje "
+"{product}, son oturumunuzdan bu yana kaydedilmemiş ve kaydedilmiş proje "
 "dosyalarından daha yeni olan değişiklikler buldu."
 
 #: kicad/kicad_manager_frame.cpp:1027
@@ -42009,7 +42031,7 @@ msgstr "Yerel dosyayı metin düzenleyicide düzenle"
 
 #: kicad/mergetool_frame.cpp:61 kicad/mergetool_frame.cpp:90
 #, fuzzy
-msgid "KiCad Merge Tool"
+msgid "{product} Merge Tool"
 msgstr "Ölçüm Aracı"
 
 #: kicad/mergetool_frame.cpp:86
@@ -42208,10 +42230,10 @@ msgstr ""
 #: kicad/pcm/dialogs/panel_packages_view.cpp:184
 msgid ""
 "Warning: This plugin only supports the legacy Python API and will not run in "
-"this KiCad version."
+"this {product} version."
 msgstr ""
-"Uyarı: Bu eklenti yalnızca eski Python API'sini desteklemektedir ve bu KiCad "
-"sürümünde çalışmayacaktır."
+"Uyarı: Bu eklenti yalnızca eski Python API'sini desteklemektedir ve bu "
+"{product} sürümünde çalışmayacaktır."
 
 #: kicad/pcm/dialogs/panel_package.cpp:152
 msgid "Install Pending"
@@ -42281,11 +42303,11 @@ msgstr "İndirilen dosyayı tut"
 #: kicad/pcm/dialogs/panel_packages_view.cpp:614
 #: kicad/pcm/pcm_task_manager.cpp:414
 msgid ""
-"This package version is incompatible with your KiCad version or platform. "
-"Are you sure you want to install it anyway?"
+"This package version is incompatible with your {product} version or "
+"platform. Are you sure you want to install it anyway?"
 msgstr ""
-"Bu paket sürümü, KiCad sürümünüz veya platformunuzla uyumlu değil. Yine de "
-"yüklemek istediğinizden emin misiniz?"
+"Bu paket sürümü, {product} sürümünüz veya platformunuzla uyumlu değil. Yine "
+"de yüklemek istediğinizden emin misiniz?"
 
 #: kicad/pcm/dialogs/panel_packages_view.cpp:616
 #: kicad/pcm/pcm_task_manager.cpp:416
@@ -43336,8 +43358,8 @@ msgid "Layout file is read only."
 msgstr "Yerleşim dosyası salt okunur."
 
 #: pagelayout_editor/pl_editor_frame.cpp:106
-msgid "KiCad Drawing Sheet Editor"
-msgstr "KiCad Çizim Sayfası Düzenleyici"
+msgid "{product} Drawing Sheet Editor"
+msgstr "{product} Çizim Sayfası Düzenleyici"
 
 #: pagelayout_editor/pl_editor_frame.cpp:172
 msgid "coord origin: Right Bottom page corner"
@@ -45982,8 +46004,8 @@ msgid ""
 msgstr ""
 
 #: pcb_calculator/pcb_calculator_frame.cpp:72
-msgid "KiCad Calculator Tools"
-msgstr "KiCad Hesaplama Araçları"
+msgid "{product} Calculator Tools"
+msgstr "{product} Hesaplama Araçları"
 
 #: pcb_calculator/pcb_calculator_frame.cpp:166
 msgid "General system design"
@@ -52803,8 +52825,9 @@ msgid "Auto-Match Layers"
 msgstr "Katmanları Otomatik Eşleştir"
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:95
-msgid "Automatically match any unmatched layers to their KiCad equivalent."
-msgstr "Eşleşmeyen katmanları KiCad eşdeğerleriyle otomatik olarak eşleştir."
+msgid "Automatically match any unmatched layers to their {product} equivalent."
+msgstr ""
+"Eşleşmeyen katmanları {product} eşdeğerleriyle otomatik olarak eşleştir."
 
 #: pcbnew/dialogs/dialog_imported_layers_base.cpp:102
 msgid "Keep KiCad layer names"
@@ -53021,7 +53044,7 @@ msgstr ""
 
 #: pcbnew/dialogs/dialog_migrate_3d_models_base.cpp:29
 msgid ""
-"KiCad will auto-select suitable STEP file matches from the configured 3D "
+"{product} will auto-select suitable STEP file matches from the configured 3D "
 "directories, plus any additional directories specified below.  "
 msgstr ""
 
@@ -54761,8 +54784,8 @@ msgid "Send project directly"
 msgstr "Projeyi doğrudan gönder"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:37
-msgid "Sends production files to manufacturer from KiCad"
-msgstr "Üretim dosyalarını KiCad'den üreticiye gönderir"
+msgid "Sends production files to manufacturer from {product}"
+msgstr "Üretim dosyalarını {product}'den üreticiye gönderir"
 
 #: pcbnew/dialogs/dialog_produce_pcb_base.cpp:41
 msgid "Produce PCB"
@@ -63609,8 +63632,8 @@ msgid "Filter by pin count (%d)"
 msgstr "Pin sayısına göre filtrele (%d)"
 
 #: pcbnew/footprint_edit_frame.cpp:133
-msgid "KiCad Footprint Editor"
-msgstr "KiCad İz Düşümü Düzenleyici"
+msgid "{product} Footprint Editor"
+msgstr "{product} İz Düşümü Düzenleyici"
 
 #: pcbnew/footprint_edit_frame.cpp:399
 msgid "Footprint changes are unsaved"
@@ -63892,8 +63915,8 @@ msgid "(pad %s appears in more than one net-tie pad group)"
 msgstr "(ped %s birden fazla net-tie ped grubunda görünüyor)"
 
 #: pcbnew/footprint_viewer_frame.cpp:107
-msgid "KiCad Footprint Library Browser"
-msgstr "KiCad Ayak İzi Kütüphane Tarayıcısı"
+msgid "{product} Footprint Library Browser"
+msgstr "{product} Ayak İzi Kütüphane Tarayıcısı"
 
 #: pcbnew/footprint_viewer_frame.cpp:149
 msgid ""
@@ -65960,8 +65983,8 @@ msgid "Guide Cross"
 msgstr "İmleç"
 
 #: pcbnew/pcb_edit_frame.cpp:252
-msgid "KiCad PCB Editor"
-msgstr "KiCad Baskı Devre Düzenleyici"
+msgid "{product} PCB Editor"
+msgstr "{product} Baskı Devre Düzenleyici"
 
 #: pcbnew/pcb_edit_frame.cpp:259
 msgid "Export netlist used to update schematics"
@@ -66000,20 +66023,20 @@ msgstr "Bu kart için şematik bulunamıyor."
 #: pcbnew/pcb_edit_frame.cpp:2658
 msgid ""
 "Cannot update the PCB because PCB editor is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Baskı Devre Düzenleyici bağımsız modda açık olduğu için Baskı Devre "
 "güncellenemiyor. Şematiklerden Baskı Devre oluşturmak veya güncellemek için "
-"KiCad proje yöneticisini başlatmanız ve bir proje oluşturmanız gerekir."
+"{product} proje yöneticisini başlatmanız ve bir proje oluşturmanız gerekir."
 
 #: pcbnew/pcb_edit_frame.cpp:2713
 msgid ""
 "Received an error while reading netlist.  Please report this issue to the "
-"KiCad team using the menu Help->Report Bug."
+"{product} team using the menu Help->Report Bug."
 msgstr ""
 "Ağ listesi okunurken bir hata alındı. Lütfen bu sorunu Yardım->Hata Bildir "
-"menüsünü kullanarak KiCad ekibine bildirin."
+"menüsünü kullanarak {product} ekibine bildirin."
 
 #: pcbnew/pcb_edit_frame.cpp:2827
 msgid "Edit design rules"
@@ -66325,11 +66348,11 @@ msgstr "Bileşen 3B modelleri yükleniyor..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3206
 #, c-format
 msgid ""
-"Dimension found on an Altium layer (%d) with no KiCad equivalent. It has "
+"Dimension found on an Altium layer (%d) with no {product} equivalent. It has "
 "been moved to KiCad layer Eco1_User."
 msgstr ""
-"KiCad eşdeğeri olmayan bir Altium katmanında (%d) boyut bulundu. Eco1_User "
-"KiCad katmanına taşındı."
+"{product} eşdeğeri olmayan bir Altium katmanında (%d) boyut bulundu. "
+"Eco1_User KiCad katmanına taşındı."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:3232
 msgid "Loading dimension drawings..."
@@ -66409,11 +66432,11 @@ msgstr "Kart bölgeleri yükleniyor..."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4013
 #, c-format
 msgid ""
-"Dashed outline found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Dashed outline found on an Altium layer (%d) with no {product} equivalent. "
+"It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"KiCad karşılığı olmayan bir Altium katmanında (%d) kesikli dış hat bulundu. "
-"KiCad'in Eco1_User katmanına taşındı."
+"{product} karşılığı olmayan bir Altium katmanında (%d) kesikli dış hat "
+"bulundu. KiCad'in Eco1_User katmanına taşındı."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4055
 #, c-format
@@ -66424,21 +66447,21 @@ msgstr "%d türündeki çokgen şekli göz ardı edildi (henüz desteklenmiyor).
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "'%s' kütüphanesi yükleniyor:\n"
-"Ayak izi %s, Altium katmanında (%d) KiCad eşdeğeri olmayan kesikli bir "
+"Ayak izi %s, Altium katmanında (%d) {product} eşdeğeri olmayan kesikli bir "
 "anahat içeriyor. KiCad katmanı Eco1_User'a taşındı."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4144
 #, c-format
 msgid ""
-"Footprint %s contains a dashed outline on Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s contains a dashed outline on Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"Ayak izi %s, KiCad karşılığı olmayan bir Altium katmanında (%d) kesikli dış "
-"hat içeriyor. KiCad'in Eco1_User katmanına taşındı."
+"Ayak izi %s, {product} karşılığı olmayan bir Altium katmanında (%d) kesikli "
+"dış hat içeriyor. KiCad'in Eco1_User katmanına taşındı."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:4187
 #, c-format
@@ -66499,21 +66522,21 @@ msgstr "Ayak izi %s ped %s kare bir deliğe sahip (henüz desteklenmiyor)."
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
 "Kütüphane '%s' yükleniyor:\n"
-"Ayak izi %s ped %s, %d derece delik dönüşüne sahip. KiCad yalnızca 90 derece "
-"dönüşleri destekler."
+"Ayak izi %s ped %s, %d derece delik dönüşüne sahip. {product} yalnızca 90 "
+"derece dönüşleri destekler."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5025
 #, c-format
 msgid ""
-"Footprint %s pad %s has a hole-rotation of %d degrees. KiCad only supports "
-"90 degree rotations."
+"Footprint %s pad %s has a hole-rotation of %d degrees. {product} only "
+"supports 90 degree rotations."
 msgstr ""
-"Ayak izi %s ped %s, %d derece delik dönüşüne sahip. KiCad yalnızca 90 derece "
-"dönüşleri destekler."
+"Ayak izi %s ped %s, %d derece delik dönüşüne sahip. {product} yalnızca 90 "
+"derece dönüşleri destekler."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5045
 #, c-format
@@ -66546,31 +66569,31 @@ msgstr "Ayak izi %s ped %s bilinmeyen bir ped şekli kullanıyor."
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5253
 #, c-format
 msgid ""
-"Non-copper pad %s found on an Altium layer (%d) with no KiCad equivalent. It "
-"has been moved to KiCad layer Eco1_User."
+"Non-copper pad %s found on an Altium layer (%d) with no {product} "
+"equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"KiCad karşılığı olmayan %s numaralı bakırsız ped, bir Altium katmanında (%d) "
-"bulundu. KiCad'in Eco1_User katmanına taşındı."
+"{product} karşılığı olmayan %s numaralı bakırsız ped, bir Altium katmanında "
+"(%d) bulundu. KiCad'in Eco1_User katmanına taşındı."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5281
 #, c-format
 msgid ""
 "Loading library '%s':\n"
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
 "'%s' kütüphanesi yükleniyor:\n"
-"Ayak izi %s bakır olmayan ped %s, KiCad eşdeğeri olmayan bir Altium "
+"Ayak izi %s bakır olmayan ped %s, {product} eşdeğeri olmayan bir Altium "
 "katmanında (%d) bulundu. KiCad katmanı Eco1_User'a taşındı."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5296
 #, c-format
 msgid ""
-"Footprint %s non-copper pad %s found on an Altium layer (%d) with no KiCad "
-"equivalent. It has been moved to KiCad layer Eco1_User."
+"Footprint %s non-copper pad %s found on an Altium layer (%d) with no "
+"{product} equivalent. It has been moved to KiCad layer Eco1_User."
 msgstr ""
-"Ayak izi %s, bakırsız ped %s, KiCad karşılığı olmayan bir Altium katmanında "
-"(%d) bulundu. KiCad'in Eco1_User katmanına taşındı."
+"Ayak izi %s, bakırsız ped %s, {product} karşılığı olmayan bir Altium "
+"katmanında (%d) bulundu. KiCad'in Eco1_User katmanına taşındı."
 
 #: pcbnew/pcb_io/altium/altium_pcb.cpp:5324
 #, c-format
@@ -66736,7 +66759,8 @@ msgstr ""
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:220
 #, c-format
 msgid ""
-"Autotrax import: %d item(s) on a layer with no KiCad equivalent were skipped."
+"Autotrax import: %d item(s) on a layer with no {product} equivalent were "
+"skipped."
 msgstr ""
 
 #: pcbnew/pcb_io/autotrax/pcb_io_autotrax.cpp:722
@@ -66789,45 +66813,45 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:145
 msgid ""
-"The CADSTAR design contains Trunk routing elements, which have no KiCad "
+"The CADSTAR design contains Trunk routing elements, which have no {product} "
 "equivalent. These elements were not loaded."
-msgstr "which have no KiCad equivalent. These elements were not loaded."
+msgstr "which have no {product} equivalent. These elements were not loaded."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:151
 #, c-format
 msgid ""
-"The CADSTAR design contains variants which has no KiCad equivalent. Only the "
-"variant '%s' was loaded."
+"The CADSTAR design contains variants which has no {product} equivalent. Only "
+"the variant '%s' was loaded."
 msgstr ""
-"CADSTAR tasarımı KiCad eşdeğeri olmayan varyantlar içeriyor. Sadece '%s' "
+"CADSTAR tasarımı {product} eşdeğeri olmayan varyantlar içeriyor. Sadece '%s' "
 "varyantı yüklendi."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:158
 msgid ""
-"The CADSTAR design contains re-use blocks which has no KiCad equivalent. The "
-"re-use block information has been discarded during the import."
+"The CADSTAR design contains re-use blocks which has no {product} equivalent. "
+"The re-use block information has been discarded during the import."
 msgstr ""
-"CADSTAR tasarımı, KiCad eşdeğeri olmayan yeniden kullanım blokları içerir. "
-"İçe aktarma sırasında yeniden kullanım bloğu bilgileri atıldı."
+"CADSTAR tasarımı, {product} eşdeğeri olmayan yeniden kullanım blokları "
+"içerir. İçe aktarma sırasında yeniden kullanım bloğu bilgileri atıldı."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:162
 msgid ""
-"CADSTAR fonts are different to the ones in KiCad. This will likely result in "
-"alignment issues that may cause DRC errors. Please review the imported text "
-"elements carefully and correct manually if required."
+"CADSTAR fonts are different to the ones in {product}. This will likely "
+"result in alignment issues that may cause DRC errors. Please review the "
+"imported text elements carefully and correct manually if required."
 msgstr ""
-"CADSTAR yazı tipleri KiCad'dekilerden farklıdır. Bu muhtemelen DRC (Tasarım "
-"Kuralı Kontrolü) hatalarına neden olabilecek hizalama sorunlarına yol "
-"açacaktır. Lütfen içe aktarılan metin ögelerini dikkatlice inceleyin ve "
+"CADSTAR yazı tipleri {product}'dekilerden farklıdır. Bu muhtemelen DRC "
+"(Tasarım Kuralı Kontrolü) hatalarına neden olabilecek hizalama sorunlarına "
+"yol açacaktır. Lütfen içe aktarılan metin ögelerini dikkatlice inceleyin ve "
 "gerekirse elle düzeltin."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:234
 #, c-format
 msgid ""
-"The CADSTAR layer '%s' has no KiCad equivalent. All elements on this layer "
-"have been mapped to KiCad layer '%s' instead."
+"The CADSTAR layer '%s' has no {product} equivalent. All elements on this "
+"layer have been mapped to KiCad layer '%s' instead."
 msgstr ""
-"CADSTAR katmanı '%s'nin KiCad eşdeğeri yok. Bu katmandaki tüm elemanlar "
+"CADSTAR katmanı '%s'nin {product} eşdeğeri yok. Bu katmandaki tüm elemanlar "
 "bunun yerine KiCad katmanı '%s' ile eşleştirilmiştir."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:247
@@ -66871,12 +66895,13 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:967
 #, c-format
 msgid ""
-"The CADSTAR area '%s' in library component '%s' does not have a KiCad "
+"The CADSTAR area '%s' in library component '%s' does not have a {product} "
 "equivalent. The area is neither a via nor route keepout area. The area was "
 "not imported."
 msgstr ""
-"Kütüphane bileşeni '%s' içindeki CADSTAR alanı '%s' KiCad eşdeğerine sahip "
-"değil. Bu alan ne bir geçit ne de yol dışlama alanıdır. Alan içe aktarılmadı."
+"Kütüphane bileşeni '%s' içindeki CADSTAR alanı '%s' {product} eşdeğerine "
+"sahip değil. Bu alan ne bir geçit ne de yol dışlama alanıdır. Alan içe "
+"aktarılmadı."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1310
 #, c-format
@@ -66912,22 +66937,22 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1469
 #, c-format
 msgid ""
-"Dimension ID %s is an angled dimension, which has no KiCad equivalent. An "
-"aligned dimension was loaded instead."
+"Dimension ID %s is an angled dimension, which has no {product} equivalent. "
+"An aligned dimension was loaded instead."
 msgstr ""
-"Boyut Kimliği %s, KiCad eşdeğeri olmayan açılı bir boyuttur. Bunun yerine "
-"hizalanmış bir boyut yüklendi."
+"Boyut Kimliği %s, {product} eşdeğeri olmayan açılı bir boyuttur. Bunun "
+"yerine hizalanmış bir boyut yüklendi."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1478
 #, c-format
 msgid ""
 "Dimension ID %s has 'External' style in CADSTAR. External dimension styles "
-"are not yet supported in KiCad. The dimension object was imported with an "
-"internal dimension style instead."
+"are not yet supported in {product}. The dimension object was imported with "
+"an internal dimension style instead."
 msgstr ""
 "Boyut kimliği %s CADSTAR'da 'Harici' stile sahip. Harici boyut stilleri "
-"KiCad'de henüz desteklenmiyor. Boyut nesnesi bunun yerine dahili bir boyut "
-"stili ile içe aktarıldı."
+"{product}'de henüz desteklenmiyor. Boyut nesnesi bunun yerine dahili bir "
+"boyut stili ile içe aktarıldı."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1535
 #, c-format
@@ -66937,30 +66962,31 @@ msgstr "Beklenmeyen Boyut türü (ID %s). Bu içe aktarılmadı."
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1670
 #, c-format
 msgid ""
-"Dimension %s is an angular dimension which has no KiCad equivalent. The "
+"Dimension %s is an angular dimension which has no {product} equivalent. The "
 "object was not imported."
 msgstr ""
-"Boyut %s, KiCad eşdeğeri olmayan bir açısal boyuttur. Nesne içe aktarılmadı."
+"Boyut %s, {product} eşdeğeri olmayan bir açısal boyuttur. Nesne içe "
+"aktarılmadı."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1710
 #, c-format
 msgid ""
 "The CADSTAR area '%s' is marked as a placement area in CADSTAR. Placement "
-"areas are not supported in KiCad. Only the supported elements for the area "
-"were imported."
+"areas are not supported in {product}. Only the supported elements for the "
+"area were imported."
 msgstr ""
 "CADSTAR alanı '%s' CADSTAR'da bir yerleştirme alanı olarak işaretlenmiştir. "
-"Yerleştirme alanları KiCad'de desteklenmez. Sadece alan için desteklenen "
+"Yerleştirme alanları {product}'de desteklenmez. Sadece alan için desteklenen "
 "elemanlar içe aktarıldı."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1718
 #, c-format
 msgid ""
-"The CADSTAR area '%s' does not have a KiCad equivalent. Pure Placement areas "
-"are not supported."
+"The CADSTAR area '%s' does not have a {product} equivalent. Pure Placement "
+"areas are not supported."
 msgstr ""
-"CADSTAR alanı '%s' KiCad eşdeğerine sahip değil. Saf Yerleştirme alanları "
-"desteklenmez."
+"CADSTAR alanı '%s' {product} eşdeğerine sahip değil. Saf Yerleştirme "
+"alanları desteklenmez."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1745
 #, c-format
@@ -66976,62 +67002,62 @@ msgstr "Kütüphanede belge simgesi bulunamadı (Symdef Kimliği: '%s')"
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Allow in No Routing Areas' "
-"enabled. This setting has no KiCad equivalent, so it has been ignored."
+"enabled. This setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR şablonu '%s' 'Yönlendirme Alanlarına İzin Verme' ayarı etkin. Bu "
-"ayarın KiCad eşdeğeri yok, bu yüzden göz ardı edildi."
+"ayarın {product} eşdeğeri yok, bu yüzden göz ardı edildi."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1942
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Box Isolated Pins' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
-"CADSTAR şablonu '%s' 'Box Isolated Pins' ayarı etkin. Bu ayarın KiCad "
+"CADSTAR şablonu '%s' 'Box Isolated Pins' ayarı etkin. Bu ayarın {product} "
 "eşdeğeri yok, bu yüzden göz ardı edildi."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1950
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has the setting 'Automatic Repour' enabled. This "
-"setting has no KiCad equivalent, so it has been ignored."
+"setting has no {product} equivalent, so it has been ignored."
 msgstr ""
 "CADSTAR şablonu '%s' 'Otomatik Yeniden Oluşturma' ayarı etkin. Bu ayarın "
-"KiCad eşdeğeri yok, bu yüzden göz ardı edildi."
+"{product} eşdeğeri yok, bu yüzden göz ardı edildi."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1961
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has a non-zero value defined for the 'Sliver "
-"Width' setting. There is no KiCad equivalent for this, so this setting was "
-"ignored."
+"Width' setting. There is no {product} equivalent for this, so this setting "
+"was ignored."
 msgstr ""
 "CADSTAR şablonu '%s' 'Sliver Width' ayarı için tanımlanmış sıfır olmayan bir "
-"değere sahiptir. Bunun için bir KiCad eşdeğeri yoktur, bu nedenle bu ayar "
-"göz ardı edildi."
+"değere sahiptir. Bunun için bir {product} eşdeğeri yoktur, bu nedenle bu "
+"ayar göz ardı edildi."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:1970
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for 'Retain Poured Copper - "
-"Disjoint' and 'Retain Poured Copper - Isolated'. KiCad does not distinguish "
-"between these two settings. The setting for disjoint copper has been applied "
-"as the minimum island area of the KiCad Zone."
+"Disjoint' and 'Retain Poured Copper - Isolated'. {product} does not "
+"distinguish between these two settings. The setting for disjoint copper has "
+"been applied as the minimum island area of the {product} Zone."
 msgstr ""
 "CADSTAR şablonu '%s' 'Dökülen Bakırı Tut - Ayrık' ve 'Dökülen Bakırı Tut - "
-"İzole' için farklı ayarlara sahiptir. KiCad bu iki ayar arasında ayrım "
-"yapmaz. Ayrık bakır ayarı KiCad Bölgesinin minimum ada alanı olarak "
+"İzole' için farklı ayarlara sahiptir. {product} bu iki ayar arasında ayrım "
+"yapmaz. Ayrık bakır ayarı {product} Bölgesinin minimum ada alanı olarak "
 "uygulanmıştır."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2021
 #, c-format
 msgid ""
 "The CADSTAR template '%s' has different settings for thermal relief in pads "
-"and vias. KiCad only supports one single setting for both. The setting for "
-"pads has been applied."
+"and vias. {product} only supports one single setting for both. The setting "
+"for pads has been applied."
 msgstr ""
 "CADSTAR şablonu '%s', pedler ve geçitler için farklı termal rölyef "
-"ayarlarına sahip. KiCad yalnızca ikisi için de tek bir ayarı destekler. "
+"ayarlarına sahip. {product} yalnızca ikisi için de tek bir ayarı destekler. "
 "Pedler için olan ayar uygulandı."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2037
@@ -67039,14 +67065,14 @@ msgstr ""
 msgid ""
 "The CADSTAR template '%s' has thermal reliefs in the original design but the "
 "spoke width (%.2f mm) is thinner than the minimum thickness of the zone "
-"(%.2f mm). KiCad requires the minimum thickness of the zone to be preserved. "
-"Therefore the minimum thickness has been applied as the new spoke width and "
-"will be applied next time the zones are filled."
+"(%.2f mm). {product} requires the minimum thickness of the zone to be "
+"preserved. Therefore the minimum thickness has been applied as the new spoke "
+"width and will be applied next time the zones are filled."
 msgstr ""
 "CADSTAR şablonu '%s', orijinal tasarımda termal rölyeflere sahip ancak "
 "bağlantı kolu genişliği (%.2f mm) bölgenin minimum kalınlığından (%.2f mm) "
-"daha incedir. KiCad, bölgenin minimum kalınlığının korunmasını gerektirir. "
-"Bu nedenle, minimum kalınlık yeni bağlantı kolu genişliği olarak "
+"daha incedir. {product}, bölgenin minimum kalınlığının korunmasını "
+"gerektirir. Bu nedenle, minimum kalınlık yeni bağlantı kolu genişliği olarak "
 "uygulanmıştır ve bölgeler bir sonraki dolumda uygulanacaktır.uygulanacaktır."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2083
@@ -67061,15 +67087,15 @@ msgstr ""
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2179
 msgid ""
-"The CADSTAR design contains COPPER elements, which have no direct KiCad "
-"equivalent. These have been imported as a KiCad Zone if solid or hatch "
-"filled, or as a KiCad Track if the shape was an unfilled outline (open or "
-"closed)."
+"The CADSTAR design contains COPPER elements, which have no direct {product} "
+"equivalent. These have been imported as a {product} Zone if solid or hatch "
+"filled, or as a {product} Track if the shape was an unfilled outline (open "
+"or closed)."
 msgstr ""
-"CADSTAR tasarımı, doğrudan KiCad eşdeğeri olmayan BAKIR elemanlar içerir. "
-"Bunlar, katı veya taramalı dolguluysa bir KiCad Bölgesi olarak veya şekil "
-"doldurulmamış bir taslaksa (açık veya kapalı) bir KiCad İzi olarak içe "
-"aktarılmıştır."
+"CADSTAR tasarımı, doğrudan {product} eşdeğeri olmayan BAKIR elemanlar "
+"içerir. Bunlar, katı veya taramalı dolguluysa bir {product} Bölgesi olarak "
+"veya şekil doldurulmamış bir taslaksa (açık veya kapalı) bir {product} İzi "
+"olarak içe aktarılmıştır."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2277
 #, c-format
@@ -67104,89 +67130,91 @@ msgstr ""
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:2602
 #, c-format
 msgid ""
-"The CADSTAR via code '%s' has different shape from a circle defined. KiCad "
-"only supports circular vias so this via type has been changed to be a via "
-"with circular shape of %.2f mm diameter."
+"The CADSTAR via code '%s' has different shape from a circle defined. "
+"{product} only supports circular vias so this via type has been changed to "
+"be a via with circular shape of %.2f mm diameter."
 msgstr ""
-"CADSTAR geçit kodu '%s', tanımlanandan farklı bir şekle sahip. KiCad "
+"CADSTAR geçit kodu '%s', tanımlanandan farklı bir şekle sahip. {product} "
 "yalnızca dairesel geçitleri desteklediği için bu geçit tipi, %.2f mm çapında "
 "dairesel şekilli bir geçit olarak değiştirildi."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3620
 #, c-format
 msgid ""
-"The CADSTAR Hatching code '%s' has %d hatches defined. KiCad only supports 2 "
-"hatches (crosshatching) 90 degrees apart. The imported hatching is "
-"crosshatched."
+"The CADSTAR Hatching code '%s' has %d hatches defined. {product} only "
+"supports 2 hatches (crosshatching) 90 degrees apart. The imported hatching "
+"is crosshatched."
 msgstr ""
-"CADSTAR Tarama kodu '%s' tanımlanmış %d taramaya sahiptir. KiCad yalnızca 90 "
-"derece aralıklı 2 taramayı (çapraz tarama) destekler. İçe aktarılan tarama "
-"çapraz taramadır."
+"CADSTAR Tarama kodu '%s' tanımlanmış %d taramaya sahiptir. {product} "
+"yalnızca 90 derece aralıklı 2 taramayı (çapraz tarama) destekler. İçe "
+"aktarılan tarama çapraz taramadır."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3630
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different line widths for each hatch. "
-"KiCad only supports one width for the hatching. The imported hatching uses "
-"the width defined in the first hatch definition, i.e. %.2f mm."
+"{product} only supports one width for the hatching. The imported hatching "
+"uses the width defined in the first hatch definition, i.e. %.2f mm."
 msgstr ""
 "CADSTAR Hatching kodu '%s' her bir hatch için farklı çizgi genişliklerine "
-"sahiptir. KiCad hatch için yalnızca bir genişliği destekler. İçeri aktarılan "
-"hatch, ilk hatch tanımında tanımlanan genişliği kullanır, yani %.2f mm."
+"sahiptir. {product} hatch için yalnızca bir genişliği destekler. İçeri "
+"aktarılan hatch, ilk hatch tanımında tanımlanan genişliği kullanır, yani "
+"%.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3640
 #, c-format
 msgid ""
 "The CADSTAR Hatching code '%s' has different step sizes for each hatch. "
-"KiCad only supports one step size for the hatching. The imported hatching "
-"uses the step size defined in the first hatching definition, i.e. %.2f mm."
+"{product} only supports one step size for the hatching. The imported "
+"hatching uses the step size defined in the first hatching definition, i.e. "
+"%.2f mm."
 msgstr ""
 "CADSTAR Hatching kodu '%s' her hatch için farklı adım boyutlarına sahiptir. "
-"KiCad hatch için yalnızca bir adım boyutunu destekler. İçe aktarılan hatch, "
-"ilk hatch tanımında tanımlanan adım boyutunu kullanır, yani %.2f mm."
+"{product} hatch için yalnızca bir adım boyutunu destekler. İçe aktarılan "
+"hatch, ilk hatch tanımında tanımlanan adım boyutunu kullanır, yani %.2f mm."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3650
 #, c-format
 msgid ""
 "The hatches in CADSTAR Hatching code '%s' have an angle  difference of %.1f "
-"degrees. KiCad only supports hatching 90 degrees apart.  The imported "
+"degrees. {product} only supports hatching 90 degrees apart.  The imported "
 "hatching has two hatches 90 degrees apart, oriented %.1f degrees from "
 "horizontal."
 msgstr ""
 "CADSTAR Hatching kodu '%s'deki taramaların %.1f derecelik bir açı farkı "
-"vardır. KiCad yalnızca 90 derece aralıklı taramaları destekler. İçeri "
+"vardır. {product} yalnızca 90 derece aralıklı taramaları destekler. İçeri "
 "aktarılan tarama, yataydan %.1f derece yönlendirilmiş, 90 derece aralıklı "
 "iki taramaya sahiptir."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3719
 #, c-format
 msgid ""
-"Dimension ID %s uses a type of unit that is not supported in KiCad. "
+"Dimension ID %s uses a type of unit that is not supported in {product}. "
 "Millimeters were applied instead."
 msgstr ""
-"Boyut kimliği %s KiCad'de desteklenmeyen bir birim türü kullanıyor. Bunun "
-"yerine milimetre uygulanmıştır."
+"Boyut kimliği %s {product}'de desteklenmeyen bir birim türü kullanıyor. "
+"Bunun yerine milimetre uygulanmıştır."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:3998
 msgid ""
-"The CADSTAR design contains nets with a 'Net Class' assigned. KiCad does not "
-"have an equivalent to CADSTAR's Net Class so these elements were not "
-"imported. Note: KiCad's version of 'Net Class' is closer to CADSTAR's 'Net "
-"Route Code' (which has been imported for all nets)."
+"The CADSTAR design contains nets with a 'Net Class' assigned. {product} does "
+"not have an equivalent to CADSTAR's Net Class so these elements were not "
+"imported. Note: {product}'s version of 'Net Class' is closer to CADSTAR's "
+"'Net Route Code' (which has been imported for all nets)."
 msgstr ""
-"CADSTAR tasarımı, atanmış bir 'Net Sınıfı' olan ağlar içerir. KiCad'in "
+"CADSTAR tasarımı, atanmış bir 'Net Sınıfı' olan ağlar içerir. {product}'in "
 "CADSTAR'ın Net Sınıfına eşdeğer bir şeyi yoktur, bu yüzden bu elemanlar içe "
-"aktarılmamıştır. Not: KiCad'in 'Net Sınıfı' versiyonu CADSTAR'ın 'Net Rota "
-"Kodu'na daha yakındır (bu kod tüm ağlar için içe aktarılmıştır)."
+"aktarılmamıştır. Not: {product}'in 'Net Sınıfı' versiyonu CADSTAR'ın 'Net "
+"Rota Kodu'na daha yakındır (bu kod tüm ağlar için içe aktarılmıştır)."
 
 #: pcbnew/pcb_io/cadstar/cadstar_pcb_archive_loader.cpp:4007
 msgid ""
-"The CADSTAR design contains nets with a 'Spacing Class' assigned. KiCad does "
-"not have an equivalent to CADSTAR's Spacing Class so these elements were not "
-"imported. Please review the design rules as copper pours may be affected by "
-"this."
+"The CADSTAR design contains nets with a 'Spacing Class' assigned. {product} "
+"does not have an equivalent to CADSTAR's Spacing Class so these elements "
+"were not imported. Please review the design rules as copper pours may be "
+"affected by this."
 msgstr ""
-"CADSTAR tasarımı, 'Aralık Sınıfı' atanmış ağlar içeriyor. KiCad'de "
+"CADSTAR tasarımı, 'Aralık Sınıfı' atanmış ağlar içeriyor. {product}'de "
 "CADSTAR'ın Aralık Sınıfı'nın bir karşılığı yoktur, bu nedenle bu ögeler içe "
 "aktarılmadı. Bakır dolgular bundan etkilenebileceğinden, lütfen tasarım "
 "kurallarını gözden geçirin."
@@ -67462,8 +67490,8 @@ msgstr ""
 #, c-format
 msgid ""
 "Easy-PC power planes (%s) were imported with the copper the program plots. "
-"KiCad cannot refill them the same way: a refill makes via thermals solid and "
-"clears foreign through-hole lands only around their holes."
+"{product} cannot refill them the same way: a refill makes via thermals solid "
+"and clears foreign through-hole lands only around their holes."
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_builder.cpp:1182
@@ -67475,7 +67503,7 @@ msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:70
 #, c-format
-msgid "Easy-PC length %lld is outside KiCad's range"
+msgid "Easy-PC length %lld is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:279
@@ -67485,7 +67513,7 @@ msgstr "Desteklenmeyen geçit şekli: %s."
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:468
 #, c-format
-msgid "Easy-PC coordinate (%.0f, %.0f) is outside KiCad's range"
+msgid "Easy-PC coordinate (%.0f, %.0f) is outside {product}'s range"
 msgstr ""
 
 #: pcbnew/pcb_io/easypc/easypc_pcb_items.cpp:577
@@ -68499,8 +68527,8 @@ msgstr "ODB++ Üretim Dosyası"
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:220
 #, c-format
 msgid ""
-"The PADS file declares %d copper layers; KiCad supports %d, so the layers "
-"past that share the last inner layer."
+"The PADS file declares %d copper layers; {product} supports %d, so the "
+"layers past that share the last inner layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pads/pads_pcb_converter.cpp:448
@@ -68616,8 +68644,8 @@ msgid "Undefined P-CAD layer %u substituted with the drawings layer."
 msgstr ""
 
 #: pcbnew/pcb_io/pcad/pcad_pcb.cpp:885
-msgid "KiCad only supports 32 signal layers."
-msgstr "KiCad sadece 32 sinyal katmanını destekler."
+msgid "{product} only supports 32 signal layers."
+msgstr "{product} sadece 32 sinyal katmanını destekler."
 
 #: pcbnew/pcb_io/pcad/pcad_via.cpp:89
 msgid "Unable to find library section."
@@ -70936,11 +70964,11 @@ msgstr ""
 #: pcbnew/tools/board_editor_control.cpp:903
 msgid ""
 "Cannot update schematic because Pcbnew is opened in stand-alone mode. In "
-"order to create or update PCBs from schematics, you must launch the KiCad "
-"project manager and create a project."
+"order to create or update PCBs from schematics, you must launch the "
+"{product} project manager and create a project."
 msgstr ""
 "Şematiği güncelleyemiyorum çünkü Pcbnew bağımsız modda açık. Şematiklerden "
-"Baskı Devre oluşturmak veya güncellemek için KiCad proje yöneticisini "
+"Baskı Devre oluşturmak veya güncellemek için {product} proje yöneticisini "
 "başlatmalı ve bir proje oluşturmalısın."
 
 #: pcbnew/tools/board_editor_control.cpp:947

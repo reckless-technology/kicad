@@ -36,6 +36,7 @@
 #include <wx/stattext.h>
 #include <wx/treelist.h>
 #include <wx/wupdlock.h>
+#include <i18n_utility.h>
 
 /**
  * Menu IDs for the hotkey context menu
@@ -391,8 +392,8 @@ void WIDGET_HOTKEY_LIST::editItem( wxTreeListItem aItem, int aEditId )
 
         if( IsReservedHotkey( key.value(), &reservedKeyName ) )
         {
-            wxString msg = wxString::Format( _( "'%s' is a reserved hotkey in KiCad and cannot be assigned." ),
-                                             reservedKeyName );
+            wxString msg = wxString::Format(
+                    _PRODUCT( "'%s' is a reserved hotkey in {product} and cannot be assigned." ), reservedKeyName );
 
             DisplayErrorMessage( this, msg );
             return;

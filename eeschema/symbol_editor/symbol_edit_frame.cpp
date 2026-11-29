@@ -102,6 +102,7 @@
 #include <wx/zipstrm.h>
 #include <wx/app.h>
 #include <trace_helpers.h>
+#include <i18n_utility.h>
 
 
 bool SYMBOL_EDIT_FRAME::m_showDeMorgan = false;
@@ -175,7 +176,7 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_unit = 1;
     m_bodyStyle = 1;
     m_syncLibrariesInProgress = false;
-    m_aboutTitle = _HKI( "KiCad Symbol Editor" );
+    m_aboutTitle = _HKI( "{product} Symbol Editor" );
 
     wxIcon icon;
     wxIconBundle icon_bundle;

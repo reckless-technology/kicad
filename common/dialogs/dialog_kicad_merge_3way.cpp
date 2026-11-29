@@ -35,6 +35,7 @@
 #include <wx/msgdlg.h>
 #include <wx/sizer.h>
 #include <wx/utils.h>
+#include <i18n_utility.h>
 
 
 namespace
@@ -133,8 +134,8 @@ bool DIALOG_KICAD_MERGE_3WAY::CanOpen( REPORTER& aReporter )
     if( Pgm().IsGUI() )
         return true;
 
-    aReporter.Report( _( "--interactive requires a GUI KiCad process; the console "
-                         "kicad-cli cannot open dialogs.\n" ),
+    aReporter.Report( _PRODUCT( "--interactive requires a GUI {product} process; the console "
+                                "kicad-cli cannot open dialogs.\n" ),
                       RPT_SEVERITY_ERROR );
     return false;
 }

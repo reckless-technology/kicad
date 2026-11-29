@@ -9,6 +9,7 @@
 #include "widgets/wx_grid.h"
 
 #include "dialog_migrate_3d_models_base.h"
+#include <i18n_utility.h>
 
 ///////////////////////////////////////////////////////////////////////////
 
@@ -26,7 +27,7 @@ DIALOG_MIGRATE_3D_MODELS_BASE::DIALOG_MIGRATE_3D_MODELS_BASE( wxWindow* parent, 
 	m_headerLabel->Wrap( -1 );
 	bHeader->Add( m_headerLabel, 0, wxBOTTOM, 10 );
 
-	m_subHeader = new wxStaticText( this, wxID_ANY, _("KiCad will auto-select suitable STEP file matches from the configured 3D directories, plus any additional directories specified below.  "), wxDefaultPosition, wxDefaultSize, 0 );
+	m_subHeader = new wxStaticText( this, wxID_ANY, _PRODUCT("{product} will auto-select suitable STEP file matches from the configured 3D directories, plus any additional directories specified below.  "), wxDefaultPosition, wxDefaultSize, 0 );
 	m_subHeader->Wrap( -1 );
 	bHeader->Add( m_subHeader, 0, wxBOTTOM, 4 );
 

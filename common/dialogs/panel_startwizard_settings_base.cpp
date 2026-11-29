@@ -8,6 +8,7 @@
 #include "widgets/std_bitmap_button.h"
 
 #include "panel_startwizard_settings_base.h"
+#include <i18n_utility.h>
 
 ///////////////////////////////////////////////////////////////////////////
 
@@ -18,7 +19,7 @@ PANEL_STARTWIZARD_SETTINGS_BASE::PANEL_STARTWIZARD_SETTINGS_BASE( wxWindow* pare
 	wxBoxSizer* bSizer6;
 	bSizer6 = new wxBoxSizer( wxVERTICAL );
 
-	m_staticText2 = new wxStaticText( this, wxID_ANY, _("How would you like to configure KiCad?"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText2 = new wxStaticText( this, wxID_ANY, _PRODUCT("How would you like to configure {product}?"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText2->Wrap( -1 );
 	bSizer6->Add( m_staticText2, 0, wxALL|wxEXPAND, 5 );
 

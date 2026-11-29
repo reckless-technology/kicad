@@ -38,6 +38,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <memory>
+#include <i18n_utility.h>
 
 
 namespace
@@ -286,10 +287,11 @@ wxString summaryFor( KIGIT_FAILURE aKind, const KIGIT_AUTH_ATTEMPT& aAuth, const
     }
 
     case KIGIT_FAILURE::AUTH_NO_SSH_KEY:
-        return wxString::Format( _( "%s did not accept any SSH key. KiCad found no key files, and your SSH agent "
-                                    "offered none that %s accepts. Create or choose a key, and add its .pub to your "
-                                    "account on %s." ),
-                                 host, host, host );
+        return wxString::Format(
+                _PRODUCT( "%s did not accept any SSH key. {product} found no key files, and your SSH agent "
+                          "offered none that %s accepts. Create or choose a key, and add its .pub to your "
+                          "account on %s." ),
+                host, host, host );
 
     case KIGIT_FAILURE::AUTH_HTTPS_REJECTED:
         return wxString::Format( _( "%s did not accept the username and password. Many servers require a personal "
@@ -328,9 +330,10 @@ wxString summaryFor( KIGIT_FAILURE aKind, const KIGIT_AUTH_ATTEMPT& aAuth, const
 #ifdef __APPLE__
         if( KIGIT::IsLocalNetworkHost( parsed.hostname ) )
         {
-            return wxString::Format( _( "%s did not answer. Check your network connection, and that KiCad is "
-                                        "allowed in System Settings > Privacy & Security > Local Network." ),
-                                     host );
+            return wxString::Format(
+                    _PRODUCT( "%s did not answer. Check your network connection, and that {product} is "
+                              "allowed in System Settings > Privacy & Security > Local Network." ),
+                    host );
         }
 #endif
 

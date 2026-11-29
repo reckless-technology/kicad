@@ -31,6 +31,7 @@
 #include <wx/crt.h>
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
+#include <i18n_utility.h>
 
 
 #define ARG_KIND     "--kind"
@@ -49,8 +50,8 @@ CLI::GIT_MERGEDRIVER_COMMAND::GIT_MERGEDRIVER_COMMAND() :
     m_argParser.set_suppress( true );
 
     m_argParser.add_description(
-            UTF8STDSTR( _( "Internal git merge-driver hook (configured automatically by KiCad's "
-                           "git integration; not intended for direct use)." ) ) );
+            UTF8STDSTR( _PRODUCT( "Internal git merge-driver hook (configured automatically by {product}'s "
+                                  "git integration; not intended for direct use)." ) ) );
 
     m_argParser.add_argument( ARG_KIND )
             .required()

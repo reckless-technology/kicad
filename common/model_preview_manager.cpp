@@ -21,6 +21,7 @@
 #include <model_preview_manager.h>
 
 #include <algorithm>
+#include <i18n_utility.h>
 
 #if defined( KICAD_NATIVE_MODEL_PREVIEW ) && defined( __WINDOWS__ )
 #include <confirm.h>
@@ -104,7 +105,7 @@ void MaybeShowModelPreviewSetupPrompt( wxWindow* aParent )
         return;
     }
 
-    wxMessageDialog dialog( aParent, _( "3D model previews require setup for this KiCad version." ),
+    wxMessageDialog dialog( aParent, _PRODUCT( "3D model previews require setup for this {product} version." ),
                             _( "3D Model Previews" ), wxYES_NO | wxICON_INFORMATION );
     dialog.SetYesNoLabels( _( "Set Up Previews" ), _( "Skip This Version" ) );
 

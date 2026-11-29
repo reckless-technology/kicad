@@ -34,6 +34,7 @@
 #include <wx/intl.h>
 
 #include <string>
+#include <i18n_utility.h>
 
 #ifdef __WINDOWS__
 #include <shlobj.h>
@@ -491,8 +492,8 @@ wxString PROJECT_GIT_UTILS::LfsRefusal( KIGIT_COMMON* aCommon )
     if( !ProjectUsesGitLfs( *aCommon, &example ) )
         return wxEmptyString;
 
-    return wxString::Format( _( "This project keeps '%s' in Git LFS, which KiCad cannot read or "
-                                "write. Use git on the command line for this repository." ),
+    return wxString::Format( _PRODUCT( "This project keeps '%s' in Git LFS, which {product} cannot read or "
+                                       "write. Use git on the command line for this repository." ),
                              example );
 }
 

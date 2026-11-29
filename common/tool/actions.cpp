@@ -27,6 +27,7 @@
 #include <tool/tool_action.h>
 #include <tool/tool_event.h>
 #include <tool/selection_tool.h>
+#include <i18n_utility.h>
 
 // Actions, being statically-defined, require specialized I18N handling.  We continue to
 // use the _() macro so that string harvesting by the I18N framework doesn't have to be
@@ -1654,11 +1655,11 @@ TOOL_ACTION ACTIONS::help( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::help_online ) );
 
 TOOL_ACTION ACTIONS::about( TOOL_ACTION_ARGS()
-        .Name( "common.SuiteControl.about" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "About KiCad" ) )
-        .UIId( wxID_ABOUT )
-        .Icon( BITMAPS::about ) );
+                                    .Name( "common.SuiteControl.about" )
+                                    .Scope( AS_GLOBAL )
+                                    .FriendlyName( _( "About {product}" ) )
+                                    .UIId( wxID_ABOUT )
+                                    .Icon( BITMAPS::about ) );
 
 TOOL_ACTION ACTIONS::listHotKeys( TOOL_ACTION_ARGS()
         .Name( "common.SuiteControl.listHotKeys" )
@@ -1683,11 +1684,11 @@ TOOL_ACTION ACTIONS::donate( TOOL_ACTION_ARGS()
         .Tooltip( _( "Open \"Donate to KiCad\" in a web browser" ) ) );
 
 TOOL_ACTION ACTIONS::reportBug( TOOL_ACTION_ARGS()
-        .Name( "common.SuiteControl.reportBug" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Report Bug" ) )
-        .Tooltip( _( "Report a problem with KiCad" ) )
-        .Icon( BITMAPS::bug ) );
+                                        .Name( "common.SuiteControl.reportBug" )
+                                        .Scope( AS_GLOBAL )
+                                        .FriendlyName( _( "Report Bug" ) )
+                                        .Tooltip( _( "Report a problem with {product}" ) )
+                                        .Icon( BITMAPS::bug ) );
 
 TOOL_ACTION ACTIONS::ddAddLibrary( TOOL_ACTION_ARGS()
         .Name( "common.Control.ddaddLibrary" )
