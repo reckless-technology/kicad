@@ -231,8 +231,14 @@ def make_splash(output, icon_png):
     icon = Image.open(icon_png).convert("RGBA").resize((220, 220), Image.LANCZOS)
     image.alpha_composite(icon, (60, 40))
     draw = ImageDraw.Draw(image)
-    font = ImageFont.truetype(SPLASH_FONT, 62)
-    draw.text((296, 150), "Kictium", font=font, fill=(255, 255, 255, 255), anchor="lm")
+    # The wordmark starts right of the icon and must end as far from the right edge as the icon is from the left.
+    margin, text_left = 60, 296
+    size = 62
+    font = ImageFont.truetype(SPLASH_FONT, size)
+    while text_left + font.getbbox("Kictium", anchor="lm")[2] > width - margin:
+        size -= 1
+        font = ImageFont.truetype(SPLASH_FONT, size)
+    draw.text((text_left, 150), "Kictium", font=font, fill=(255, 255, 255, 255), anchor="lm")
     image.convert("RGB").save(output, optimize=True)
 
 
