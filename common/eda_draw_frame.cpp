@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <api/api_plugin_manager.h>
 #include <base_screen.h>
 #include <bitmaps.h>
@@ -50,6 +51,7 @@
 #include <settings/settings_manager.h>
 #include <title_block.h>
 #include <tool/actions.h>
+#include <tool/tool_event.h>
 #include <tool/action_toolbar.h>
 #include <tool/common_tools.h>
 #include <tool/grid_helper.h>
@@ -172,6 +174,10 @@ EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrame
 
               aEvent.Skip();
           } );
+
+    // The panel focus key and the tracking of the panel last used (interaction-profile note, 5.11)
+    Bind( wxEVT_CHAR_HOOK, &EDA_DRAW_FRAME::onPanelFocusKey, this );
+    Bind( wxEVT_CHILD_FOCUS, &EDA_DRAW_FRAME::onChildFocus, this );
 }
 
 
@@ -1394,53 +1400,117 @@ void EDA_DRAW_FRAME::ToggleAllPanes()
 }
 
 
-void EDA_DRAW_FRAME::SwitchPanelFocus()
+wxString EDA_DRAW_FRAME::PanelToFocus( const wxString& aLastUsed, const wxString& aPreferred,
+                                       const std::vector<wxString>& aShownPanels )
 {
-    wxWindow*           focused = wxWindow::FindFocus();
+    for( const wxString& candidate : { aLastUsed, aPreferred } )
+    {
+        if( !candidate.IsEmpty()
+            && std::find( aShownPanels.begin(), aShownPanels.end(), candidate ) != aShownPanels.end() )
+            return candidate;
+    }
+
+    return aShownPanels.empty() ? wxString() : aShownPanels.front();
+}
+
+
+bool EDA_DRAW_FRAME::IsHotKeyPress( int aHotKey, int aKeyCode, bool aIsShiftDown, bool aIsCtrlDown, bool aIsAltDown )
+{
+    if( aHotKey == 0 )
+        return false;
+
+    const int modifierMask = static_cast<int>( MD_MODIFIER_MASK );
+    int       expectedMods = aHotKey & modifierMask;
+    int mods = ( aIsShiftDown ? static_cast<int>( MD_SHIFT ) : 0 ) | ( aIsCtrlDown ? static_cast<int>( MD_CTRL ) : 0 )
+               | ( aIsAltDown ? static_cast<int>( MD_ALT ) : 0 );
+
+    return mods == expectedMods && ( aHotKey & ~modifierMask ) == aKeyCode;
+}
+
+
+const wxAuiPaneInfo* EDA_DRAW_FRAME::panelPaneContaining( wxWindow* aWindow )
+{
     wxAuiPaneInfoArray& panes = m_auimgr.GetAllPanes();
 
-    // The focus is in a panel: remember which, and go back to the canvas
-    if( focused && focused != GetCanvas() )
+    for( size_t ii = 0; aWindow && ii < panes.GetCount(); ++ii )
     {
-        for( size_t ii = 0; ii < panes.GetCount(); ++ii )
-        {
-            const wxAuiPaneInfo& pane = panes.Item( ii );
+        const wxAuiPaneInfo& pane = panes.Item( ii );
 
-            if( IsPanelPane( pane ) && pane.IsShown()
-                && ( pane.window == focused || pane.window->IsDescendant( focused ) ) )
-            {
-                m_lastFocusedPaneName = pane.name;
+        if( IsPanelPane( pane ) && pane.IsShown()
+            && ( pane.window == aWindow || pane.window->IsDescendant( aWindow ) ) )
+            return &pane;
+    }
 
-                if( GetCanvas() )
-                    GetCanvas()->SetFocus();
+    return nullptr;
+}
 
-                return;
-            }
-        }
+
+void EDA_DRAW_FRAME::onChildFocus( wxChildFocusEvent& aEvent )
+{
+    // The panel that has the focus is the last one used once the focus leaves it, and so is the control in it
+    if( const wxAuiPaneInfo* pane = panelPaneContaining( aEvent.GetWindow() ) )
+    {
+        m_lastFocusedPaneName = pane->name;
+        m_lastFocusedControl = aEvent.GetWindow();
+    }
+
+    aEvent.Skip();
+}
+
+
+void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
+{
+    // A text box in a panel keeps the keys from the tools, so the key that leaves a panel is taken here, ahead of them.
+    // On the canvas the key reaches the action in the usual way.
+    wxWindow* focused = wxWindow::FindFocus();
+
+    if( focused && focused != GetCanvas() && panelPaneContaining( focused )
+        && IsHotKeyPress( ACTIONS::switchPanelFocus.GetHotKey(), aEvent.GetKeyCode(), aEvent.ShiftDown(),
+                          aEvent.ControlDown(), aEvent.AltDown() ) )
+    {
+        SwitchPanelFocus();
+        return;
+    }
+
+    aEvent.Skip();
+}
+
+
+void EDA_DRAW_FRAME::SwitchPanelFocus()
+{
+    wxWindow* focused = wxWindow::FindFocus();
+
+    // The focus is in a panel: go back to the canvas. onChildFocus has recorded the panel and the control.
+    if( focused && focused != GetCanvas() && panelPaneContaining( focused ) )
+    {
+        if( GetCanvas() )
+            GetCanvas()->SetFocus();
+
+        return;
     }
 
     // The focus is on the canvas (or elsewhere): go to the last panel used, else Properties, else the first panel
-    wxAuiPaneInfo* target = nullptr;
+    wxAuiPaneInfoArray&   panes = m_auimgr.GetAllPanes();
+    std::vector<wxString> shownPanels;
 
-    for( const wxString& name : { m_lastFocusedPaneName, PropertiesPaneName() } )
-    {
-        wxAuiPaneInfo& pane = m_auimgr.GetPane( name );
-
-        if( pane.IsOk() && IsPanelPane( pane ) && pane.IsShown() )
-        {
-            target = &pane;
-            break;
-        }
-    }
-
-    for( size_t ii = 0; !target && ii < panes.GetCount(); ++ii )
+    for( size_t ii = 0; ii < panes.GetCount(); ++ii )
     {
         if( IsPanelPane( panes.Item( ii ) ) && panes.Item( ii ).IsShown() )
-            target = &panes.Item( ii );
+            shownPanels.push_back( panes.Item( ii ).name );
     }
 
-    if( target )
-        target->window->SetFocus();
+    wxString name = PanelToFocus( m_lastFocusedPaneName, PropertiesPaneName(), shownPanels );
+
+    if( name.IsEmpty() )
+        return;
+
+    wxAuiPaneInfo& pane = m_auimgr.GetPane( name );
+
+    // The control that had the focus in it, so that the search box is the one typed into, and not its panel
+    if( m_lastFocusedControl && name == m_lastFocusedPaneName && pane.window->IsDescendant( m_lastFocusedControl ) )
+        m_lastFocusedControl->SetFocus();
+    else
+        pane.window->SetFocus();
 }
 
 

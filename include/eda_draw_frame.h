@@ -35,6 +35,8 @@
 #include <tool/arc_draw_mode.h>
 
 #include <set>
+#include <wx/weakref.h>
+#include <vector>
 
 struct EDA_SEARCH_DATA;
 struct PLUGIN_ACTION;
@@ -473,6 +475,19 @@ public:
      */
     static bool IsPanelPane( const wxAuiPaneInfo& aPane );
 
+    /**
+     * The panel #SwitchPanelFocus goes to: \a aLastUsed if it is among \a aShownPanels, else \a aPreferred if it
+     * is, else the first of them, else nothing (an empty name).
+     */
+    static wxString PanelToFocus( const wxString& aLastUsed, const wxString& aPreferred,
+                                  const std::vector<wxString>& aShownPanels );
+
+    /**
+     * Whether a key press is \a aHotKey, as a hotkey is written (modifiers added to the key code: MD_SHIFT + WXK_F5).
+     * No hotkey (0) is never pressed.
+     */
+    static bool IsHotKeyPress( int aHotKey, int aKeyCode, bool aIsShiftDown, bool aIsCtrlDown, bool aIsAltDown );
+
     static const wxString PropertiesPaneName() { return wxS( "PropertiesManager" ); }
 
     static const wxString NetInspectorPanelName() { return wxS( "NetInspector" ); }
@@ -710,6 +725,15 @@ protected:
     static std::set<EDA_DRAW_PANEL_GAL::GAL_TYPE> m_failedCanvases;
 
 private:
+    /// The pane of a shown panel that holds \a aWindow, or nullptr (see #IsPanelPane)
+    const wxAuiPaneInfo* panelPaneContaining( wxWindow* aWindow );
+
+    /// Notes the panel and the control in it that take the focus, for #SwitchPanelFocus
+    void onChildFocus( wxChildFocusEvent& aEvent );
+
+    /// Takes the key of #SwitchPanelFocus while a panel has the focus, where a text box would keep it from the tools
+    void onPanelFocusKey( wxKeyEvent& aEvent );
+
     BASE_SCREEN*                m_currentScreen;      ///< current used SCREEN
     EDA_DRAW_PANEL_GAL*         m_canvas;
 
@@ -719,7 +743,8 @@ private:
     int m_lastToolbarIconSize;
 
     std::set<wxString> m_panesHiddenByToggle; ///< the panels the last #ToggleAllPanes hid, by pane name
-    wxString           m_lastFocusedPaneName; ///< the panel that had the focus when #SwitchPanelFocus left it
+    wxString            m_lastFocusedPaneName; ///< the panel that last had the focus
+    wxWeakRef<wxWindow> m_lastFocusedControl;  ///< the control in it that had the focus
 };
 
 #endif  // DRAW_FRAME_H_

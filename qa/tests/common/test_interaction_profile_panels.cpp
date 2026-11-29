@@ -24,6 +24,7 @@
 
 #include <wx/defs.h>
 
+#include <eda_draw_frame.h>
 #include <interaction_profile.h>
 #include <tool/actions.h>
 #include <tool/tool_event.h>
@@ -135,6 +136,44 @@ BOOST_AUTO_TEST_CASE( AGroupOfFewerThanTwoActionsBecomesAPlainButton )
     BOOST_CHECK_EQUAL( items[0].m_ActionName, ACTIONS::selectAll.GetName() );
     BOOST_CHECK( items[1].m_Type == TOOLBAR_ITEM_TYPE::TB_GROUP );
     BOOST_CHECK_EQUAL( items[1].m_GroupItems.size(), 2u );
+}
+
+BOOST_AUTO_TEST_CASE( ShiftF5GoesToTheLastPanelUsedWhileItIsShown )
+{
+    const std::vector<wxString> shown = { wxS( "PropertiesManager" ), wxS( "Search" ), wxS( "LayersManager" ) };
+
+    // The last panel used, when it is shown: the Search panel, not Properties
+    BOOST_CHECK( EDA_DRAW_FRAME::PanelToFocus( wxS( "Search" ), wxS( "PropertiesManager" ), shown )
+                 == wxS( "Search" ) );
+
+    // Nothing used yet, or the last one is hidden: the preferred panel
+    BOOST_CHECK( EDA_DRAW_FRAME::PanelToFocus( wxEmptyString, wxS( "PropertiesManager" ), shown )
+                 == wxS( "PropertiesManager" ) );
+    BOOST_CHECK( EDA_DRAW_FRAME::PanelToFocus( wxS( "NetInspector" ), wxS( "PropertiesManager" ), shown )
+                 == wxS( "PropertiesManager" ) );
+
+    // Neither is shown: the first panel that is
+    BOOST_CHECK( EDA_DRAW_FRAME::PanelToFocus( wxS( "Search" ), wxS( "PropertiesManager" ), { wxS( "LayersManager" ) } )
+                 == wxS( "LayersManager" ) );
+
+    // No panel at all
+    BOOST_CHECK( EDA_DRAW_FRAME::PanelToFocus( wxS( "Search" ), wxS( "PropertiesManager" ), {} ).IsEmpty() );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheKeyThatLeavesAPanelIsRecognizedByItsHotKey )
+{
+    const int shiftF5 = static_cast<int>( MD_SHIFT ) + static_cast<int>( WXK_F5 );
+
+    BOOST_CHECK( EDA_DRAW_FRAME::IsHotKeyPress( shiftF5, WXK_F5, true, false, false ) );
+
+    // Another modifier, none, or another key is not it
+    BOOST_CHECK( !EDA_DRAW_FRAME::IsHotKeyPress( shiftF5, WXK_F5, false, false, false ) );
+    BOOST_CHECK( !EDA_DRAW_FRAME::IsHotKeyPress( shiftF5, WXK_F5, true, true, false ) );
+    BOOST_CHECK( !EDA_DRAW_FRAME::IsHotKeyPress( shiftF5, WXK_F4, true, false, false ) );
+
+    // An action with no key is never pressed, whatever is typed
+    BOOST_CHECK( !EDA_DRAW_FRAME::IsHotKeyPress( 0, 0, false, false, false ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
