@@ -75,6 +75,7 @@ a masked region. Update them with `KICAD_UI_UPDATE_REFERENCES=1`.
 | `ui_schematic_nudge` | Select a symbol, press `Ctrl+Right`: the Properties panel shows X moved by 50 mils, the title shows it modified, and after a save exactly one symbol in the file moved, by 1.27 mm in X. |
 | `ui_in_place_editing` | Select U2B's value in `pic_programmer`, press `F2`, type a suffix and press Enter: the title shows it modified and the saved file has the new value, in no other field (the units of U2 share it). One undo restores it (a second save). `F2` and Esc leave the value unchanged. Checked through the saved file and the title, no pictures. |
 | `ui_2d_presets` | A new project under the profile starts in Kictium Transparent 2D (the settings file names it, the board region is captured); the Appearance panel's View selector switches to Kictium Standard 2D (captured again, pours opaque, the settings file names the new theme), and after the editor closes the project's `.kicad_prl` holds opacity 1.0 everywhere. |
+| `ui_stack_draw_order` | The demo board (copper and silkscreen on both sides) from above with F.Cu active, with B.Cu made active (it comes to the top), flipped with Ctrl+F (View > Flip Board) with B.Cu active, and with F.Cu active again; the board region is captured each time. |
 
 ## Where things are on the screen
 
@@ -108,7 +109,6 @@ broken (a scratch copy of `common/interaction/altium.hotkeys` with a binding cha
 
 Not on `reckless/main` when the suite was written, so not covered:
 
-- **#171, the stack draw order:** the board from above and flipped, one reference each (the order the layers draw in).
 - **#193, the Kictium name:** the title, the About box and the window title under the new name (the `ui_startup_*`
   title checks, which look for the project name now, gain the product name).
 

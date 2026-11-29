@@ -259,6 +259,7 @@ class UiSession:
             'infobar_close_stock': ( 1315, 116 ),   # the same under the stock layout, with no panel on the right
             'zoom_fit': ( 481, 45 ),           # the main toolbar's zoom-to-fit button
             'canvas_center': ( 800, 500 ),     # a point over the canvas, clear of the panels
+            'front_copper_tab': ( 130, 923 ),   # the F.Cu tab (top_layer on the demo board), first in the tab bar
             'bottom_copper_tab': ( 255, 923 ),  # the B.Cu tab of the layer tab bar under the canvas
             'search_box': ( 500, 821 ),         # the text box of the Search panel, docked under the canvas
             'view_selector': ( 1176, 666 ),     # the View choice (Kictium 2D presets) in the Appearance panel
