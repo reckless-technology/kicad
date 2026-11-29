@@ -266,16 +266,20 @@ jobs:
       CCACHE_MAXSIZE: 1500M
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      # kicad-mac-builder builds KiCad's own wxWidgets fork and ngspice for the house macOS build; it is used here for
+      # those two only, at a pinned commit
+      KICAD_MAC_BUILDER_COMMIT: 8a91159a6540a648c44e0d33e423df2c8f39a772
     steps:
       - name: Check out
         uses: actions/checkout@v4
 
+      # The dependency list of kicad-mac-builder's ci/src/brew_deps.sh, less what is not needed to build and test, and
+      # less nng: Homebrew's is 2.x, which no longer ships the protocol headers kinng includes, so 1.x is built below.
       - name: Install dependencies
         run: |
-          brew install boost cairo ccache gettext glm harfbuzz icu4c libgit2 libngspice ninja opencascade \
-            pixman protobuf sqlite swig unixodbc wxwidgets zstd glslang spirv-tools spirv-cross
+          brew install glew bison opencascade glm boost harfbuzz cairo gettext libgit2 libtool autoconf automake \
+            openssl@3 unixodbc ninja protobuf zstd libomp glslang spirv-tools spirv-cross sqlite ccache swig
 
-      # Homebrew's nng is 2.x, which no longer ships the protocol headers kinng includes, so nng 1.x is built here.
       - name: Restore nng 1.x
         id: nng
         uses: actions/cache@v4
@@ -291,6 +295,41 @@ jobs:
             -DBUILD_SHARED_LIBS=ON -DNNG_TESTS=OFF -DNNG_TOOLS=OFF -DCMAKE_INSTALL_PREFIX="$HOME/nng-1.12.5"
           cmake --build "$RUNNER_TEMP/nng-build"
           cmake --install "$RUNNER_TEMP/nng-build"
+
+      - name: Get kicad-mac-builder
+        id: kmb
+        run: |
+          git clone https://gitlab.com/kicad/packaging/kicad-mac-builder.git "$HOME/kmb"
+          git -C "$HOME/kmb" checkout "$KICAD_MAC_BUILDER_COMMIT"
+          wx_commit=$(git ls-remote https://gitlab.com/kicad/code/wxWidgets.git refs/heads/kicad/macos-wx-3.2 | cut -c1-12)
+          echo "wx_commit=$wx_commit" >> "$GITHUB_OUTPUT"
+          echo "macos_version=$(sw_vers -productVersion | cut -d. -f1,2)" >> "$GITHUB_OUTPUT"
+          echo "wxWidgets fork commit: $wx_commit"
+
+      - name: Restore wxWidgets and ngspice
+        id: wx
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/kmb-build/wxwidgets-dest
+            ~/kmb-build/ngspice-dest
+          key: kmb-wx-${{ steps.kmb.outputs.wx_commit }}-ngspice47-${{ env.KICAD_MAC_BUILDER_COMMIT }}-macos15
+
+      # Writes the toolchain file the house build configures with. The wxWidgets fork (3.2, built with its debug
+      # assertions on) and ngspice are built only when the cache is cold.
+      - name: Configure kicad-mac-builder, build wxWidgets and ngspice
+        run: |
+          export PATH="$(brew --prefix bison)/bin:$PATH"
+          mkdir -p "$HOME/kmb-build" && cd "$HOME/kmb-build"
+          cmake -G "Unix Makefiles" -DMACOS_MIN_VERSION=${{ steps.kmb.outputs.macos_version }} \
+            -DCMAKE_APPLE_SILICON_PROCESSOR=arm64 -DKICAD_CMAKE_BUILD_TYPE=RelWithDebInfo -DWX_VERSION=3.2 \
+            -DKICAD_SOURCE_DIR="$GITHUB_WORKSPACE" -DDOCS_TARBALL_URL=unused \
+            -DFOOTPRINTS_TAG=unused -DPACKAGES3D_TAG=unused -DSYMBOLS_TAG=unused -DTEMPLATES_TAG=unused \
+            "$HOME/kmb/kicad-mac-builder"
+          if [ "${{ steps.wx.outputs.cache-hit }}" != "true" ]; then
+            make -j"$(sysctl -n hw.ncpu)" wxwidgets ngspice
+          fi
+          cat "$HOME/kmb/toolchain/kicad-mac-builder.cmake"
 
       - name: Python environment for qa_cli
         run: |
@@ -309,20 +348,13 @@ jobs:
       - name: Configure
         run: |
           ccache --zero-stats
-          # Homebrew's keg-only formulae (gettext, icu4c, sqlite) are found through the prefix path.
-          prefixes="$(brew --prefix)"
-          for formula in gettext icu4c sqlite; do prefixes="$prefixes;$(brew --prefix $formula)"; done
           cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            "-DCMAKE_PREFIX_PATH=$prefixes" \
-            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
-            -DNGSPICE_LIB_NAME=libngspice.dylib \
-            "-DNNG_INCLUDE_DIR=$HOME/nng-1.12.5/include" "-DNNG_LIBRARY=$HOME/nng-1.12.5/lib/libnng.dylib" \
-            "-DOCC_INCLUDE_DIR=$(brew --prefix opencascade)/include/opencascade" \
-            "-DOCC_LIBRARY_DIR=$(brew --prefix opencascade)/lib" \
-            -DKICAD_BUILD_QA_TESTS=ON
+            "-DCMAKE_TOOLCHAIN_FILE=$HOME/kmb/toolchain/kicad-mac-builder.cmake" \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DKICAD_WERROR=ON \
+            -DKICAD_BUILD_QA_TESTS=ON -DKICAD_SPICE_QA=ON \
+            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON -DKICAD_HOUSE_FONTS=ON -DKICAD_HOUSE_THEME=ON \
+            "-DCMAKE_PREFIX_PATH=$HOME/nng-1.12.5" \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
         run: |
