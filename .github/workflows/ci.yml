@@ -4,7 +4,7 @@
 #   linux    Ubuntu 24.04, clang 20, ccache. Builds with warnings as errors, runs every ctest test except the UI suite
 #            (qa_common, qa_eeschema, qa_pcbnew, qa_cli through pytest, the version and product-name checks), then runs
 #            the UI smoke suite under Xvfb as a report-only step.
-#   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), sccache.
+#   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), ccache.
 #   macos    macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache.
 name: CI
 
@@ -123,7 +123,8 @@ jobs:
     timeout-minutes: 360
     env:
       VCPKG_BINARY_SOURCES: clear;files,C:\vcpkg-archives,readwrite
-      SCCACHE_GHA_ENABLED: 'true'
+      CCACHE_DIR: C:\ccache
+      CCACHE_MAXSIZE: 1500M
     steps:
       - name: Keep line endings as committed
         run: git config --global core.autocrlf false
@@ -131,19 +132,39 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
+      # Third-party actions are not on the repository's allow-list, so the MSVC environment is imported by hand.
       - name: Set up the MSVC environment
-        uses: ilammy/msvc-dev-cmd@v1.13.0
-        with:
-          arch: x64
+        run: |
+          $installation = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $environmentDump = cmd /c "`"$installation\VC\Auxiliary\Build\vcvars64.bat`" >nul && set"
+          foreach ($line in $environmentDump) {
+            if ($line -match '^([^=]+)=(.*)$') {
+              $name = $Matches[1]; $value = $Matches[2]
+              if ($name -ieq 'PATH') {
+                $value -split ';' | Where-Object { $_ } | ForEach-Object { $_ | Out-File -Append -Encoding utf8 $env:GITHUB_PATH }
+              } else {
+                "$name=$value" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+              }
+            }
+          }
 
-      - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+      - name: Set up ccache
+        run: choco install ccache -y --no-progress
 
       - name: Python environment for qa_cli
         run: |
           python -m venv "$env:RUNNER_TEMP\venv"
           & "$env:RUNNER_TEMP\venv\Scripts\python.exe" -m pip install -r qa/tests/requirements.txt pytest-xdist
           "$env:RUNNER_TEMP\venv\Scripts" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Restore ccache
+        id: ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\ccache
+          key: ccache-windows-${{ github.run_id }}
+          restore-keys: ccache-windows-
 
       - name: Restore vcpkg binary archives
         id: vcpkg-cache
@@ -171,7 +192,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release `
             -DKICAD_VERSION_EXTRA=reckless `
             -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
-            -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache `
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
             -DVCPKG_BUILD_TYPE=release `
             "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/tools/custom_vcpkg_triplets" `
@@ -200,7 +221,14 @@ jobs:
         run: |
           cmake --build build
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          sccache --show-stats
+          ccache --show-stats
+
+      - name: Save ccache
+        if: always() && steps.ccache.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\ccache
+          key: ccache-windows-${{ github.run_id }}
 
       - name: Test
         run: |
