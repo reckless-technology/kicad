@@ -785,9 +785,14 @@ have it.
   `PCB_ACTIONS::redrawLocalRatsnest`, which keeps the move's connectivity data. The display's move lines say
   "Net Line Connect Mode: Pad To Pad (Press N to change mode)", Altium's wording. Moving only tracks or vias
   has no pad to draw from, so Pad To Pad shows what Breaks does.
-- **`Shift+Tab` while moving several footprints** is `pcbnew.InteractiveEdit.swapMoveAnchorWhileMoving`: it takes the
-  next footprint of the selection, in selection order, wrapping round, starting from the one nearest the cursor, and
-  shifts the whole selection so that footprint is on the cursor. With fewer than two footprints it beeps.
+- **`Shift+Tab` while moving several footprints** is `pcbnew.InteractiveEdit.toggleConnectingCopperWhileMoving`
+  (Altium's capture, 21.7.2: it does not swap which part is on the cursor). It takes the copper that joins the moving
+  parts to each other along with them, and a second press leaves it where it began: the display's object count goes
+  from "2 Object(s)" to the parts plus the tracks, and the carried copper is highlighted. The copper is each run of
+  connected tracks, arcs and vias that touches pads of at least two of the moving parts and of no other part
+  (`ConnectingCopper`, `pcb_connecting_copper.cpp`); a run that also reaches a pad that stays is left out whole. The
+  tracks are in the move's own commit, so one undo (or Esc) puts them back with the parts. With fewer than two
+  footprints it beeps, and with no joining copper the display says so.
 - **`R` while moving** (`cycleComponentPushWhileMoving`, a context action) cycles Ignore, Avoid and Push for a move of
   footprints, and the display says "Moving [Push : Ignore]" (the mode lasts the session). The parts are the boxes of their
   courtyards, or of their bodies without one, and the logic is in `pcb_move_placement.cpp`. Avoid stops the moving
@@ -805,8 +810,7 @@ have it.
   Regions, Footprint Origins, 3D Body Snap Points) are shown disabled with a tooltip.
 - **Move Component** taken by a click on a pad grabs the part at that pad's center; Esc puts the part back and leaves the
   command asking for a part, and a second Esc ends it.
-- **Not built yet:** `Shift+R` (component re-route), the Axes alignment line, `Shift+Tab`'s copper toggle and the live
-  DRC count.
+- **Not built yet:** `Shift+R` (component re-route), the Axes alignment line and the live DRC count.
 
 ### 5.8 Routing
 
@@ -1540,7 +1544,7 @@ small action is wanted; - no KiCad counterpart, left out.
 | `L` | flip to the other side | = (6.4) |
 | `X` / `Y` | flip in X / Y | - (footprints flip sides, not in place) |
 | `R` | cycle the pushing mode (ignore, push) | - |
-| `Shift+Tab` | change which component is on the cursor | - |
+| `Shift+Tab` | take the copper between the moving components along, or leave it | - |
 | `N` | cycle the net-line connect mode (pad to pad and others) | - |
 | hold `Ctrl` / hold `Shift` | align to component edges / to pads | - |
 | `Shift+R` | toggle re-routing the component's tracks as it moves | - |

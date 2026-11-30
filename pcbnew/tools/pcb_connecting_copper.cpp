@@ -20,6 +20,10 @@
 
 #include "pcb_connecting_copper.h"
 
+#include <deque>
+#include <map>
+#include <memory>
+
 #include <board.h>
 #include <connectivity/connectivity_data.h>
 #include <footprint.h>
@@ -31,60 +35,95 @@ std::vector<PCB_TRACK*> ConnectingCopper( BOARD& aBoard, const std::set<const FO
 {
     std::shared_ptr<CONNECTIVITY_DATA> connectivity = aBoard.GetConnectivity();
 
-    std::vector<PCB_TRACK*> joining;
-    std::set<PCB_TRACK*>    visited;
+    // What touches each piece of copper, looked up once
+    std::map<PCB_TRACK*, std::vector<PCB_TRACK*>> neighbors;
+
+    const auto neighborsOf = [&]( PCB_TRACK* aTrack ) -> const std::vector<PCB_TRACK*>&
+    {
+        auto found = neighbors.find( aTrack );
+
+        if( found != neighbors.end() )
+            return found->second;
+
+        std::vector<PCB_TRACK*>& list = neighbors[aTrack];
+
+        for( BOARD_CONNECTED_ITEM* item : connectivity->GetConnectedItems( aTrack, EXCLUDE_ZONES ) )
+        {
+            if( item != aTrack
+                && ( item->Type() == PCB_TRACE_T || item->Type() == PCB_ARC_T || item->Type() == PCB_VIA_T ) )
+            {
+                list.push_back( static_cast<PCB_TRACK*>( item ) );
+            }
+        }
+
+        return list;
+    };
+
+    std::vector<PAD*> pads;
 
     for( const FOOTPRINT* footprint : aMoving )
     {
         for( PAD* pad : footprint->Pads() )
         {
-            for( PCB_TRACK* seed : connectivity->GetConnectedTracks( pad ) )
+            if( pad->GetNetCode() > 0 )
+                pads.push_back( pad );
+        }
+    }
+
+    std::set<PCB_TRACK*>    joining;
+    std::vector<PCB_TRACK*> ordered;
+
+    // The copper on the shortest way from each moving pad to each pad of another moving part on its net. A branch off
+    // the way to a part that stays is not on any such way, so it stays.
+    for( size_t first = 0; first < pads.size(); ++first )
+    {
+        for( size_t second = first + 1; second < pads.size(); ++second )
+        {
+            PAD* from = pads[first];
+            PAD* to = pads[second];
+
+            if( from->GetParentFootprint() == to->GetParentFootprint() || from->GetNetCode() != to->GetNetCode() )
+                continue;
+
+            const std::vector<PCB_TRACK*> ends = connectivity->GetConnectedTracks( to );
+            const std::set<PCB_TRACK*>    targets( ends.begin(), ends.end() );
+
+            std::map<PCB_TRACK*, PCB_TRACK*> cameFrom;
+            std::deque<PCB_TRACK*>           queue;
+
+            for( PCB_TRACK* start : connectivity->GetConnectedTracks( from ) )
             {
-                if( visited.count( seed ) )
-                    continue;
+                cameFrom[start] = nullptr;
+                queue.push_back( start );
+            }
 
-                // The run of copper this one is in, and the footprints whose pads it touches
-                std::vector<PCB_TRACK*>     run;
-                std::vector<PCB_TRACK*>     pending = { seed };
-                std::set<const FOOTPRINT*>  touched;
+            PCB_TRACK* reached = nullptr;
 
-                visited.insert( seed );
+            while( !queue.empty() && !reached )
+            {
+                PCB_TRACK* track = queue.front();
+                queue.pop_front();
 
-                while( !pending.empty() )
+                if( targets.count( track ) )
                 {
-                    PCB_TRACK* track = pending.back();
-                    pending.pop_back();
-                    run.push_back( track );
-
-                    for( PAD* touching : connectivity->GetConnectedPads( track ) )
-                        touched.insert( touching->GetParentFootprint() );
-
-                    for( BOARD_CONNECTED_ITEM* neighbor : connectivity->GetConnectedItems( track, EXCLUDE_ZONES ) )
-                    {
-                        if( neighbor->Type() != PCB_TRACE_T && neighbor->Type() != PCB_ARC_T
-                            && neighbor->Type() != PCB_VIA_T )
-                        {
-                            continue;
-                        }
-
-                        PCB_TRACK* next = static_cast<PCB_TRACK*>( neighbor );
-
-                        if( visited.insert( next ).second )
-                            pending.push_back( next );
-                    }
+                    reached = track;
+                    break;
                 }
 
-                const bool isOnlyMoving = std::all_of( touched.begin(), touched.end(),
-                                                       [&]( const FOOTPRINT* aTouched )
-                                                       {
-                                                           return aMoving.count( aTouched ) > 0;
-                                                       } );
+                for( PCB_TRACK* next : neighborsOf( track ) )
+                {
+                    if( cameFrom.emplace( next, track ).second )
+                        queue.push_back( next );
+                }
+            }
 
-                if( isOnlyMoving && touched.size() >= 2 )
-                    joining.insert( joining.end(), run.begin(), run.end() );
+            for( PCB_TRACK* track = reached; track; track = cameFrom[track] )
+            {
+                if( joining.insert( track ).second )
+                    ordered.push_back( track );
             }
         }
     }
 
-    return joining;
+    return ordered;
 }
