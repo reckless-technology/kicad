@@ -48,6 +48,7 @@
 #include <reporter.h>
 #include <settings/settings_manager.h>
 #include <tool/tool_manager.h>
+#include <wx/filename.h>
 #include <wx/log.h>
 
 #include "board_netlist_updater.h"
@@ -194,6 +195,38 @@ VECTOR2I BOARD_NETLIST_UPDATER::estimateFootprintInsertionPosition()
 }
 
 
+bool BOARD_NETLIST_UPDATER::proposeChange( ECO_KIND aKind, ECO_ACTION aAction, const wxString& aObject, bool aIsIn,
+                                           std::vector<std::pair<wxString, wxString>> aLogParameters )
+{
+    if( !m_changeOrder )
+        return true;
+
+    ECO_CHANGE change;
+    change.m_kind = aKind;
+    change.m_action = aAction;
+    change.m_affectedObject = aObject;
+    change.m_isIn = aIsIn;
+    change.m_affectedDocument = wxFileName( m_board->GetFileName() ).GetFullName();
+
+    if( change.m_affectedDocument.IsEmpty() )
+        change.m_affectedDocument = _( "PCB" );
+
+    change.m_logParameters = std::move( aLogParameters );
+
+    return m_changeOrder->Propose( change );
+}
+
+
+void BOARD_NETLIST_UPDATER::listUnmatched( const wxString& aObject, const wxString& aMessage )
+{
+    if( !m_changeOrder || m_changeOrder->GetMode() != ECO_CHANGE_ORDER::MODE::COLLECT )
+        return;
+
+    wxString document = wxFileName( m_board->GetFileName() ).GetFullName();
+    m_changeOrder->AddUnmatched( aObject, document.IsEmpty() ? _( "PCB" ) : document, aMessage );
+}
+
+
 FOOTPRINT* BOARD_NETLIST_UPDATER::addNewFootprint( COMPONENT* aComponent )
 {
     return addNewFootprint( aComponent, aComponent->GetFPID() );
@@ -209,6 +242,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::addNewFootprint( COMPONENT* aComponent, const 
         msg.Printf( _( "Cannot add %s (no footprint assigned)." ),
                     aComponent->GetReference() );
         m_reporter->Report( msg, RPT_SEVERITY_ERROR );
+        listUnmatched( aComponent->GetReference(), msg );
         ++m_errorCount;
         return nullptr;
     }
@@ -221,7 +255,16 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::addNewFootprint( COMPONENT* aComponent, const 
                     aComponent->GetReference(),
                     EscapeHTML( aFootprintId.Format().wx_str() ) );
         m_reporter->Report( msg, RPT_SEVERITY_ERROR );
+        listUnmatched( aComponent->GetReference(), msg );
         ++m_errorCount;
+        return nullptr;
+    }
+
+    if( !proposeChange( ECO_KIND::ADD_COMPONENT, ECO_ACTION::ADD, aComponent->GetReference(), false,
+                        { { wxS( "Designator" ), aComponent->GetReference() },
+                          { wxS( "Footprint" ), aFootprintId.Format().wx_str() } } ) )
+    {
+        delete footprint;
         return nullptr;
     }
 
@@ -392,6 +435,18 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
         return nullptr;
     }
 
+    const bool isLockedAgainstChange = aFootprint->IsLocked() && !m_overrideLocks;
+
+    if( !isLockedAgainstChange
+        && !proposeChange( ECO_KIND::CHANGE_FOOTPRINT, ECO_ACTION::MODIFY, aNewComponent->GetReference(), true,
+                           { { wxS( "Designator" ), aNewComponent->GetReference() },
+                             { wxS( "OldFootprint" ), aFootprint->GetFPID().Format().wx_str() },
+                             { wxS( "NewFootprint" ), aNewComponent->GetFPID().Format().wx_str() } } ) )
+    {
+        delete newFootprint;
+        return nullptr;
+    }
+
     if( m_isDryRun )
     {
         if( aFootprint->IsLocked() && !m_overrideLocks )
@@ -479,7 +534,11 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     bool       changed = false;
 
     // Test for reference designator field change.
-    if( aFootprint->GetReference() != aNetlistComponent->GetReference() )
+    if( aFootprint->GetReference() != aNetlistComponent->GetReference()
+        && proposeChange( ECO_KIND::CHANGE_DESIGNATOR, ECO_ACTION::MODIFY,
+                          aFootprint->GetReference() + wxS( " -> " ) + aNetlistComponent->GetReference(), true,
+                          { { wxS( "OldDesignator" ), aFootprint->GetReference() },
+                            { wxS( "NewDesignator" ), aNetlistComponent->GetReference() } } ) )
     {
         if( m_isDryRun )
         {
@@ -509,7 +568,11 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
         netlistValue = firstAssociatedVariant->m_fields.at( GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) );
     }
 
-    if( aFootprint->GetValue() != netlistValue )
+    if( aFootprint->GetValue() != netlistValue
+        && proposeChange( ECO_KIND::CHANGE_VALUE, ECO_ACTION::MODIFY, aNetlistComponent->GetReference(), true,
+                          { { wxS( "Designator" ), aNetlistComponent->GetReference() },
+                            { wxS( "OldValue" ), aFootprint->GetValue() },
+                            { wxS( "NewValue" ), netlistValue } } ) )
     {
         if( m_isDryRun )
         {
@@ -614,11 +677,20 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
         }
     }
 
+    bool isFieldUpdateAllowed = true;
+
+    if( !same && m_updateFields && ( !remove_only || m_removeExtraFields ) )
+    {
+        isFieldUpdateAllowed =
+                proposeChange( ECO_KIND::CHANGE_FIELDS, ECO_ACTION::MODIFY, aNetlistComponent->GetReference(), true,
+                               { { wxS( "Designator" ), aNetlistComponent->GetReference() } } );
+    }
+
     if( !same )
     {
         if( m_isDryRun )
         {
-            if( m_updateFields && ( !remove_only || m_removeExtraFields ) )
+            if( isFieldUpdateAllowed && m_updateFields && ( !remove_only || m_removeExtraFields ) )
             {
                 msg.Printf( _( "Update %s fields." ), aFootprint->GetReference() );
                 m_reporter->Report( msg, RPT_SEVERITY_ACTION );
@@ -644,7 +716,7 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
         }
         else
         {
-            if( m_updateFields && ( !remove_only || m_removeExtraFields ) )
+            if( isFieldUpdateAllowed && m_updateFields && ( !remove_only || m_removeExtraFields ) )
             {
                 msg.Printf( _( "Updated %s fields." ), aFootprint->GetReference() );
                 m_reporter->Report( msg, RPT_SEVERITY_ACTION );
@@ -796,7 +868,12 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     if( firstAssociatedVariant != nullptr && firstAssociatedVariant->m_hasExcludedFromBOM )
         netlistExcludeFromBOM = firstAssociatedVariant->m_excludedFromBOM;
 
-    if( m_updateFields && netlistExcludeFromBOM != ( ( aFootprint->GetAttributes() & FP_EXCLUDE_FROM_BOM ) > 0 ) )
+    if( m_updateFields && netlistExcludeFromBOM != ( ( aFootprint->GetAttributes() & FP_EXCLUDE_FROM_BOM ) > 0 )
+        && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
+                          aNetlistComponent->GetReference() + wxS( " (Exclude from BOM)" ), true,
+                          { { wxS( "Designator" ), aNetlistComponent->GetReference() },
+                            { wxS( "Attribute" ), wxS( "Exclude from BOM" ) },
+                            { wxS( "NewValue" ), netlistExcludeFromBOM ? wxS( "True" ) : wxS( "False" ) } } ) )
     {
         if( m_isDryRun )
         {
@@ -832,8 +909,12 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     if( firstAssociatedVariant != nullptr && firstAssociatedVariant->m_hasExcludedFromSim )
         netlistExcludeFromSim = firstAssociatedVariant->m_excludedFromSim;
 
-    if( m_updateFields
-        && netlistExcludeFromSim != ( ( aFootprint->GetAttributes() & FP_EXCLUDE_FROM_SIM ) > 0 ) )
+    if( m_updateFields && netlistExcludeFromSim != ( ( aFootprint->GetAttributes() & FP_EXCLUDE_FROM_SIM ) > 0 )
+        && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
+                          aNetlistComponent->GetReference() + wxS( " (Exclude from simulation)" ), true,
+                          { { wxS( "Designator" ), aNetlistComponent->GetReference() },
+                            { wxS( "Attribute" ), wxS( "Exclude from simulation" ) },
+                            { wxS( "NewValue" ), netlistExcludeFromSim ? wxS( "True" ) : wxS( "False" ) } } ) )
     {
         if( m_isDryRun )
         {
@@ -869,7 +950,12 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     if( firstAssociatedVariant != nullptr && firstAssociatedVariant->m_hasDnp )
         netlistDNP = firstAssociatedVariant->m_dnp;
 
-    if( m_updateFields && netlistDNP != ( ( aFootprint->GetAttributes() & FP_DNP ) > 0 ) )
+    if( m_updateFields && netlistDNP != ( ( aFootprint->GetAttributes() & FP_DNP ) > 0 )
+        && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
+                          aNetlistComponent->GetReference() + wxS( " (Do not place)" ), true,
+                          { { wxS( "Designator" ), aNetlistComponent->GetReference() },
+                            { wxS( "Attribute" ), wxS( "Do not place" ) },
+                            { wxS( "NewValue" ), netlistDNP ? wxS( "True" ) : wxS( "False" ) } } ) )
     {
         if( m_isDryRun )
         {
@@ -906,7 +992,12 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
         netlistExcludeFromPosFiles = firstAssociatedVariant->m_excludedFromPosFiles;
 
     if( m_updateFields
-        && netlistExcludeFromPosFiles != ( ( aFootprint->GetAttributes() & FP_EXCLUDE_FROM_POS_FILES ) > 0 ) )
+        && netlistExcludeFromPosFiles != ( ( aFootprint->GetAttributes() & FP_EXCLUDE_FROM_POS_FILES ) > 0 )
+        && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
+                          aNetlistComponent->GetReference() + wxS( " (Exclude from position files)" ), true,
+                          { { wxS( "Designator" ), aNetlistComponent->GetReference() },
+                            { wxS( "Attribute" ), wxS( "Exclude from position files" ) },
+                            { wxS( "NewValue" ), netlistExcludeFromPosFiles ? wxS( "True" ) : wxS( "False" ) } } ) )
     {
         if( m_isDryRun )
         {
@@ -1204,6 +1295,17 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
         {
             if( !pad->GetNetname().IsEmpty() )
             {
+                if( !proposeChange( ECO_KIND::REMOVE_PIN_FROM_NET, ECO_ACTION::REMOVE,
+                                    wxString::Format( wxS( "%s-%s (%s)" ), aNewComponent->GetReference(),
+                                                      pad->GetNumber(), UnescapeString( pad->GetNetname() ) ),
+                                    true,
+                                    { { wxS( "Designator" ), aNewComponent->GetReference() },
+                                      { wxS( "Pin" ), pad->GetNumber() },
+                                      { wxS( "Net" ), UnescapeString( pad->GetNetname() ) } } ) )
+                {
+                    continue;
+                }
+
                 if( m_isDryRun )
                 {
                     msg.Printf( _( "Disconnect %s pin %s." ),
@@ -1274,12 +1376,37 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
 
             if( pad->GetNetname() != netName )
             {
+                if( m_blockedNets.count( netName ) )
+                    continue;
 
                 if( netinfo == nullptr )
                 {
                     // It might be a new net that has not been added to the board yet
                     if( m_addedNets.count( netName ) )
                         netinfo = m_addedNets[ netName ];
+                }
+
+                if( netinfo == nullptr
+                    && !proposeChange( ECO_KIND::ADD_NET, ECO_ACTION::ADD, UnescapeString( netName ), false,
+                                       { { wxS( "Net" ), UnescapeString( netName ) } } ) )
+                {
+                    // Without its Add Net row the net is not made, and no pin goes onto it
+                    m_blockedNets.insert( netName );
+                    continue;
+                }
+
+                const bool isPinOnNet = !pad->GetNetname().IsEmpty();
+
+                if( !proposeChange( isPinOnNet ? ECO_KIND::CHANGE_PIN_NET : ECO_KIND::ADD_PIN_TO_NET,
+                                    isPinOnNet ? ECO_ACTION::MODIFY : ECO_ACTION::ADD,
+                                    wxString::Format( wxS( "%s-%s (%s)" ), aNewComponent->GetReference(),
+                                                      pad->GetNumber(), UnescapeString( netName ) ),
+                                    isPinOnNet,
+                                    { { wxS( "Designator" ), aNewComponent->GetReference() },
+                                      { wxS( "Pin" ), pad->GetNumber() },
+                                      { wxS( "Net" ), UnescapeString( netName ) } } ) )
+                {
+                    continue;
                 }
 
                 if( netinfo == nullptr )
@@ -2603,7 +2730,15 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
             }
 
             m_reporter->Report( msg, RPT_SEVERITY_WARNING );
+            listUnmatched( footprint->GetReference(), msg );
             m_warningCount++;
+            doDelete = false;
+        }
+
+        if( doDelete && !matched
+            && !proposeChange( ECO_KIND::REMOVE_COMPONENT, ECO_ACTION::REMOVE, footprint->GetReference(), false,
+                               { { wxS( "Designator" ), footprint->GetReference() } } ) )
+        {
             doDelete = false;
         }
 

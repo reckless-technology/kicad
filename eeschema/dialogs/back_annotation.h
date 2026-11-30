@@ -5,7 +5,7 @@
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
+ * as published by the Free Software Foundation; either version 3
  * of the License, or (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -19,27 +19,13 @@
 
 #pragma once
 
-#include <dialog_update_pcb_base.h>
+class SCH_EDIT_FRAME;
 
-class NETLIST;
-class PCB_EDIT_FRAME;
-
-class DIALOG_UPDATE_PCB : public DIALOG_UPDATE_PCB_BASE
-{
-public:
-    DIALOG_UPDATE_PCB( PCB_EDIT_FRAME* aParent, NETLIST *aNetlist );
-    ~DIALOG_UPDATE_PCB();
-
-    void PerformUpdate( bool aDryRun );
-
-private:
-    bool TransferDataToWindow() override;
-    void OnOptionChanged( wxCommandEvent& event ) override;
-    void OnUpdateClick( wxCommandEvent& event ) override;
-
-private:
-    PCB_EDIT_FRAME* m_frame;
-    NETLIST*        m_netlist;
-    bool            m_initialized;
-    bool            m_runDragCommand;
-};
+/**
+ * Back annotation (board to schematic), Altium's Design > Update Schematics: count the differences, offer an
+ * automatic change order for them, and show it in the Engineering Change Order dialog.
+ *
+ * The unmatched footprints and symbols are rows of the order (Altium shows match dialogs for them, which needs a way
+ * to pair a footprint with a symbol by hand that back annotation does not have).
+ */
+void ShowBackAnnotationChangeOrder( SCH_EDIT_FRAME* aFrame );

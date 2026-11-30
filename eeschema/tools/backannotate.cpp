@@ -44,6 +44,7 @@
 #include <tools/sch_line_wire_bus_tool.h>
 #include <tools/sch_selection.h>
 #include <tools/sch_tool_utils.h>
+#include <wx/filename.h>
 #include <wx/log.h>
 #include <fmt.h>
 #include <fmt/ranges.h>
@@ -256,6 +257,49 @@ BACK_ANNOTATE::BACK_ANNOTATE( SCH_EDIT_FRAME* aFrame, REPORTER& aReporter, bool 
         m_frame( aFrame ),
         m_changesCount( 0 )
 { }
+
+
+static wxString documentName( const SCH_SHEET_PATH& aSheet )
+{
+    if( SCH_SCREEN* screen = aSheet.LastScreen() )
+        return wxFileName( screen->GetFileName() ).GetFullName();
+
+    return wxEmptyString;
+}
+
+
+bool BACK_ANNOTATE::proposeChange( ECO_KIND aKind, ECO_ACTION aAction, const wxString& aObject,
+                                   const SCH_REFERENCE&                       aReference,
+                                   std::vector<std::pair<wxString, wxString>> aLogParameters )
+{
+    return proposeChange( aKind, aAction, aObject, aReference.GetSheetPath(), std::move( aLogParameters ) );
+}
+
+
+bool BACK_ANNOTATE::proposeChange( ECO_KIND aKind, ECO_ACTION aAction, const wxString& aObject,
+                                   const SCH_SHEET_PATH&                      aSheet,
+                                   std::vector<std::pair<wxString, wxString>> aLogParameters )
+{
+    if( !m_changeOrder )
+        return true;
+
+    ECO_CHANGE change;
+    change.m_kind = aKind;
+    change.m_action = aAction;
+    change.m_affectedObject = aObject;
+    change.m_isIn = true;
+    change.m_affectedDocument = documentName( aSheet );
+    change.m_logParameters = std::move( aLogParameters );
+
+    return m_changeOrder->Propose( change );
+}
+
+
+void BACK_ANNOTATE::listUnmatched( const wxString& aObject, const wxString& aMessage )
+{
+    if( m_changeOrder && m_changeOrder->GetMode() == ECO_CHANGE_ORDER::MODE::COLLECT )
+        m_changeOrder->AddUnmatched( aObject, _( "Schematic" ), aMessage );
+}
 
 
 bool BACK_ANNOTATE::BackAnnotateSymbols( const std::string& aNetlist )
@@ -494,9 +538,10 @@ void BACK_ANNOTATE::getChangeList()
         else
         {
             // Haven't found linked symbol in multiunits or common refs. Generate error
-            m_reporter.ReportTail( wxString::Format( _( "Cannot find symbol for footprint '%s'." ),
-                                                     DescribeRef( pcbData->m_ref ) ),
-                                   RPT_SEVERITY_ERROR );
+            wxString message =
+                    wxString::Format( _( "Cannot find symbol for footprint '%s'." ), DescribeRef( pcbData->m_ref ) );
+            m_reporter.ReportTail( message, RPT_SEVERITY_ERROR );
+            listUnmatched( pcbData->m_ref, message );
         }
     }
 }
@@ -523,11 +568,12 @@ void BACK_ANNOTATE::checkForUnusedSymbols()
 
             if( ref.GetSymbol()->GetExcludedFromBoard() )
             {
-                m_reporter.ReportTail( wxString::Format( _( "Footprint '%s' is not present on PCB. "
-                                                            "Corresponding symbols in schematic must be "
-                                                            "manually deleted (if desired)." ),
-                                                         DescribeRef( m_refs[i].GetRef() ) ),
-                                       RPT_SEVERITY_WARNING );
+                wxString message = wxString::Format( _( "Footprint '%s' is not present on PCB. "
+                                                        "Corresponding symbols in schematic must be "
+                                                        "manually deleted (if desired)." ),
+                                                     DescribeRef( m_refs[i].GetRef() ) );
+                m_reporter.ReportTail( message, RPT_SEVERITY_WARNING );
+                listUnmatched( m_refs[i].GetRef(), message );
             }
 
             ++i;
@@ -967,13 +1013,18 @@ void BACK_ANNOTATE::applyChangelist()
             commit.Modify( symbol, screen, RECURSE_MODE::NO_RECURSE );
 
         if( m_processReferences && ref.GetComposedRef() != fpData.m_ref && !skip
-                && !symbol->GetField( FIELD_T::REFERENCE )->HasTextVars() )
+            && !symbol->GetField( FIELD_T::REFERENCE )->HasTextVars()
+            && proposeChange(
+                    ECO_KIND::CHANGE_DESIGNATOR, ECO_ACTION::MODIFY,
+                    ref.GetComposedRef() + wxS( " -> " ) + fpData.m_ref, ref,
+                    { { wxS( "OldDesignator" ), ref.GetComposedRef() }, { wxS( "NewDesignator" ), fpData.m_ref } } ) )
         {
             const BACKANNOTATE_REF& newRef = newRefs[itemIdx];
 
             if( !newRef.m_error.IsEmpty() )
             {
                 m_reporter.ReportHead( newRef.m_error, RPT_SEVERITY_ERROR );
+                listUnmatched( ref.GetComposedRef(), newRef.m_error );
             }
             else
             {
@@ -992,7 +1043,11 @@ void BACK_ANNOTATE::applyChangelist()
         }
 
         if( m_processFootprints && oldFootprint != fpData.m_footprint && !skip
-                && !symbol->GetField( FIELD_T::FOOTPRINT )->HasTextVars() )
+            && !symbol->GetField( FIELD_T::FOOTPRINT )->HasTextVars()
+            && proposeChange( ECO_KIND::CHANGE_FOOTPRINT, ECO_ACTION::MODIFY, ref.GetRef(), ref,
+                              { { wxS( "Designator" ), ref.GetRef() },
+                                { wxS( "OldFootprint" ), oldFootprint },
+                                { wxS( "NewFootprint" ), fpData.m_footprint } } ) )
         {
             ++m_changesCount;
             msg.Printf( _( "Change %s footprint assignment from '%s' to '%s'." ),
@@ -1006,8 +1061,11 @@ void BACK_ANNOTATE::applyChangelist()
             m_reporter.ReportHead( msg, RPT_SEVERITY_ACTION );
         }
 
-        if( m_processValues && oldValue != fpData.m_value && !skip
-                && !symbol->GetField( FIELD_T::VALUE )->HasTextVars() )
+        if( m_processValues && oldValue != fpData.m_value && !skip && !symbol->GetField( FIELD_T::VALUE )->HasTextVars()
+            && proposeChange( ECO_KIND::CHANGE_VALUE, ECO_ACTION::MODIFY, ref.GetRef(), ref,
+                              { { wxS( "Designator" ), ref.GetRef() },
+                                { wxS( "OldValue" ), oldValue },
+                                { wxS( "NewValue" ), fpData.m_value } } ) )
         {
             ++m_changesCount;
             msg.Printf( _( "Change %s value from '%s' to '%s'." ),
@@ -1021,7 +1079,12 @@ void BACK_ANNOTATE::applyChangelist()
             m_reporter.ReportHead( msg, RPT_SEVERITY_ACTION );
         }
 
-        if( m_processAttributes && oldDNP != fpData.m_DNP && !skip )
+        if( m_processAttributes && oldDNP != fpData.m_DNP && !skip
+            && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY, ref.GetRef() + wxS( " (Do not place)" ),
+                              ref,
+                              { { wxS( "Designator" ), ref.GetRef() },
+                                { wxS( "Attribute" ), wxS( "Do not place" ) },
+                                { wxS( "NewValue" ), fpData.m_DNP ? wxS( "True" ) : wxS( "False" ) } } ) )
         {
             ++m_changesCount;
             msg.Printf( _( "Change %s 'Do not populate' from '%s' to '%s'." ),
@@ -1035,7 +1098,12 @@ void BACK_ANNOTATE::applyChangelist()
             m_reporter.ReportHead( msg, RPT_SEVERITY_ACTION );
         }
 
-        if( m_processAttributes && oldExBOM != fpData.m_excludeFromBOM && !skip )
+        if( m_processAttributes && oldExBOM != fpData.m_excludeFromBOM && !skip
+            && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
+                              ref.GetRef() + wxS( " (Exclude from BOM)" ), ref,
+                              { { wxS( "Designator" ), ref.GetRef() },
+                                { wxS( "Attribute" ), wxS( "Exclude from BOM" ) },
+                                { wxS( "NewValue" ), fpData.m_excludeFromBOM ? wxS( "True" ) : wxS( "False" ) } } ) )
         {
             ++m_changesCount;
             msg.Printf( _( "Change %s 'Exclude from bill of materials' from '%s' to '%s'." ),
@@ -1049,7 +1117,12 @@ void BACK_ANNOTATE::applyChangelist()
             m_reporter.ReportHead( msg, RPT_SEVERITY_ACTION );
         }
 
-        if( m_processAttributes && oldExSim != fpData.m_excludeFromSim && !skip )
+        if( m_processAttributes && oldExSim != fpData.m_excludeFromSim && !skip
+            && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
+                              ref.GetRef() + wxS( " (Exclude from simulation)" ), ref,
+                              { { wxS( "Designator" ), ref.GetRef() },
+                                { wxS( "Attribute" ), wxS( "Exclude from simulation" ) },
+                                { wxS( "NewValue" ), fpData.m_excludeFromSim ? wxS( "True" ) : wxS( "False" ) } } ) )
         {
             ++m_changesCount;
             msg.Printf( _( "Change %s 'Exclude from simulation' from '%s' to '%s'." ),
@@ -1063,7 +1136,13 @@ void BACK_ANNOTATE::applyChangelist()
             m_reporter.ReportHead( msg, RPT_SEVERITY_ACTION );
         }
 
-        if( m_processAttributes && oldExPosFiles != fpData.m_excludeFromPosFiles && !skip )
+        if( m_processAttributes && oldExPosFiles != fpData.m_excludeFromPosFiles && !skip
+            && proposeChange(
+                    ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
+                    ref.GetRef() + wxS( " (Exclude from position files)" ), ref,
+                    { { wxS( "Designator" ), ref.GetRef() },
+                      { wxS( "Attribute" ), wxS( "Exclude from position files" ) },
+                      { wxS( "NewValue" ), fpData.m_excludeFromPosFiles ? wxS( "True" ) : wxS( "False" ) } } ) )
         {
             ++m_changesCount;
             msg.Printf( _( "Change %s 'Exclude from position files' from '%s' to '%s'." ), DescribeRef( ref.GetRef() ),
@@ -1130,9 +1209,13 @@ void BACK_ANNOTATE::applyChangelist()
                 // PCB Field value is checked against the shown text because this is the value
                 // with all the variables resolved. The footprints field value gets the symbol's
                 // resolved value when the PCB is updated from the schematic.
-                if( symField
-                    && !symField->HasTextVars()
-                    && symField->GetShownText( &ref.GetSheetPath(), INTERNAL ) != fpFieldValue )
+                if( symField && !symField->HasTextVars()
+                    && symField->GetShownText( &ref.GetSheetPath(), INTERNAL ) != fpFieldValue
+                    && proposeChange( ECO_KIND::CHANGE_FIELDS, ECO_ACTION::MODIFY,
+                                      ref.GetRef() + wxS( " (" ) + symField->GetUntranslatedName() + wxS( ")" ), ref,
+                                      { { wxS( "Designator" ), ref.GetRef() },
+                                        { wxS( "Field" ), symField->GetUntranslatedName() },
+                                        { wxS( "NewValue" ), fpFieldValue } } ) )
                 {
                     m_changesCount++;
                     msg.Printf( _( "Change %s field '%s' value to '%s'." ),
@@ -1147,7 +1230,12 @@ void BACK_ANNOTATE::applyChangelist()
                 }
 
                 // 2. New field has been added to footprint and needs to be added to symbol
-                if( symField == nullptr )
+                if( symField == nullptr
+                    && proposeChange( ECO_KIND::CHANGE_FIELDS, ECO_ACTION::ADD,
+                                      ref.GetRef() + wxS( " (" ) + fpFieldName + wxS( ")" ), ref,
+                                      { { wxS( "Designator" ), ref.GetRef() },
+                                        { wxS( "Field" ), fpFieldName },
+                                        { wxS( "NewValue" ), fpFieldValue } } ) )
                 {
                     m_changesCount++;
                     msg.Printf( _( "Add %s field '%s' with value '%s'." ),
@@ -1178,7 +1266,11 @@ void BACK_ANNOTATE::applyChangelist()
                 if( field.IsMandatory() )
                     continue;
 
-                if( fpData.m_fieldsMap.find( field.GetUntranslatedName() ) == fpData.m_fieldsMap.end() )
+                if( fpData.m_fieldsMap.find( field.GetUntranslatedName() ) == fpData.m_fieldsMap.end()
+                    && proposeChange( ECO_KIND::CHANGE_FIELDS, ECO_ACTION::REMOVE,
+                                      ref.GetRef() + wxS( " (" ) + field.GetUntranslatedName() + wxS( ")" ), ref,
+                                      { { wxS( "Designator" ), ref.GetRef() },
+                                        { wxS( "Field" ), field.GetUntranslatedName() } } ) )
                 {
                     m_changesCount++;
                     msg.Printf( _( "Delete %s field '%s.'" ),
@@ -1576,6 +1668,27 @@ void BACK_ANNOTATE::processNetNameChange( SCH_COMMIT* aCommit, const wxString& a
                                           const wxString& aOldName, const wxString& aNewName )
 {
     wxString msg;
+
+    // One row per net rename, however many pins of the net the PCB moved
+    const wxString renameKey = aSheet.PathAsString() + wxS( "|" ) + aOldName + wxS( "|" ) + aNewName;
+
+    if( m_changeOrder )
+    {
+        auto known = m_netRenameAllowed.find( renameKey );
+
+        if( known == m_netRenameAllowed.end() )
+        {
+            known = m_netRenameAllowed
+                            .emplace( renameKey, proposeChange( ECO_KIND::CHANGE_NET_NAME, ECO_ACTION::MODIFY,
+                                                                aOldName + wxS( " -> " ) + aNewName, aSheet,
+                                                                { { wxS( "OldNetName" ), aOldName },
+                                                                  { wxS( "NewNetName" ), aNewName } } ) )
+                            .first;
+        }
+
+        if( !known->second )
+            return;
+    }
 
     // Find a physically-connected driver.  We can't use the SCH_CONNECTION's m_driver because
     // it has already been resolved by merging subgraphs with the same label, etc., and our
