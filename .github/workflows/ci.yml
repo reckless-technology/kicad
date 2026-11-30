@@ -110,6 +110,11 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/linux-dependencies
 
+      # The UI suite's pictures draw the Adwaita icons (the harness sets that icon theme); without the package the
+      # runner falls back to others, and dialog icons and expander arrows differ
+      - name: Icon theme for the UI suite
+        run: sudo apt-get install -y --no-install-recommends adwaita-icon-theme
+
       - name: Restore ccache
         id: ccache
         uses: actions/cache/restore@v4
