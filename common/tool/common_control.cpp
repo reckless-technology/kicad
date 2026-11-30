@@ -320,8 +320,9 @@ int COMMON_CONTROL::ShowHelp( const TOOL_EVENT& aEvent )
 
         if( !helpFile )
         {
-            msg = wxString::Format( _PRODUCT( "Help file '%s' or\n'%s' could not be found.\n"
-                                              "Do you want to access the {product} online help?" ),
+            // The online documentation is KiCad's: Kictium has none of its own.
+            msg = wxString::Format( _( "Help file '%s' or\n'%s' could not be found.\n"
+                                       "Do you want to access KiCad's online help?" ),
                                     names[0], names[1] );
             KICAD_MESSAGE_DIALOG dlg( nullptr, msg, _( "File Not Found" ),
                                       wxYES_NO | wxNO_DEFAULT | wxCANCEL );
@@ -340,8 +341,8 @@ int COMMON_CONTROL::ShowHelp( const TOOL_EVENT& aEvent )
 
         if( !helpFile )
         {
-            msg = wxString::Format( _PRODUCT( "Help file '%s' could not be found.\n"
-                                              "Do you want to access the {product} online help?" ),
+            msg = wxString::Format( _( "Help file '%s' could not be found.\n"
+                                       "Do you want to access KiCad's online help?" ),
                                     base_name );
             KICAD_MESSAGE_DIALOG dlg( nullptr, msg, _( "File Not Found" ),
                                       wxYES_NO | wxNO_DEFAULT | wxCANCEL );
@@ -375,13 +376,16 @@ int COMMON_CONTROL::ListHotKeys( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 int COMMON_CONTROL::GetInvolved( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    if( !wxLaunchDefaultBrowser( URL_GET_INVOLVED ) )
+    // Kictium's contributors work in its own repository, KiCad's in KiCad's.
+    const wxString url = IsKictiumBranding() ? GetSourceCodeUrl() : wxString( URL_GET_INVOLVED );
+
+    if( !wxLaunchDefaultBrowser( url ) )
     {
         wxString msg;
-        msg.Printf( _( "Could not launch the default browser.\n"
-                       "For information on how to help the KiCad project, visit %s" ),
-                    URL_GET_INVOLVED );
-        wxMessageBox( msg, _( "Get involved with KiCad" ), wxOK, m_frame );
+        msg.Printf( _PRODUCT( "Could not launch the default browser.\n"
+                              "For information on how to help the {product} project, visit %s" ),
+                    url );
+        wxMessageBox( msg, _PRODUCT( "Get involved with {product}" ), wxOK, m_frame );
     }
 
     return 0;

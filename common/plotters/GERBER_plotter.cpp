@@ -281,14 +281,14 @@ bool GERBER_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
              leadingDigitCount, m_gerberUnitFmt,
              m_gerberUnitInch ? "inch" : "mm" );
 
-    wxString Title = m_creator + wxT( " " ) + GetBuildVersion();
+    wxString Title = m_creator + wxT( " " ) + GetGeneratorVersion();
 
     // In gerber files, ASCII7 chars only are allowed.
     // So use a ISO date format (using a space as separator between date and time),
     // not a localized date format
     wxDateTime date = wxDateTime::Now();
-    fmt::println( m_outputFile, "G04 Created by KiCad ({}) date {}*",
-             TO_UTF8( Title ), TO_UTF8( date.FormatISOCombined( ' ') ) );
+    fmt::println( m_outputFile, "G04 Created by {} ({}) date {}*", TO_UTF8( GetProductName() ), TO_UTF8( Title ),
+                  TO_UTF8( date.FormatISOCombined( ' ' ) ) );
 
     /* Mass parameter: unit = IN/MM */
     if( m_gerberUnitInch )

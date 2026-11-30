@@ -136,8 +136,7 @@ int PCB_CALCULATOR_DATAFILE::WriteHeader( OUTPUTFORMATTER* aFormatter ) const
     aFormatter->Print( nestlevel++, "(date %s)\n",
                        aFormatter->Quotew( GetISO8601CurrentDateTime() ).c_str() );
     aFormatter->Print( nestlevel++, "(tool %s)\n",
-                       aFormatter->Quotew( Pgm().App().GetAppName() +
-                                            wxChar(' ') + GetBuildVersion() ).c_str() );
+                       aFormatter->Quotew( Pgm().App().GetAppName() + wxChar( ' ' ) + GetGeneratorVersion() ).c_str() );
 
     return nestlevel;
 }

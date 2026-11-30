@@ -19,6 +19,7 @@
 
 #include <remote_symbol_download_manager.h>
 
+#include <build_version.h>
 #include <curl/curl.h>
 #include <kicad_curl/kicad_curl_easy.h>
 #include <picosha2.h>
@@ -57,7 +58,7 @@ bool validateAssetUrl( const REMOTE_PROVIDER_METADATA& aProvider, const wxString
 bool defaultFetchHandler( const wxString& aUrl, REMOTE_SYMBOL_FETCH_RESPONSE& aResponse, wxString& aError )
 {
     KICAD_CURL_EASY curl;
-    curl.SetUserAgent( "KiCad-RemoteProvider/1.0" );
+    curl.SetUserAgent( ( GetProductName() + wxS( "-RemoteProvider/1.0" ) ).ToStdString() );
     curl.SetFollowRedirects( false );
     curl.SetConnectTimeout( 10 );
 

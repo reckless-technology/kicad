@@ -150,6 +150,27 @@ wxString GetProductBuildVersion()
 }
 
 
+wxString GetGeneratorVersion()
+{
+    if( !IsKictiumBranding() )
+        return GetBuildVersion();
+
+    return GetKictiumVersion() + wxS( " (based on KiCad " ) + GetBaseVersion() + wxS( ")" );
+}
+
+
+wxString GetProductNameWithBase()
+{
+    return IsKictiumBranding() ? GetProductName() + wxS( " (based on KiCad)" ) : GetProductName();
+}
+
+
+wxString GetGeneratorText()
+{
+    return GetProductName() + wxS( " " ) + GetGeneratorVersion();
+}
+
+
 wxString GetBasedOnKiCadNotice()
 {
     if( !IsKictiumBranding() )

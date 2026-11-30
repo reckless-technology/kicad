@@ -3908,7 +3908,8 @@ PARSER::PARSER( ELEM* aParent ) :
     generated_by_freeroute = false;
 
     host_cad = "KiCad's Pcbnew";
-    wxString msg = GetBuildVersion();
+    // host_cad keeps "KiCad": routers key on it to recognize a board that comes from KiCad. The version names Kictium.
+    wxString msg = GetGeneratorVersion();
     host_version = TO_UTF8(msg);
 }
 

@@ -17,7 +17,9 @@ docs/reckless/kictium-release.md section 3 is their authority.
 
 Usage:
     product_names.py --check            exit 1 if a user-facing string names the product literally, or leaks
-                                        the {product} token outside _PRODUCT() and _HKI()
+                                        the {product} token outside _PRODUCT() and _HKI(), or if a place that
+                                        is not a string (the vendor name, the generator text in exported files,
+                                        the HTTP user agent) says KiCad where it means the product
     product_names.py --list             print every mention and what would be done with it
     product_names.py --apply            rewrite the sources and the .po files in place (idempotent)
 
@@ -50,7 +52,7 @@ KEEP_AFTER = re.compile(
               API | Font | font | Classic | Default | Layers? | layers? | format | formats | symbols? | footprints?
             | schematics? | s-expression | board | printed | project | projects | netlist | legacy | HTTP
             | database | jobset | design\s+(?:rules?|block) | Design\s+Block | librar\w+ | forum | users\s+group
-            | website | on\s+the\s+web | package | settings | defaults | Gerber\s+file | stroke | files? | plugin
+            | website | documentation | online\s+help | on\s+the\s+web | package | settings | defaults | Gerber\s+file | stroke | files? | plugin
             | PCB\s+file | Board\s+Files? | Project\s+Destination | Compatibility | names?
             )\b""", re.X )
 
@@ -238,6 +240,57 @@ def check_findings( files ):
                 problems.append( ( name, line, 'user-facing string names the product: "%s"' % joined[:70] ) )
             if TOKEN in joined and macro == '_' and not keeps_underscore_untranslated( src ):
                 problems.append( ( name, line, '{product} token inside _(), use _PRODUCT(): "%s"' % joined[:70] ) )
+    return problems
+
+
+# Places that are not user-facing strings and still name the program (docs/reckless/kictium-release.md, decision 7).
+# Exported files say "Kictium (based on KiCad <base>)" through GetGeneratorText() and GetGeneratorVersion(); the
+# vendor name and the user agent come from GetProductName().  Each pattern is checked against every source file
+# outside SKIP_PREFIXES.  The deliberate exceptions are listed where they are made, in the code.
+SITE_PATTERNS = (
+    ( r'SetVendorName\(\s*wxT\(\s*"KiCad"', 'the vendor name is GetProductName()' ),
+    ( r'SetUserAgent\(\s*"Ki[Cc]ad', 'the HTTP user agent names GetProductName()' ),
+    ( r'"KiCad/"', 'the HTTP user agent names GetProductName()' ),
+    ( r'(?:Created|Printed|Generated) by KiCad', 'the generator text in an exported file is GetGeneratorText()' ),
+    ( r'"KiCad EDA', 'the generator text in an exported file is GetGeneratorText()' ),
+    ( r'"HDR KiCad', 'the generator text in an exported file is GetGeneratorText()' ),
+    ( r'"software",\s*"KiCad|"vendor",\s*"KiCad|"source",\s*"KiCad"', 'the generator in an IPC-2581 file is GetProductName()' ),
+    ( r'"KiCad (?:electronic|to STEP)|HAsciiString\( "Kicad"|author=\\"KiCad|/Producer \(KiCad|"KiCad %s"',
+      'the generator in a STEP, IGES, glTF or PDF file is GetProductName() or GetGeneratorText()' ),
+    ( r'GenerationSoftware,\s*Ki[Cc]ad', 'the generator vendor in a Gerber file is GetProductName()' ),
+    ( r'"Vendor",\s*"KiCad"', 'the generator vendor in a Gerber job file is GetProductName()' ),
+    ( r'USER \\"KiCad', 'the generator text in an exported file is GetGeneratorText()' ),
+    ( r'(?:"|wxT\(\s*")KiCad "\s*(?:\+|<<)', 'the generator text in an exported file is GetGeneratorText()' ),
+    ( r'<<\s*(?:wxT\(\s*)?"KiCad "', 'the generator text in an exported file is GetGeneratorText()' ),
+)
+
+# Files that may call GetBuildVersion() (the KiCad base build): the definition, the KiCad API's own version, the
+# crash report's KiCad tag, and the About box (which pull request 231 owns).  Everywhere else a program says what it
+# is through GetGeneratorText(), GetGeneratorVersion() or GetProductBuildVersion().
+BUILD_VERSION_FILES = (
+    'include/build_version.h', 'common/build_version.cpp', 'common/api/api_handler_common.cpp',
+    'common/app_monitor.cpp', 'common/dialog_about/',
+)
+
+
+def check_sites( files ):
+    """Return a list of ( file, line, message ) for the places that are not user-facing strings and name KiCad where
+    they mean the product."""
+    problems = []
+    for name in files:
+        if not name.endswith( SOURCE_SUFFIXES ) or name.startswith( SKIP_PREFIXES ) or name in SKIP_FILES:
+            continue
+        text = ( ROOT / name ).read_text( encoding = 'utf-8', errors = 'surrogateescape' )
+        for number, line in enumerate( text.split( '\n' ), 1 ):
+            code = line.strip()
+            if code.startswith( ( '//', '*', '/*' ) ):
+                continue
+            for pattern, message in SITE_PATTERNS:
+                if re.search( pattern, line ):
+                    problems.append( ( name, number, message + ': ' + code[:70] ) )
+            if re.search( r'\bGetBuildVersion\s*\(\s*\)', line ) and not name.startswith( BUILD_VERSION_FILES ):
+                problems.append( ( name, number, 'GetBuildVersion() is the KiCad base build; use GetGeneratorText(), '
+                                   'GetGeneratorVersion() or GetProductBuildVersion(): ' + code[:50] ) )
     return problems
 
 
@@ -456,7 +509,7 @@ def main():
     files = list( git_files() )
 
     if args.check or not ( args.list or args.apply ):
-        problems = check_findings( files )
+        problems = check_findings( files ) + check_sites( files )
         for name, line, message in problems:
             print( '%s:%d: %s' % ( name, line, message ) )
         if problems:

@@ -989,7 +989,7 @@ XNODE* NETLIST_EXPORTER_XML::makeDesignHeader()
     xdesign->AddChild( node( wxT( "date" ), GetISO8601CurrentDateTime() ) );
 
     // which Eeschema tool
-    xdesign->AddChild( node( wxT( "tool" ), wxT( "Eeschema " ) + GetBuildVersion() ) );
+    xdesign->AddChild( node( wxT( "tool" ), wxT( "Eeschema " ) + GetGeneratorText() ) );
 
     const std::map<wxString, wxString>& properties = m_schematic->Project().GetTextVars();
 

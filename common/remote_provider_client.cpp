@@ -19,6 +19,7 @@
 
 #include <remote_provider_client.h>
 
+#include <build_version.h>
 #include <curl/curl.h>
 #include <kicad_curl/kicad_curl_easy.h>
 #include <oauth/oauth_session.h>
@@ -58,7 +59,7 @@ bool defaultHttpHandler( const REMOTE_PROVIDER_HTTP_REQUEST& aRequest, REMOTE_PR
                          wxString& aError )
 {
     KICAD_CURL_EASY curl;
-    curl.SetUserAgent( "KiCad-RemoteProvider/1.0" );
+    curl.SetUserAgent( ( GetProductName() + wxS( "-RemoteProvider/1.0" ) ).ToStdString() );
     curl.SetFollowRedirects( true );
     curl.SetConnectTimeout( 10 );
 

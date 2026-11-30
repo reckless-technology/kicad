@@ -438,7 +438,10 @@ bool PGM_BASE::InitPgm( bool aHeadless, bool aIsUnitTest )
     }
 
     // Init parameters for configuration
-    App().SetVendorName(  wxT( "KiCad" ) );
+    // The vendor is whoever makes the program the user runs. No settings path is built from it (those come from
+    // KICAD_PATH_STR and the program name), so the name can follow the product.
+    App().SetVendorName( GetProductName() );
+    App().SetVendorDisplayName( GetProductName() );
     App().SetAppName( pgm_name );
 
     m_desktopAppId = DesktopAppIdForProgram( pgm_name );
