@@ -31,6 +31,7 @@
 
 bool init_unit_test()
 {
+    KI_TEST::SetMockConfigDir();
     SetPgm( new MOCK_PGM_BASE() );
 
     boost::unit_test::framework::master_test_suite().p_name.value = "IPC API tests";

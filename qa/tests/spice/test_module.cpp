@@ -33,11 +33,13 @@
 #include <wx/init.h>
 #include <mock_pgm_base.h>
 
+#include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/wx_assert.h>
 
 
 bool init_unit_test()
 {
+    KI_TEST::SetMockConfigDir();
     SetPgm( new MOCK_PGM_BASE() );
     KIPLATFORM::APP::Init();
     boost::unit_test::framework::master_test_suite().p_name.value = "Common SPICE integration tests";
@@ -61,6 +63,8 @@ bool init_unit_test()
 
 int main( int argc, char* argv[] )
 {
+    KI_TEST::SCOPED_PROCESS_TEMP_DIR scopedTempDir( "kicad_qa_spice" );
+
     int ret = boost::unit_test::unit_test_main( &init_unit_test, argc, argv );
 
     Pgm().Destroy();

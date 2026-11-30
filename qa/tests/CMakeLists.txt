@@ -29,6 +29,25 @@ if( KICAD_SPICE_QA )
     add_subdirectory( spice )
 endif()
 
+# Guard: a suite must leave an empty home directory empty (see check_no_user_writes.cmake). Listing the tests runs the
+# module's start-up, which loads the settings manager; qa_common also runs a real suite.
+foreach( guarded_suite qa_common qa_eeschema qa_pcbnew qa_gerbview qa_diff_merge qa_api qa_spice )
+    if( TARGET ${guarded_suite} )
+        set( guard_arguments --list_content )
+
+        if( guarded_suite STREQUAL "qa_common" )
+            set( guard_arguments --run_test=KictiumPaths )
+        endif()
+
+        add_test( NAME ${guarded_suite}_leaves_home_empty
+            COMMAND ${CMAKE_COMMAND}
+                -DQA_EXECUTABLE=$<TARGET_FILE:${guarded_suite}>
+                "-DQA_ARGUMENTS=${guard_arguments}"
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check_no_user_writes.cmake
+        )
+    endif()
+endforeach()
+
 if( KICAD_TEST_XML_OUTPUT )
     # To do this, you will need xmlrunner
     set( PYTEST_ARGS_QAPYTHON --junitxml=${CMAKE_CURRENT_BINARY_DIR}/qapython.junit-results.xml )
