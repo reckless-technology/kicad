@@ -455,7 +455,7 @@ class UiSession:
         Start the project manager on a copy of the demo project, open an editor from it and return its window. The
         copy is changed by mutate( project_directory ) first, so that the two documents differ.
         """
-        manager = os.path.join( self.build_dir, 'kicad', 'kicad' )
+        manager = os.path.join( self.build_dir, 'kicad', program_name( self.build_dir, 'kicad' ) )
 
         if not os.access( manager, os.X_OK ):
             raise Skip( 'the project manager is not built in ' + self.build_dir )
