@@ -232,6 +232,10 @@ Policy (the owner's decisions of 2026-11-30):
 - **Caches are saved only by `reckless/main`.** A cache saved by a pull request is visible to that branch alone, so
   pull requests restore what the last push saved and never save their own. Each push run prunes the cache entries it
   supersedes (`.github/scripts/prune-caches.sh`).
+- **apt is retried.** Every Linux job's `apt-get` calls pass `-o Acquire::Retries=5` and 60-second HTTP timeouts,
+  because a run failed in "Install dependencies" after 23 minutes on 503s from the Ubuntu security mirror (run
+  46425132873). The downloaded `.deb` files are not cached: the cache budget below is already over its limit, and the
+  dependency download is about a minute when the mirrors answer.
 - **Weekly analysis** (`.github/workflows/weekly.yml`): CodeQL, a build with the newest GCC, AddressSanitizer with
   UndefinedBehaviorSanitizer, ThreadSanitizer, and valgrind memcheck. Saturday 03:17 UTC and by hand. All of it is
   report-only; none of it gates a pull request or saves a shared cache.
