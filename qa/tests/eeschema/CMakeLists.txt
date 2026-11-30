@@ -320,6 +320,7 @@ set( QA_EESCHEMA_SRCS
     test_sheet_suffix_properties.cpp
     test_variant_field_resolution.cpp
     test_sch_dynamic_properties.cpp
+    test_find_similar.cpp
 
     # Net Chains test suite
     net_chains/test_net_chains.cpp

@@ -1,0 +1,78 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, you may find one here:
+ * http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ * or you may search the http://www.gnu.org/licenses/ website.
+ */
+
+#ifndef DIALOG_FIND_SIMILAR_H
+#define DIALOG_FIND_SIMILAR_H
+
+#include <dialog_shim.h>
+#include <find_similar.h>
+
+class wxCheckBox;
+class wxDataViewCtrl;
+class wxStaticText;
+class FIND_SIMILAR_MODEL;
+
+/**
+ * Altium's Find Similar Objects dialog: the template's properties in three groups, each with Any, Same or Different.
+ *
+ * The dialog does not know an editor.  OK and Apply hand the options to a handler that selects, zooms and shows the
+ * Properties panel, and that says how many objects matched.
+ */
+class DIALOG_FIND_SIMILAR : public DIALOG_SHIM
+{
+public:
+    /// The check boxes under the grid.  They are remembered from one use of the dialog to the next.
+    struct OPTIONS
+    {
+        bool m_zoomMatching = false;
+        bool m_selectMatched = true;
+        bool m_clearExisting = true;
+        bool m_createExpression = false;
+        bool m_openProperties = true;
+    };
+
+    /// Carries out a search with the dialog's current rows and options, and returns how many objects matched.
+    using HANDLER = std::function<int( const FIND_SIMILAR&, const OPTIONS& )>;
+
+    DIALOG_FIND_SIMILAR( wxWindow* aParent, FIND_SIMILAR& aCriteria, HANDLER aHandler );
+    ~DIALOG_FIND_SIMILAR() override;
+
+    bool TransferDataFromWindow() override;
+
+    /// Space steps the selected row through Any, Same and Different.
+    void CycleSelectedRow();
+
+private:
+    void onCharHook( wxKeyEvent& aEvent );
+
+    FIND_SIMILAR&       m_criteria;
+    HANDLER             m_handler;
+    FIND_SIMILAR_MODEL* m_model;
+    wxDataViewCtrl*     m_grid;
+    wxCheckBox*         m_zoomMatching;
+    wxCheckBox*         m_selectMatched;
+    wxCheckBox*         m_clearExisting;
+    wxCheckBox*         m_createExpression;
+    wxCheckBox*         m_openProperties;
+    wxStaticText*       m_status;
+};
+
+#endif

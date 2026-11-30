@@ -3154,6 +3154,12 @@ void SCH_EDIT_FRAME::ToggleSearch()
 }
 
 
+bool SCH_EDIT_FRAME::PropertiesShown()
+{
+    return m_auimgr.GetPane( PropertiesPaneName() ).IsShown();
+}
+
+
 void SCH_EDIT_FRAME::ToggleProperties()
 {
     if( !m_propertiesPanel )

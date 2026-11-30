@@ -1158,6 +1158,20 @@ TOOL_ACTION SCH_ACTIONS::findNetInInspector( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Find in Net Navigator" ) )
         .Tooltip( _( "Locate the selected net in the net navigator" ) ) );
 
+TOOL_ACTION SCH_ACTIONS::findSimilar( TOOL_ACTION_ARGS()
+        .Name( "eeschema.EditorControl.findSimilar" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Find Similar Objects..." ) )
+        .Tooltip( _( "Choose a template object, then find the objects that are like it" ) )
+        .Icon( BITMAPS::find ) );
+
+TOOL_ACTION SCH_ACTIONS::findSimilarFromSelection( TOOL_ACTION_ARGS()
+        .Name( "eeschema.EditorControl.findSimilarFromSelection" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Find Similar Objects..." ) )
+        .Tooltip( _( "Find the objects that are like the one under the cursor" ) )
+        .Icon( BITMAPS::find ) );
+
 TOOL_ACTION SCH_ACTIONS::cycleBodyStyle( TOOL_ACTION_ARGS()
         .Name( "eeschema.InteractiveEdit.toggleDeMorgan" )
         .Scope( AS_GLOBAL )

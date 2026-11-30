@@ -54,6 +54,10 @@
 #include <dialogs/dialog_footprint_fields_table.h>
 #include <dialog_plot.h>
 #include <dialogs/dialog_find_by_properties.h>
+#include <dialogs/dialog_find_similar.h>
+#include <find_similar.h>
+#include <tools/hover_picker.h>
+#include <tools/pcb_find_similar.h>
 #include <kiface_base.h>
 #include <kiway.h>
 #include <netlist_reader/pcb_netlist.h>
@@ -2404,6 +2408,121 @@ int BOARD_EDITOR_CONTROL::DrillOrigin( const TOOL_EVENT& aEvent )
 }
 
 
+int BOARD_EDITOR_CONTROL::FindSimilar( const TOOL_EVENT& aEvent )
+{
+    // From the right-click menu the template is the object that was clicked, which the click has selected
+    if( aEvent.IsAction( &PCB_ACTIONS::findSimilarFromSelection ) )
+    {
+        const PCB_SELECTION& selection = m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection();
+
+        if( selection.Size() == 1 )
+        {
+            showFindSimilarDialog( selection.Front() );
+            return 0;
+        }
+    }
+
+    // Otherwise it is the next object that is clicked
+    PCB_PICKER_TOOL* picker = m_toolMgr->GetTool<PCB_PICKER_TOOL>();
+    auto             chosen = std::make_shared<EDA_ITEM*>( nullptr );
+
+    Activate();
+
+    picker->SetCursor( KICURSOR::BULLSEYE );
+    picker->SetSnapping( false );
+    picker->ClearHandlers();
+
+    picker->SetClickHandler(
+            [this, chosen]( const VECTOR2D& aPosition ) -> bool
+            {
+                HOVER_PICKER hover( m_toolMgr );
+
+                *chosen = hover.Pick( VECTOR2I( aPosition ),
+                                      []( BOARD_ITEM& )
+                                      {
+                                          return true;
+                                      } );
+
+                // A click on empty board keeps asking
+                return *chosen == nullptr;
+            } );
+
+    // The dialog opens once the picker has finished, so the click that chose the template is not also a click on
+    // the dialog's canvas
+    picker->SetFinalizeHandler(
+            [this, chosen]( const int& )
+            {
+                m_frame->DisplayToolMsg( wxEmptyString );
+
+                if( *chosen )
+                    showFindSimilarDialog( *chosen );
+            } );
+
+    m_toolMgr->RunAction( ACTIONS::pickerTool, &aEvent );
+
+    // Altium prompts in the status bar
+    m_frame->DisplayToolMsg( _( "Choose Template Object" ) );
+
+    return 0;
+}
+
+
+void BOARD_EDITOR_CONTROL::showFindSimilarDialog( EDA_ITEM* aTemplate )
+{
+    FIND_SIMILAR criteria( aTemplate,
+                           [this]( PROPERTY_BASE* aProperty, const wxVariant& aValue )
+                           {
+                               return formatBoardPropertyValue( m_frame, aProperty, aValue );
+                           } );
+
+    auto search = [this]( const FIND_SIMILAR& aCriteria, const DIALOG_FIND_SIMILAR::OPTIONS& aOptions ) -> int
+    {
+        EDA_ITEMS matches;
+
+        for( EDA_ITEM* item : aCriteria.Filter( CollectFindSimilarCandidates( m_frame->GetBoard() ) ) )
+            matches.push_back( item );
+
+        // What was selected before, for when the matches are only to be shown
+        std::vector<EDA_ITEM*> before;
+
+        for( EDA_ITEM* item : m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection() )
+            before.push_back( item );
+
+        if( aOptions.m_clearExisting )
+            m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+        if( !matches.empty() && ( aOptions.m_selectMatched || aOptions.m_zoomMatching ) )
+        {
+            m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &matches );
+
+            if( aOptions.m_zoomMatching )
+                m_toolMgr->RunAction( ACTIONS::zoomFitSelection );
+
+            // Zoom alone does not leave the matches selected
+            if( !aOptions.m_selectMatched )
+            {
+                m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+                if( !aOptions.m_clearExisting && !before.empty() )
+                {
+                    EDA_ITEMS previous( before.begin(), before.end() );
+                    m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &previous );
+                }
+            }
+        }
+
+        if( aOptions.m_openProperties && !m_frame->PropertiesShown() )
+            m_frame->ToggleProperties();
+
+        m_frame->GetCanvas()->ForceRefresh();
+        return static_cast<int>( matches.size() );
+    };
+
+    DIALOG_FIND_SIMILAR dialog( m_frame, criteria, search );
+    dialog.ShowModal();
+}
+
+
 int BOARD_EDITOR_CONTROL::KeySequence( const TOOL_EVENT& aEvent )
 {
     for( const TOOL_ACTION* root : { &PCB_ACTIONS::sequenceRoute, &PCB_ACTIONS::sequenceNets } )
@@ -2435,6 +2554,8 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::FindNext,               ACTIONS::findNext.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::FindNext,               ACTIONS::findPrevious.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::FindByProperties, PCB_ACTIONS::findByProperties.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::FindSimilar, PCB_ACTIONS::findSimilar.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::FindSimilar, PCB_ACTIONS::findSimilarFromSelection.MakeEvent() );
 
     Go( &BOARD_EDITOR_CONTROL::OpenNonKicadBoard,      PCB_ACTIONS::openNonKicadBoard.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ExportFootprints,       PCB_ACTIONS::exportFootprints.MakeEvent() );

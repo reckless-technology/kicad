@@ -118,7 +118,7 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     mainSizer->Add( m_caption, 0, wxALL | wxEXPAND, 5 );
 
     m_grid = new PROPERTIES_PANEL_GRID( this );
-    m_grid->SetUnspecifiedValueAppearance( wxPGCell( wxT( "<...>" ) ) );
+    m_grid->SetUnspecifiedValueAppearance( wxPGCell( PG_MIXED_VALUE_TEXT ) );
 
 #if wxCHECK_VERSION( 3, 3, 0 )
     m_grid->SetValidationFailureBehavior( wxPGVFBFlags::StayInProperty );
@@ -235,6 +235,43 @@ void PROPERTIES_PANEL::OnLanguageChanged( wxCommandEvent& aEvent )
 }
 
 
+namespace
+{
+/**
+ * The plural of an object kind's friendly name ("Footprint" becomes "Footprints").
+ *
+ * English only: a translation supplies its own whole header through the format string.
+ */
+wxString pluralOfKindName( const wxString& aKind )
+{
+    if( aKind.EndsWith( wxS( "s" ) ) || aKind.EndsWith( wxS( "x" ) ) || aKind.EndsWith( wxS( "ch" ) )
+        || aKind.EndsWith( wxS( "sh" ) ) )
+    {
+        return aKind + wxS( "es" );
+    }
+
+    static const wxString vowels = wxS( "aeiou" );
+
+    if( aKind.EndsWith( wxS( "y" ) ) && aKind.length() > 1 && !vowels.Contains( aKind[aKind.length() - 2] ) )
+        return aKind.Left( aKind.length() - 1 ) + wxS( "ies" );
+
+    return aKind + wxS( "s" );
+}
+
+
+/**
+ * True for a property that names one object (a reference, a pad number): each selected object has its own, so a
+ * selection shows one of them and cannot write the same to all.
+ */
+bool isObjectIdentifier( const PROPERTY_BASE* aProperty )
+{
+    static const std::set<wxString> identifiers = { _HKI( "Reference" ), _HKI( "Pad Number" ) };
+
+    return identifiers.count( aProperty->Name() ) > 0;
+}
+} // namespace
+
+
 SUPPRESS_GRID_CHANGED_EVENTS::SUPPRESS_GRID_CHANGED_EVENTS( PROPERTIES_PANEL* aPanel ) :
             m_panel( aPanel )
 {
@@ -287,16 +324,28 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
     {
         m_caption->SetLabel( aSelection.Front()->GetFriendlyName() );
     }
-    else
-    {
-        m_caption->SetLabel( wxString::Format( _( "%d objects selected" ), aSelection.Size() ) );
-    }
 
     // Get all the selected types
     std::set<TYPE_ID> types;
 
     for( EDA_ITEM* item : aSelection )
         types.insert( TYPE_HASH( *item ) );
+
+    if( aSelection.Size() > 1 )
+    {
+        if( types.size() == 1 )
+        {
+            // The kind and how many more are selected with it, as Altium's header does
+            wxString kind = aSelection.Front()->GetFriendlyName();
+
+            m_caption->SetLabel( wxString::Format( _( "%s / %s (and %d more)" ), kind, pluralOfKindName( kind ),
+                                                   aSelection.Size() - 1 ) );
+        }
+        else
+        {
+            m_caption->SetLabel( wxString::Format( _( "%d objects selected" ), aSelection.Size() ) );
+        }
+    }
 
     wxCHECK( !types.empty(), /* void */ );  // already guarded above, but Coverity doesn't know that
 
@@ -568,6 +617,8 @@ bool PROPERTIES_PANEL::extractValueAndWritability( const SELECTION& aSelection, 
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
     bool              different = false;
     bool              first = true;
+    bool              isIdentifier = false;
+    wxVariant         firstValue;
 
     aWritable = true;
 
@@ -611,6 +662,12 @@ bool PROPERTIES_PANEL::extractValueAndWritability( const SELECTION& aSelection, 
 
         if( getItemValue( item, property, value ) )
         {
+            if( aSelection.Front() == item )
+            {
+                firstValue = value;
+                isIdentifier = isObjectIdentifier( property );
+            }
+
             // Null value indicates different property values between items
             if( !different && ( property->IsIndeterminate( item ) || ( !aValue.IsNull() && value != aValue ) ) )
             {
@@ -627,6 +684,13 @@ bool PROPERTIES_PANEL::extractValueAndWritability( const SELECTION& aSelection, 
             // getItemValue returned false -- not available for this item
             return false;
         }
+    }
+
+    // One object's own name stands for the selection's, and cannot be written to the others
+    if( isIdentifier && aSelection.Size() > 1 )
+    {
+        aValue = firstValue;
+        aWritable = false;
     }
 
     return true;

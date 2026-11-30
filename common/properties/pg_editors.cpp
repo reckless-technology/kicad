@@ -222,7 +222,7 @@ bool PG_UNIT_EDITOR::GetValueFromControl( wxVariant& aVariant, wxPGProperty* aPr
     wxCHECK_MSG( textCtrl, false, "PG_UNIT_EDITOR requires a text control!" );
     wxString textVal = textCtrl->GetValue();
 
-    if( textVal == wxT( "<...>" ) )
+    if( textVal == PG_MIXED_VALUE_TEXT )
     {
         aVariant.MakeNull();
         return true;
@@ -438,7 +438,7 @@ bool PG_RATIO_EDITOR::GetValueFromControl( wxVariant& aVariant, wxPGProperty* aP
     wxCHECK_MSG( textCtrl, false, "PG_RATIO_EDITOR requires a text control!" );
     wxString textVal = textCtrl->GetValue();
 
-    if( textVal == wxT( "<...>" ) )
+    if( textVal == PG_MIXED_VALUE_TEXT )
     {
         aVariant.MakeNull();
         return true;

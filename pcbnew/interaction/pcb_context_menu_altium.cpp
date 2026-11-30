@@ -127,7 +127,7 @@ MENU_DEF PcbAltiumContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSele
     return M::Submenu(
             wxEmptyString,
             { M::Item( _( "Cancel" ), ACTIONS::cancelInteractive, toolActive ),
-              M::Item( _( "Find Similar Objects..." ), A::findByProperties ),
+              M::Item( _( "Find Similar Objects..." ), A::findSimilarFromSelection ),
               M::Item( _( "Clear Filter" ), A::clearHighlight ),
               M::Separator(),
               M::Item( _( "Interactive Routing" ), A::routeSingleTrack, nothing ),

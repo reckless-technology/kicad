@@ -718,6 +718,12 @@ public:
     /// Find items by property criteria or expression
     static TOOL_ACTION findByProperties;
 
+    /// Find Similar Objects: ask for a template object, then find the objects like it (Altium's Shift+F)
+    static TOOL_ACTION findSimilar;
+
+    /// Find Similar Objects from the object under the cursor, or the one selected, without asking
+    static TOOL_ACTION findSimilarFromSelection;
+
     /// Find an item and start moving
     static TOOL_ACTION getAndPlace;
 

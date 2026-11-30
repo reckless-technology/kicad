@@ -959,6 +959,9 @@ public:
 
     void ToggleProperties() override;
 
+    /// True when the Properties panel is shown.
+    bool PropertiesShown();
+
     /// The schematic's filter has no controls of its own otherwise: it shows whenever a docked panel does.
     void ToggleSelectionFilter() override;
 

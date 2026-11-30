@@ -35,6 +35,9 @@ class PROPERTY_BASE;
 class REGEX_VALIDATOR;
 class EDA_DRAW_FRAME;
 
+/// What the Properties panel shows for a value that differs between the selected objects (Altium shows the same)
+#define PG_MIXED_VALUE_TEXT wxT( "*" )
+
 wxPGProperty* PGPropertyFactory( const PROPERTY_BASE* aProperty, EDA_DRAW_FRAME* aFrame );
 
 /// The read-only property flag in the type each wxWidgets version takes without deprecation

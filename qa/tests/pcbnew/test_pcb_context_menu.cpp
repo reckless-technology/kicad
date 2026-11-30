@@ -123,7 +123,7 @@ BOOST_AUTO_TEST_CASE( TheTopLevelFollowsTheNote )
         entries.push_back( &entry );
 
     BOOST_REQUIRE_GT( entries.size(), 10u );
-    BOOST_CHECK( entries[1]->m_action == &PCB_ACTIONS::findByProperties );
+    BOOST_CHECK( entries[1]->m_action == &PCB_ACTIONS::findSimilarFromSelection );
     BOOST_CHECK( entries[2]->m_action == &PCB_ACTIONS::clearHighlight );
     BOOST_CHECK( entries[3]->IsSeparator() );
     BOOST_CHECK( entries.back()->m_action == &PCB_ACTIONS::properties );
@@ -183,7 +183,7 @@ BOOST_AUTO_TEST_CASE( TheFormFollowsWhatIsUnderTheCursor )
     PCB_SELECTION selection;
     menu->Evaluate( selection );
 
-    BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::findByProperties ) );
+    BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::findSimilarFromSelection ) );
     BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::routeSingleTrack ) );
     BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::tuneSingleTrack ) );
     BOOST_CHECK( Submenu( *menu, "Place" ) );
