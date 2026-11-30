@@ -217,3 +217,5 @@ once per clone with `git config core.hooksPath .githooks`. Two drop-ins check th
 `.githooks/pre-push.d/10-reckless-identity` refuses a push carrying such a commit, which catches a rebase or
 cherry-pick, since those run no pre-commit hook. Commits already on a remote-tracking branch, upstream KiCad's among
 them, are not checked.
+
+Export to Altium Designer (#273): `File > Export > Altium Designer Project...` in the project manager and both editors, and `Library as Altium...` in the symbol and footprint editors; `kictium-cli {sch,pcb,project} export altium`. What is written, the known losses and the tests are in `docs/reckless/altium-export.md`; nothing has yet been opened in Altium Designer.

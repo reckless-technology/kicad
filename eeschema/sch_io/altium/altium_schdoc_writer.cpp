@@ -22,6 +22,7 @@
  */
 
 #include "altium_schdoc_writer.h"
+#include <io/altium/altium_project_file.h>
 
 #include <set>
 
@@ -890,62 +891,7 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
 
 std::string ALTIUM_SCHDOC_WRITER::ProjectText( const std::vector<wxString>& aDocuments )
 {
-    std::string text;
-
-    auto line = [&text]( const std::string& aLine )
-    {
-        text += aLine;
-        text += "\r\n";
-    };
-
-    line( "[Design]" );
-    line( "Version=1.0" );
-    line( "HierarchyMode=0" );
-    line( "ChannelRoomNamingStyle=0" );
-    line( "OpenOutputs=1" );
-    line( "ArchiveProject=0" );
-    line( "TimestampOutput=0" );
-    line( "SeparateFolders=0" );
-    line( "AllowPortNetNames=0" );
-    line( "AllowSheetEntryNetNames=1" );
-    line( "AppendSheetNumberToLocalNets=0" );
-    line( "NetlistSinglePinNets=0" );
-    line( "DefaultConfiguration=Default Configuration" );
-    line( "UserID=0xFFFFFFFF" );
-    line( "DefaultPcbProtel=1" );
-    line( "ReorderDocumentsOnCompile=1" );
-    line( "NameNetsHierarchically=0" );
-    line( "PowerPortNamesTakePriority=0" );
-    line( "" );
-    line( "[Preferences]" );
-    line( "PrefsVaultGUID=" );
-    line( "PrefsRevisionGUID=" );
-    line( "" );
-
-    for( size_t i = 0; i < aDocuments.size(); i++ )
-    {
-        std::string path( aDocuments[i].utf8_str() );
-
-        line( "[Document" + std::to_string( i + 1 ) + "]" );
-        line( "DocumentPath=" + path );
-        line( "AnnotationEnabled=1" );
-        line( "AnnotateStartValue=1" );
-        line( "AnnotationIndexControlEnabled=0" );
-        line( "AnnotateSuffix=" );
-        line( "AnnotateScope=All" );
-        line( "AnnotateOrder=-1" );
-        line( "DoLibraryUpdate=1" );
-        line( "DoDatabaseUpdate=1" );
-        line( "ClassGenCCAutoEnabled=1" );
-        line( "ClassGenCCAutoRoomEnabled=1" );
-        line( "ClassGenNCAutoScope=None" );
-        line( "DItemRevisionGUID=" );
-        line( "GenerateClassCluster=0" );
-        line( "DocumentUniqueId=" + uniqueIdFor( path ) );
-        line( "" );
-    }
-
-    return text;
+    return ALTIUM_PROJECT_FILE::Text( aDocuments );
 }
 
 

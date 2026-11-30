@@ -19,6 +19,7 @@
  */
 
 #include "eeschema_jobs_handler.h"
+#include "altium_export.h"
 #include <diff_merge/merge_dispatch.h>
 #include <algorithm>
 #include <common.h>
@@ -30,6 +31,7 @@
 #include <drawing_sheet/ds_proxy_view_item.h>
 #include <font/kicad_font_name.h>
 #include <jobs/job_export_bom.h>
+#include <jobs/job_export_altium.h>
 #include <jobs/job_export_sch_pythonbom.h>
 #include <jobs/job_export_sch_netlist.h>
 #include <jobs/job_export_sch_plot.h>
@@ -137,6 +139,11 @@ EESCHEMA_JOBS_HANDLER::EESCHEMA_JOBS_HANDLER( KIWAY* aKiway ) :
                       return false;
 
                   return dlg.ShowModal() == wxID_OK;
+              } );
+    Register( "sch_export_altium", std::bind( &EESCHEMA_JOBS_HANDLER::JobExportAltium, this, std::placeholders::_1 ),
+              []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
+              {
+                  return true;
               } );
     Register( "pythonbom", std::bind( &EESCHEMA_JOBS_HANDLER::JobExportPythonBom, this, std::placeholders::_1 ),
               []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
@@ -1006,6 +1013,65 @@ int EESCHEMA_JOBS_HANDLER::JobExportBom( JOB* aJob )
     }
 
     return CLI::EXIT_CODES::OK;
+}
+
+
+int EESCHEMA_JOBS_HANDLER::JobExportAltium( JOB* aJob )
+{
+    JOB_EXPORT_SCH_ALTIUM* job = dynamic_cast<JOB_EXPORT_SCH_ALTIUM*>( aJob );
+
+    wxCHECK( job, CLI::EXIT_CODES::ERR_UNKNOWN );
+
+    // A project manager or an editor that has not opened the schematic has no frame to take it from
+    std::unique_ptr<SCHEMATIC> loadedSchematic;
+    SCHEMATIC*                 sch = nullptr;
+
+    if( Pgm().IsGUI() && Pgm().GetSettingsManager().IsProjectOpen() && !m_kiway->Player( FRAME_SCH, false ) )
+    {
+        loadedSchematic.reset( EESCHEMA_HELPERS::LoadSchematic( job->m_filename, false, false,
+                                                                &Pgm().GetSettingsManager().Prj(), true, m_reporter ) );
+        sch = loadedSchematic.get();
+
+        if( !sch )
+            m_reporter->Report( _( "Failed to load schematic\n" ), RPT_SEVERITY_ERROR );
+    }
+    else
+    {
+        sch = getSchematic( job->m_filename );
+    }
+
+    if( !sch )
+        return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    wxString directory = job->GetConfiguredOutputPath();
+
+    if( directory.IsEmpty() )
+        directory = wxFileName( job->m_filename ).GetPath();
+
+    if( !wxFileName::DirExists( directory ) && !wxFileName::Mkdir( directory, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
+    {
+        m_reporter->Report( wxString::Format( _( "Could not create output directory: %s\n" ), directory ),
+                            RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
+    }
+
+    wxString projectName = job->m_projectName.IsEmpty() ? wxFileName( job->m_filename ).GetName() : job->m_projectName;
+
+    try
+    {
+        job->m_report = ExportSchematicToAltium( *sch, directory, projectName );
+    }
+    catch( const IO_ERROR& ioe )
+    {
+        m_reporter->Report( wxString::Format( _( "Error exporting to Altium Designer: %s\n" ), ioe.What() ),
+                            RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+    }
+
+    for( const wxString& file : job->m_report.m_filesWritten )
+        m_reporter->Report( wxString::Format( _( "Wrote %s\n" ), file ), RPT_SEVERITY_ACTION );
+
+    return CLI::EXIT_CODES::SUCCESS;
 }
 
 

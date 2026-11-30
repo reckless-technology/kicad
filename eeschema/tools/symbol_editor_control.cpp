@@ -18,6 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <altium_export.h>
+#include <dialogs/dialog_altium_export.h>
 #include <dialogs/dialog_export_older_version.h>
 #include <jobs/job_sym_downgrade.h>
 #include <sch_edit_frame.h>
@@ -879,6 +881,50 @@ int SYMBOL_EDITOR_CONTROL::ExportSymbol( const TOOL_EVENT& aEvent [[maybe_unused
 }
 
 
+int SYMBOL_EDITOR_CONTROL::ExportToAltium( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+
+    if( !editFrame )
+        return 0;
+
+    const wxString          title = _( "Export Library to Altium Designer" );
+    wxString                libName = editFrame->GetTargetLibId().GetLibNickname();
+    SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &editFrame->Prj() );
+
+    if( libName.IsEmpty() || !adapter )
+    {
+        wxMessageBox( _( "Select a library first." ), title, wxOK | wxICON_ERROR, editFrame );
+        return 0;
+    }
+
+    wxFileName defaultFile( wxFileName( editFrame->Prj().GetProjectFullName() ).GetPath(), libName, wxS( "SchLib" ) );
+
+    RunLibraryExportToAltium( editFrame, title, defaultFile.GetFullPath(),
+                              _( "Altium schematic library" ) + wxS( " (*.SchLib)|*.SchLib" ),
+                              [&]( const wxString& aPath, ALTIUM_EXPORT_REPORT& aReport, wxString& aError ) -> bool
+                              {
+                                  std::vector<const LIB_SYMBOL*> symbols;
+
+                                  for( const LIB_SYMBOL* symbol : adapter->GetSymbols( libName ) )
+                                      symbols.push_back( symbol );
+
+                                  try
+                                  {
+                                      aReport = ExportSymbolsToAltium( symbols, aPath );
+                                      return true;
+                                  }
+                                  catch( const IO_ERROR& ioe )
+                                  {
+                                      aError = ioe.What();
+                                      return false;
+                                  }
+                              } );
+
+    return 0;
+}
+
+
 int SYMBOL_EDITOR_CONTROL::ExportForOlderVersion( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
@@ -1271,6 +1317,7 @@ int SYMBOL_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [[ma
 void SYMBOL_EDITOR_CONTROL::setTransitions()
 {
     Go( &SYMBOL_EDITOR_CONTROL::ExportForOlderVersion, ACTIONS::exportForOlderVersion.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ExportToAltium, ACTIONS::exportToAltium.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::AddLibrary,            ACTIONS::newLibrary.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::AddLibrary,            ACTIONS::addLibrary.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::AddSymbol,             SCH_ACTIONS::newSymbol.MakeEvent() );

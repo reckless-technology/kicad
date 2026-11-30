@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <dialogs/dialog_altium_export.h>
 #include <dialogs/dialog_export_older_version.h>
 #include <jobs/job_sch_downgrade.h>
 #include <advanced_config.h>
@@ -597,6 +598,13 @@ void SCH_EDITOR_CONTROL::doCrossProbeSchToPcb( const TOOL_EVENT& aEvent [[maybe_
     SCH_SELECTION&      selection = aForce ? selTool->RequestSelection() : selTool->GetSelection();
 
     m_frame->SendSelectItemsToPcb( selection.GetItemsSortedBySelectionOrder(), aForce );
+}
+
+
+int SCH_EDITOR_CONTROL::ExportToAltium( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    RunProjectExportToAltium( m_frame, m_frame->Prj().GetProjectFullName() );
+    return 0;
 }
 
 
@@ -4136,6 +4144,7 @@ void SCH_EDITOR_CONTROL::setTransitions()
 
     Go( &SCH_EDITOR_CONTROL::ExportSymbolsToLibrary,  SCH_ACTIONS::exportSymbolsToLibrary.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ExportForOlderVersion, ACTIONS::exportForOlderVersion.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ExportToAltium, ACTIONS::exportToAltium.MakeEvent() );
 
     Go( &SCH_EDITOR_CONTROL::PlaceLinkedDesignBlock,  SCH_ACTIONS::placeLinkedDesignBlock.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::SaveToLinkedDesignBlock, SCH_ACTIONS::saveToLinkedDesignBlock.MakeEvent() );

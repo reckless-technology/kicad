@@ -135,6 +135,13 @@ TOOL_ACTION ACTIONS::exportForOlderVersion( TOOL_ACTION_ARGS()
                                                     .FriendlyName( _( "Export for Older KiCad Version..." ) )
                                                     .Tooltip( _( "Export a copy that an older KiCad can open" ) ) );
 
+TOOL_ACTION ACTIONS::exportToAltium(
+        TOOL_ACTION_ARGS()
+                .Name( "common.Control.exportToAltium" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Export to Altium Designer..." ) )
+                .Tooltip( _( "Write the project, or the library being edited, as Altium Designer files" ) ) );
+
 TOOL_ACTION ACTIONS::print( TOOL_ACTION_ARGS()
         .Name( "common.Control.print" )
         .Scope( AS_GLOBAL )

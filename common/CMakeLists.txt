@@ -161,6 +161,7 @@ set( KICOMMON_SRCS
     jobs/job_export_pcb_3d.cpp
     jobs/job_export_sch_netlist.cpp
     jobs/job_export_sch_plot.cpp
+    jobs/job_export_altium.cpp
     jobs/job_export_sch_pythonbom.cpp
     jobs/job_special_archive.cpp
     jobs/job_special_copyfiles.cpp
@@ -751,6 +752,7 @@ set( COMMON_DLG_SRCS
     dialogs/dialog_plugin_options.cpp
     dialogs/dialog_plugin_options_base.cpp
     dialogs/dialog_text_entry_base.cpp
+    dialogs/dialog_altium_export.cpp
     dialogs/dialog_downgrade_report.cpp
     dialogs/dialog_downgrade_report_base.cpp
     dialogs/dialog_export_older_version.cpp
@@ -933,6 +935,7 @@ set( COMMON_IO_SRCS
 
     # Altium
     io/altium/altium_binary_parser.cpp
+    io/altium/altium_project_file.cpp
     io/altium/compound_file_writer.cpp
     io/altium/altium_ascii_parser.cpp
     io/altium/altium_outjob.cpp

@@ -19,6 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <altium_export.h>
+#include <dialogs/dialog_altium_export.h>
 #include <dialogs/dialog_export_older_version.h>
 #include <jobs/job_fp_downgrade.h>
 #include "footprint_editor_control.h"
@@ -624,6 +626,45 @@ int FOOTPRINT_EDITOR_CONTROL::ImportFootprint( const TOOL_EVENT& aEvent [[maybe_
 
     m_toolMgr->RunAction( ACTIONS::zoomFitScreen );
     m_frame->OnModify();
+    return 0;
+}
+
+
+int FOOTPRINT_EDITOR_CONTROL::ExportToAltium( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    const wxString             title = _( "Export Library to Altium Designer" );
+    wxString                   libName = m_frame->GetTargetFPID().GetLibNickname();
+    FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() );
+
+    if( libName.IsEmpty() || !adapter )
+    {
+        wxMessageBox( _( "Select a library first." ), title, wxOK | wxICON_ERROR, m_frame );
+        return 0;
+    }
+
+    wxFileName defaultFile( wxFileName( m_frame->Prj().GetProjectFullName() ).GetPath(), libName, wxS( "PcbLib" ) );
+
+    RunLibraryExportToAltium( m_frame, title, defaultFile.GetFullPath(),
+                              _( "Altium PCB library" ) + wxS( " (*.PcbLib)|*.PcbLib" ),
+                              [&]( const wxString& aPath, ALTIUM_EXPORT_REPORT& aReport, wxString& aError ) -> bool
+                              {
+                                  std::vector<const FOOTPRINT*> footprints;
+
+                                  for( const FOOTPRINT* footprint : adapter->GetFootprints( libName ) )
+                                      footprints.push_back( footprint );
+
+                                  try
+                                  {
+                                      aReport = ExportFootprintsToAltium( footprints, aPath );
+                                      return true;
+                                  }
+                                  catch( const IO_ERROR& ioe )
+                                  {
+                                      aError = ioe.What();
+                                      return false;
+                                  }
+                              } );
+
     return 0;
 }
 
@@ -1328,6 +1369,7 @@ void FOOTPRINT_EDITOR_CONTROL::setTransitions()
 
     Go( &FOOTPRINT_EDITOR_CONTROL::ImportFootprint,      PCB_ACTIONS::importFootprint.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::ExportForOlderVersion, ACTIONS::exportForOlderVersion.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::ExportToAltium,        ACTIONS::exportToAltium.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::ExportFootprint,      PCB_ACTIONS::exportFootprint.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::ExportFootprintAsSVG, PCB_ACTIONS::exportFootprintAsSVG.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::CompareLibraryWithFile,

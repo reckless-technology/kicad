@@ -81,6 +81,7 @@
 #include "cli/command_pcb_export_stats.h"
 #include "cli/command_pcb_export_stackup.h"
 #include "cli/command_pcb_export_svg.h"
+#include "cli/command_export_altium.h"
 #include "cli/command_sch_export_pythonbom.h"
 #include "cli/command_sch_export_netlist.h"
 #include "cli/command_sch_export_plot.h"
@@ -213,6 +214,10 @@ static CLI::SCH_UPGRADE_COMMAND          schUpgradeCmd{};
 static CLI::SCH_DOWNGRADE_COMMAND        schDowngradeCmd{};
 static CLI::EXPORT_BOM_COMMAND           exportSchBomCmd{ KIWAY::FACE_SCH };
 static CLI::SCH_EXPORT_PYTHONBOM_COMMAND exportSchPythonBomCmd{};
+static CLI::EXPORT_ALTIUM_COMMAND        exportSchAltiumCmd{ CLI::EXPORT_ALTIUM_COMMAND::SCOPE::SCHEMATIC };
+static CLI::EXPORT_ALTIUM_COMMAND        exportPcbAltiumCmd{ CLI::EXPORT_ALTIUM_COMMAND::SCOPE::BOARD };
+static CLI::EXPORT_ALTIUM_COMMAND        exportProjectAltiumCmd{ CLI::EXPORT_ALTIUM_COMMAND::SCOPE::PROJECT };
+static CLI::PROJECT_EXPORT_COMMAND       exportProjectCmd{};
 static CLI::SCH_EXPORT_NETLIST_COMMAND   exportSchNetlistCmd{};
 static CLI::SCH_EXPORT_PLOT_COMMAND      exportSchDxfCmd{ "dxf", UTF8STDSTR( _( "Export DXF" ) ), SCH_PLOT_FORMAT::DXF,
                                                      CLI::COMMAND::IO_TYPE::DIRECTORY };
@@ -294,6 +299,7 @@ static std::vector<COMMAND_ENTRY> commandStack = {
             {
                 &exportPcbCmd,
                 {
+                    &exportPcbAltiumCmd,
                     &exportPcbBomCmd,
                     &exportPcbBrepCmd,
                     &exportPcbDrillCmd,
@@ -338,6 +344,12 @@ static std::vector<COMMAND_ENTRY> commandStack = {
         {
             {
                 &projectDowngradeCmd
+            },
+            {
+                &exportProjectCmd,
+                {
+                    &exportProjectAltiumCmd
+                }
             }
         }
     },
@@ -364,6 +376,7 @@ static std::vector<COMMAND_ENTRY> commandStack = {
                     &exportSchPostscriptCmd,
                     &exportSchBomCmd,
                     &exportSchPythonBomCmd,
+                    &exportSchAltiumCmd,
                     &exportSchSvgCmd
                 }
             },

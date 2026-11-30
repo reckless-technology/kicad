@@ -481,6 +481,7 @@ set( PCBNEW_CLASS_SRCS
     pcb_edit_frame.cpp
     pcb_plotter.cpp
     pcbnew_config.cpp
+    altium_export.cpp
     pcbnew_jobs_handler.cpp
     pcbnew_printout.cpp
     pcbnew_settings.cpp

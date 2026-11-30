@@ -88,6 +88,7 @@ public:
 
     int ExportSymbolsToLibrary( const TOOL_EVENT& aEvent );
     int ExportForOlderVersion( const TOOL_EVENT& aEvent );
+    int ExportToAltium( const TOOL_EVENT& aEvent );
 
     int SimProbe( const TOOL_EVENT& aEvent );
     int SimTune( const TOOL_EVENT& aEvent );

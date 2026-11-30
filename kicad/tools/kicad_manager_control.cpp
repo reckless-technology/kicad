@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <dialogs/dialog_altium_export.h>
 #include <wildcards_and_files_ext.h>
 #include <common.h>
 #include <env_vars.h>
@@ -701,6 +702,13 @@ int KICAD_MANAGER_CONTROL::UnarchiveProject( const TOOL_EVENT& aEvent [[maybe_un
 }
 
 
+int KICAD_MANAGER_CONTROL::ExportToAltium( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    RunProjectExportToAltium( m_frame, Prj().GetProjectFullName() );
+    return 0;
+}
+
+
 int KICAD_MANAGER_CONTROL::ExportForOlderVersion( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     wxFileName proFn( Prj().GetProjectFullName() );
@@ -1199,6 +1207,7 @@ void KICAD_MANAGER_CONTROL::setTransitions()
     Go( &KICAD_MANAGER_CONTROL::ArchiveProject,     KICAD_MANAGER_ACTIONS::archiveProject.MakeEvent() );
     Go( &KICAD_MANAGER_CONTROL::UnarchiveProject,   KICAD_MANAGER_ACTIONS::unarchiveProject.MakeEvent() );
     Go( &KICAD_MANAGER_CONTROL::ExportForOlderVersion, ACTIONS::exportForOlderVersion.MakeEvent() );
+    Go( &KICAD_MANAGER_CONTROL::ExportToAltium, ACTIONS::exportToAltium.MakeEvent() );
     Go( &KICAD_MANAGER_CONTROL::ExploreProject,     KICAD_MANAGER_ACTIONS::openProjectDirectory.MakeEvent() );
     Go( &KICAD_MANAGER_CONTROL::RestoreLocalHistory, KICAD_MANAGER_ACTIONS::restoreLocalHistory.MakeEvent() );
     Go( &KICAD_MANAGER_CONTROL::ToggleLocalHistory, KICAD_MANAGER_ACTIONS::showLocalHistory.MakeEvent() );

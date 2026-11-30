@@ -51,6 +51,7 @@
 
 #include <font/font.h>
 #include <font/outline_font.h>
+#include <io/altium/altium_project_file.h>
 #include <io/altium/compound_file_writer.h>
 #include <ki_exception.h>
 #include <lib_symbol.h>
@@ -570,20 +571,7 @@ inline int altiumOrientation( const EDA_TEXT& aText )
 
 inline std::string uniqueIdFor( const std::string& aSeed )
 {
-    uint32_t hash = 2166136261u;
-
-    for( char ch : aSeed )
-        hash = ( hash ^ static_cast<uint8_t>( ch ) ) * 16777619u;
-
-    std::string id;
-
-    for( int i = 0; i < 8; i++ )
-    {
-        id.push_back( 'A' + hash % 26 );
-        hash = hash / 26 + ( hash << 5 ) * 7 + i;
-    }
-
-    return id;
+    return ALTIUM_PROJECT_FILE::UniqueId( aSeed );
 }
 
 
