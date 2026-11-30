@@ -82,6 +82,7 @@
 #include "sch_io_altium.h"
 #include <import_proj_properties.h>
 #include "altium_protel2_schlib.h"
+#include "altium_schdoc_writer.h"
 #include "altium_schlib_writer.h"
 
 
@@ -4555,6 +4556,12 @@ void SCH_IO_ALTIUM::ParseArc( const std::map<wxString, wxString>& aProperties,
                               - center;
                 endOffset = GetRelativePosition( elem.m_Center + endOffset + m_sheetOffset, schsym )
                             - center;
+
+                // Placed mirrored, the arc runs the other way about its centre, and its ends change places
+                const TRANSFORM& placement = schsym->GetTransform();
+
+                if( placement.x1 * placement.y2 - placement.x2 * placement.y1 < 0 )
+                    std::swap( startOffset, endOffset );
             }
 
             arc->SetCenter( center );
@@ -7051,7 +7058,7 @@ void SCH_IO_ALTIUM::ParseDesignator( const std::map<wxString, wxString>& aProper
     symbol->GetField( FIELD_T::VALUE )->SetVisible( visible );
 
     SCH_FIELD* field = symbol->GetField( FIELD_T::REFERENCE );
-    field->SetVisible( visible );
+    field->SetVisible( visible && !elem.isHidden );
     field->SetPosition( elem.location + m_sheetOffset );
     SetTextFont( field, elem.fontId );
     field->SetTextColor( AltiumTextColor( aProperties ) );
@@ -8064,4 +8071,13 @@ void SCH_IO_ALTIUM::DeleteSymbol( const wxString& aLibraryPath, const wxString& 
     library.erase( existing );
 
     writeLibraryCache( aLibraryPath, aLibraryPath );
+}
+
+
+void SCH_IO_ALTIUM::SaveSchematicFile( const wxString& aFileName, SCH_SHEET* aSheet, SCHEMATIC* aSchematic,
+                                       const std::map<std::string, UTF8>* /* aProperties */ )
+{
+    wxCHECK( aSheet && aSchematic, /* void */ );
+
+    ALTIUM_SCHDOC_WRITER().WriteHierarchy( aFileName, aSheet, *aSchematic );
 }
