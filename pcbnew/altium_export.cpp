@@ -48,17 +48,9 @@ ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirect
     report.AddFile( boardFile.GetFullPath() );
     report.AddLosses( boardWriter.GetLosses(), wxS( "PcbDoc" ) );
 
-    // The footprints the board uses, once each by name: the library of the design
-    std::vector<const FOOTPRINT*> footprints;
-    std::set<wxString>            names;
-
-    for( const FOOTPRINT* footprint : aBoard.Footprints() )
-    {
-        wxString name = footprint->GetFPID().GetLibItemName();
-
-        if( names.insert( name.Lower() ).second )
-            footprints.push_back( footprint );
-    }
+    // The footprints the board uses, once each by name: the library of the design. A free pad is a primitive of the
+    // board, as the board document has it, and not a footprint.
+    std::vector<const FOOTPRINT*> footprints = ALTIUM_PCBLIB_WRITER::FootprintsOfBoard( aBoard );
 
     // The board is a document of the project whatever happens to its library: the project lists it before the library
     // is tried
