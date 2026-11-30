@@ -33,6 +33,17 @@
 #define WIN_STRING_DIR_SEP wxT( "\\" )
 
 
+// The name a Kictium build is installed under, below the data, documentation and library directories ("share/kictium"),
+// and the name of its macOS bundle. They are CMake's KICAD_INSTALL_NAME and KICAD_BUNDLE_NAME.
+#if defined( KICTIUM_BRANDING )
+#define KICAD_INSTALL_DIR_NAME wxT( "kictium" )
+#define KICAD_BUNDLE_NAME_STR wxT( "Kictium" )
+#else
+#define KICAD_INSTALL_DIR_NAME wxT( "kicad" )
+#define KICAD_BUNDLE_NAME_STR wxT( "KiCad" )
+#endif
+
+
 // lowercase or pretty case depending on platform.  A Kictium build (KICTIUM_BRANDING) keeps its cache and documents
 // apart from an installed KiCad's, so it has its own name here; the configuration directory's name is
 // KICAD_CONFIG_DIR, which CMake sets to "kictium" in the same case.

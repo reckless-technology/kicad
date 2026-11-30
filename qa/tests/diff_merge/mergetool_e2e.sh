@@ -11,7 +11,10 @@
 # Exit code: 0 = all expectations met, non-zero = a failure with the
 #            mismatched test name printed to stderr.
 #
-# Usage: mergetool_e2e.sh /path/to/kicad-cli
+# Usage: mergetool_e2e.sh /path/to/kicad-cli [/path/to/kicad]
+#
+# The project manager is the program the command-line program starts: kicad beside kicad-cli, or kictium beside
+# kictium-cli, which the second argument names.
 #
 
 set -u
@@ -76,7 +79,7 @@ expect_exit "bad output extension" 3 mergetool "$tmpdir/a" "$tmpdir/b" "$tmpdir/
 #    next to kicad-cli, the contract returns 4 (init failure). Otherwise we
 #    can't predict the exit (depends on whether DISPLAY is set, etc.) so we
 #    skip when the binary is present.
-kicad_bin="$(dirname "$KICAD_CLI")/kicad"
+kicad_bin="${2:-$(dirname "$KICAD_CLI")/kicad}"
 
 if [ ! -x "$kicad_bin" ]; then
     expect_exit "missing kicad sibling" 4 mergetool \

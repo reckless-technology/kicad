@@ -83,12 +83,12 @@ function( kicad_add_quicklook_extension target bundle_name plist entitlements )
         )
 endfunction()
 
-kicad_add_quicklook_extension( kicad_model_preview_appex KiCadModelPreview
+kicad_add_quicklook_extension( kicad_model_preview_appex ${KICAD_BUNDLE_NAME}ModelPreview
     "${CMAKE_CURRENT_SOURCE_DIR}/Preview/Info.plist.in"
     "${CMAKE_CURRENT_SOURCE_DIR}/Preview/Preview.entitlements"
     Preview/kiql_preview_view_controller.mm )
 
-kicad_add_quicklook_extension( kicad_model_thumbnail_appex KiCadModelThumbnail
+kicad_add_quicklook_extension( kicad_model_thumbnail_appex ${KICAD_BUNDLE_NAME}ModelThumbnail
     "${CMAKE_CURRENT_SOURCE_DIR}/Thumbnail/Info.plist.in"
     "${CMAKE_CURRENT_SOURCE_DIR}/Thumbnail/Thumbnail.entitlements"
     Thumbnail/kiql_thumbnail_provider.mm )
@@ -96,7 +96,7 @@ kicad_add_quicklook_extension( kicad_model_thumbnail_appex KiCadModelThumbnail
 add_custom_target( kicad_model_quicklook )
 add_dependencies( kicad_model_quicklook kicad_model_preview_appex kicad_model_thumbnail_appex )
 
-set( KICAD_QUICKLOOK_PREVIEW_APPEX "${CMAKE_CURRENT_BINARY_DIR}/KiCadModelPreview.appex"
+set( KICAD_QUICKLOOK_PREVIEW_APPEX "${CMAKE_CURRENT_BINARY_DIR}/${KICAD_BUNDLE_NAME}ModelPreview.appex"
     CACHE INTERNAL "Built Quick Look preview extension" )
-set( KICAD_QUICKLOOK_THUMBNAIL_APPEX "${CMAKE_CURRENT_BINARY_DIR}/KiCadModelThumbnail.appex"
+set( KICAD_QUICKLOOK_THUMBNAIL_APPEX "${CMAKE_CURRENT_BINARY_DIR}/${KICAD_BUNDLE_NAME}ModelThumbnail.appex"
     CACHE INTERNAL "Built Quick Look thumbnail extension" )

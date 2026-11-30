@@ -35,6 +35,15 @@ else()
     set( KICTIUM_VERSION_FULL "" )
 endif()
 
+# The names a Windows version resource carries (resources/msw/*.rc): the product, the programs and the kiface modules
+include( ${KICAD_CMAKE_MODULE_PATH}/KictiumNames.cmake )
+
+if( KICTIUM_BRANDING )
+    set( KICAD_RC_PRODUCT_NAME "Kictium" )
+else()
+    set( KICAD_RC_PRODUCT_NAME "KiCad EDA" )
+endif()
+
 # Extract the major and minor build version as a string
 string( REGEX MATCH
         "([0-9]+)\\.([0-9]+)\\.([0-9]+).*"
@@ -102,6 +111,15 @@ set( _wvh_new_version_text
 #define KICTIUM_VERSION_MAJOR           \"${KICTIUM_VERSION_MAJOR}\"
 #define KICTIUM_VERSION_MINOR           \"${KICTIUM_VERSION_MINOR}\"
 #define KICTIUM_VERSION_BUILD           \"${KICTIUM_VERSION_BUILD}\"
+
+/* What the Windows version resources call the product and the programs (Kictium's, or KiCad's when the option is off). */
+#define KICAD_RC_PRODUCT_NAME           \"${KICAD_RC_PRODUCT_NAME}\"
+#define KICAD_RC_TITLE                  \"${KICAD_DISPLAY_NAME}\"
+#define KICAD_RC_COPYRIGHT              \"${KICAD_COPYRIGHT}\"
+#define KICAD_RC_PROGRAM_PREFIX         \"${KICAD_PROGRAM_PREFIX}\"
+#define KICAD_RC_MANAGER_NAME           \"${KICAD_PROGRAM_KICAD}\"
+#define KICAD_RC_KIFACE_PREFIX          \"${KICAD_KIFACE_PREFIX}\"
+#define KICAD_RC_INSTALL_NAME           \"${KICAD_INSTALL_NAME}\"
 
 #endif  /* __KICAD_VERSION_H__ */
 " )

@@ -23,6 +23,7 @@
 #include <app_monitor.h>
 #include <cli/exit_codes.h>
 #include <core/ignore.h>
+#include <executable_names.h>
 #include <macros.h>
 #include <kiway.h>
 #include <kiway_player.h>
@@ -141,7 +142,7 @@ const wxString KIWAY::dso_search_path( FACE_T aFaceId )
         // which causes /proc/self/exe to resolve to the dynamic linker rather than the
         // actual binary. Use APPDIR to construct the correct executable path.
         if( wxGetEnv( wxT( "APPDIR" ), &appDir ) )
-            path = appDir + wxT( "/usr/bin/kicad" );
+            path = appDir + wxS( "/usr/bin/" KICAD_MANAGER_PROGRAM );
         else
             path = wxStandardPaths::Get().GetExecutablePath();
     }
@@ -173,18 +174,24 @@ const wxString KIWAY::dso_search_path( FACE_T aFaceId )
         fn.RemoveLastDir();
         fn.RemoveLastDir();
         fn.AppendDir( wxT( "kicad" ) );
-        fn.AppendDir( wxT( "kicad.app" ) );
+        fn.AppendDir( wxString( KICAD_BUNDLE_NAME_STR ) + wxT( ".app" ) );
         fn.AppendDir( wxT( "Contents" ) );
         fn.AppendDir( wxT( "PlugIns" ) );
         fn.SetName( name );
 #else
         const char*   dirName;
 
-        // The subdirectories usually have the same name as the kiface
+        // The subdirectory of the build tree is the stock name of the program, which the kiface's own name does not
+        // always say: a Kictium kiface is named for the product (_kictium-eeschema).
         switch( aFaceId )
         {
-            case FACE_PL_EDITOR: dirName = "pagelayout_editor";   break;
-            default:             dirName = name + 1;              break;
+        case FACE_SCH:            dirName = "eeschema";          break;
+        case FACE_PCB:            dirName = "pcbnew";            break;
+        case FACE_CVPCB:          dirName = "cvpcb";             break;
+        case FACE_GERBVIEW:       dirName = "gerbview";          break;
+        case FACE_PL_EDITOR:      dirName = "pagelayout_editor"; break;
+        case FACE_PCB_CALCULATOR: dirName = "pcb_calculator";    break;
+        default:                  dirName = name + 1;            break;
         }
 
         const wxString& buildRoot = PATHS::GetBuildRoot();

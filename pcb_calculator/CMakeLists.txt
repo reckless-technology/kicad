@@ -86,14 +86,17 @@ if( APPLE )
         MACOSX_PACKAGE_LOCATION Resources
         )
     set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_pcb_calculator} )
-    set( MACOSX_BUNDLE_GUI_IDENTIFIER org.kicad.kicad )
-    set( MACOSX_BUNDLE_NAME pcb_calculator )
+    set( MACOSX_BUNDLE_GUI_IDENTIFIER ${KICAD_BUNDLE_ID} )
+    set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_PCB_CALCULATOR} )
 endif()
 
 add_executable( pcb_calculator WIN32 MACOSX_BUNDLE
     ${CMAKE_SOURCE_DIR}/common/single_top.cpp
     ${PCB_CALCULATOR_RESOURCES}
     )
+
+# The program is installed under the product's name (here pcb_calculator or kictium-pcb_calculator)
+set_target_properties( pcb_calculator PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PCB_CALCULATOR} )
 
 set_source_files_properties( ${CMAKE_SOURCE_DIR}/common/single_top.cpp PROPERTIES
     COMPILE_DEFINITIONS "TOP_FRAME=FRAME_CALC;BUILD_KIWAY_DLL"
@@ -164,13 +167,15 @@ if( APPLE )
         set( KICAD_BIN \"${KICAD_BIN}\" )
         set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR}\" )
         set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+        set( KICAD_PROGRAM_PCB_CALCULATOR \"${KICAD_PROGRAM_PCB_CALCULATOR}\" )
+        set( KICAD_KIFACE_PREFIX \"${KICAD_KIFACE_PREFIX}\" )
     " )
 
     install( CODE [[
         include( ${KICAD_CMAKE_MODULE_PATH}/InstallSteps/InstallMacOS.cmake )
 
         # Install any dependencies (this will generally duplicate kicad.app but we can't be sure)
-        install_runtime_deps( "${KICAD_BIN}/pcb_calculator.app/Contents/MacOS/pcb_calculator"
+        install_runtime_deps( "${KICAD_BIN}/${KICAD_PROGRAM_PCB_CALCULATOR}.app/Contents/MacOS/${KICAD_PROGRAM_PCB_CALCULATOR}"
             ""
             ""
             )

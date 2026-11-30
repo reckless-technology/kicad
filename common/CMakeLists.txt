@@ -408,6 +408,7 @@ if( UNIX AND NOT APPLE )
 endif()
 
 list( APPEND KICOMMON_SRCS
+    executable_names.cpp
     navlib_safe_init.cpp
 )
 
@@ -1045,7 +1046,6 @@ set( COMMON_SRCS
     eda_item.cpp
     eda_shape.cpp
     eda_text.cpp
-    executable_names.cpp
     filename_resolver.cpp
     file_history.cpp
     filter_reader.cpp

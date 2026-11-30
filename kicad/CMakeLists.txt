@@ -131,7 +131,7 @@ if( APPLE )
         )
     set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_kicad} )
     set( MACOSX_BUNDLE_GUI_IDENTIFIER ${KICAD_BUNDLE_ID} )
-    set( MACOSX_BUNDLE_NAME kicad )
+    set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_KICAD} )
 endif()
 
 add_executable( kicad WIN32 MACOSX_BUNDLE
@@ -147,6 +147,10 @@ add_executable( kicad-cli WIN32
     ${KICAD_EXTRA_SRCS}
     ${KICAD_RESOURCES}
     )
+
+# The programs are installed under the product's names (kicad and kicad-cli, or kictium and kictium-cli)
+set_target_properties( kicad PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_KICAD} )
+set_target_properties( kicad-cli PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_CLI} )
 
 if( MSVC )
    # The cli needs subsystem:console or else we can't link wmain/main
@@ -166,10 +170,10 @@ endif()
 if( UNIX )
     # for build directory: create kiface symlinks so kicad (exe) can be run in-situ
     add_custom_target( kiface_sym_links
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "${CMAKE_BINARY_DIR}/eeschema/_eeschema.kiface" "${CMAKE_BINARY_DIR}/kicad/_eeschema.kiface"
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "${CMAKE_BINARY_DIR}/pcbnew/_pcbnew.kiface" "${CMAKE_BINARY_DIR}/kicad/_pcbnew.kiface"
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "${CMAKE_BINARY_DIR}/cvpcb/_cvpcb.kiface" "${CMAKE_BINARY_DIR}/kicad/_cvpcb.kiface"
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "${CMAKE_BINARY_DIR}/gerbview/_gerbview.kiface" "${CMAKE_BINARY_DIR}/kicad/_gerbview.kiface"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:eeschema_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:eeschema_kiface>"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:pcbnew_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:pcbnew_kiface>"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:cvpcb_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:cvpcb_kiface>"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:gerbview_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:gerbview_kiface>"
         COMMENT "Making <build-dir>/kicad/<kiface.symlinks>"
         )
 endif()
@@ -258,13 +262,14 @@ if( APPLE )
         set( KICAD_CMAKE_MODULE_PATH \"${KICAD_CMAKE_MODULE_PATH}\" )
         set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR}\" )
         set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+        set( KICAD_PROGRAM_KICAD \"${KICAD_PROGRAM_KICAD}\" )
     " )
 
     install( CODE [[
         include( ${KICAD_CMAKE_MODULE_PATH}/InstallSteps/InstallMacOS.cmake )
 
         # Install the main bundle
-        install_runtime_deps( "${OSX_BUNDLE_INSTALL_BIN_DIR}/kicad"
+        install_runtime_deps( "${OSX_BUNDLE_INSTALL_BIN_DIR}/${KICAD_PROGRAM_KICAD}"
             ""
             ""
             )
@@ -296,11 +301,11 @@ if( APPLE )
         endfunction( move_to_main_bundle )
 
         # move all app bundles
-        move_to_main_bundle( \"eeschema.app\" \"Schematic Editor.app\" )
-        move_to_main_bundle( \"gerbview.app\" \"GerbView.app\" )
-        move_to_main_bundle( \"pcb_calculator.app\" \"PCB Calculator.app\" )
-        move_to_main_bundle( \"pcbnew.app\" \"PCB Editor.app\" )
-        move_to_main_bundle( \"pl_editor.app\" \"Page Layout Editor.app\" )
+        move_to_main_bundle( \"${KICAD_PROGRAM_EESCHEMA}.app\" \"${KICAD_BUNDLE_TITLE_PREFIX}Schematic Editor.app\" )
+        move_to_main_bundle( \"${KICAD_PROGRAM_GERBVIEW}.app\" \"${KICAD_BUNDLE_TITLE_PREFIX}GerbView.app\" )
+        move_to_main_bundle( \"${KICAD_PROGRAM_PCB_CALCULATOR}.app\" \"${KICAD_BUNDLE_TITLE_PREFIX}PCB Calculator.app\" )
+        move_to_main_bundle( \"${KICAD_PROGRAM_PCBNEW}.app\" \"${KICAD_BUNDLE_TITLE_PREFIX}PCB Editor.app\" )
+        move_to_main_bundle( \"${KICAD_PROGRAM_PL_EDITOR}.app\" \"${KICAD_BUNDLE_TITLE_PREFIX}Page Layout Editor.app\" )
 
         if( ${KICAD_USE_SENTRY} )
             file( REMOVE_RECURSE ${OSX_BUNDLE_INSTALL_BIN_DIR}/crashpad_handler.dSYM )

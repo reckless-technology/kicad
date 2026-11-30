@@ -149,7 +149,11 @@ HRESULT RegisterInprocServer( PCWSTR aPszModule, const CLSID& aClsid, PCWSTR aPs
                                                LOWORD( versionInfo->dwFileVersionLS ) );
 
                         if( SUCCEEDED( hr ) )
+#if defined( KICTIUM_BRANDING )
+                            hr = SetPerUserClassValue( szSubkey, L"KictiumHandlerVersion", version );
+#else
                             hr = SetPerUserClassValue( szSubkey, L"KiCadHandlerVersion", version );
+#endif
                     }
                     else
                     {

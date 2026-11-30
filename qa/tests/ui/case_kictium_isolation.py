@@ -42,11 +42,7 @@ TOOLKIT_NOISE = re.compile( r'(^|/)(\.XCompose|\.Xauthority|\.Xdefaults.*|\.drir
                             r'cairo|at-spi|pulse|xdg-.*|user-dirs\..*|trashinfo|Trash|\.X11-unix)(/|$)' )
 
 
-def is_branded( build_dir ):
-    with open( os.path.join( build_dir, 'CMakeCache.txt' ), 'r' ) as handle:
-        match = re.search( r'^KICTIUM_BRANDING:BOOL=(\w+)', handle.read(), re.MULTILINE )
-
-    return bool( match ) and match.group( 1 ).upper() in ( 'ON', 'TRUE', '1', 'YES' )
+is_branded = harness.is_branded
 
 
 def traced_paths( trace_file ):
@@ -143,7 +139,7 @@ class ISOLATION_RUN:
 
                 # wxWidgets looks for a legacy ~/.<program name> configuration file; the program name is renamed in
                 # step 4 of the plan. Looking is allowed, a file being there afterwards is not (check_listing).
-                if re.fullmatch( r'home/\.(kicad|kicad-cli|pcbnew|eeschema)', relative ) and not os.path.lexists( path ):
+                if re.fullmatch( r'home/\.(kictium|kicad)(-cli|-pcbnew|-eeschema)?', relative ) and not os.path.lexists( path ):
                     continue
 
                 if any( is_ancestor( path, directory ) for directory in self.allowed ):
@@ -216,7 +212,7 @@ def case( session, arguments ):
     print( 'build with KICTIUM_BRANDING %s: the program\'s directories are named %s' % ( 'ON' if branded else 'OFF', run.own ) )
 
     # 1. kicad-cli version
-    cli = os.path.join( session.build_dir, 'kicad', 'kicad-cli' )
+    cli = os.path.join( session.build_dir, 'kicad', harness.program_name( session.build_dir, 'kicad-cli' ) )
 
     if not os.access( cli, os.X_OK ):
         raise harness.Skip( 'kicad-cli is not built in ' + session.build_dir )
@@ -237,7 +233,7 @@ def case( session, arguments ):
     session.check( session.settings_directory == os.path.join( run.config, run.own, version ),
                    'the settings were written to %s' % session.settings_directory )
 
-    executable = os.path.join( session.build_dir, 'pcbnew', 'pcbnew' )
+    executable = os.path.join( session.build_dir, 'pcbnew', harness.program_name( session.build_dir, 'pcbnew' ) )
 
     if not os.access( executable, os.X_OK ):
         raise harness.Skip( 'pcbnew is not built in ' + session.build_dir )

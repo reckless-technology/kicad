@@ -114,5 +114,9 @@ bool SECURE_TOKEN_STORE::DeleteTokens( const wxString& aProviderId, const wxStri
 
 wxString SECURE_TOKEN_STORE::MakeServiceName( const wxString& aProviderId )
 {
+#if defined( KICTIUM_BRANDING )
+    return wxS( "com.recklesstechnology.kictium.remote_provider." ) + aProviderId;
+#else
     return wxS( "org.kicad.remote_provider." ) + aProviderId;
+#endif
 }

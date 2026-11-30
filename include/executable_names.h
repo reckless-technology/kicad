@@ -25,13 +25,47 @@
 #ifndef INCLUDE__EXECUTABLE_NAMES_H_
 #define INCLUDE__EXECUTABLE_NAMES_H_
 
+#include <kicommon.h>
 #include <wx/string.h>
 
-extern const wxString CVPCB_EXE;
-extern const wxString PCBNEW_EXE;
-extern const wxString EESCHEMA_EXE;
-extern const wxString GERBVIEW_EXE;
-extern const wxString PCB_CALCULATOR_EXE;
-extern const wxString PL_EDITOR_EXE;
+/*
+ * The programs are named for the product. A Kictium build (KICTIUM_BRANDING) installs "kictium", "kictium-cli" and the
+ * editors as "kictium-eeschema" and so on, so that nothing in its package has the name of a program in a KiCad package
+ * (docs/reckless/kictium-release.md, decision 2). CMake gives the same names to the files it builds, and to the kiface
+ * modules (KIFACE_PREFIX, in config.h).
+ *
+ * KICAD_PROGRAM_PREFIX is what a program's name starts with. Every program but the project manager, whose name is just
+ * the product's, is the prefix and the stock name.
+ */
+#if defined( KICTIUM_BRANDING )
+#define KICAD_PROGRAM_PREFIX "kictium-"
+#define KICAD_MANAGER_PROGRAM "kictium"
+#define KICAD_CLI_PROGRAM "kictium-cli"
+#else
+#define KICAD_PROGRAM_PREFIX ""
+#define KICAD_MANAGER_PROGRAM "kicad"
+#define KICAD_CLI_PROGRAM "kicad-cli"
+#endif
+
+extern KICOMMON_API const wxString KICAD_EXE;
+extern KICOMMON_API const wxString KICAD_CLI_EXE;
+extern KICOMMON_API const wxString CVPCB_EXE;
+extern KICOMMON_API const wxString PCBNEW_EXE;
+extern KICOMMON_API const wxString EESCHEMA_EXE;
+extern KICOMMON_API const wxString GERBVIEW_EXE;
+extern KICOMMON_API const wxString PCB_CALCULATOR_EXE;
+extern KICOMMON_API const wxString PL_EDITOR_EXE;
+
+/**
+ * Give the stock (KiCad) name of a program, from its name in this build.
+ *
+ * "kictium-eeschema" gives "eeschema", "kictium" gives "kicad" and "kictium-cli" gives "kicad-cli". A name that is not
+ * one of this build's program names, including a stock name in a build that does not rename them, is returned as it
+ * is. The code that decides what a program is (its settings, its launcher, its place in a build tree) goes by the stock
+ * names, which are the names of the sources and of the build directories.
+ *
+ * @param aProgramName is a program name without a directory or an extension, in any case.
+ */
+KICOMMON_API wxString GetStockProgramName( const wxString& aProgramName );
 
 #endif  // INCLUDE__EXECUTABLE_NAMES_H_

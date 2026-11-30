@@ -33,12 +33,17 @@ set(KICAD_3D_PREVIEW_HANDLER_FILES
 
 add_library(kicad_3d_model_previewer SHARED ${KICAD_3D_PREVIEW_HANDLER_FILES})
 
+# The DLL is named for the product (kicad_3d_model_previewer.dll, kictium_3d_model_previewer.dll), as the registration
+# that points at it is
+set_target_properties(kicad_3d_model_previewer PROPERTIES OUTPUT_NAME ${KICAD_INSTALL_NAME}_3d_model_previewer)
+configure_file( "${CMAKE_CURRENT_SOURCE_DIR}/exports.def.in" "${CMAKE_CURRENT_BINARY_DIR}/exports.def" @ONLY )
+
 find_library( OCC_OPENGL_LIBRARY TKOpenGl HINTS "${OCC_LIBRARY_DIR}" NO_DEFAULT_PATH REQUIRED )
 
 if( MINGW )
     set( EXTRA_LIBS shlwapi )
 else()
-    set_target_properties(kicad_3d_model_previewer PROPERTIES LINK_FLAGS "/DEF:${CMAKE_SOURCE_DIR}/utils/preview_handlers/kicad_3d_model_preview_handler/exports.def")
+    set_target_properties(kicad_3d_model_previewer PROPERTIES LINK_FLAGS "/DEF:${CMAKE_CURRENT_BINARY_DIR}/exports.def")
 endif()
 
 # The .rc pulls in the generated kicad_build_version.h, which only a full build happened to

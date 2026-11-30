@@ -174,6 +174,11 @@ endif()
 set( KICAD_BUNDLE_ID "org.kicad.kicad"
     CACHE STRING "Bundle identifier for the containing KiCad application" )
 
+# A Kictium bundle has its own identifier, unless the cache value was changed from the default.
+if( KICTIUM_BRANDING AND KICAD_BUNDLE_ID STREQUAL "org.kicad.kicad" )
+    set( KICAD_BUNDLE_ID "${KICAD_APP_ID}" )
+endif()
+
 cmake_dependent_option( KICAD_WAYLAND
     "Support Wayland features"
     ON "UNIX_NOT_APPLE"
@@ -250,6 +255,9 @@ if( KICTIUM_BRANDING )
     include( ${KICAD_CMAKE_MODULE_PATH}/KictiumVersion.cmake )
     unset( SRC_PATH )
 endif()
+
+# What programs, kiface modules and install directories are called (cmake/KictiumNames.cmake).
+include( ${KICAD_CMAKE_MODULE_PATH}/KictiumNames.cmake )
 
 # Options to build with flatpak platform defaults (only on Linux)
 cmake_dependent_option( KICAD_BUILD_FLATPAK
@@ -782,7 +790,7 @@ endif()
 
 # KIFACE_PREFIX is a basename prefix used for top level program modules which
 # implement the KIFACE.
-set( KIFACE_PREFIX  "_" )
+set( KIFACE_PREFIX  "${KICAD_KIFACE_PREFIX}" )
 #message( STATUS "KIFACE_SUFFIX:${KIFACE_SUFFIX}  KIFACE_PREFIX:${KIFACE_PREFIX}" )
 
 
@@ -805,14 +813,14 @@ if( NOT APPLE )
 
     # Do not make these variables "PATH" b/c cmake will truncate them and we need the full path
     if( NOT IS_ABSOLUTE ${CMAKE_INSTALL_DATADIR} )
-        set( KICAD_DATA ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATADIR}/kicad
+        set( KICAD_DATA ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATADIR}/${KICAD_INSTALL_NAME}
             CACHE STRING "Location of KiCad data files." )
-        set( KICAD_DOCS ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATADIR}/doc/kicad
+        set( KICAD_DOCS ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATADIR}/doc/${KICAD_INSTALL_NAME}
             CACHE STRING "Location of KiCad documentation files." )
     else()
-        set( KICAD_DATA ${CMAKE_INSTALL_DATADIR}/kicad
+        set( KICAD_DATA ${CMAKE_INSTALL_DATADIR}/${KICAD_INSTALL_NAME}
             CACHE STRING "Location of KiCad data files." )
-        set( KICAD_DOCS ${CMAKE_INSTALL_DATADIR}/doc/kicad
+        set( KICAD_DOCS ${CMAKE_INSTALL_DATADIR}/doc/${KICAD_INSTALL_NAME}
             CACHE STRING "Location of KiCad documentation files." )
     endif()
 
@@ -832,10 +840,23 @@ if( NOT APPLE )
         set( KICAD_PLUGINS ${KICAD_DATA}/plugins
             CACHE PATH "Location of KiCad plugins." )
 
-        set( KICAD_LIB ${CMAKE_INSTALL_LIBDIR}
-            CACHE PATH "Location of KiCad shared objects" )
+        # A Kictium package keeps its shared libraries (kicommon, kigal, kiapi) in a directory of its own, so that they
+        # are not the files of an installed KiCad, and its programs find them by a path from where they are installed.
+        if( KICTIUM_BRANDING )
+            set( KICAD_LIB ${CMAKE_INSTALL_LIBDIR}/${KICAD_INSTALL_NAME}
+                CACHE PATH "Location of KiCad shared objects" )
 
-        set( KICAD_USER_PLUGIN ${CMAKE_INSTALL_LIBDIR}/kicad/plugins
+            set( CMAKE_INSTALL_RPATH
+                 "\$ORIGIN/../${CMAKE_INSTALL_LIBDIR}/${KICAD_INSTALL_NAME}"
+                 "\$ORIGIN"
+                 "\$ORIGIN/../.."
+                 "\$ORIGIN/../../.." )
+        else()
+            set( KICAD_LIB ${CMAKE_INSTALL_LIBDIR}
+                CACHE PATH "Location of KiCad shared objects" )
+        endif()
+
+        set( KICAD_USER_PLUGIN ${CMAKE_INSTALL_LIBDIR}/${KICAD_INSTALL_NAME}/plugins
             CACHE PATH "Location of KiCad user-loaded plugins" )
     endif()
 
@@ -850,7 +871,7 @@ else()
         CACHE PATH "Location of KiCad binaries." FORCE )
 
     # some paths to single app bundle
-    set( OSX_BUNDLE_MAIN "KiCad.app" )
+    set( OSX_BUNDLE_MAIN "${KICAD_BUNDLE_NAME}.app" )
     set( OSX_BUNDLE_BIN_DIR "Contents/MacOS" )
     set( OSX_BUNDLE_LIB_DIR "Contents/Frameworks" )
     set( OSX_BUNDLE_KIFACE_DIR "Contents/PlugIns" )
@@ -1179,6 +1200,11 @@ if( APPLE )
             file( REMOVE \"${KICAD_BIN}/PCB Calculator.app\" )
             file( REMOVE \"${KICAD_BIN}/Pcbnew.app\" )
             file( REMOVE \"${KICAD_BIN}/Page Layout Editor.app\" )
+            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}Schematic Editor.app\" )
+            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}GerbView.app\" )
+            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}PCB Calculator.app\" )
+            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}PCB Editor.app\" )
+            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}Page Layout Editor.app\" )
             # Remove main bundle
             file( REMOVE_RECURSE ${KICAD_BIN}/${OSX_BUNDLE_MAIN} )
         " COMPONENT Runtime
@@ -1247,6 +1273,9 @@ add_test( NAME reckless_kictium_version
 add_test( NAME reckless_kictium_icons
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_icons.py
         --source ${PROJECT_SOURCE_DIR} )
+add_test( NAME reckless_kictium_program_names
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_programs.py
+            --build-dir ${CMAKE_BINARY_DIR} --branding $<IF:$<BOOL:${KICTIUM_BRANDING}>,ON,OFF> )
 add_test( NAME reckless_product_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
 

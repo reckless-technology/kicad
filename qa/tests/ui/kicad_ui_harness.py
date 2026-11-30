@@ -101,6 +101,35 @@ def _stop_process( process, timeout = 5.0 ):
         pass
 
 
+def is_branded( build_dir ):
+    """True when the build tree was configured with KICTIUM_BRANDING ON."""
+    try:
+        with open( os.path.join( build_dir, 'CMakeCache.txt' ), 'r' ) as handle:
+            match = re.search( r'^KICTIUM_BRANDING:BOOL=(\w+)', handle.read(), re.MULTILINE )
+    except OSError:
+        return False
+
+    return bool( match ) and match.group( 1 ).upper() in ( 'ON', 'TRUE', '1', 'YES' )
+
+
+def program_name( build_dir, stock_name ):
+    """
+    The file name of a program in this build tree, from its stock name (docs/reckless/kictium-release.md, decision 2):
+    kicad, kicad-cli, eeschema and the rest, or kictium, kictium-cli, kictium-eeschema and the rest when the build is a
+    Kictium one.
+    """
+    if not is_branded( build_dir ):
+        return stock_name
+
+    if stock_name == 'kicad':
+        return 'kictium'
+
+    if stock_name == 'kicad-cli':
+        return 'kictium-cli'
+
+    return 'kictium-' + stock_name
+
+
 class UiSession:
     """
     One scratch environment: a private Xvfb, a scratch configuration and a copy of a demo project, and (after
@@ -371,7 +400,7 @@ class UiSession:
     def launch( self, editor, extra_common = None, extra_editor = None, project_file = None ):
         """Write the configuration, copy the demo, start the editor on its demo file and wait for its window."""
         program, title_pattern, demo_file = self.EDITORS[editor]
-        executable = os.path.join( self.build_dir, editor, program )
+        executable = os.path.join( self.build_dir, editor, program_name( self.build_dir, program ) )
 
         if not os.access( executable, os.X_OK ):
             raise Skip( editor + ' is not built in ' + self.build_dir )

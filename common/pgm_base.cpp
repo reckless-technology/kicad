@@ -62,6 +62,7 @@
 #include <macros.h>
 #include <notifications_manager.h>
 #include <paths.h>
+#include <executable_names.h>
 #include <font/fontconfig.h>
 #include <pgm_base.h>
 #include <design_block_library_adapter.h>
@@ -352,10 +353,14 @@ void PGM_BASE::HideSplash()
 }
 
 
-wxString PGM_BASE::DesktopAppIdForProgram( const wxString& aPgmName [[maybe_unused]] )
+wxString PGM_BASE::DesktopAppIdForProgram( const wxString& aProgramName [[maybe_unused]] )
 {
 #if defined( __WXGTK__ ) && defined( KICAD_DESKTOP_APP_NAME )
-    // The prefix varies by build (regular, Flatpak, Nightly) and is supplied by CMake. The main
+    // The launchers are named by the stock program names (eeschema, not kictium-eeschema): a Kictium program's name is
+    // taken back to its stock name first.
+    const wxString aPgmName = GetStockProgramName( aProgramName );
+
+    // The prefix varies by build (regular, Flatpak, Nightly, Kictium) and is supplied by CMake. The main
     // manager keeps the bare app name; the other GUI apps are prefixed.
     if( aPgmName == wxT( "kicad" ) )
         return wxT( KICAD_DESKTOP_APP_NAME );

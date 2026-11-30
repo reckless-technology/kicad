@@ -42,8 +42,17 @@ endif()
 message( STATUS "  date: ${KICAD_CONFIG_TIMESTAMP}" )
 message( STATUS "  version: ${KICAD_VERSION_FULL}" )
 
-# Configure the KiCad metainfo file
-configure_file( ${SRC_PATH}/resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in
+# A Kictium build has its own AppStream file, with its own identifier, name, links and release version
+if( KICTIUM_BRANDING )
+    include( ${KICAD_CMAKE_MODULE_PATH}/KictiumVersion.cmake )
+    set( KICAD_METAINFO_TEMPLATE com.recklesstechnology.kictium.metainfo.xml.in )
+else()
+    set( KICAD_METAINFO_TEMPLATE org.kicad.kicad.metainfo.xml.in )
+endif()
+
+# Configure the metainfo file. The file in the build directory keeps the same name either way, which is the one the
+# custom command in resources/CMakeLists.txt names as its output.
+configure_file( ${SRC_PATH}/resources/linux/metainfo/${KICAD_METAINFO_TEMPLATE}
                 ${BUILD_PATH}/resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in
                 @ONLY )
 

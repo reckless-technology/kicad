@@ -227,7 +227,7 @@ wxString PATHS::GetStockDataPath( bool aRespectRunFromBuildDir )
 #if defined( __WXMAC__ )
         path = GetOSXKicadDataDir();
 #elif defined( __WXMSW__ )
-        path = getWindowsKiCadRoot() + wxT( "share/kicad" );
+        path = getWindowsKiCadRoot() + wxT( "share/" ) + KICAD_INSTALL_DIR_NAME;
 #else
         path = wxString::FromUTF8Unchecked( KICAD_DATA );
 #endif
@@ -257,7 +257,7 @@ wxString PATHS::GetStockEDALibraryPath()
     path = GetStockDataPath( false );
 #else
     if( wxGetEnv( wxT( "APPDIR" ), &path ) )
-        path += wxT( "/share/kicad" );
+        path += wxT( "/share/" ) + wxString( KICAD_INSTALL_DIR_NAME );
     else
         path = wxString::FromUTF8Unchecked( KICAD_LIBRARY_DATA );
 #endif
@@ -395,7 +395,7 @@ wxString PATHS::GetStockPlugins3DPath()
         fn.AppendDir( wxT( "usr" ) );
         fn.AppendDir( wxT( "lib" ) );
         fn.AppendDir( wxT( "x86_64-linux-gnu" ) );
-        fn.AppendDir( wxT( "kicad" ) );
+        fn.AppendDir( KICAD_INSTALL_DIR_NAME );
         fn.AppendDir( wxT( "plugins" ) );
     }
     else
@@ -404,7 +404,7 @@ wxString PATHS::GetStockPlugins3DPath()
         // corresponding to the install path used for constructing KICAD_USER_PLUGIN
         wxString tfname = wxString::FromUTF8Unchecked( KICAD_PLUGINDIR );
         fn.Assign( tfname, "" );
-        fn.AppendDir( wxT( "kicad" ) );
+        fn.AppendDir( KICAD_INSTALL_DIR_NAME );
         fn.AppendDir( wxT( "plugins" ) );
     }
 #endif
@@ -466,7 +466,7 @@ wxString PATHS::GetDocumentationPath()
 #if defined( __WXMAC__ )
     path = GetOSXKicadDataDir();
 #elif defined( __WXMSW__ )
-    path = getWindowsKiCadRoot() + wxT( "share/doc/kicad" );
+    path = getWindowsKiCadRoot() + wxT( "share/doc/" ) + KICAD_INSTALL_DIR_NAME;
 #else
     path = wxString::FromUTF8Unchecked( KICAD_DOCS );
 #endif

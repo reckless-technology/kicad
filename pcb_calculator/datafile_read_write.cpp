@@ -31,6 +31,7 @@
 #include <calculator_panels/panel_regulator.h>
 #include <class_regulator_data.h>
 #include <datafile_read_write.h>
+#include <executable_names.h>
 #include <string_utils.h>
 #include <macros.h>
 #include <pcb_calculator_datafile_lexer.h>
@@ -136,7 +137,9 @@ int PCB_CALCULATOR_DATAFILE::WriteHeader( OUTPUTFORMATTER* aFormatter ) const
     aFormatter->Print( nestlevel++, "(date %s)\n",
                        aFormatter->Quotew( GetISO8601CurrentDateTime() ).c_str() );
     aFormatter->Print( nestlevel++, "(tool %s)\n",
-                       aFormatter->Quotew( Pgm().App().GetAppName() + wxChar( ' ' ) + GetGeneratorVersion() ).c_str() );
+                       aFormatter->Quotew( GetStockProgramName( Pgm().App().GetAppName() ) + wxChar( ' ' )
+                                           + GetGeneratorVersion() )
+                               .c_str() );
 
     return nestlevel;
 }

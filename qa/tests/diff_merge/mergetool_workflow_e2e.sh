@@ -13,7 +13,7 @@
 # display server. On macOS it uses the desktop session. On other systems
 # it uses DISPLAY or xvfb-run and skips if neither is available.
 #
-# Usage: mergetool_workflow_e2e.sh /path/to/kicad-cli /path/to/qa/data
+# Usage: mergetool_workflow_e2e.sh /path/to/kicad-cli /path/to/qa/data [/path/to/kicad]
 #
 
 set -u
@@ -38,7 +38,7 @@ run_mergetool()
 
 # Skip if the kicad GUI binary isn't next to kicad-cli.  The CLI mergetool
 # entry point re-execs into it; without that this workflow can't complete.
-kicad_bin="$(dirname "$KICAD_CLI")/kicad"
+kicad_bin="${3:-$(dirname "$KICAD_CLI")/kicad}"
 
 if [ ! -x "$kicad_bin" ]; then
     echo "SKIP: kicad GUI binary not present next to kicad-cli ($kicad_bin)" >&2

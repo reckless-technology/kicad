@@ -19,8 +19,11 @@ elseif( UNIX )
             -DKICAD_CMAKE_MODULE_PATH=${PROJECT_SOURCE_DIR}/cmake
             -DKICAD_APP_NAME=${KICAD_APP_NAME}
             -DKICAD_PROVIDES_APP_ID=${KICAD_PROVIDES_APP_ID}
+            -DKICTIUM_BRANDING=${KICTIUM_BRANDING}
             -P ${KICAD_CMAKE_MODULE_PATH}/BuildSteps/WritePlatformMetadata_linux.cmake
         DEPENDS ${KICAD_CMAKE_MODULE_PATH}/BuildSteps/WritePlatformMetadata_linux.cmake
+                ${PROJECT_SOURCE_DIR}/resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in
+                ${PROJECT_SOURCE_DIR}/resources/linux/metainfo/com.recklesstechnology.kictium.metainfo.xml.in
         COMMENT "Configuring Linux metainfo"
         )
 
@@ -40,10 +43,10 @@ elseif( UNIX )
                         ${PROJECT_BINARY_DIR}/resources/linux/fonts/fonts.conf
                         @ONLY )
         install( FILES ${PROJECT_BINARY_DIR}/resources/linux/fonts/fonts.conf
-                 DESTINATION ${CMAKE_INSTALL_DATADIR}/kicad/fonts
+                 DESTINATION ${CMAKE_INSTALL_DATADIR}/${KICAD_INSTALL_NAME}/fonts
                  COMPONENT resources )
         set( KICAD_DESKTOP_EXEC_ENV
-             "env FONTCONFIG_FILE=${CMAKE_INSTALL_FULL_DATADIR}/kicad/fonts/fonts.conf " )
+             "env FONTCONFIG_FILE=${CMAKE_INSTALL_FULL_DATADIR}/${KICAD_INSTALL_NAME}/fonts/fonts.conf " )
     else()
         set( KICAD_DESKTOP_EXEC_ENV "" )
     endif()
@@ -110,7 +113,9 @@ elseif( UNIX )
                       )
 
 
-    # Copy icons to binary dir, where they can be renamed for flatpak, if needed
+    # Copy icons to binary dir, where they can be renamed for flatpak (or Kictium), if needed
+    # Start from nothing: a configure that runs again must not rename the icons it renamed last time.
+    file( REMOVE_RECURSE ${PROJECT_BINARY_DIR}/resources/linux/icons )
     file( COPY ${PROJECT_SOURCE_DIR}/resources/linux/icons/
           DESTINATION ${PROJECT_BINARY_DIR}/resources/linux/icons
           FILES_MATCHING
@@ -141,7 +146,7 @@ elseif( UNIX )
         endforeach()
     endif()
 
-    if( KICAD_BUILD_FLATPAK )
+    if( KICAD_BUILD_FLATPAK OR KICTIUM_BRANDING )
         # Rename all icons to start with KICAD_ICON_PREFIX
         file( GLOB_RECURSE _ALL_ICONS
               LIST_DIRECTORIES false
@@ -197,15 +202,26 @@ elseif( UNIX )
              PATTERN "*.in" EXCLUDE
              )
 
-    # Install bash completion
-    install( FILES ${PROJECT_SOURCE_DIR}/resources/linux/autocomplete/kicad-cli-completion.bash
+    # Install bash and zsh completion. Both are for the command-line program, whose name a Kictium build changes, so the
+    # copy that is installed names that program: the generated functions keep their own names.
+    file( READ ${PROJECT_SOURCE_DIR}/resources/linux/autocomplete/kicad-cli-completion.bash _KICAD_CLI_BASH_COMPLETION )
+    string( REGEX REPLACE "complete -F _kicad_cli kicad-cli" "complete -F _kicad_cli ${KICAD_PROGRAM_CLI}"
+            _KICAD_CLI_BASH_COMPLETION "${_KICAD_CLI_BASH_COMPLETION}" )
+    file( WRITE ${PROJECT_BINARY_DIR}/resources/linux/autocomplete/${KICAD_PROGRAM_CLI}-completion.bash
+          "${_KICAD_CLI_BASH_COMPLETION}" )
+
+    file( READ ${PROJECT_SOURCE_DIR}/resources/linux/autocomplete/_kicad-cli _KICAD_CLI_ZSH_COMPLETION )
+    string( REGEX REPLACE "^#compdef kicad-cli" "#compdef ${KICAD_PROGRAM_CLI}"
+            _KICAD_CLI_ZSH_COMPLETION "${_KICAD_CLI_ZSH_COMPLETION}" )
+    file( WRITE ${PROJECT_BINARY_DIR}/resources/linux/autocomplete/_${KICAD_PROGRAM_CLI} "${_KICAD_CLI_ZSH_COMPLETION}" )
+
+    install( FILES ${PROJECT_BINARY_DIR}/resources/linux/autocomplete/${KICAD_PROGRAM_CLI}-completion.bash
              DESTINATION ${CMAKE_INSTALL_DATADIR}/bash-completion/completions
-             RENAME kicad-cli
+             RENAME ${KICAD_PROGRAM_CLI}
              COMPONENT resources
              )
 
-    # Install zsh completion
-    install( FILES ${PROJECT_SOURCE_DIR}/resources/linux/autocomplete/_kicad-cli
+    install( FILES ${PROJECT_BINARY_DIR}/resources/linux/autocomplete/_${KICAD_PROGRAM_CLI}
              DESTINATION ${CMAKE_INSTALL_DATADIR}/zsh/site-functions
              COMPONENT resources
              )

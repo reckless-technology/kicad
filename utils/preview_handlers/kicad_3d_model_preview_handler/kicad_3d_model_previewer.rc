@@ -18,8 +18,8 @@
  * http://www.gnu.org/licenses/old-licenses/gpl-3.0.html
  */
 
-#define RC_VER_FILE_DESCRIPTION "KiCad 3D Model Preview Handler " KICAD_WIN32_RC_PRODVER_STR
-#define RC_VER_INTERNALNAME "kicad_3d_model_previewer"
-#define RC_VER_ORIGINALFILENAME "kicad_3d_model_previewer.dll"
+#define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " 3D Model Preview Handler " KICAD_WIN32_RC_PRODVER_STR
+#define RC_VER_INTERNALNAME KICAD_RC_INSTALL_NAME "_3d_model_previewer"
+#define RC_VER_ORIGINALFILENAME KICAD_RC_INSTALL_NAME "_3d_model_previewer.dll"
 
 #include "../../../resources/msw/kiwin32-dll.rc"

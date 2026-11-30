@@ -134,6 +134,7 @@ set( QA_COMMON_SRCS
     test_kictium_update_feed.cpp
     test_product_name.cpp
     test_kictium_paths.cpp
+    test_kictium_programs.cpp
     test_snapping_options.cpp
     test_string_any_map.cpp
     test_string_utils.cpp
@@ -349,7 +350,7 @@ endif()
 # Give the desktop-id test the same launcher identifiers pgm_base.cpp is built with so it can
 # assert the exact ids, matching regular and Flatpak prefixes.
 if( UNIX AND NOT APPLE )
-    set_property( SOURCE test_desktop_app_id.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    set_property( SOURCE test_desktop_app_id.cpp test_kictium_programs.cpp APPEND PROPERTY COMPILE_DEFINITIONS
         KICAD_DESKTOP_APP_NAME="${KICAD_APP_NAME}"
         KICAD_DESKTOP_APP_PREFIX="${KICAD_APP_PREFIX}" )
 endif()
