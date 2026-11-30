@@ -1114,6 +1114,7 @@ bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere, bool aOnDrag, bool
     options.m_OnDrag = aOnDrag;
     options.m_SelectedOnly = m_subtractive;
     options.m_Rejected = &rejected;
+    options.m_OrderForClick = true;
 
     if( m_enteredGroup && !m_enteredGroup->GetBoundingBox().Contains( aWhere ) )
         ExitGroup();
@@ -1139,7 +1140,38 @@ bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere, bool aOnDrag, bool
         return false;
     }
 
-    // If still more than one item we're going to have to ask the user.
+    if( collector.GetCount() == 0 )
+    {
+        m_clickCycle.Reset();
+    }
+    else if( collector.GetCount() > 1 && !m_skip_heuristics )
+    {
+        // Several items lie under the click, ordered with the active layer's first. A plain click at one
+        // spot steps down them; a click that extends the selection, a drag, or a tool's own pick takes the
+        // first and leaves the cycle where it was. There is no menu: Altium has none on a click.
+        std::vector<BOARD_ITEM*> ordered;
+
+        for( int i = 0; i < collector.GetCount(); ++i )
+            ordered.push_back( collector[i] );
+
+        const bool  isPlainClick = !aOnDrag && !aClientFilter && !m_additive && !m_subtractive && !m_exclusive_or;
+        BOARD_ITEM* taken = ordered.front();
+
+        if( isPlainClick )
+        {
+            int slop = 3 * KiROUND( collector.GetGuide()->OnePixelInIU() );
+            taken = m_clickCycle.Next( aWhere, ordered, slop );
+        }
+
+        collector.Empty();
+        collector.Append( taken );
+    }
+    else
+    {
+        m_clickCycle.Reset();
+    }
+
+    // The menu is for the long press (disambiguateCursor), which asks for it.
     if( collector.GetCount() > 1 )
     {
         bool shutdown = aOnDrag && !Wait( TOOL_EVENT( TC_ANY, TA_MOUSE_UP, BUT_LEFT ) );
@@ -1169,7 +1201,10 @@ bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere, bool aOnDrag, bool
     {
         for( int i = 0; i < collector.GetCount(); ++i )
         {
-            if( m_subtractive || ( m_exclusive_or && collector[i]->IsSelected() ) )
+            // Shift+click toggles, as in Altium: an item already selected leaves the selection
+            const bool isShiftClickOnSelected = m_additive && !aOnDrag && collector[i]->IsSelected();
+
+            if( m_subtractive || ( ( m_exclusive_or || isShiftClickOnSelected ) && collector[i]->IsSelected() ) )
             {
                 unselect( collector[i] );
                 anySubtracted = true;
@@ -1801,8 +1836,14 @@ bool PCB_SELECTION_TOOL::collectAtPoint( const VECTOR2I& aWhere, GENERAL_COLLECT
         }
     }
 
+    // A click does not guess: it orders the candidates, the active layer's first, and repeated clicks at the
+    // one spot take them in turn (see selectPoint)
+    if( aOptions.m_OrderForClick && aCollector.GetCount() > 1 && !m_skip_heuristics )
+    {
+        orderForClick( aWhere, aCollector );
+    }
     // Apply some ugly heuristics to avoid disambiguation menus whenever possible
-    if( aCollector.GetCount() > 1 && !m_skip_heuristics )
+    else if( aCollector.GetCount() > 1 && !m_skip_heuristics )
     {
         try
         {
@@ -1817,6 +1858,42 @@ bool PCB_SELECTION_TOOL::collectAtPoint( const VECTOR2I& aWhere, GENERAL_COLLECT
     }
 
     return true;
+}
+
+
+void PCB_SELECTION_TOOL::orderForClick( const VECTOR2I& aWhere, GENERAL_COLLECTOR& aCollector ) const
+{
+    // Things the pointer only came near are not under it: keep the ones hit most exactly
+    constexpr int MAX_SLOP = 5;
+
+    const int singlePixel = KiROUND( aCollector.GetGuide()->OnePixelInIU() );
+    const int maxSlop = KiROUND( MAX_SLOP * aCollector.GetGuide()->OnePixelInIU() );
+    int       minSlop = INT_MAX;
+
+    std::vector<std::pair<BOARD_ITEM*, int>> slops;
+
+    for( int i = 0; i < aCollector.GetCount(); ++i )
+    {
+        int slop = hitTestDistance( aWhere, aCollector[i], maxSlop );
+        slops.emplace_back( aCollector[i], slop );
+        minSlop = std::min( minSlop, slop );
+    }
+
+    std::vector<BOARD_ITEM*> candidates;
+
+    for( const std::pair<BOARD_ITEM*, int>& slop : slops )
+    {
+        if( minSlop == INT_MAX || slop.second <= minSlop + singlePixel )
+            candidates.push_back( slop.first );
+    }
+
+    std::vector<BOARD_ITEM*> ordered =
+            CLICK_CANDIDATES::Order( candidates, m_frame->GetActiveLayer(), aWhere, singlePixel );
+
+    aCollector.Empty();
+
+    for( BOARD_ITEM* item : ordered )
+        aCollector.Append( item );
 }
 
 
