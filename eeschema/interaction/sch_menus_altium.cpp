@@ -384,7 +384,7 @@ WX_MENUBAR* SCH_EDIT_FRAME::createInteractionProfileMenuBar( TOOL_INTERACTIVE* a
         }
         else if( aSlot == SCH_MENU_SLOT::EXIT )
         {
-            aParent.AddQuitOrClose( &Kiface(), _( "Schematic Editor" ), false );
+            aParent.AddQuitOrClose( &Kiface(), _( "Schematic Editor" ) );
         }
         else if( aSlot == SCH_MENU_SLOT::PLUGINS )
         {

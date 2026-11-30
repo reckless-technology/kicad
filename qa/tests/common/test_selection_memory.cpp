@@ -19,6 +19,8 @@
 #include <boost/test/unit_test.hpp>
 #include <boost/test/unit_test.hpp>
 
+#include <eda_base_frame.h>
+#include <frame_type.h>
 #include <hotkeys_basic.h>
 #include <interaction_profile.h>
 #include <kiid.h>
@@ -228,6 +230,31 @@ BOOST_AUTO_TEST_CASE( TheAltiumProfileBindsTheKeysOfTheEightMemories )
     }
 
     BOOST_CHECK_EQUAL( altiumKey( ACTIONS::selectionMemoryPanel ), MD_CTRL + 'Q' );
+}
+
+
+BOOST_AUTO_TEST_CASE( CtrlQShowsThePanelInEveryEditorIncludingTheLibraryEditors )
+{
+    // The footprint editor keys are the PCB editor's scope and the symbol editor's the schematic editor's
+    for( const std::string& scope : { std::string( "pcbnew." ), std::string( "eeschema." ) } )
+    {
+        const int key =
+                ACTION_MANAGER::ResolveHotKey( ACTIONS::selectionMemoryPanel, std::map<std::string, int>(),
+                                               INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ),
+                                               PROFILE_HOTKEY_MAP(), scope )
+                        .first;
+
+        BOOST_CHECK_EQUAL( key, MD_CTRL + 'Q' );
+    }
+
+    // Quitting is Ctrl+Shift+Q in every editor, so Ctrl+Q is free for the panel; only the project manager quits on it
+    for( FRAME_T frame : { FRAME_PCB_EDITOR, FRAME_FOOTPRINT_EDITOR, FRAME_FOOTPRINT_VIEWER, FRAME_SCH,
+                           FRAME_SCH_SYMBOL_EDITOR, FRAME_SCH_VIEWER, FRAME_GERBER, FRAME_PL_EDITOR } )
+    {
+        BOOST_CHECK_EQUAL( EDA_BASE_FRAME::QuitAcceleratorFlags( frame ), wxACCEL_CTRL | wxACCEL_SHIFT );
+    }
+
+    BOOST_CHECK_EQUAL( EDA_BASE_FRAME::QuitAcceleratorFlags( KICAD_MAIN_FRAME_T ), wxACCEL_CTRL );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
