@@ -1,7 +1,6 @@
 /*
  * This program source code file is part of KiCad, a free EDA CAD application.
  *
- * Copyright (C) 1992-2017 jean-pierre Charras jp.charras at wanadoo.fr
  * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
  *
  * This program is free software; you can redistribute it and/or
@@ -19,308 +18,493 @@
  */
 
 
+#include "dialog_annotate.h"
+
+#include <wx/button.h>
+#include <wx/checkbox.h>
+#include <wx/checklst.h>
+#include <wx/choice.h>
+#include <wx/filedlg.h>
+#include <wx/ffile.h>
+#include <wx/listctrl.h>
+#include <wx/msgdlg.h>
+#include <wx/radiobut.h>
+#include <wx/sizer.h>
+#include <wx/statbmp.h>
+#include <wx/statbox.h>
+#include <wx/stattext.h>
+#include <wx/textctrl.h>
+#include <wx/valtext.h>
+
+#include <confirm.h>
+#include <dialogs/dialog_change_order.h>
+#include <eco/eco_change_order.h>
+#include <project.h>
 #include <sch_edit_frame.h>
-#include <widgets/wx_infobar.h>
-#include <bitmaps.h>
-#include <dialog_annotate_base.h>
-#include <eeschema_settings.h>
-#include <kiface_base.h>
-#include <widgets/wx_html_report_panel.h>
 #include <schematic.h>
-#include <sch_commit.h>
+#include <tool/tool_manager.h>
+#include <tools/sch_editor_control.h>
+#include <widgets/processing_order_picture.h>
 
-// A window name for the annotate dialog to retrieve is if not destroyed
-#define DLG_WINDOW_NAME "DialogAnnotateWindowName"
 
-
-/**
- * A dialog to set/clear reference designators of a schematic with different options.
- */
-class DIALOG_ANNOTATE: public DIALOG_ANNOTATE_BASE
+namespace
 {
-public:
-    DIALOG_ANNOTATE( SCH_EDIT_FRAME* parent, const wxString& message );
-    ~DIALOG_ANNOTATE();
-
-    bool TransferDataToWindow() override;
-
-private:
-    /// Initialize member variables.
-    void OnOptionChanged( wxCommandEvent& event ) override;
-    void OnClearAnnotationClick( wxCommandEvent& event ) override;
-    void OnCloseClick( wxCommandEvent& event ) override;
-    void OnClose( wxCloseEvent& event ) override;
-    void OnAnnotateClick( wxCommandEvent& event ) override;
-
-    ANNOTATE_SCOPE_T GetScope()
-    {
-        if( m_rbScope_Schematic->GetValue() )
-            return ANNOTATE_ALL;
-        else if( m_rbScope_Sheet->GetValue() )
-            return ANNOTATE_CURRENT_SHEET;
-        else
-            return ANNOTATE_SELECTION;
-    }
-
-    ANNOTATE_ORDER_T GetSortOrder()
-    {
-        if( m_rbSortBy_Y_Position->GetValue() )
-            return SORT_BY_Y_POSITION;
-        else
-            return SORT_BY_X_POSITION;
-    }
-
-    ANNOTATE_ALGO_T GetAnnotateAlgo()
-    {
-        if( m_rbSheetX100->GetValue() )
-            return SHEET_NUMBER_X_100;
-        else if( m_rbSheetX1000->GetValue() )
-            return SHEET_NUMBER_X_1000;
-        else
-            return INCREMENTAL_BY_REF;
-    }
-
-    int GetStartNumber()
-    {
-        return (int) EDA_UNIT_UTILS::UI::ValueFromString( m_textNumberAfter->GetValue() );
-    }
-
-    /// Write the reused sheet mode to the project, returning true when it changed
-    bool storeReusedSheetMode()
-    {
-        SCHEMATIC_SETTINGS& settings = m_Parent->Schematic().Settings();
-        bool                suffixMode = m_rbSuffixInstances->GetValue();
-
-        if( settings.m_AnnotateReusedSheetSuffixes == suffixMode )
-            return false;
-
-        settings.m_AnnotateReusedSheetSuffixes = suffixMode;
-        m_Parent->Schematic().RefreshRefSuffixes();
-        return true;
-    }
-
-private:
-    SCH_EDIT_FRAME* m_Parent;
+/// The four processing orders as the dialog lists them: the order, its caption and the picture's direction.
+struct ORDER_ROW
+{
+    ANNOTATE_ORDER_T order;
+    const wxChar*    label;
+    bool             areColumns;
+    bool             isVisitedTowardsHigh;
+    bool             isArrowTowardsHigh;
 };
 
+const ORDER_ROW ORDER_ROWS[] = {
+    { SORT_BY_X_POSITION_UP, wxT( "Up Then Across" ), true, true, false },
+    { SORT_BY_X_POSITION, wxT( "Down Then Across" ), true, true, true },
+    { SORT_BY_Y_POSITION_UP, wxT( "Across Then Up" ), false, false, true },
+    { SORT_BY_Y_POSITION, wxT( "Across Then Down" ), false, true, true },
+};
 
-DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* parent, const wxString& message ) :
-        DIALOG_ANNOTATE_BASE( parent )
+const int ACCEPT_BUTTON_ID = wxID_HIGHEST + 1;
+const int UPDATE_BUTTON_ID = wxID_HIGHEST + 2;
+const int RESET_ALL_BUTTON_ID = wxID_HIGHEST + 3;
+const int RESET_DUPLICATES_BUTTON_ID = wxID_HIGHEST + 4;
+const int BACK_ANNOTATE_BUTTON_ID = wxID_HIGHEST + 5;
+
+
+/// The options the project remembers, for Annotate Quietly and as the dialog's start.
+SCH_ANNOTATE_OPTIONS rememberedOptions( SCH_EDIT_FRAME* aFrame )
 {
-    SetName( DLG_WINDOW_NAME );
-    m_Parent = parent;
+    const SCHEMATIC_SETTINGS& settings = aFrame->Schematic().Settings();
+    SCH_ANNOTATE_OPTIONS      options;
 
-    if( !message.IsEmpty() )
+    options.m_order = static_cast<ANNOTATE_ORDER_T>( settings.m_AnnotateSortOrder );
+
+    if( options.m_order == UNSORTED )
+        options.m_order = SORT_BY_Y_POSITION;
+
+    options.m_numbering = static_cast<ANNOTATE_ALGO_T>( settings.m_AnnotateMethod );
+    options.m_startIndex = settings.m_AnnotateStartNum + 1; // the project keeps the number before the first
+    return options;
+}
+} // namespace
+
+
+DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMessage ) :
+        DIALOG_SHIM( aParent, wxID_ANY, _( "Annotate" ), wxDefaultPosition, wxDefaultSize,
+                     wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER, wxT( "DIALOG_ANNOTATE" ) ),
+        m_frame( aParent )
+{
+    wxBoxSizer* mainSizer = new wxBoxSizer( wxVERTICAL );
+
+    if( !aMessage.IsEmpty() )
+        mainSizer->Add( new wxStaticText( this, wxID_ANY, aMessage ), 0, wxALL, 8 );
+
+    wxBoxSizer* topSizer = new wxBoxSizer( wxHORIZONTAL );
+
+    // The processing order, one picture each
+    wxStaticBoxSizer* orderSizer = new wxStaticBoxSizer( wxVERTICAL, this, _( "Order of Processing" ) );
+    wxStaticBox*      orderBox = orderSizer->GetStaticBox();
+    wxFlexGridSizer*  orderGrid = new wxFlexGridSizer( 0, 2, 4, 12 );
+
+    orderGrid->AddGrowableCol( 0 );
+
+    for( int row = 0; row < ORDER_COUNT; ++row )
     {
-        m_infoBar->RemoveAllButtons();
-        m_infoBar->ShowMessage( message );
+        m_orderButtons[row] = new wxRadioButton( orderBox, wxID_ANY, wxGetTranslation( ORDER_ROWS[row].label ),
+                                                 wxDefaultPosition, wxDefaultSize, row == 0 ? wxRB_GROUP : 0 );
 
-        m_rbScope_Schematic->SetValue( true );
-        m_rbScope_Schematic->Enable( false );
+        wxStaticBitmap* picture = new wxStaticBitmap(
+                orderBox, wxID_ANY,
+                MakeProcessingOrderPicture( orderBox, ORDER_ROWS[row].areColumns, ORDER_ROWS[row].isVisitedTowardsHigh,
+                                            ORDER_ROWS[row].isArrowTowardsHigh ) );
+
+        orderGrid->Add( m_orderButtons[row], 1, wxALIGN_CENTER_VERTICAL );
+        orderGrid->Add( picture, 0, wxALIGN_CENTER_VERTICAL );
     }
 
-    m_rbSeparateInstances->SetToolTip( _( "Use separate numbers for each sheet instance and ignore "
-                                          "Reference Suffix fields." ) );
+    orderSizer->Add( orderGrid, 1, wxEXPAND | wxALL, 5 );
+    topSizer->Add( orderSizer, 0, wxEXPAND | wxRIGHT, 8 );
 
-    m_MessageWindow->SetLabel( _( "Annotation Messages:" ) );
-    m_MessageWindow->SetFileName( Prj().GetProjectPath() + wxT( "report.txt" ) );
+    // The numbering and what is left alone
+    wxBoxSizer* rightSizer = new wxBoxSizer( wxVERTICAL );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Annotate" ) },
-                            { wxID_CANCEL, _( "Close" )    } } );
+    wxStaticBoxSizer* numberingSizer = new wxStaticBoxSizer( wxVERTICAL, this, _( "Numbering" ) );
+    wxStaticBox*      numberingBox = numberingSizer->GetStaticBox();
+    wxFlexGridSizer*  numberingGrid = new wxFlexGridSizer( 0, 2, 4, 6 );
 
-    annotate_down_right_bitmap->SetBitmap( KiBitmapBundle( BITMAPS::annotate_down_right ) );
-    annotate_right_down_bitmap->SetBitmap( KiBitmapBundle( BITMAPS::annotate_right_down ) );
+    numberingGrid->AddGrowableCol( 1 );
+    numberingGrid->Add( new wxStaticText( numberingBox, wxID_ANY, _( "Start index:" ) ), 0, wxALIGN_CENTER_VERTICAL );
+    m_startIndex = new wxTextCtrl( numberingBox, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0,
+                                   wxTextValidator( wxFILTER_DIGITS ) );
+    numberingGrid->Add( m_startIndex, 1, wxEXPAND );
 
-    m_MessageWindow->MsgPanelSetMinSize( wxSize( -1, 160 ) );
+    numberingGrid->Add( new wxStaticText( numberingBox, wxID_ANY, _( "Number sheets:" ) ), 0, wxALIGN_CENTER_VERTICAL );
+    m_numbering = new wxChoice( numberingBox, wxID_ANY );
+    m_numbering->Append( _( "Continuously" ) );
+    m_numbering->Append( _( "From the sheet number x 100" ) );
+    m_numbering->Append( _( "From the sheet number x 1000" ) );
+    numberingGrid->Add( m_numbering, 1, wxEXPAND );
 
-    Layout();
+    numberingSizer->Add( numberingGrid, 0, wxEXPAND | wxALL, 4 );
 
-    // When all widgets have the size fixed, call FinishDialogSettings
+    m_protectLocked = new wxCheckBox( numberingBox, wxID_ANY, _( "Protect Locked Designators" ) );
+    m_protectLocked->SetToolTip( _( "A locked symbol keeps its designator, and no other symbol takes it." ) );
+    numberingSizer->Add( m_protectLocked, 0, wxALL, 4 );
+    rightSizer->Add( numberingSizer, 0, wxEXPAND | wxBOTTOM, 8 );
+
+    wxStaticBoxSizer* sheetSizer = new wxStaticBoxSizer( wxVERTICAL, this, _( "Schematic Sheets To Annotate" ) );
+
+    m_sheets = new wxCheckListBox( sheetSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( -1, 90 ) );
+    m_sheets->SetToolTip( _( "A sheet that is not ticked is left alone: its symbols keep their designators." ) );
+    sheetSizer->Add( m_sheets, 1, wxEXPAND | wxALL, 4 );
+    rightSizer->Add( sheetSizer, 1, wxEXPAND );
+
+    topSizer->Add( rightSizer, 1, wxEXPAND );
+    mainSizer->Add( topSizer, 0, wxEXPAND | wxALL, 8 );
+
+    // The proposed change list
+    wxStaticBoxSizer* listSizer = new wxStaticBoxSizer( wxVERTICAL, this, _( "Proposed Change List" ) );
+
+    m_list = new wxListCtrl( listSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( 560, 190 ),
+                             wxLC_REPORT | wxLC_SINGLE_SEL );
+    m_list->AppendColumn( _( "Current Designator" ), wxLIST_FORMAT_LEFT, 150 );
+    m_list->AppendColumn( _( "Proposed Designator" ), wxLIST_FORMAT_LEFT, 150 );
+    m_list->AppendColumn( _( "Location of Part" ), wxLIST_FORMAT_LEFT, 240 );
+    listSizer->Add( m_list, 1, wxEXPAND | wxALL, 4 );
+
+    m_summary = new wxStaticText( listSizer->GetStaticBox(), wxID_ANY, wxEmptyString );
+    listSizer->Add( m_summary, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 6 );
+    mainSizer->Add( listSizer, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8 );
+
+    // The buttons
+    wxBoxSizer* buttons = new wxBoxSizer( wxHORIZONTAL );
+
+    buttons->Add( new wxButton( this, UPDATE_BUTTON_ID, _( "Update Changes List" ) ), 0, wxRIGHT, 6 );
+    buttons->Add( new wxButton( this, RESET_ALL_BUTTON_ID, _( "Reset All" ) ), 0, wxRIGHT, 6 );
+    buttons->Add( new wxButton( this, RESET_DUPLICATES_BUTTON_ID, _( "Reset Duplicates" ) ), 0, wxRIGHT, 6 );
+    buttons->Add( new wxButton( this, BACK_ANNOTATE_BUTTON_ID, _( "Back Annotate..." ) ), 0, wxRIGHT, 6 );
+    buttons->AddStretchSpacer();
+    m_acceptButton = new wxButton( this, ACCEPT_BUTTON_ID, _( "Accept Changes (Create ECO)" ) );
+    buttons->Add( m_acceptButton, 0, wxRIGHT, 6 );
+    buttons->Add( new wxButton( this, wxID_CANCEL, _( "Close" ) ), 0 );
+    mainSizer->Add( buttons, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8 );
+
+    SetSizer( mainSizer );
     finishDialogSettings();
+
+    Bind(
+            wxEVT_BUTTON,
+            [this]( wxCommandEvent& )
+            {
+                UpdateChangesList();
+            },
+            UPDATE_BUTTON_ID );
+    Bind(
+            wxEVT_BUTTON,
+            [this]( wxCommandEvent& )
+            {
+                ResetAll();
+            },
+            RESET_ALL_BUTTON_ID );
+    Bind(
+            wxEVT_BUTTON,
+            [this]( wxCommandEvent& )
+            {
+                ResetDuplicates();
+            },
+            RESET_DUPLICATES_BUTTON_ID );
+    Bind(
+            wxEVT_BUTTON,
+            [this]( wxCommandEvent& )
+            {
+                backAnnotate();
+            },
+            BACK_ANNOTATE_BUTTON_ID );
+    Bind(
+            wxEVT_BUTTON,
+            [this]( wxCommandEvent& )
+            {
+                AcceptChanges();
+            },
+            ACCEPT_BUTTON_ID );
 }
 
 
 DIALOG_ANNOTATE::~DIALOG_ANNOTATE()
 {
-    // We still save/restore to config (instead of letting DIALOG_SHIM do it) because we also
-    // allow editing of these settings in preferences.
-
-    EESCHEMA_SETTINGS* cfg = static_cast<EESCHEMA_SETTINGS*>( Kiface().KifaceSettings() );
-
-    cfg->m_AnnotatePanel.options = m_rbReset_Annotations->GetValue() ? 1 : 0;
-
-    if( m_rbScope_Schematic->IsEnabled() )
-    {
-        cfg->m_AnnotatePanel.scope = GetScope();
-        cfg->m_AnnotatePanel.recursive = m_checkRecursive->GetValue();
-    }
-
-    cfg->m_AnnotatePanel.regroup_units = m_checkRegroupUnits->GetValue();
-
-    int sort = GetSortOrder();
-    int method = GetAnnotateAlgo();
-    int startNum = GetStartNumber();
-
-    if( SCH_EDIT_FRAME* schFrame = dynamic_cast<SCH_EDIT_FRAME*>( m_parentFrame ) )
-    {
-        SCHEMATIC_SETTINGS& projSettings = schFrame->Schematic().Settings();
-        bool modified = false;
-
-        if( projSettings.m_AnnotateSortOrder != sort )
-        {
-            projSettings.m_AnnotateSortOrder = sort;
-            modified = true;
-        }
-
-        if( projSettings.m_AnnotateMethod != method )
-        {
-            projSettings.m_AnnotateMethod = method;
-            modified = true;
-        }
-
-        if( projSettings.m_AnnotateStartNum != startNum )
-        {
-            projSettings.m_AnnotateStartNum = startNum;
-            modified = true;
-        }
-
-        if( storeReusedSheetMode() )
-            modified = true;
-
-        if( modified )
-            schFrame->OnModify();
-    }
+    storeOptions();
 }
 
 
 bool DIALOG_ANNOTATE::TransferDataToWindow()
 {
-    // We still save/restore to config (instead of letting DIALOG_SHIM do it) because we also
-    // allow editing of these settings in preferences.
-    EESCHEMA_SETTINGS* cfg = static_cast<EESCHEMA_SETTINGS*>( Kiface().KifaceSettings() );
+    const SCH_ANNOTATE_OPTIONS options = rememberedOptions( m_frame );
 
-    if( m_rbScope_Schematic->IsEnabled() )
+    for( int row = 0; row < ORDER_COUNT; ++row )
+        m_orderButtons[row]->SetValue( ORDER_ROWS[row].order == options.m_order );
+
+    m_numbering->SetSelection( std::clamp<int>( options.m_numbering, 0, 2 ) );
+    m_startIndex->ChangeValue( wxString::Format( wxT( "%d" ), options.m_startIndex ) );
+    m_protectLocked->SetValue( true );
+
+    m_sheetPaths.clear();
+    m_sheets->Clear();
+
+    for( const SCH_SHEET_PATH& path : m_frame->Schematic().Hierarchy() )
     {
-        switch( cfg->m_AnnotatePanel.scope )
-        {
-        default:
-        case ANNOTATE_ALL:           m_rbScope_Schematic->SetValue( true ); break;
-        case ANNOTATE_CURRENT_SHEET: m_rbScope_Sheet->SetValue( true );     break;
-        case ANNOTATE_SELECTION:     m_rbScope_Selection->SetValue( true ); break;
-        }
+        wxString name = path.PathHumanReadable( true, false );
+        int      index = m_sheets->Append( name.IsEmpty() ? wxString( wxT( "/" ) ) : name );
 
-        m_checkRecursive->SetValue( cfg->m_AnnotatePanel.recursive );
+        m_sheets->Check( index, true );
+        m_sheetPaths.push_back( path.Path() );
     }
 
-    bool resetAnnotation = cfg->m_AnnotatePanel.options >= 1;
-    m_rbReset_Annotations->SetValue( resetAnnotation );
-    m_rbKeep_Annotations->SetValue( !resetAnnotation );
-
-    m_checkRegroupUnits->SetValue( cfg->m_AnnotatePanel.regroup_units );
-    m_checkRegroupUnits->Enable( cfg->m_AnnotatePanel.options >= 1 );
-
-    if( SCH_EDIT_FRAME* schFrame = dynamic_cast<SCH_EDIT_FRAME*>( m_parentFrame ) )
-    {
-        SCHEMATIC_SETTINGS& projSettings = schFrame->Schematic().Settings();
-
-        switch( projSettings.m_AnnotateSortOrder )
-        {
-        default:
-        case SORT_BY_X_POSITION: m_rbSortBy_X_Position->SetValue( true ); break;
-        case SORT_BY_Y_POSITION: m_rbSortBy_Y_Position->SetValue( true ); break;
-        }
-
-        switch( projSettings.m_AnnotateMethod )
-        {
-        default:
-        case INCREMENTAL_BY_REF:  m_rbFirstFree->SetValue( true );  break;
-        case SHEET_NUMBER_X_100:  m_rbSheetX100->SetValue( true );  break;
-        case SHEET_NUMBER_X_1000: m_rbSheetX1000->SetValue( true ); break;
-        }
-
-        m_textNumberAfter->SetValue( wxString::Format( wxT( "%d" ), projSettings.m_AnnotateStartNum ) );
-        m_rbSuffixInstances->SetValue( projSettings.m_AnnotateReusedSheetSuffixes );
-        m_rbSeparateInstances->SetValue( !projSettings.m_AnnotateReusedSheetSuffixes );
-    }
-
+    UpdateChangesList();
     return true;
 }
 
 
-// This is a modeless dialog so we have to handle these ourselves.
-void DIALOG_ANNOTATE::OnCloseClick( wxCommandEvent& event [[maybe_unused]] )
+SCH_ANNOTATE_OPTIONS DIALOG_ANNOTATE::ReadOptions() const
 {
-    Close();
+    SCH_ANNOTATE_OPTIONS options;
+
+    for( int row = 0; row < ORDER_COUNT; ++row )
+    {
+        if( m_orderButtons[row]->GetValue() )
+            options.m_order = ORDER_ROWS[row].order;
+    }
+
+    options.m_numbering = static_cast<ANNOTATE_ALGO_T>( std::max( 0, m_numbering->GetSelection() ) );
+
+    long startIndex = 1;
+
+    m_startIndex->GetValue().ToLong( &startIndex );
+    options.m_startIndex = static_cast<int>( std::max( 0L, startIndex ) );
+    options.m_isProtectingLocked = m_protectLocked->GetValue();
+
+    for( size_t index = 0; index < m_sheetPaths.size(); ++index )
+    {
+        if( !m_sheets->IsChecked( static_cast<unsigned>( index ) ) )
+            options.m_ignoredSheets.insert( m_sheetPaths[index] );
+    }
+
+    return options;
 }
 
 
-void DIALOG_ANNOTATE::OnClose( wxCloseEvent& event [[maybe_unused]] )
+void DIALOG_ANNOTATE::storeOptions()
 {
-    Destroy();
+    SCHEMATIC_SETTINGS&        settings = m_frame->Schematic().Settings();
+    const SCH_ANNOTATE_OPTIONS options = ReadOptions();
+    bool                       isModified = false;
+
+    auto remember = [&]( int& aStored, int aValue )
+    {
+        if( aStored != aValue )
+        {
+            aStored = aValue;
+            isModified = true;
+        }
+    };
+
+    remember( settings.m_AnnotateSortOrder, options.m_order );
+    remember( settings.m_AnnotateMethod, options.m_numbering );
+    remember( settings.m_AnnotateStartNum, std::max( 0, options.m_startIndex - 1 ) );
+
+    if( isModified )
+        m_frame->OnModify();
 }
 
 
-void DIALOG_ANNOTATE::OnAnnotateClick( wxCommandEvent& event [[maybe_unused]] )
+void DIALOG_ANNOTATE::setChanges( std::function<std::vector<SCH_ANNOTATION_CHANGE>()> aPlanner )
 {
-    SCH_COMMIT commit( m_Parent );
-
-    m_MessageWindow->Clear();
-    REPORTER& reporter = m_MessageWindow->Reporter();
-    m_MessageWindow->SetLazyUpdate( true );     // Don't update after each message
-
-    bool resetAnnotation = m_rbReset_Annotations->GetValue();
-    bool regroupUnits = resetAnnotation && m_checkRegroupUnits->GetValue();
-
-    // Annotation reads the mode from the project, not from its arguments
-    if( storeReusedSheetMode() )
-        m_Parent->OnModify();
-
-    m_Parent->AnnotateSymbols( &commit, GetScope(), GetSortOrder(), GetAnnotateAlgo(), m_checkRecursive->GetValue(),
-                               GetStartNumber(), resetAnnotation, regroupUnits, true, reporter );
-
-    commit.Push( _( "Annotate" ) );
-
-    m_MessageWindow->Flush( true ); // Now update to show all messages
+    m_planner = std::move( aPlanner );
+    m_changes = m_planner();
+    fillList();
 }
 
 
-void DIALOG_ANNOTATE::OnClearAnnotationClick( wxCommandEvent& event [[maybe_unused]] )
+void DIALOG_ANNOTATE::fillList()
 {
-    m_MessageWindow->Clear();
-    m_Parent->DeleteAnnotation( GetScope(), m_checkRecursive->GetValue(), m_MessageWindow->Reporter() );
+    m_list->DeleteAllItems();
 
-    m_MessageWindow->Flush( true ); // Now update to show all messages
+    for( const SCH_ANNOTATION_CHANGE& change : m_changes )
+    {
+        long row = m_list->InsertItem( m_list->GetItemCount(), change.m_currentDesignator );
+
+        m_list->SetItem( row, 1, change.m_proposedDesignator );
+        m_list->SetItem( row, 2, change.m_sheetName );
+    }
+
+    if( m_changes.empty() )
+        m_summary->SetLabel( _( "No changes are needed." ) );
+    else
+        m_summary->SetLabel( wxString::Format(
+                wxPLURAL( "%d designator will change.", "%d designators will change.", m_changes.size() ),
+                static_cast<int>( m_changes.size() ) ) );
+
+    m_acceptButton->Enable( !m_changes.empty() );
+    Layout();
 }
 
 
-void DIALOG_ANNOTATE::OnOptionChanged( wxCommandEvent& event [[maybe_unused]] )
+void DIALOG_ANNOTATE::UpdateChangesList()
 {
-    m_checkRegroupUnits->Enable( m_rbReset_Annotations->GetValue() );
+    m_changeTitle = _( "Annotate" );
+    setChanges(
+            [this]()
+            {
+                return PlanAnnotation( m_frame->Schematic(), ReadOptions() );
+            } );
+}
 
-    m_sdbSizer1OK->Enable( true );
-    m_sdbSizer1OK->SetDefault();
+
+void DIALOG_ANNOTATE::ResetAll()
+{
+    m_changeTitle = _( "Reset Designators" );
+    setChanges(
+            [this]()
+            {
+                return PlanResetAll( m_frame->Schematic(), ReadOptions() );
+            } );
+}
+
+
+void DIALOG_ANNOTATE::ResetDuplicates()
+{
+    m_changeTitle = _( "Reset Duplicate Designators" );
+    setChanges(
+            [this]()
+            {
+                return PlanResetDuplicates( m_frame->Schematic(), ReadOptions() );
+            } );
+}
+
+
+void DIALOG_ANNOTATE::backAnnotate()
+{
+    wxFileDialog fileDialog( this, _( "Back Annotate From a Record" ), m_frame->Prj().GetProjectPath(), wxEmptyString,
+                             _( "Record files" ) + wxT( " (*.WAS)|*.WAS" ), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+
+    if( fileDialog.ShowModal() != wxID_OK )
+        return;
+
+    wxFFile  file( fileDialog.GetPath(), wxT( "rb" ) );
+    wxString text;
+
+    if( !file.IsOpened() || !file.ReadAll( &text, wxConvAuto() ) )
+    {
+        DisplayErrorMessage( this, _( "The record could not be read." ) );
+        return;
+    }
+
+    std::vector<std::pair<wxString, wxString>> record = ParseAnnotationRecord( text );
+
+    m_changeTitle = _( "Back Annotate" );
+    setChanges(
+            [this, record]()
+            {
+                return PlanBackAnnotationFromRecord( m_frame->Schematic(), record, nullptr );
+            } );
+}
+
+
+void DIALOG_ANNOTATE::AcceptChanges()
+{
+    if( m_changes.empty() )
+        return;
+
+    // The change order of the list as it is, which Validate Changes builds again from the same plan
+    ECO_CHANGE_ORDER order = BuildAnnotationChangeOrder( m_changes );
+
+    DIALOG_CHANGE_ORDER::CALLBACKS                      callbacks;
+    std::function<std::vector<SCH_ANNOTATION_CHANGE>()> planner = m_planner;
+
+    callbacks.m_rebuild = [planner]() -> ECO_CHANGE_ORDER
+    {
+        return BuildAnnotationChangeOrder( planner() );
+    };
+
+    callbacks.m_apply = [this]( ECO_CHANGE_ORDER& aOrder )
+    {
+        m_frame->CommitAnnotationChanges( m_changes, &aOrder, m_changeTitle );
+    };
+
+    callbacks.m_crossProbe = [this]( const ECO_CHANGE& aChange )
+    {
+        wxString reference = aChange.GetReference();
+
+        if( reference.IsEmpty() )
+            return;
+
+        m_frame->GetToolManager()->GetTool<SCH_EDITOR_CONTROL>()->FindSymbolAndItem( nullptr, &reference, true,
+                                                                                     HIGHLIGHT_SYMBOL, wxEmptyString );
+    };
+
+    callbacks.m_logPath =
+            m_frame->Prj().GetProjectPath()
+            + ECO_CHANGE_ORDER::GetLogFileName( m_frame->Prj().GetProjectName(), true, wxDateTime::Now() );
+    callbacks.m_reportName = m_frame->Prj().GetProjectName() + wxS( " SCH ECO.txt" );
+
+    DIALOG_CHANGE_ORDER dialog( this, _( "Engineering Change Order" ), order, callbacks );
+    dialog.ShowModal();
+
+    // What is still to do is what the list shows now
+    setChanges( m_planner );
 }
 
 
 void SCH_EDIT_FRAME::OnAnnotate()
 {
-    DIALOG_ANNOTATE* dlg = static_cast<DIALOG_ANNOTATE*>( wxWindow::FindWindowByName( DLG_WINDOW_NAME ) );
+    DIALOG_ANNOTATE dialog( this, wxEmptyString );
 
-    if( !dlg )
-    {
-        dlg = new DIALOG_ANNOTATE( this, wxEmptyString );
-        dlg->Show( true );
-    }
-    else    // The dialog is already opened, perhaps not visible
-    {
-        dlg->Show( true );
-    }
+    dialog.ShowModal();
 }
 
 
 int SCH_EDIT_FRAME::ModalAnnotate( const wxString& aMessage )
 {
-    DIALOG_ANNOTATE* dlg = new DIALOG_ANNOTATE( this, aMessage );
+    DIALOG_ANNOTATE dialog( this, aMessage );
 
-    return dlg->ShowModal();
+    return dialog.ShowModal();
+}
+
+
+void SCH_EDIT_FRAME::AnnotateQuietly()
+{
+    SCH_ANNOTATE_OPTIONS               options = rememberedOptions( this );
+    std::vector<SCH_ANNOTATION_CHANGE> changes = PlanAnnotation( Schematic(), options );
+
+    if( changes.empty() )
+    {
+        DisplayInfoMessage( this, _( "No annotation changes are needed." ) );
+        return;
+    }
+
+    CommitAnnotationChanges( changes, nullptr, _( "Annotate" ) );
+}
+
+
+void SCH_EDIT_FRAME::ResetDesignators( bool aDuplicatesOnly )
+{
+    SCH_ANNOTATE_OPTIONS               options = rememberedOptions( this );
+    std::vector<SCH_ANNOTATION_CHANGE> changes =
+            aDuplicatesOnly ? PlanResetDuplicates( Schematic(), options ) : PlanResetAll( Schematic(), options );
+    wxString title = aDuplicatesOnly ? _( "Reset Duplicate Designators" ) : _( "Reset Designators" );
+
+    if( changes.empty() )
+    {
+        DisplayInfoMessage( this, _( "No designators need to be reset." ) );
+        return;
+    }
+
+    if( !IsOK( this, wxString::Format( wxPLURAL( "Reset %d designator?", "Reset %d designators?", changes.size() ),
+                                       static_cast<int>( changes.size() ) ) ) )
+    {
+        return;
+    }
+
+    CommitAnnotationChanges( changes, nullptr, title );
 }

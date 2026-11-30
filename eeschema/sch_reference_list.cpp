@@ -114,6 +114,46 @@ bool SCH_REFERENCE_LIST::sortByYPosition( const SCH_REFERENCE& item1, const SCH_
 }
 
 
+bool SCH_REFERENCE_LIST::sortByXPositionUp( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 )
+{
+    int ii = item1.CompareRef( item2 );
+
+    if( ii == 0 )
+        ii = item1.m_sheetNum - item2.m_sheetNum;
+
+    if( ii == 0 )
+        ii = item1.m_symbolPos.x - item2.m_symbolPos.x;
+
+    if( ii == 0 )
+        ii = item2.m_symbolPos.y - item1.m_symbolPos.y;
+
+    if( ii == 0 )
+        return item1.m_symbolUuid < item2.m_symbolUuid; // ensure a deterministic sort
+    else
+        return ii < 0;
+}
+
+
+bool SCH_REFERENCE_LIST::sortByYPositionUp( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 )
+{
+    int ii = item1.CompareRef( item2 );
+
+    if( ii == 0 )
+        ii = item1.m_sheetNum - item2.m_sheetNum;
+
+    if( ii == 0 )
+        ii = item2.m_symbolPos.y - item1.m_symbolPos.y;
+
+    if( ii == 0 )
+        ii = item1.m_symbolPos.x - item2.m_symbolPos.x;
+
+    if( ii == 0 )
+        return item1.m_symbolUuid < item2.m_symbolUuid; // ensure a deterministic sort
+    else
+        return ii < 0;
+}
+
+
 bool SCH_REFERENCE_LIST::sortByRefAndValue( const SCH_REFERENCE& item1,
                                             const SCH_REFERENCE& item2 )
 {
@@ -704,6 +744,8 @@ void SCH_REFERENCE_LIST::AnnotateByOptions( ANNOTATE_ORDER_T aSortOption, ANNOTA
     default:
     case SORT_BY_X_POSITION: SortByXCoordinate(); break;
     case SORT_BY_Y_POSITION: SortByYCoordinate(); break;
+    case SORT_BY_X_POSITION_UP: SortByXCoordinateUp(); break;
+    case SORT_BY_Y_POSITION_UP: SortByYCoordinateUp(); break;
     }
 
     bool useSheetNum;

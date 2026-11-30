@@ -1248,6 +1248,9 @@ differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's
 | `D` `B` | Browse Library | Symbol Library Browser | = |
 | `D` `N` | Netlist | `EditorControl.exportNetlist` | = |
 | `T` `A` `A` | Annotate Schematics | `EditorControl.annotate` | = |
+| `T` `A` `U` | Annotate Schematics Quietly | `EditorControl.annotateQuietly` | new (silent, with the Annotate dialog's last options) |
+| `T` `A` `R` | Reset Schematic Designators | `EditorControl.resetAnnotation` | new |
+| `T` `A` `D` | Reset Duplicate Schematic Designators | `EditorControl.resetDuplicateAnnotation` | new |
 | `T` `G` | Footprint Manager | `EditorControl.assignFootprints` | = |
 | `T` `R` | Parameter Manager | `EditorControl.editSymbolFields` | = |
 | `T` `L` | Update From Libraries | `InteractiveEdit.updateSymbols` | = |

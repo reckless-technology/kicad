@@ -1454,6 +1454,27 @@ TOOL_ACTION SCH_ACTIONS::annotate( TOOL_ACTION_ARGS()
         .Tooltip( _( "Fill in schematic symbol reference designators" ) )
         .Icon( BITMAPS::annotate ) );
 
+TOOL_ACTION SCH_ACTIONS::annotateQuietly( TOOL_ACTION_ARGS()
+        .Name( "eeschema.EditorControl.annotateQuietly" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Annotate Schematics Quietly" ) )
+        .Tooltip( _( "Fill in the reference designators with the options of the Annotate dialog, without asking" ) )
+        .Icon( BITMAPS::annotate ) );
+
+TOOL_ACTION SCH_ACTIONS::resetAnnotation( TOOL_ACTION_ARGS()
+        .Name( "eeschema.EditorControl.resetAnnotation" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Reset Schematic Designators" ) )
+        .Tooltip( _( "Clear the reference designators of the schematic, except the locked ones" ) )
+        .Icon( BITMAPS::annotate ) );
+
+TOOL_ACTION SCH_ACTIONS::resetDuplicateAnnotation( TOOL_ACTION_ARGS()
+        .Name( "eeschema.EditorControl.resetDuplicateAnnotation" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Reset Duplicate Schematic Designators" ) )
+        .Tooltip( _( "Clear the reference designators that two or more symbols have, keeping the first" ) )
+        .Icon( BITMAPS::annotate ) );
+
 TOOL_ACTION SCH_ACTIONS::incrementAnnotations( TOOL_ACTION_ARGS()
         .Name( "eeschema.EditorControl.incrementAnnotations" )
         .Scope( AS_GLOBAL )

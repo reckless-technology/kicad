@@ -26,6 +26,7 @@
 #include <set>
 
 #include <wx/button.h>
+#include <widgets/processing_order_picture.h>
 #include <wx/checkbox.h>
 #include <wx/dcmemory.h>
 #include <wx/radiobut.h>
@@ -56,7 +57,7 @@
 
 namespace
 {
-const int PICTURE_SIZE = 48;
+const int PICTURE_SIZE = PROCESSING_ORDER_PICTURE_SIZE;
 
 /// The five processing orders as the dialog lists them
 struct ORDER_ROW
@@ -74,91 +75,17 @@ const ORDER_ROW ORDER_ROWS[] = {
 };
 
 
-/// A color between the ink and the paper, for the helping lines
-wxColour fadedInk( const wxColour& aInk, const wxColour& aPaper )
+/// The picture of a direction order. Columns: X ascending is left to right, and Y ascending is up the board, so an
+/// arrow up the board is one that starts low on the picture. Rows: the first row is the lowest when Y ascends.
+wxBitmap orderPicture( wxWindow* aWindow, POSITIONAL_ORDER aOrder )
 {
-    return wxColour( ( aInk.Red() + aPaper.Red() * 3 ) / 4, ( aInk.Green() + aPaper.Green() * 3 ) / 4,
-                     ( aInk.Blue() + aPaper.Blue() * 3 ) / 4 );
-}
-
-
-/// An arrow from the tail to the head with a filled head
-void drawArrow( wxDC& aDc, wxPoint aTail, wxPoint aHead )
-{
-    const double headLength = 7.0;
-    const double headHalfWidth = 3.5;
-    double       dx = aHead.x - aTail.x;
-    double       dy = aHead.y - aTail.y;
-    double       length = std::hypot( dx, dy );
-    double       ux = dx / length;
-    double       uy = dy / length;
-    wxPoint      base( aHead.x - wxRound( ux * headLength ), aHead.y - wxRound( uy * headLength ) );
-    wxPoint head[3] = { aHead,
-                        wxPoint( base.x - wxRound( uy * headHalfWidth ), base.y + wxRound( ux * headHalfWidth ) ),
-                        wxPoint( base.x + wxRound( uy * headHalfWidth ), base.y - wxRound( ux * headHalfWidth ) ) };
-
-    aDc.DrawLine( aTail, base );
-    aDc.DrawPolygon( 3, head );
-}
-
-
-/// The picture of a processing order: three columns or rows, each an arrow that starts at the same end, in the order
-/// the option visits them. A dashed line shows where the next one starts, and a dot marks where the first one does.
-wxBitmap drawOrderPicture( wxWindow* aWindow, POSITIONAL_ORDER aOrder )
-{
-    wxBitmap   bitmap( PICTURE_SIZE, PICTURE_SIZE );
-    wxMemoryDC dc( bitmap );
-    wxColour   ink = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWTEXT );
-    wxColour   paper = aWindow->GetBackgroundColour();
-
-    dc.SetBackground( wxBrush( paper ) );
-    dc.Clear();
-
-    const int low = 8;
-    const int high = PICTURE_SIZE - 8;
-    const int lines[3] = { 12, 24, 36 };
-
-    // The arrows run along the second axis; the lines are visited along the first. Columns: X ascending is left to
-    // right, and Y ascending is up the board. Rows: Y ascending is up the board, so the first row is the lowest.
     bool isColumns = aOrder == POSITIONAL_ORDER::X_ASCENDING_THEN_Y_ASCENDING
                      || aOrder == POSITIONAL_ORDER::X_ASCENDING_THEN_Y_DESCENDING;
     bool isArrowTowardsHigh = aOrder == POSITIONAL_ORDER::X_ASCENDING_THEN_Y_DESCENDING; // columns: downwards
     bool isFirstLineLow = aOrder == POSITIONAL_ORDER::Y_ASCENDING_THEN_X_ASCENDING;      // rows: from the bottom up
 
-    std::vector<std::pair<wxPoint, wxPoint>> arrows; // tail and head, in the order visited
-
-    for( int ii = 0; ii < 3; ++ii )
-    {
-        if( isColumns )
-        {
-            int x = lines[ii];
-
-            arrows.push_back( isArrowTowardsHigh ? std::make_pair( wxPoint( x, low ), wxPoint( x, high ) )
-                                                 : std::make_pair( wxPoint( x, high ), wxPoint( x, low ) ) );
-        }
-        else
-        {
-            int y = isFirstLineLow ? lines[2 - ii] : lines[ii];
-
-            arrows.push_back( std::make_pair( wxPoint( low, y ), wxPoint( high, y ) ) );
-        }
-    }
-
-    dc.SetPen( wxPen( fadedInk( ink, paper ), 1, wxPENSTYLE_SHORT_DASH ) );
-
-    for( int ii = 0; ii < 2; ++ii )
-        dc.DrawLine( arrows[ii].second, arrows[ii + 1].first );
-
-    dc.SetPen( wxPen( ink, 2 ) );
-    dc.SetBrush( wxBrush( ink ) );
-
-    for( const auto& [tail, head] : arrows )
-        drawArrow( dc, tail, head );
-
-    dc.DrawCircle( arrows[0].first, 2 );
-
-    dc.SelectObject( wxNullBitmap );
-    return bitmap;
+    return isColumns ? MakeProcessingOrderPicture( aWindow, true, true, isArrowTowardsHigh )
+                     : MakeProcessingOrderPicture( aWindow, false, !isFirstLineLow, true );
 }
 
 
@@ -262,7 +189,7 @@ DIALOG_BOARD_REANNOTATE::DIALOG_BOARD_REANNOTATE( PCB_EDIT_FRAME* aParentFrame )
         if( ORDER_ROWS[row].order == POSITIONAL_ORDER::NAME_FROM_POSITION )
             picture->SetBitmap( drawNameFromPositionPicture( orderBox ) );
         else
-            picture->SetBitmap( drawOrderPicture( orderBox, ORDER_ROWS[row].order ) );
+            picture->SetBitmap( orderPicture( orderBox, ORDER_ROWS[row].order ) );
 
         orderGrid->Add( m_orderButtons[row], 1, wxALIGN_CENTER_VERTICAL );
         orderGrid->Add( picture, 0, wxALIGN_CENTER_VERTICAL );

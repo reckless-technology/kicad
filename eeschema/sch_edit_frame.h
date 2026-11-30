@@ -56,6 +56,8 @@ class SCH_FIELD;
 class SCH_JUNCTION;
 class SCHEMATIC;
 class SCH_COMMIT;
+class ECO_CHANGE_ORDER;
+struct SCH_ANNOTATION_CHANGE;
 class SCH_DESIGN_BLOCK_PANE;
 class PANEL_REMOTE_SYMBOL;
 class TOOL_INTERACTIVE;
@@ -474,6 +476,23 @@ public:
      * @return the result of ShowModal()
      */
     int ModalAnnotate( const wxString& aMessage );
+
+    /// Annotate with the options the Annotate dialog last had, without showing it (Tools > Annotation > Annotate
+    /// Schematics Quietly). Says so when nothing needs to change.
+    void AnnotateQuietly();
+
+    /// Reset every designator, or only the duplicated ones, after asking.
+    void ResetDesignators( bool aDuplicatesOnly );
+
+    /**
+     * Make the changes of an annotation plan, as one undo step, and update everything that shows designators.
+     *
+     * @param aOrder if given, only the changes it enables are made (see ApplyAnnotationChanges())
+     * @param aUndoMessage the name of the undo step
+     * @return the number of symbols changed
+     */
+    int CommitAnnotationChanges( const std::vector<SCH_ANNOTATION_CHANGE>& aChanges, ECO_CHANGE_ORDER* aOrder,
+                                 const wxString& aUndoMessage );
 
     // Functions used for hierarchy handling
     SCH_SHEET_PATH& GetCurrentSheet() const;

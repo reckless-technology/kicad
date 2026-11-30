@@ -123,6 +123,7 @@ set( QA_EESCHEMA_SRCS
     erc/test_erc_text_var_issue24442.cpp
 
     test_schematic_text_var_reactive.cpp
+    test_annotate_altium.cpp
     test_annotation_refdes_tracker_units.cpp
     test_annotation_units_conflicts.cpp
     test_issue24314_power_flag_designators.cpp
