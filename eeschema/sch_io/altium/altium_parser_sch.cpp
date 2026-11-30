@@ -921,6 +921,7 @@ ASCH_DESIGNATOR::ASCH_DESIGNATOR( const std::map<wxString, wxString>& aProps ) :
     name = ALTIUM_PROPS_UTILS::ReadString( aProps, "NAME", "" );
     text = ALTIUM_PROPS_UTILS::ReadString( aProps, "TEXT", "" );
     fontId = ALTIUM_PROPS_UTILS::ReadInt( aProps, "FONTID", 0 );
+    isHidden = ALTIUM_PROPS_UTILS::ReadBool( aProps, "ISHIDDEN", false );
 
     justification = ReadEnum<ASCH_LABEL_JUSTIFICATION>( aProps, "JUSTIFICATION", 0, 8,
                                                         ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT );

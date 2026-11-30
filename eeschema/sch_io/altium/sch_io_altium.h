@@ -104,8 +104,14 @@ public:
 
     // unimplemented functions. Will trigger a not_implemented IO error.
 
-    //void Save( const wxString& aFileName, SCH_SCREEN* aSchematic, KIWAY* aKiway,
-    //           const PROPERTIES* aProperties = NULL ) override;
+    /**
+     * Write \a aSheet and the sheets below it as Altium schematic documents (.SchDoc): the root at \a aFileName,
+     * the others beside it, and a project (.PrjPcb) beside the root that lists them.
+     *
+     * @throw IO_ERROR if a file cannot be written.
+     */
+    void SaveSchematicFile( const wxString& aFileName, SCH_SHEET* aSheet, SCHEMATIC* aSchematic,
+                            const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
 
     void EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
