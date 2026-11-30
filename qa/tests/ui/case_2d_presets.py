@@ -31,6 +31,14 @@ TRANSPARENT_OPACITIES = { 'tracks': 0.85, 'vias': 0.8, 'pads': 0.8, 'zones': 0.2
 STANDARD_OPACITIES = { 'tracks': 1.0, 'vias': 1.0, 'pads': 1.0, 'zones': 1.0, 'shapes': 1.0 }
 
 
+# A pixel inside a thick track of the demo board, as the board region shows it after zoom-to-fit. Transparent 2D draws
+# the track at opacity 0.85 over the canvas background, Standard 2D opaque, so the pixel says whether the preset's
+# object opacities have reached the canvas
+TRACK_PIXEL = ( 60 + 291, 215 + 167 )
+TRACK_COLOR_TRANSPARENT = ( 7, 7, 223 )
+TRACK_COLOR_STANDARD = ( 0, 0, 255 )
+
+
 def opacities( session ):
     """The board opacities stored in the project's .kicad_prl."""
     path = os.path.splitext( session.project_path )[0] + '.kicad_prl'
@@ -61,6 +69,9 @@ def case( session, arguments ):
     session.start_editor( 'pcbnew', 'altium' )
     BOARD_REGION = session.region( 'pcbnew_board_pours' )
 
+    # Compare nothing until the track is see-through: that is the preset's opacities having reached the canvas
+    session.wait_for_pixel( *TRACK_PIXEL, TRACK_COLOR_TRANSPARENT, 'the track opacity to reach the canvas' )
+
     # The default under the profile
     session.check( session.read_editor_settings( 'pcbnew' )['appearance']['color_theme'] == '_builtin_kictium_transparent_2d',
                    'a new profile did not start in Kictium Transparent 2D' )
@@ -78,6 +89,7 @@ def case( session, arguments ):
     session.key( 'Up' )
     session.key( 'Return' )
     session.wait_for_change( BOARD_REGION, baseline )
+    session.wait_for_pixel( *TRACK_PIXEL, TRACK_COLOR_STANDARD, 'the tracks to be drawn opaque' )
     session.check_picture( 'standard', BOARD_REGION )
 
     session.check( session.read_editor_settings( 'pcbnew' )['appearance']['color_theme'] == '_builtin_kictium_standard_2d',
