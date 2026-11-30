@@ -256,11 +256,21 @@ Measured, hosted runners, 2026-11-30, `linux` job, cold ccache (no cache found f
 | 46363304589 (pull request) | 9740bb377e | 131 min | 5 min | 5 min | 143 min |
 | 46382529246 (pull request) | 3e0324c9a7 | 71 min | 3 min | 5 min | 80 min |
 | 46362196885 (`reckless/main`, 3 GB cap, `-g`) | adc131b7fe | 86 min | 3 min | 4 min | 96 min |
+| 46394929503 (pull request) | 3544051a3b | 127 min | 5 min | 7 min | 139 min |
+| 46394753729 (`reckless/main`, first run with the 1 GB `-g1` cache; no cache found) | 255a935cbf | 92 min | 4 min | 6 min | 103 min |
 
-All three missed the cache (a ccache hit rate of 1.4 %), so these are cold
-builds, and the spread (71 to 131 min) is the runner's, not the code's. A warm Linux time is not yet measured: it needs a
-`reckless/main` push run with the 1 GB `-g1` cache saved first, then a pull request run after it.
-`macos` on 2026-11-30 (run 46362196885): build 120 min cold, tests 8 min. `windows` (same run): dependencies and
+Warm, `linux` job, restored from the `reckless/main` entry saved by run 46394753729:
+
+| Run | Build step | Test step | UI suite | Whole job | ccache |
+|---|---|---|---|---|---|
+| 46429586387 (pull request, 2026-11-30) | 38 min | 3 min | 8 min | 54 min | 1557 of 3614 calls hit (43 %), cache full at 1.0 of 1.0 GB |
+
+The first five rows missed the cache (cold), and their spread (71 to 131 min) is the runner's, not the code's. The warm
+row is the one that matters for pull requests: 54 minutes against 71 to 143 cold. But **a 1 GB ccache is not enough**:
+it was full on restore and only 43 % of calls hit, although that pull request changed no source file, so the objects that
+missed had been evicted from the cache (the 933 MB `-g1` entry holds less than the build writes). The size to try next
+is 2 GB, which fits the budget once the stale pull-request entries are gone; not changed here.
+`macos` on 2026-11-30 (run 46362196885): build 120 min cold, tests 8 min; the next `reckless/main` run (46394753729) built for 142 min and failed, as did its `windows` job, so macOS and Windows on `reckless/main` were red that day. `windows` (same run): dependencies and
 configure 102 min with a cold vcpkg cache.
 
 ## Commits
