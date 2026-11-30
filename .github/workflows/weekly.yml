@@ -85,7 +85,7 @@ jobs:
         run: |
           # the newest the image's repositories carry
           newest=$(apt-cache search --names-only '^g\+\+-[0-9]+$' | sed 's/^g++-\([0-9]*\) .*/\1/' | sort -n | tail -1)
-          sudo apt-get install -y --no-install-recommends "gcc-$newest" "g++-$newest"
+          sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends "gcc-$newest" "g++-$newest"
           echo "GCC_VERSION=$newest" >> "$GITHUB_ENV"
           "g++-$newest" --version | head -1
 
@@ -105,6 +105,7 @@ jobs:
         run: |
           cmake -S . -B build $CMAKE_COMMON -DCMAKE_BUILD_TYPE=RelWithDebInfo -DKICAD_WERROR=OFF \
             "-DCMAKE_C_COMPILER=gcc-$GCC_VERSION" "-DCMAKE_CXX_COMPILER=g++-$GCC_VERSION" \
+            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" -DKICAD_BUILD_QA_TESTS=ON
 
@@ -170,7 +171,7 @@ jobs:
 
       # The sanitizer runtimes (libclang_rt.ubsan_standalone, sanitizer/tsan_interface.h) are a separate package
       - name: Install the sanitizer runtimes
-        run: sudo apt-get install -y --no-install-recommends libclang-rt-20-dev
+        run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends libclang-rt-20-dev
 
       - name: Configure
         run: |
@@ -228,7 +229,7 @@ jobs:
 
       # The sanitizer runtimes (libclang_rt.ubsan_standalone, sanitizer/tsan_interface.h) are a separate package
       - name: Install the sanitizer runtimes
-        run: sudo apt-get install -y --no-install-recommends libclang-rt-20-dev
+        run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends libclang-rt-20-dev
 
       - name: Configure
         run: |
@@ -271,7 +272,7 @@ jobs:
         uses: ./.github/actions/linux-dependencies
 
       - name: Install valgrind
-        run: sudo apt-get install -y --no-install-recommends valgrind
+        run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends valgrind
 
       - name: Configure
         run: |
