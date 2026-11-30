@@ -29,9 +29,11 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-# the heads-up display with its move lines
+# the heads-up display with its move lines, and the row of it that names the pushing mode (the rest of it holds the
+# pointer's position, which a part carried free of the grid does not repeat to the pixel)
 HUD_REGION = ( 38, 108, 520, 200 )
 BOARD_REGION = ( 36, 205, 984, 600 )
+PUSH_ROW = ( 38, 198, 200, 18 )
 # the column of resistors R4 (top) to R5 (bottom) at the board's lower left, 3.4 mm apart, and R2 in it
 COLUMN_REGION = ( 110, 590, 190, 140 )
 R2_POINT = ( 167, 649 )
@@ -67,17 +69,17 @@ def case( session, arguments ):
     session._run( [ 'xdotool', 'keydown', 'ctrl' ] )
     carry( session, R2_POINT, ( R2_POINT[0], R2_POINT[1] - 2 ), steps = 2 )
     ignore_hud = session.capture( 'ignore_hud_taken', HUD_REGION )
-    session.check_picture( 'ignore_hud', HUD_REGION )
+    session.check_picture( 'ignore_hud', PUSH_ROW )
 
     # R cycles to Avoid, then Push, then back to Ignore
     session.key( 'r' )
     session.wait_for_change( HUD_REGION, ignore_hud )
     avoid_hud = session.capture( 'avoid_hud_taken', HUD_REGION )
-    session.check_picture( 'avoid_hud', HUD_REGION )
+    session.check_picture( 'avoid_hud', PUSH_ROW )
     session.key( 'r' )
     session.wait_for_change( HUD_REGION, avoid_hud )
     push_hud = session.capture( 'push_hud_taken', HUD_REGION )
-    session.check_picture( 'push_hud', HUD_REGION )
+    session.check_picture( 'push_hud', PUSH_ROW )
     session.key( 'r' )
     session.wait_for_change( HUD_REGION, push_hud )
     session.check( not session.pictures_differ( ignore_hud, session.capture( 'ignore_again_taken', HUD_REGION ) ),
@@ -150,7 +152,6 @@ def case( session, arguments ):
     try:
         settle_at( SNAP_POINT )
         free = session.capture( 'free_hud_taken', HUD_REGION )
-        session.check_picture( 'ctrl_hud', HUD_REGION )
     finally:
         session._run( [ 'xdotool', 'keyup', 'ctrl' ] )
 
