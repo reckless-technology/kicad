@@ -29,6 +29,8 @@
 #include <pcbnew_utils/board_test_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <common/io/altium/altium_binary_parser.h>
+#include <compoundfilereader.h>
 #include <pcbnew/pcb_io/altium/altium_pcblib_writer.h>
 #include <pcbnew/pcb_io/altium/pcb_io_altium_designer.h>
 
@@ -55,6 +57,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <cstdlib>
 #include <iostream>
 #include <map>
@@ -1362,6 +1365,102 @@ BOOST_AUTO_TEST_CASE( LibrariesInADirectory )
         std::cout << "    left out: " << reason << ": " << count << std::endl;
 
     BOOST_CHECK_EQUAL( unwritable, 0 );
+}
+
+
+namespace
+{
+
+std::vector<uint8_t> streamOf( const ALTIUM_COMPOUND_FILE& aFile, const std::vector<std::string>& aPath )
+{
+    const CFB::COMPOUND_FILE_ENTRY* entry = aFile.FindStream( aPath );
+
+    if( !entry )
+        return {};
+
+    ALTIUM_BINARY_PARSER parser( aFile, entry );
+    std::vector<uint8_t> data;
+
+    while( parser.GetRemainingBytes() > 0 )
+        data.push_back( parser.Read<uint8_t>() );
+
+    return data;
+}
+
+
+uint32_t u32At( const std::vector<uint8_t>& aBytes, size_t aOffset )
+{
+    uint32_t value = 0;
+
+    if( aOffset + 4 <= aBytes.size() )
+        std::memcpy( &value, aBytes.data() + aOffset, 4 );
+
+    return value;
+}
+
+} // namespace
+
+
+/// Altium Designer 21.7.2 reported the first libraries written without these as corrupted, and every library of its
+/// own writing has them: these streams, a file header whose second length is the length of the text and not of the block, a
+/// layer stack in the library's own record, and a list of the pad identities in each footprint that has pads
+BOOST_AUTO_TEST_CASE( LibraryHasWhatAltiumsOwnLibrariesHave )
+{
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    footprints.push_back( makeFootprint( wxS( "EVERYTHING" ) ) );
+
+    std::vector<uint8_t> buffer = ALTIUM_PCBLIB_WRITER().Serialize( { footprints[0].get() } );
+    ALTIUM_COMPOUND_FILE file( buffer.data(), buffer.size() );
+
+    for( const std::vector<std::string>& path :
+         std::vector<std::vector<std::string>>{ { "FileVersionInfo", "Header" },
+                                                { "FileVersionInfo", "Data" },
+                                                { "Library", "Header" },
+                                                { "Library", "Data" },
+                                                { "Library", "EmbeddedFonts" },
+                                                { "Library", "Models", "Header" },
+                                                { "Library", "Models", "Data" },
+                                                { "Library", "ModelsNoEmbed", "Header" },
+                                                { "Library", "ModelsNoEmbed", "Data" },
+                                                { "Library", "Textures", "Header" },
+                                                { "Library", "Textures", "Data" },
+                                                { "Library", "ComponentParamsTOC", "Header" },
+                                                { "Library", "ComponentParamsTOC", "Data" } } )
+    {
+        BOOST_CHECK_MESSAGE( file.FindStream( path ) != nullptr, "missing stream " << path.back() );
+    }
+
+    // FileHeader: the length of the title, the title's own length byte and the title, the version as a double, then
+    // the length of the library's identifier, its length byte and the identifier
+    const std::vector<uint8_t> header = streamOf( file, { "FileHeader" } );
+    BOOST_REQUIRE_GT( header.size(), 40u );
+    BOOST_CHECK_EQUAL( u32At( header, 0 ), header[4] );
+
+    const size_t identifierAt = 4 + 1 + header[4] + 8;
+    BOOST_CHECK_EQUAL( u32At( header, identifierAt ), header[identifierAt + 4] );
+    BOOST_CHECK_EQUAL( header.size(), identifierAt + 5 + header[identifierAt + 4] );
+
+    // The library's record holds the layer stack
+    const std::vector<uint8_t> library = streamOf( file, { "Library", "Data" } );
+    const std::string          text( library.begin(), library.end() );
+    BOOST_CHECK( text.find( "|V9_STACK_LAYER0_NAME=" ) != std::string::npos );
+    BOOST_CHECK( text.find( "|LAYER_V8_0NAME=" ) != std::string::npos );
+    BOOST_CHECK( text.find( "|RECORD=Board" ) != std::string::npos );
+
+    // One identity for each pad
+    const std::vector<uint8_t> count = streamOf( file, { "EVERYTHING", "UniqueIDPrimitiveInformation", "Header" } );
+    BOOST_REQUIRE_EQUAL( count.size(), 4u );
+    BOOST_CHECK_EQUAL( u32At( count, 0 ), footprints[0]->Pads().size() );
+
+    const std::vector<uint8_t> identities = streamOf( file, { "EVERYTHING", "UniqueIDPrimitiveInformation", "Data" } );
+    const std::string          identityText( identities.begin(), identities.end() );
+    size_t                     found = 0;
+
+    for( size_t at = identityText.find( "|PRIMITIVEOBJECTID=Pad|UNIQUEID=" ); at != std::string::npos;
+         at = identityText.find( "|PRIMITIVEOBJECTID=Pad|UNIQUEID=", at + 1 ) )
+        found++;
+
+    BOOST_CHECK_EQUAL( found, footprints[0]->Pads().size() );
 }
 
 

@@ -746,7 +746,7 @@ public:
 
     /// The footprint's Data stream and how many primitives it holds
     std::vector<uint8_t> FootprintData( const FOOTPRINT& aFootprint, int& aPrimitiveCount,
-                                        std::vector<wxString>& aWideStrings );
+                                        std::vector<wxString>& aWideStrings, std::vector<int>& aPadRecordIndices );
 
     /// The records of one kind a board holds, as the stream of that kind
     struct RECORD_STREAM
@@ -865,6 +865,7 @@ private:
     bool                         m_isLocked = false;
     bool                         m_isPour = false;
     std::vector<wxString>        m_wideStrings;
+    std::vector<int>             m_padRecordIndices;
     std::string              m_footprintName;
     int                      m_padIndex = 0;
     std::map<wxString, int>& m_losses;
@@ -1968,16 +1969,18 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
 
 
 std::vector<uint8_t> WRITER::FootprintData( const FOOTPRINT& aFootprint, int& aPrimitiveCount,
-                                            std::vector<wxString>& aWideStrings )
+                                            std::vector<wxString>& aWideStrings, std::vector<int>& aPadRecordIndices )
 {
     m_libraryStream = RECORD_STREAM();
     m_wideStrings.clear();
+    m_padRecordIndices.clear();
     m_libraryStream.bytes.Raw( stringBlock( aFootprint.GetFPID().GetLibItemName().wx_str() ) );
 
     writeFootprintContent( aFootprint );
 
     aPrimitiveCount = m_libraryStream.count;
     aWideStrings = m_wideStrings;
+    aPadRecordIndices = m_padRecordIndices;
     return m_libraryStream.bytes.Data();
 }
 
@@ -2004,6 +2007,10 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
     for( const PAD* pad : aFootprint.Pads() )
     {
         m_net = NetOf( pad->GetNetCode() );
+
+        if( !m_isBoard )
+            m_padRecordIndices.push_back( m_libraryStream.count );
+
         writePad( *pad );
     }
 
@@ -2070,212 +2077,6 @@ void collectLayers( const FOOTPRINT& aFootprint, std::set<PCB_LAYER_ID>& aLayers
 }
 
 } // namespace
-
-
-std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FOOTPRINT*>& aFootprints ) const
-{
-    m_losses.clear();
-
-    std::set<PCB_LAYER_ID> usedLayers;
-
-    for( const FOOTPRINT* footprint : aFootprints )
-        collectLayers( *footprint, usedLayers );
-
-    LAYER_PLAN plan( usedLayers );
-    WRITER     writer( m_losses, plan );
-
-    COMPOUND_FILE_WRITER file;
-
-    try
-    {
-        // FileHeader: the title, the format's version and the library's own identifier
-        {
-            BYTES header;
-            header.U32( 27 ).U8( 27 );
-            const std::string title = "PCB 6.0 Binary Library File";
-            header.Raw( reinterpret_cast<const uint8_t*>( title.data() ), title.size() );
-            header.F64( 5.01 );
-            std::string identifier = "RKTCTNLB";
-            header.U32( static_cast<uint32_t>( identifier.size() + 1 ) );
-            header.U8( static_cast<uint32_t>( identifier.size() ) );
-            header.Raw( reinterpret_cast<const uint8_t*>( identifier.data() ), identifier.size() );
-            file.AddStream( "FileHeader", header.Data() );
-        }
-
-        std::vector<std::string> keys;
-        COMPOUND_STORAGE_KEYS    keyMaker( { "FileHeader", "SectionKeys", "Library" }, true );
-
-        for( const FOOTPRINT* footprint : aFootprints )
-            keys.push_back( keyMaker.KeyFor( footprint->GetFPID().GetLibItemName().wx_str() ) );
-
-        // SectionKeys names the footprints whose storage name is not their own
-        std::vector<size_t> renamed;
-
-        for( size_t i = 0; i < aFootprints.size(); i++ )
-        {
-            if( wxString::FromUTF8( keys[i].c_str() ) != aFootprints[i]->GetFPID().GetLibItemName().wx_str() )
-                renamed.push_back( i );
-        }
-
-        if( !renamed.empty() )
-        {
-            BYTES sectionKeys;
-            sectionKeys.U32( static_cast<uint32_t>( renamed.size() ) );
-
-            for( size_t i : renamed )
-            {
-                sectionKeys.Raw( stringBlock( aFootprints[i]->GetFPID().GetLibItemName().wx_str() ) );
-                sectionKeys.Raw( stringBlock( wxString::FromUTF8( keys[i].c_str() ) ) );
-            }
-
-            file.AddStream( "SectionKeys", sectionKeys.Data() );
-        }
-
-        // Library
-        file.AddStorage( "Library" );
-        file.AddStream( "Library/Header", BYTES().U32( 1 ).Data() );
-
-        {
-            time_t    now = time( nullptr );
-            struct tm parts;
-            char      date[32];
-            char      clock[32];
-
-            gmtime_r( &now, &parts );
-            snprintf( date, sizeof( date ), "%d/%d/%d", parts.tm_mday, parts.tm_mon + 1, parts.tm_year + 1900 );
-            snprintf( clock, sizeof( clock ), "%02d:%02d:%02d", parts.tm_hour, parts.tm_min, parts.tm_sec );
-
-            std::string properties =
-                    "|HEADER=PCB 6.0 Binary Library File|KIND=Protel_Advanced_PCB_Library|VERSION=3.00";
-            properties += std::string( "|DATE=" ) + date + "|TIME=" + clock;
-            properties += "|V9_MASTERSTACK_STYLE=0|V9_MASTERSTACK_NAME=Master layer stack"
-                          "|V9_MASTERSTACK_SHOWTOPDIELECTRIC=FALSE|V9_MASTERSTACK_SHOWBOTTOMDIELECTRIC=FALSE"
-                          "|V9_MASTERSTACK_ISFLEX=FALSE";
-            properties += plan.LayerTable();
-            properties += "|LAYERSETSCOUNT=1|WEIGHT=" + std::to_string( aFootprints.size() );
-
-            BYTES data;
-            data.Raw( propertyBlock( properties ) );
-            data.U32( static_cast<uint32_t>( aFootprints.size() ) );
-
-            for( const FOOTPRINT* footprint : aFootprints )
-                data.Raw( stringBlock( footprint->GetFPID().GetLibItemName().wx_str() ) );
-
-            file.AddStream( "Library/Data", data.Data() );
-        }
-
-        {
-            std::string table;
-
-            for( const FOOTPRINT* footprint : aFootprints )
-            {
-                table += "Name=" + latin1( footprint->GetFPID().GetLibItemName().wx_str() )
-                         + "|Pad Count=" + std::to_string( footprint->Pads().size() )
-                         + "|Height=0|Description=" + latin1( footprint->GetLibDescription() ) + "\r\n";
-            }
-
-            file.AddStorage( "Library/ComponentParamsTOC" );
-            file.AddStream( "Library/ComponentParamsTOC/Header", BYTES().U32( 1 ).Data() );
-            file.AddStream( "Library/ComponentParamsTOC/Data", propertyBlock( table ) );
-        }
-
-        file.AddStorage( "Library/LayerKindMapping" );
-        file.AddStream( "Library/LayerKindMapping/Header", BYTES().U32( 1 ).Data() );
-        {
-            BYTES             mapping;
-            const std::string version = "1.0";
-            mapping.U32( static_cast<uint32_t>( ( version.size() + 1 ) * 2 ) );
-
-            for( char character : version )
-                mapping.U16( static_cast<uint8_t>( character ) );
-
-            mapping.U16( 0 );
-            mapping.U32( 0 ).U32( 0 );
-            file.AddStream( "Library/LayerKindMapping/Data", mapping.Data() );
-        }
-
-        file.AddStorage( "Library/PadViaLibrary" );
-        file.AddStream( "Library/PadViaLibrary/Header", BYTES().U32( 0 ).Data() );
-        file.AddStream( "Library/PadViaLibrary/Data",
-                        propertyBlock( "|PADVIALIBRARY.LIBRARYID={00000000-0000-0000-0000-000000000000}"
-                                       "|PADVIALIBRARY.LIBRARYNAME=|PADVIALIBRARY.DISPLAYUNITS=1" ) );
-
-        file.AddStorage( "Library/Models" );
-        file.AddStream( "Library/Models/Header", BYTES().U32( 0 ).Data() );
-        file.AddStream( "Library/Models/Data", std::vector<uint8_t>() );
-
-        // The footprints
-        for( size_t i = 0; i < aFootprints.size(); i++ )
-        {
-            const FOOTPRINT& footprint = *aFootprints[i];
-            const wxString   name = footprint.GetFPID().GetLibItemName().wx_str();
-
-            int                   count = 0;
-            std::vector<wxString> wideStrings;
-            std::vector<uint8_t>  data = writer.FootprintData( footprint, count, wideStrings );
-
-            file.AddStorage( keys[i] );
-            file.AddStream( keys[i] + "/Header", BYTES().U32( static_cast<uint32_t>( count ) ).Data() );
-
-            std::string parameters = "|PATTERN=" + latin1( name ) + "|HEIGHT=0mil";
-
-            if( !isLatin1( name ) )
-            {
-                std::string codes;
-
-                for( wxUniChar character : name )
-                    codes += ( codes.empty() ? "" : "," ) + std::to_string( character.GetValue() );
-
-                parameters += "|UNICODE=EXISTS|UNICODE__PATTERN=" + codes;
-            }
-
-            wxString description = footprint.GetLibDescription();
-            parameters += isLatin1( description ) ? "|DESCRIPTION=" + latin1( description )
-                                                  : "|%UTF8%DESCRIPTION=" + std::string( description.utf8_str() );
-            parameters += "|ITEMGUID=|REVISIONGUID=";
-            file.AddStream( keys[i] + "/Parameters", propertyBlock( parameters ) );
-
-            std::string wide;
-
-            for( size_t textIndex = 0; textIndex < wideStrings.size(); textIndex++ )
-            {
-                std::string codes;
-
-                for( wxUniChar character : wideStrings[textIndex] )
-                    codes += ( codes.empty() ? "" : "," ) + std::to_string( character.GetValue() );
-
-                wide += "|ENCODEDTEXT" + std::to_string( textIndex ) + "=" + codes;
-            }
-
-            file.AddStream( keys[i] + "/WideStrings", propertyBlock( wide ) );
-            file.AddStream( keys[i] + "/Data", data );
-        }
-
-        return file.ToBuffer();
-    }
-    catch( const std::invalid_argument& error )
-    {
-        THROW_IO_ERROR( error.what() );
-    }
-
-    return {};
-}
-
-
-void ALTIUM_PCBLIB_WRITER::Write( const wxString& aFilePath, const std::vector<const FOOTPRINT*>& aFootprints ) const
-{
-    std::vector<uint8_t> buffer = Serialize( aFootprints );
-
-    FILE* output = wxFopen( aFilePath, wxS( "wb" ) );
-
-    if( !output )
-        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aFilePath ) );
-
-    size_t written = fwrite( buffer.data(), 1, buffer.size(), output );
-
-    if( fclose( output ) != 0 || written != buffer.size() )
-        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aFilePath ) );
-}
 
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -3414,6 +3215,280 @@ std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int 
 }
 
 } // namespace
+
+
+std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FOOTPRINT*>& aFootprints ) const
+{
+    m_losses.clear();
+
+    std::set<PCB_LAYER_ID> usedLayers;
+
+    for( const FOOTPRINT* footprint : aFootprints )
+        collectLayers( *footprint, usedLayers );
+
+    LAYER_PLAN plan( usedLayers );
+    WRITER     writer( m_losses, plan );
+
+    COMPOUND_FILE_WRITER file;
+
+    try
+    {
+        // FileHeader: the title, the format's version and the library's own identifier
+        {
+            BYTES header;
+            header.U32( 27 ).U8( 27 );
+            const std::string title = "PCB 6.0 Binary Library File";
+            header.Raw( reinterpret_cast<const uint8_t*>( title.data() ), title.size() );
+            header.F64( 5.01 );
+            std::string identifier = "RKTCTNLB";
+            // Altium writes the length of the text here, as it does before the title, and not the length of the block
+            header.U32( static_cast<uint32_t>( identifier.size() ) );
+            header.U8( static_cast<uint32_t>( identifier.size() ) );
+            header.Raw( reinterpret_cast<const uint8_t*>( identifier.data() ), identifier.size() );
+            file.AddStream( "FileHeader", header.Data() );
+        }
+
+        // FileVersionInfo: the versions of the format whose files carry a message for the older and newer editor.
+        // Every library Altium writes has it, with the same five versions.
+        {
+            std::string versions = "|COUNT=5";
+            const char* names[5] = { "Winter 09", "Winter 09", "Winter 09", "Summer 09", "Release 10" };
+
+            for( int i = 0; i < 5; i++ )
+            {
+                std::string codes;
+
+                for( const char* character = names[i]; *character; character++ )
+                    codes += ( codes.empty() ? "" : "," ) + std::to_string( static_cast<int>( *character ) );
+
+                versions += "|VER" + std::to_string( i ) + "=" + codes + "|FWDMSG" + std::to_string( i ) + "=|BKMSG"
+                            + std::to_string( i ) + "=";
+            }
+
+            file.AddStorage( "FileVersionInfo" );
+            file.AddStream( "FileVersionInfo/Header", BYTES().U32( 1 ).Data() );
+            file.AddStream( "FileVersionInfo/Data", propertyBlock( versions ) );
+        }
+
+        std::vector<std::string> keys;
+        COMPOUND_STORAGE_KEYS    keyMaker( { "FileHeader", "SectionKeys", "Library" }, true );
+
+        for( const FOOTPRINT* footprint : aFootprints )
+            keys.push_back( keyMaker.KeyFor( footprint->GetFPID().GetLibItemName().wx_str() ) );
+
+        // SectionKeys names the footprints whose storage name is not their own
+        std::vector<size_t> renamed;
+
+        for( size_t i = 0; i < aFootprints.size(); i++ )
+        {
+            if( wxString::FromUTF8( keys[i].c_str() ) != aFootprints[i]->GetFPID().GetLibItemName().wx_str() )
+                renamed.push_back( i );
+        }
+
+        if( !renamed.empty() )
+        {
+            BYTES sectionKeys;
+            sectionKeys.U32( static_cast<uint32_t>( renamed.size() ) );
+
+            for( size_t i : renamed )
+            {
+                sectionKeys.Raw( stringBlock( aFootprints[i]->GetFPID().GetLibItemName().wx_str() ) );
+                sectionKeys.Raw( stringBlock( wxString::FromUTF8( keys[i].c_str() ) ) );
+            }
+
+            file.AddStream( "SectionKeys", sectionKeys.Data() );
+        }
+
+        // Library
+        file.AddStorage( "Library" );
+        file.AddStream( "Library/Header", BYTES().U32( 1 ).Data() );
+
+        {
+            time_t    now = time( nullptr );
+            struct tm parts;
+            char      date[32];
+            char      clock[32];
+
+            gmtime_r( &now, &parts );
+            snprintf( date, sizeof( date ), "%d/%d/%d", parts.tm_mday, parts.tm_mon + 1, parts.tm_year + 1900 );
+            snprintf( clock, sizeof( clock ), "%02d:%02d:%02d", parts.tm_hour, parts.tm_min, parts.tm_sec );
+
+            std::string properties =
+                    "|HEADER=PCB 6.0 Binary Library File|KIND=Protel_Advanced_PCB_Library|VERSION=3.00";
+            properties += std::string( "|DATE=" ) + date + "|TIME=" + clock;
+
+            // The layer stack of a two layer board, as every library Altium writes carries it, then the layer
+            // sets and the state of the board's window
+            std::set<int> usedAltium = { ALTIUM_TOP, ALTIUM_BOTTOM, ALTIUM_MULTI_LAYER };
+
+            for( PCB_LAYER_ID layer : usedLayers )
+            {
+                if( const int altiumLayer = plan.Altium( layer ) )
+                    usedAltium.insert( altiumLayer );
+            }
+
+            LAYER_STACK_WRITER layerStack( plan, 2, std::map<int, STACK_LAYER>(), usedAltium,
+                                           "library" + std::to_string( aFootprints.size() ), false );
+
+            properties += layerStack.Stack();
+            properties += plan.LayerTable( 2 );
+            properties += layerStack.Sets();
+            properties += "|RECORD=Board|DISPLAYUNIT=1|BOARDVERSION=5.01|VAULTGUID=|FOLDERGUID="
+                          "|LIFECYCLEDEFINITIONGUID=|REVISIONNAMINGSCHEMEGUID=";
+
+
+            BYTES data;
+            data.Raw( propertyBlock( properties ) );
+            data.U32( static_cast<uint32_t>( aFootprints.size() ) );
+
+            for( const FOOTPRINT* footprint : aFootprints )
+                data.Raw( stringBlock( footprint->GetFPID().GetLibItemName().wx_str() ) );
+
+            file.AddStream( "Library/Data", data.Data() );
+        }
+
+        {
+            std::string table;
+
+            for( const FOOTPRINT* footprint : aFootprints )
+            {
+                table += "Name=" + latin1( footprint->GetFPID().GetLibItemName().wx_str() )
+                         + "|Pad Count=" + std::to_string( footprint->Pads().size() )
+                         + "|Height=0|Description=" + latin1( footprint->GetLibDescription() ) + "\r\n";
+            }
+
+            file.AddStorage( "Library/ComponentParamsTOC" );
+            file.AddStream( "Library/ComponentParamsTOC/Header", BYTES().U32( 1 ).Data() );
+            file.AddStream( "Library/ComponentParamsTOC/Data", propertyBlock( table ) );
+        }
+
+        file.AddStorage( "Library/LayerKindMapping" );
+        file.AddStream( "Library/LayerKindMapping/Header", BYTES().U32( 1 ).Data() );
+        {
+            BYTES             mapping;
+            const std::string version = "1.0";
+            mapping.U32( static_cast<uint32_t>( ( version.size() + 1 ) * 2 ) );
+
+            for( char character : version )
+                mapping.U16( static_cast<uint8_t>( character ) );
+
+            mapping.U16( 0 );
+            mapping.U32( 0 ).U32( 0 );
+            file.AddStream( "Library/LayerKindMapping/Data", mapping.Data() );
+        }
+
+        file.AddStorage( "Library/PadViaLibrary" );
+        file.AddStream( "Library/PadViaLibrary/Header", BYTES().U32( 0 ).Data() );
+        file.AddStream( "Library/PadViaLibrary/Data",
+                        propertyBlock( "|PADVIALIBRARY.LIBRARYID={00000000-0000-0000-0000-000000000000}"
+                                       "|PADVIALIBRARY.LIBRARYNAME=|PADVIALIBRARY.DISPLAYUNITS=1" ) );
+
+        file.AddStream( "Library/EmbeddedFonts", BYTES().U32( 0 ).Data() );
+
+        file.AddStorage( "Library/Models" );
+        file.AddStream( "Library/Models/Header", BYTES().U32( 0 ).Data() );
+        file.AddStream( "Library/Models/Data", std::vector<uint8_t>() );
+
+        for( const char* storage : { "Library/ModelsNoEmbed", "Library/Textures" } )
+        {
+            file.AddStorage( storage );
+            file.AddStream( std::string( storage ) + "/Header", BYTES().U32( 0 ).Data() );
+            file.AddStream( std::string( storage ) + "/Data", std::vector<uint8_t>() );
+        }
+
+        // The footprints
+        for( size_t i = 0; i < aFootprints.size(); i++ )
+        {
+            const FOOTPRINT& footprint = *aFootprints[i];
+            const wxString   name = footprint.GetFPID().GetLibItemName().wx_str();
+
+            int                   count = 0;
+            std::vector<wxString> wideStrings;
+            std::vector<int>      padRecordIndices;
+            std::vector<uint8_t>  data = writer.FootprintData( footprint, count, wideStrings, padRecordIndices );
+
+            file.AddStorage( keys[i] );
+            file.AddStream( keys[i] + "/Header", BYTES().U32( static_cast<uint32_t>( count ) ).Data() );
+
+            std::string parameters = "|PATTERN=" + latin1( name ) + "|HEIGHT=0mil";
+
+            if( !isLatin1( name ) )
+            {
+                std::string codes;
+
+                for( wxUniChar character : name )
+                    codes += ( codes.empty() ? "" : "," ) + std::to_string( character.GetValue() );
+
+                parameters += "|UNICODE=EXISTS|UNICODE__PATTERN=" + codes;
+            }
+
+            wxString description = footprint.GetLibDescription();
+            parameters += isLatin1( description ) ? "|DESCRIPTION=" + latin1( description )
+                                                  : "|%UTF8%DESCRIPTION=" + std::string( description.utf8_str() );
+            parameters += "|ITEMGUID=|REVISIONGUID=";
+            file.AddStream( keys[i] + "/Parameters", propertyBlock( parameters ) );
+
+            std::string wide;
+
+            for( size_t textIndex = 0; textIndex < wideStrings.size(); textIndex++ )
+            {
+                std::string codes;
+
+                for( wxUniChar character : wideStrings[textIndex] )
+                    codes += ( codes.empty() ? "" : "," ) + std::to_string( character.GetValue() );
+
+                wide += "|ENCODEDTEXT" + std::to_string( textIndex ) + "=" + codes;
+            }
+
+            file.AddStream( keys[i] + "/WideStrings", propertyBlock( wide ) );
+
+            // The identity Altium gives each pad, which it lists apart from the pads
+            if( !padRecordIndices.empty() )
+            {
+                BYTES identities;
+
+                for( int recordIndex : padRecordIndices )
+                {
+                    identities.Raw( propertyBlock( "|PRIMITIVEINDEX=" + std::to_string( recordIndex )
+                                                   + "|PRIMITIVEOBJECTID=Pad|UNIQUEID="
+                                                   + uniqueIdText( std::string( name.utf8_str() ) + "/pad"
+                                                                   + std::to_string( recordIndex ) ) ) );
+                }
+
+                file.AddStorage( keys[i] + "/UniqueIDPrimitiveInformation" );
+                file.AddStream( keys[i] + "/UniqueIDPrimitiveInformation/Header",
+                                BYTES().U32( static_cast<uint32_t>( padRecordIndices.size() ) ).Data() );
+                file.AddStream( keys[i] + "/UniqueIDPrimitiveInformation/Data", identities.Data() );
+            }
+
+            file.AddStream( keys[i] + "/Data", data );
+        }
+
+        return file.ToBuffer();
+    }
+    catch( const std::invalid_argument& error )
+    {
+        THROW_IO_ERROR( error.what() );
+    }
+
+    return {};
+}
+
+
+void ALTIUM_PCBLIB_WRITER::Write( const wxString& aFilePath, const std::vector<const FOOTPRINT*>& aFootprints ) const
+{
+    std::vector<uint8_t> buffer = Serialize( aFootprints );
+
+    FILE* output = wxFopen( aFilePath, wxS( "wb" ) );
+
+    if( !output )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aFilePath ) );
+
+    size_t written = fwrite( buffer.data(), 1, buffer.size(), output );
+
+    if( fclose( output ) != 0 || written != buffer.size() )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aFilePath ) );
+}
 
 
 std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
