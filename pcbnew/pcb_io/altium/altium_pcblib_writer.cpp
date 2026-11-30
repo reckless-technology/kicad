@@ -1980,38 +1980,6 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
 }
 
 
-/// The storage name of a footprint: 31 characters, no slash, one of a kind
-std::string storageName( const wxString& aName, std::set<std::string>& aTaken )
-{
-    std::string base;
-
-    for( wxUniChar character : aName )
-    {
-        unsigned long code = character.GetValue();
-
-        if( code == '/' )
-            base.push_back( '_' );
-        else if( code < 128 && code >= 32 )
-            base.push_back( static_cast<char>( code ) );
-        else
-            base.push_back( '_' );
-    }
-
-    base = base.substr( 0, 31 );
-
-    std::string name = base;
-
-    for( int suffix = 2; aTaken.count( name ); suffix++ )
-    {
-        std::string tail = "~" + std::to_string( suffix );
-        name = base.substr( 0, 31 - tail.size() ) + tail;
-    }
-
-    aTaken.insert( name );
-    return name;
-}
-
-
 void collectLayers( const FOOTPRINT& aFootprint, std::set<PCB_LAYER_ID>& aLayers )
 {
     for( const BOARD_ITEM* item : aFootprint.GraphicalItems() )
@@ -2054,11 +2022,11 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             file.AddStream( "FileHeader", header.Data() );
         }
 
-        std::set<std::string>    taken;
         std::vector<std::string> keys;
+        COMPOUND_STORAGE_KEYS    keyMaker( { "FileHeader", "SectionKeys", "Library" }, true );
 
         for( const FOOTPRINT* footprint : aFootprints )
-            keys.push_back( storageName( footprint->GetFPID().GetLibItemName().wx_str(), taken ) );
+            keys.push_back( keyMaker.KeyFor( footprint->GetFPID().GetLibItemName().wx_str() ) );
 
         // SectionKeys names the footprints whose storage name is not their own
         std::vector<size_t> renamed;

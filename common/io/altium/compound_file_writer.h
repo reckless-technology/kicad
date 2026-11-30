@@ -21,6 +21,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -71,4 +72,32 @@ private:
     NODE* findParent( const std::string& aPath, std::string& aLeafName ) const;
 
     std::unique_ptr<NODE> m_root;
+};
+
+
+/**
+ * The names a compound file's storages are keyed by for a library whose items have names of their own (an Altium
+ * symbol or footprint library).
+ *
+ * A storage name is at most 31 UTF-16 units, may not be empty and may not contain / \ : ! or ;, two names that differ
+ * only in case are one name, and none may be a name the file uses itself. An item whose own name does not fit
+ * is keyed by a shortened one and the pair is listed in the file's SectionKeys stream, which is how Altium does it.
+ * Every key made here is unique, so two names that shorten to the same text stay distinct.
+ */
+class COMPOUND_STORAGE_KEYS
+{
+public:
+    /// @param aReservedNames names of the file's own root entries (FileHeader, SectionKeys...), which no key may take
+    /// @param aAsciiOnly     replace every character outside printable ASCII
+    explicit COMPOUND_STORAGE_KEYS( const std::vector<std::string>& aReservedNames, bool aAsciiOnly = false );
+
+    /// The key for the item named \a aName, different from every key made before
+    std::string KeyFor( const wxString& aName );
+
+    /// The name made storable, with no uniqueness: the text KeyFor starts from
+    static wxString Sanitize( const wxString& aName, bool aAsciiOnly = false );
+
+private:
+    std::set<std::string> m_taken; ///< upper-cased keys, which is how the format compares names
+    bool                  m_asciiOnly;
 };

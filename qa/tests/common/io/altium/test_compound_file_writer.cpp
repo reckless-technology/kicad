@@ -37,6 +37,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <map>
+#include <set>
 
 
 namespace
@@ -273,6 +274,70 @@ BOOST_AUTO_TEST_CASE( ReadBackWithOlefile )
     wxRemoveFile( path.GetFullPath() );
     wxRemoveFile( scriptPath.GetFullPath() );
     wxRemoveFile( resultPath.GetFullPath() );
+}
+
+
+BOOST_AUTO_TEST_CASE( StorageKeysShortenLongNames )
+{
+    COMPOUND_STORAGE_KEYS keys( { "FileHeader" } );
+
+    wxString longName = wxS( "A name over thirty-one characters long, 0.5mm" );
+    wxString key = wxString::FromUTF8( keys.KeyFor( longName ).c_str() );
+
+    BOOST_CHECK_EQUAL( key.length(), 31u );
+    BOOST_CHECK( longName.StartsWith( key ) );
+
+    // A name that fits is its own key
+    BOOST_CHECK_EQUAL( keys.KeyFor( wxS( "Short" ) ), "Short" );
+}
+
+
+BOOST_AUTO_TEST_CASE( StorageKeysReplaceEachForbiddenCharacter )
+{
+    for( const char* forbidden : { "/", "\\", ":", "!", ";" } )
+    {
+        COMPOUND_STORAGE_KEYS keys( {} );
+        std::string           key = keys.KeyFor( wxString( "A" ) + forbidden + "B" );
+
+        BOOST_CHECK_EQUAL( key, "A_B" );
+
+        // And the writer accepts the key
+        COMPOUND_FILE_WRITER file;
+        BOOST_CHECK_NO_THROW( file.AddStorage( key ) );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( StorageKeysStayDistinct )
+{
+    COMPOUND_STORAGE_KEYS keys( { "Library" } );
+
+    // Two names that shorten to the same 31 characters, one that differs only in case, an empty one, two that
+    // sanitize to the same text, and one that is the file's own entry
+    std::vector<wxString> names = { wxS( "A name over thirty-one characters long, 0.5mm" ),
+                                    wxS( "A name over thirty-one characters long, 0.6mm" ),
+                                    wxS( "a name over thirty-one characters long, 0.7mm" ),
+                                    wxS( "" ),
+                                    wxS( "" ),
+                                    wxS( "R/C" ),
+                                    wxS( "R:C" ),
+                                    wxS( "library" ) };
+
+    std::set<std::string> seen;
+    COMPOUND_FILE_WRITER  file;
+
+    for( const wxString& name : names )
+    {
+        std::string key = keys.KeyFor( name );
+        BOOST_CHECK_LE( wxString::FromUTF8( key.c_str() ).length(), 31u );
+        BOOST_CHECK( !key.empty() );
+        BOOST_CHECK( seen.insert( std::string( wxString::FromUTF8( key.c_str() ).Upper().utf8_str() ) ).second );
+        BOOST_CHECK_NO_THROW( file.AddStorage( key ) );
+    }
+
+    // The reserved name was never handed out as a key, and every name got a key of its own
+    BOOST_CHECK_EQUAL( seen.size(), names.size() );
+    BOOST_CHECK_NE( keys.KeyFor( wxS( "Library" ) ), "Library" );
 }
 
 
