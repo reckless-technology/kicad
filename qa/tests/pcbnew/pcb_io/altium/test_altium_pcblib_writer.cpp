@@ -1576,4 +1576,67 @@ BOOST_AUTO_TEST_CASE( LibraryEmbedsTheModelsOfItsFootprints )
 }
 
 
+/// The angles of the library's text records, in the order they are written: text placed on a board to read well where
+/// the footprint stands can be upside down in the footprint's own frame, and Altium draws it upside down
+static std::vector<double> textAnglesOf( const std::vector<uint8_t>& aData )
+{
+    std::vector<double> angles;
+    size_t              at = 4 + u32At( aData, 0 );
+
+    while( at < aData.size() )
+    {
+        const uint8_t type = aData[at++];
+        const int     blocks = type == 2 ? 6 : type == 5 ? 2 : 1;
+
+        for( int block = 0; block < blocks; block++ )
+        {
+            const uint32_t length = u32At( aData, at );
+
+            if( type == 5 && block == 0 )
+            {
+                double angle = 0;
+                std::memcpy( &angle, aData.data() + at + 4 + 27, sizeof( angle ) );
+                angles.push_back( angle );
+            }
+
+            at += 4 + length;
+        }
+    }
+
+    return angles;
+}
+
+
+BOOST_AUTO_TEST_CASE( LibraryDesignatorReadsTheRightWayUp )
+{
+    const int mm = 1000000;
+
+    for( const auto& [boardDegrees, libraryDegrees] :
+         std::vector<std::pair<double, double>>{ { 0, 0 }, { 90, 90 }, { 180, 0 }, { 270, 90 }, { 135, 315 } } )
+    {
+        std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "UPRIGHT" ) );
+        footprint->Reference().SetText( wxS( "R1" ) );
+        footprint->Value().SetVisible( false );
+        footprint->Reference().SetTextAngleDegrees( boardDegrees );
+        footprint->Reference().SetTextPos( VECTOR2I( 2 * mm, -5 * mm ) );
+        footprint->Reference().SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+        footprint->Reference().SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+        footprint->Reference().SetVisible( true );
+        footprint->Reference().SetLayer( F_SilkS );
+
+        std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+        ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+        std::vector<double>  angles = textAnglesOf( streamOf( library, { "UPRIGHT", "Data" } ) );
+
+        // The designator is written after the texts of the footprint, and the comment is not written, being hidden
+        BOOST_REQUIRE( !angles.empty() );
+
+        const double written = angles.back();
+        BOOST_CHECK_MESSAGE( std::abs( written - libraryDegrees ) < 1e-6,
+                             "designator at " << boardDegrees << " written at " << written << ", expected "
+                                              << libraryDegrees );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
