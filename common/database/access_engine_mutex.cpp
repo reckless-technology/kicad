@@ -33,7 +33,12 @@ std::timed_mutex& AccessEngineMutex()
 
 std::unique_lock<std::timed_mutex> LockAccessEngine( std::chrono::steady_clock::time_point aDeadline )
 {
-    return std::unique_lock<std::timed_mutex>( AccessEngineMutex(), aDeadline );
+    // A relative wait, not try_lock_until( steady_clock ): libstdc++ 14 does not compile the latter under Clang's
+    // ThreadSanitizer (it defines _GLIBCXX_USE_PTHREAD_MUTEX_CLOCKLOCK as 0, which one #ifdef treats as defined)
+    std::unique_lock<std::timed_mutex> lock( AccessEngineMutex(), std::defer_lock );
+
+    lock.try_lock_for( aDeadline - std::chrono::steady_clock::now() );
+    return lock;
 }
 
 

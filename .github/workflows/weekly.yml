@@ -1,0 +1,306 @@
+# Slow, report-only checks, run once a week and by hand (workflow_dispatch). None of them gates a pull request, and none
+# of them saves a cache: a weekly cold build is acceptable, and the repository's 10 GB cache budget belongs to the
+# pull-request jobs in ci.yml (RECKLESS.md, section "CI").
+#
+#   codeql             GitHub's CodeQL for C/C++ on the Linux build (code scanning)
+#   gcc                the whole tree with the newest GCC the image offers (warnings reported, not fatal, so the tests run) and three unit-test programs
+#   asan-ubsan         AddressSanitizer, LeakSanitizer and UndefinedBehaviorSanitizer: unit tests and the UI smoke suite
+#   tsan               ThreadSanitizer: qa_common, qa_pcbnew, qa_eeschema
+#   valgrind-memcheck  memcheck (uninitialized reads, which ASan cannot see) over qa_kimath and qa_sexpr
+#
+# Slowdowns allowed for in the time limits: ASan and UBSan 2 to 3 times, TSan 5 to 15, memcheck 20 to 50, CodeQL's traced
+# build several times a normal build. KICAD_QA_TIMEOUT_SCALE multiplies the QA tests' own TIMEOUT properties, ctest's
+# --timeout covers the rest, and KICAD_UI_TIME_SCALE the UI harness's waits. The tests that measure wall time are
+# already compiled out under KICAD_SANITIZE_ADDRESS and KICAD_SANITIZE_THREADS (grep those names in qa/); no equivalent
+# exists for valgrind, so the memcheck job runs only the two suites with the fewest of them.
+name: Weekly
+
+on:
+  schedule:
+    - cron: '17 3 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CMAKE_COMMON: >-
+    -G Ninja -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON
+    -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
+
+jobs:
+  codeql:
+    name: codeql
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/linux-dependencies
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: c-cpp
+          build-mode: manual
+
+      # No ccache here: CodeQL traces the compiler processes, and a cache hit would skip the compile it has to see.
+      # No tests either: the build is all it needs.
+      - name: Configure
+        run: |
+          cmake -S . -B build $CMAKE_COMMON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
+            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" -DKICAD_BUILD_QA_TESTS=OFF
+
+      - name: Build
+        timeout-minutes: 320
+        run: cmake --build build
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:c-cpp
+
+  gcc:
+    name: gcc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/linux-dependencies
+
+      - name: Install the newest GCC
+        run: |
+          # the newest the image's repositories carry
+          newest=$(apt-cache search --names-only '^g\+\+-[0-9]+$' | sed 's/^g++-\([0-9]*\) .*/\1/' | sort -n | tail -1)
+          sudo apt-get install -y --no-install-recommends "gcc-$newest" "g++-$newest"
+          echo "GCC_VERSION=$newest" >> "$GITHUB_ENV"
+          "g++-$newest" --version | head -1
+
+      - name: Restore ccache
+        id: ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-gcc-${{ github.run_id }}
+          restore-keys: ccache-gcc-
+
+      - name: Configure
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_MAXSIZE: 1G
+        run: |
+          cmake -S . -B build $CMAKE_COMMON -DCMAKE_BUILD_TYPE=RelWithDebInfo -DKICAD_WERROR=OFF \
+            "-DCMAKE_C_COMPILER=gcc-$GCC_VERSION" "-DCMAKE_CXX_COMPILER=g++-$GCC_VERSION" \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" -DKICAD_BUILD_QA_TESTS=ON
+
+      - name: Build
+        timeout-minutes: 300
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_MAXSIZE: 1G
+        run: |
+          cmake --build build -- -k 0 2>&1 | tee build/build.log
+          ccache --show-stats
+
+      # Warnings are reported, not fatal, so that the tests still run: each distinct one, with its count
+      - name: GCC warnings
+        if: always()
+        run: |
+          {
+            echo "### GCC $GCC_VERSION warnings (distinct, with counts)"
+            echo '```'
+            grep -E '(warning|error):' build/build.log | sed -E 's/^[^ ]*\/(libs|common|include|pcbnew|eeschema|qa|thirdparty)/\1/' | cut -c1-240 \
+              | sort | uniq -c | sort -rn | head -80
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test
+        run: xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_eeschema|qa_pcbnew)$' -j "$(nproc)" --timeout 1800 --output-on-failure --output-log build/ctest.log
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gcc-test-logs
+          if-no-files-found: ignore
+          path: |
+            build/ctest.log
+            build/Testing/Temporary/LastTest.log
+
+      # A weekly job saves its own small cache only on the scheduled run; a manual run reads it and leaves it.
+      - name: Save ccache
+        if: always() && steps.ccache.outcome == 'success' && github.event_name == 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-gcc-${{ github.run_id }}
+
+  asan-ubsan:
+    name: asan-ubsan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      KICAD_QA_TIMEOUT_SCALE: 3
+      KICAD_UI_TIME_SCALE: 3
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=0:log_path=${{ github.workspace }}/sanitizer-logs/asan
+      LSAN_OPTIONS: suppressions=${{ github.workspace }}/tools/lsan.supp:print_suppressions=0
+      UBSAN_OPTIONS: print_stacktrace=1:log_path=${{ github.workspace }}/sanitizer-logs/ubsan
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/linux-dependencies
+
+      # The sanitizer runtimes (libclang_rt.ubsan_standalone, sanitizer/tsan_interface.h) are a separate package
+      - name: Install the sanitizer runtimes
+        run: sudo apt-get install -y --no-install-recommends libclang-rt-20-dev
+
+      - name: Configure
+        run: |
+          mkdir -p sanitizer-logs
+          cmake -S . -B build $CMAKE_COMMON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
+            -DKICAD_SANITIZE_ADDRESS=ON -DKICAD_QA_TIMEOUT_SCALE=3 \
+            "-DCMAKE_C_FLAGS=-fsanitize=undefined -fno-omit-frame-pointer" \
+            "-DCMAKE_CXX_FLAGS=-fsanitize=undefined -fno-omit-frame-pointer" \
+            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=undefined" "-DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=undefined" \
+            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" -DKICAD_BUILD_QA_TESTS=ON
+
+      # Sanitizer compiles are heavy: two at a time keeps the 16 GB runner out of swap
+      - name: Build
+        timeout-minutes: 300
+        run: cmake --build build -j 3 -- -k 0
+
+      - name: Unit tests
+        continue-on-error: true
+        run: |
+          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_kimath|qa_sexpr|qa_eeschema|qa_pcbnew)$' \
+            --timeout 3600 --output-on-failure --output-log build/ctest.log
+
+      # Report only, as in ci.yml: the editors start sanitized, so their start-up paths run
+      - name: UI smoke suite (report only)
+        if: always()
+        continue-on-error: true
+        run: xvfb-run -a ctest --test-dir build -L ui --timeout 1800 --output-on-failure --output-log build/ctest-ui.log
+
+      - name: Upload sanitizer logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asan-ubsan-logs
+          if-no-files-found: ignore
+          path: |
+            sanitizer-logs/
+            build/ctest.log
+            build/ctest-ui.log
+            build/qa/tests/ui/output/
+
+  tsan:
+    name: tsan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      KICAD_QA_TIMEOUT_SCALE: 15
+      TSAN_OPTIONS: suppressions=${{ github.workspace }}/tools/tsan.supp:halt_on_error=0:log_path=${{ github.workspace }}/sanitizer-logs/tsan
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/linux-dependencies
+
+      # The sanitizer runtimes (libclang_rt.ubsan_standalone, sanitizer/tsan_interface.h) are a separate package
+      - name: Install the sanitizer runtimes
+        run: sudo apt-get install -y --no-install-recommends libclang-rt-20-dev
+
+      - name: Configure
+        run: |
+          mkdir -p sanitizer-logs
+          cmake -S . -B build $CMAKE_COMMON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
+            -DKICAD_SANITIZE_THREADS=ON -DKICAD_QA_TIMEOUT_SCALE=15 \
+            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" -DKICAD_BUILD_QA_TESTS=ON
+
+      # Only what the tests need: the editors themselves are not run under TSan here
+      - name: Build
+        timeout-minutes: 300
+        run: cmake --build build -j 3 --target qa_common qa_pcbnew qa_eeschema -- -k 0
+
+      - name: Unit tests
+        continue-on-error: true
+        run: |
+          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_pcbnew|qa_eeschema)$' \
+            --timeout 7200 --output-on-failure --output-log build/ctest.log
+
+      - name: Upload sanitizer logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tsan-logs
+          if-no-files-found: ignore
+          path: |
+            sanitizer-logs/
+            build/ctest.log
+
+  valgrind-memcheck:
+    name: valgrind-memcheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/linux-dependencies
+
+      - name: Install valgrind
+        run: sudo apt-get install -y --no-install-recommends valgrind
+
+      - name: Configure
+        run: |
+          mkdir -p valgrind-logs
+          cmake -S . -B build $CMAKE_COMMON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
+            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" -DKICAD_BUILD_QA_TESTS=ON
+
+      - name: Build
+        timeout-minutes: 200
+        run: cmake --build build -j 3 --target qa_kimath qa_sexpr -- -k 0
+
+      # memcheck is here for uninitialized reads; no Helgrind (TSan covers threads better and faster)
+      - name: Memcheck
+        timeout-minutes: 150
+        continue-on-error: true
+        run: |
+          for program in qa_kimath qa_sexpr; do
+            binary=$(find build -type f -name "$program" -perm -u+x | head -1)
+            echo "== $program ($binary)"
+            valgrind --suppressions=tools/valgrind.supp --track-origins=yes --leak-check=full --error-exitcode=0 \
+              --num-callers=30 --log-file="valgrind-logs/$program.log" "$binary" || true
+            tail -15 "valgrind-logs/$program.log"
+          done
+
+      - name: Upload memcheck logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: valgrind-logs
+          if-no-files-found: ignore
+          path: valgrind-logs/
