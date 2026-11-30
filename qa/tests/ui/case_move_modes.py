@@ -15,7 +15,8 @@
 # <http://www.gnu.org/licenses/>.
 """
 The modes of a move: N cycles the moving part's net lines Pad To Pad, Breaks, Hidden and back, the heads-up display
-saying which; and Shift+Tab, with two parts selected, puts the other one on the cursor.
+saying which; and Shift+Tab, with two parts joined by a track selected, takes the track along with them and then
+leaves it.
 """
 
 import os
@@ -34,11 +35,14 @@ BOARD_REGION = ( 36, 205, 984, 600 )
 U4_POINT = ( 293, 335 )
 CARRIED_TO = ( 600, 520 )
 LINES_REGION = ( 250, 330, 700, 470 )
-# two parts side by side, R15 and R16, and a point to carry them to
-R15_POINT = ( 326, 440 )
-R16_POINT = ( 336, 415 )
-# the heads-up display's "Net - Ref" row, which names the part under the cursor
-REFERENCE_ROW = ( 38, 168, 390, 24 )
+# the Selection Filter's "All items" and "Footprints" boxes, to leave only footprints selectable
+FILTER_ALL_ITEMS = ( 1076, 783 )
+FILTER_FOOTPRINTS = ( 1076, 804 )
+# R3 and R4, joined by a track between their pads, a point inside them to pick them up by, and the board near them
+JOINED_PARTS_POINT = ( 170, 620 )
+JOINED_REGION = ( 40, 600, 360, 260 )
+# the display's "Moving N Object(s)" row
+COUNT_ROW = ( 38, 196, 200, 18 )
 
 
 def carry( session, start, end ):
@@ -87,27 +91,35 @@ def case( session, arguments ):
     session.key( 'Escape' )
     session.key( 'Escape' )
 
-    # Shift+Tab puts the next of several moving parts on the cursor
-    session.click( *R15_POINT )
-    session.drag( 300, 400, 420, 460 )
+    # Shift+Tab takes the copper between the moving parts along with them: R3 and R4 are joined by a track, so the
+    # display's count goes from two objects to three, and a second Shift+Tab leaves the track where it began. Only
+    # footprints are selectable, so the box takes the two parts and not the track between them.
+    session.click( *FILTER_ALL_ITEMS )
+    session.click( *FILTER_FOOTPRINTS )
+    session.drag( 115, 598, 225, 640 )
     session.wait_idle( BOARD_REGION )
     session.key( 'm', 's' )
-    session.move( *R15_POINT )
-    session.move( R15_POINT[0] + 20, R15_POINT[1] + 20 )
+    session.move( *JOINED_PARTS_POINT )
+    session.move( JOINED_PARTS_POINT[0] + 40, JOINED_PARTS_POINT[1] + 40 )
+    session.move( JOINED_PARTS_POINT[0] + 42, JOINED_PARTS_POINT[1] + 40 )
     session.wait_idle( BOARD_REGION )
-    first = session.capture( 'two_parts_first_taken', LINES_REGION )
-    session.check_picture( 'anchor_before_reference', REFERENCE_ROW )
+    two = session.capture( 'copper_off_count_taken', COUNT_ROW )
+    session.check_picture( 'copper_off_count', COUNT_ROW )
     session.key( 'shift+Tab' )
-    session.move( R15_POINT[0] + 21, R15_POINT[1] + 20 )  # the display names the part under the pointer when it moves
-    session.move( R15_POINT[0] + 20, R15_POINT[1] + 20 )
-    session.wait_idle( BOARD_REGION )
-    second = session.capture( 'two_parts_second_taken', LINES_REGION )
-    session.check( session.pictures_differ( first, second, fuzz = 4.0, threshold = 100 ),
-                   'Shift+Tab did not move the parts to put another on the cursor' )
-    session.check_picture( 'anchor_after_reference', REFERENCE_ROW )
-    session.check_picture( 'two_parts_second', LINES_REGION, fuzz = 4.0, threshold = 300 )
+    session.move( JOINED_PARTS_POINT[0] + 43, JOINED_PARTS_POINT[1] + 40 )
+    session.move( JOINED_PARTS_POINT[0] + 42, JOINED_PARTS_POINT[1] + 40 )
+    session.wait_for_change( COUNT_ROW, two )
+    session.check_picture( 'copper_on_count', COUNT_ROW )
+    session.check_picture( 'copper_on_board', JOINED_REGION, fuzz = 4.0, threshold = 300 )
+    on = session.capture( 'copper_on_taken', COUNT_ROW )
+    session.key( 'shift+Tab' )
+    session.move( JOINED_PARTS_POINT[0] + 41, JOINED_PARTS_POINT[1] + 40 )
+    session.move( JOINED_PARTS_POINT[0] + 42, JOINED_PARTS_POINT[1] + 40 )
+    session.wait_for_change( COUNT_ROW, on )
+    session.check( not session.pictures_differ( two, session.capture( 'copper_off_again_taken', COUNT_ROW ) ),
+                   'a second Shift+Tab did not leave the copper where it began' )
     session.key( 'Escape' )
-
+    session.key( 'Escape' )
 
 if __name__ == '__main__':
     sys.exit( harness.run_case( case, 'move_modes' ) )

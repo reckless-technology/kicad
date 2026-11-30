@@ -20,7 +20,13 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <board.h>
+#include <footprint.h>
 #include <interaction_profile.h>
+#include <netinfo.h>
+#include <pad.h>
+#include <pcb_track.h>
+#include <tools/pcb_connecting_copper.h>
 #include <tools/pcb_actions.h>
 #include <tools/pcb_move_placement.h>
 #include <widgets/pcb_heads_up_model.h>
@@ -313,6 +319,96 @@ BOOST_AUTO_TEST_CASE( RIsTheKeyThatCyclesPushingWhileMoving )
 
     BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.cycleComponentPushWhileMoving" ).first == 'R' );
     BOOST_CHECK( PCB_ACTIONS::cycleComponentPushWhileMoving.GetScope() == AS_CONTEXT );
+}
+
+
+namespace
+{
+/// Three parts in a row 10 mm apart, A, B and C, each with one pad on F.Cu, all on one net
+struct COPPER_BOARD
+{
+    COPPER_BOARD()
+    {
+        net = new NETINFO_ITEM( &board, wxS( "N" ), 1 );
+        board.Add( net );
+
+        for( int index = 0; index < 3; ++index )
+        {
+            FOOTPRINT* footprint = new FOOTPRINT( &board );
+            footprint->SetPosition( VECTOR2I( pcbIUScale.mmToIU( index * 10 ), 0 ) );
+
+            PAD* pad = new PAD( footprint );
+            pad->SetAttribute( PAD_ATTRIB::SMD );
+            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+            pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+            pad->SetLayerSet( PAD::SMDMask() );
+            pad->SetPosition( footprint->GetPosition() );
+            pad->SetNet( net );
+            footprint->Add( pad );
+            board.Add( footprint );
+            parts.push_back( footprint );
+        }
+    }
+
+    PCB_TRACK* track( double aFromMm, double aToMm )
+    {
+        PCB_TRACK* added = new PCB_TRACK( &board );
+        added->SetStart( VECTOR2I( pcbIUScale.mmToIU( aFromMm ), 0 ) );
+        added->SetEnd( VECTOR2I( pcbIUScale.mmToIU( aToMm ), 0 ) );
+        added->SetLayer( F_Cu );
+        added->SetWidth( pcbIUScale.mmToIU( 0.25 ) );
+        added->SetNet( net );
+        board.Add( added );
+        return added;
+    }
+
+    BOARD                   board;
+    NETINFO_ITEM*           net;
+    std::vector<FOOTPRINT*> parts;
+};
+} // namespace
+
+
+BOOST_AUTO_TEST_CASE( ShiftTabTakesTheCopperBetweenTheMovingPartsAlong )
+{
+    COPPER_BOARD fixture;
+
+    // A to B in two segments, and a track on from B to C
+    PCB_TRACK* first = fixture.track( 0, 5 );
+    PCB_TRACK* second = fixture.track( 5, 10 );
+    fixture.board.BuildConnectivity();
+
+    const std::set<const FOOTPRINT*> aAndB = { fixture.parts[0], fixture.parts[1] };
+    const std::vector<PCB_TRACK*>    joining = ConnectingCopper( fixture.board, aAndB );
+
+    BOOST_REQUIRE_EQUAL( joining.size(), 2u );
+    BOOST_CHECK( std::find( joining.begin(), joining.end(), first ) != joining.end() );
+    BOOST_CHECK( std::find( joining.begin(), joining.end(), second ) != joining.end() );
+
+    // One part alone has nothing it is joined to
+    BOOST_CHECK( ConnectingCopper( fixture.board, { fixture.parts[0] } ).empty() );
+}
+
+
+BOOST_AUTO_TEST_CASE( ABranchToAPartThatStaysIsLeftWhereItIs )
+{
+    COPPER_BOARD fixture;
+
+    PCB_TRACK* between = fixture.track( 0, 10 ); // A to B
+    PCB_TRACK* onward = fixture.track( 10, 20 ); // on from B to C, which does not move
+    fixture.board.BuildConnectivity();
+
+    const std::vector<PCB_TRACK*> joining = ConnectingCopper( fixture.board, { fixture.parts[0], fixture.parts[1] } );
+
+    BOOST_REQUIRE_EQUAL( joining.size(), 1u );
+    BOOST_CHECK( joining[0] == between );
+
+    // All three moving, the way from A to C goes through both
+    const std::vector<PCB_TRACK*> all =
+            ConnectingCopper( fixture.board, { fixture.parts[0], fixture.parts[1], fixture.parts[2] } );
+
+    BOOST_CHECK_EQUAL( all.size(), 2u );
+    BOOST_CHECK( std::find( all.begin(), all.end(), onward ) != all.end() );
 }
 
 

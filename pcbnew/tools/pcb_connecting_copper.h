@@ -29,10 +29,10 @@ class FOOTPRINT;
 class PCB_TRACK;
 
 /**
- * The copper that joins the given footprints to each other and to nothing else: the tracks, arcs and vias of each
- * run of connected copper that touches pads of at least two of the footprints and of no other footprint. It is what
- * Altium's Shift+Tab while moving takes along with the parts. A run that also reaches a pad that stays is left out
- * whole, since moving it would pull that pad's connection with it. Zones are not copper of this kind.
+ * The copper that joins the given footprints to each other: the tracks, arcs and vias on the shortest way, through
+ * connected copper, from a pad of one of the footprints to a pad of another of them on the same net. It is what
+ * Altium's Shift+Tab while moving takes along with the parts. A branch off that way to a pad that stays is not on it,
+ * so it is left. Zones are not copper of this kind.
  *
  * @param aBoard the board, whose connectivity is built.
  * @param aMoving the footprints that move.
