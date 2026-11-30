@@ -103,7 +103,6 @@ public:
                                      const std::map<std::string, UTF8>* aProperties );
 
     // unimplemented functions. Will trigger a not_implemented IO error.
-    //void SaveLibrary( const wxString& aFileName, const PROPERTIES* aProperties = NULL ) override;
 
     //void Save( const wxString& aFileName, SCH_SCREEN* aSchematic, KIWAY* aKiway,
     //           const PROPERTIES* aProperties = NULL ) override;
@@ -121,16 +120,27 @@ public:
                             const wxString&        aAliasName,
                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    //void SaveSymbol( const wxString& aLibraryPath, const LIB_SYMBOL* aSymbol,
-    //                 const PROPERTIES* aProperties = NULL ) override;
+    /**
+     * Write the symbols the library at \a aFileName was last loaded or saved with as a new schematic library
+     * (.SchLib) at that path.
+     *
+     * @throw IO_ERROR if no library of that name is loaded or the file cannot be written.
+     */
+    void SaveLibrary( const wxString& aFileName, const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    //void DeleteAlias( const wxString& aLibraryPath, const wxString& aAliasName,
-    //                  const PROPERTIES* aProperties = NULL ) override;
+    /**
+     * Put \a aSymbol into the schematic library at \a aLibraryPath, replacing the symbol of its name, and write the
+     * library. A library that does not exist is made. The file is written whole, so what the writer does not carry
+     * (see ALTIUM_SCHLIB_WRITER) is gone from every symbol in it.
+     */
+    void SaveSymbol( const wxString& aLibraryPath, std::unique_ptr<LIB_SYMBOL> aSymbol,
+                     const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    //void DeleteSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
-    //                   const PROPERTIES* aProperties = NULL ) override;
+    void DeleteSymbol( const wxString& aLibraryPath, const wxString& aSymbolName,
+                       const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    bool IsLibraryWritable( const wxString& aLibraryPath [[maybe_unused]] ) override { return false; }
+    /// A schematic library (.SchLib) can be written; the other Altium library kinds cannot.
+    bool IsLibraryWritable( const wxString& aLibraryPath ) override;
 
     /**
      * @return true if \a aNickname, an Altium source library's name, already belongs to a library
@@ -217,6 +227,7 @@ private:
      */
     void SetTextFont( EDA_TEXT* aText, int aFontId ) const;
 
+public:
     /// The kinds of text KiCad positions differently about their anchor.
     enum class TEXT_KIND
     {
@@ -253,6 +264,7 @@ private:
                                     bool aBold, bool aItalic, ASCH_LABEL_JUSTIFICATION aJustification,
                                     ASCH_RECORD_ORIENTATION aOrientation, VECTOR2I& aPosition );
 
+private:
     /**
      * As SetTextFont(), for a font given by its face, its cell height and style.
      */
@@ -394,6 +406,9 @@ private:
     LIB_SYMBOL* ParseLibRecords( const wxString& aName, const std::vector<std::map<wxString, wxString>>& aRecords,
                                  std::vector<int>& aFontSizes );
     std::vector<LIB_SYMBOL*> ParseLibComponent( const std::map<wxString, wxString>& aProperties );
+
+    /// Write the cached symbols of \a aLibraryPath to \a aFileName
+    void writeLibraryCache( const wxString& aLibraryPath, const wxString& aFileName );
 
     void doEnumerateSymbolLib( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties,
                                std::function<void(const wxString&, LIB_SYMBOL*)> aInserter );

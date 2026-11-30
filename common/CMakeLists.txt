@@ -932,6 +932,7 @@ set( COMMON_IO_SRCS
 
     # Altium
     io/altium/altium_binary_parser.cpp
+    io/altium/compound_file_writer.cpp
     io/altium/altium_ascii_parser.cpp
     io/altium/altium_outjob.cpp
     io/altium/altium_parser_utils.cpp
