@@ -32,7 +32,7 @@ DIALOG_TITLE = r'^Find Similar Objects'
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
 
     # inside the body of U3, clear of its pads and its text
     session.click( *session.position( 'pcbnew', 'footprint_click' ) )

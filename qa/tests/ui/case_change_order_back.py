@@ -84,7 +84,7 @@ def mutate( directory ):
 
 
 def case( session, arguments ):
-    session.launch_in_manager( 'pcbnew', 'altium', mutate )
+    session.launch_in_manager( 'pcbnew', mutate )
     board = session.window_id
 
     session.click( 800, 500 )

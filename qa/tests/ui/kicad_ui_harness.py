@@ -435,7 +435,7 @@ class UiSession:
     # editor need: they exist only when both editors run in the manager's process.
     MANAGER_LAUNCHERS = { 'eeschema': ( 552, 60 ), 'pcbnew': ( 552, 176 ) }
 
-    def launch_in_manager( self, editor, profile, mutate = None ):
+    def launch_in_manager( self, editor, mutate = None ):
         """
         Start the project manager on a copy of the demo project, open an editor from it and return its window. The
         copy is changed by mutate( project_directory ) first, so that the two documents differ.
@@ -447,7 +447,7 @@ class UiSession:
 
         # the manager's own window is fixed too, so that its launcher buttons are where MANAGER_LAUNCHERS says
         for name in ( 'kicad', *self.EDITORS ):
-            self.write_settings( profile, None, None, name )
+            self.write_settings( None, None, name )
 
         self.project_directory = self.copy_demo()
         self.project_path = os.path.join( self.project_directory, 'pic_programmer.kicad_pro' )

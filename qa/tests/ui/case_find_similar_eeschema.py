@@ -32,7 +32,7 @@ DIALOG_TITLE = r'^Find Similar Objects'
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema', 'altium' )
+    session.start_editor( 'eeschema' )
 
     session.click( *session.position( 'eeschema', 'symbol_click' ) )
     session.wait_idle( session.region( 'properties' ) )
