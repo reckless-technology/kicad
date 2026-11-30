@@ -34,6 +34,7 @@
 #include <tool/action_menu.h>
 #include <tool/selection_tool.h>
 #include <tool/tool_menu.h>
+#include <tools/click_candidates.h>
 #include <tools/pcb_selection_conditions.h>
 #include <tools/pcb_tool_base.h>
 #include <tools/pcb_selection.h>
@@ -454,6 +455,7 @@ private:
         bool                          m_SelectedOnly = false;  ///< Subtracting takes only selected.
         PCB_SELECTION_FILTER_OPTIONS* m_Rejected = nullptr;    ///< What the Selection Filter took.
         size_t                        m_PreFilterCount = 0;    ///< Count before that filter, out.
+        bool                          m_OrderForClick = false; ///< Order for cycling, not the heuristics.
     };
 
     /**
@@ -643,6 +645,14 @@ private:
      * @return the distance from \a aWhere to \a aItem, up to and including \a aMaxDistance.
      */
     int hitTestDistance( const VECTOR2I& aWhere, BOARD_ITEM* aItem, int aMaxDistance ) const;
+
+    /**
+     * Narrow aCollector to what lies under aWhere and put it in click order (CLICK_CANDIDATES::Order()).
+     */
+    void orderForClick( const VECTOR2I& aWhere, GENERAL_COLLECTOR& aCollector ) const;
+
+    /// Where the last click landed and which candidate it took, for cycling on a repeated click.
+    CLICK_CYCLE m_clickCycle;
 
     /**
      * Event handler to update the selection VIEW_ITEM.

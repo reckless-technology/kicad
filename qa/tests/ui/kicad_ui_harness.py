@@ -614,10 +614,21 @@ class UiSession:
         match = re.search( r'x:(-?\d+) y:(-?\d+)', text )
         return int( match.group( 1 ) ), int( match.group( 2 ) )
 
-    def click( self, x, y, button = 1 ):
-        """Click at a screen position. The window sits at the origin, so these are also window coordinates."""
+    def click( self, x, y, button = 1, modifier = None ):
+        """
+        Click at a screen position. The window sits at the origin, so these are also window coordinates. A modifier
+        key, such as 'shift', is held for the click.
+        """
         self.move( x, y )
-        self._run( [ 'xdotool', 'click', str( button ) ] )
+
+        if modifier:
+            self._run( [ 'xdotool', 'keydown', modifier ] )
+
+        try:
+            self._run( [ 'xdotool', 'click', str( button ) ] )
+        finally:
+            if modifier:
+                self._run( [ 'xdotool', 'keyup', modifier ] )
 
     def drag( self, x0, y0, x1, y1, button = 1, steps = 8, modifier = None ):
         """Press at ( x0, y0 ), move to ( x1, y1 ) in steps, and release. A modifier key, such as 'shift', is held."""
