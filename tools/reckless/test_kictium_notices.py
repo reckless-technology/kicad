@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+#
+# This program source code file is part of Kictium, a modified version of KiCad.
+#
+# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License
+# as published by the Free Software Foundation; either version 3
+# of the License, or (at your option) any later version.
+#
+"""
+The notices a Kictium package carries (cmake/KictiumNotices.cmake): the generated third-party license list is not empty
+and names the libraries the program is built with, the source offer names the tag and the repository, and the library
+notice carries the credit, the license and the exception.
+
+Usage: test_kictium_notices.py --notices <build>/kictium-notices --source <source tree>
+"""
+
+import argparse
+import os
+import re
+import sys
+
+REQUIRED_COMPONENTS = ( 'wxWidgets', 'Boost', 'OpenCascade' )
+
+
+def read( directory, name, failures ):
+    path = os.path.join( directory, name )
+
+    if not os.path.isfile( path ) or os.path.getsize( path ) == 0:
+        failures.append( '%s is missing or empty' % path )
+        return ''
+
+    with open( path, encoding = 'utf-8' ) as handle:
+        return handle.read()
+
+
+def check_third_party( text, source ):
+    failures = []
+    names = set( re.findall( r'^(\S.*?)(?: [0-9][^\n]*)?$', text, re.MULTILINE ) )
+
+    for component in REQUIRED_COMPONENTS:
+        if not any( name.startswith( component ) for name in names ):
+            failures.append( 'THIRD-PARTY-LICENSES.txt does not name %s' % component )
+
+    # every component entry has a license and a place for its text
+    entries = text.count( '    License: ' ) + text.count( '    License text: vcpkg/' )
+    texts = text.count( '    License text: ' )
+
+    if entries == 0 or texts < entries:
+        failures.append( 'the list has %d licenses and %d license text places' % ( entries, texts ) )
+
+    # the thirdparty/ directory's own licenses are all in it
+    for directory, _, files in os.walk( os.path.join( source, 'thirdparty' ) ):
+        for name in files:
+            if re.match( r'(LICENSE|COPYING|COPYRIGHT)', name ) and not name.endswith( ( '.c', '.h', '.cpp' ) ):
+                relative = os.path.relpath( os.path.join( directory, name ),
+                                            os.path.join( source, 'thirdparty' ) ).replace( os.sep, '/' )
+
+                if 'third-party/' + relative not in text:
+                    failures.append( 'THIRD-PARTY-LICENSES.txt does not list thirdparty/%s' % relative )
+
+    return failures
+
+
+def main():
+    parser = argparse.ArgumentParser( description = __doc__ )
+    parser.add_argument( '--notices', required = True )
+    parser.add_argument( '--source', required = True )
+    arguments = parser.parse_args()
+    failures = []
+
+    third_party = read( arguments.notices, 'THIRD-PARTY-LICENSES.txt', failures )
+    offer = read( arguments.notices, 'SOURCE-OFFER.txt', failures )
+    libraries = read( arguments.notices, 'LIBRARIES-NOTICE.txt', failures )
+
+    if third_party:
+        failures += check_third_party( third_party, arguments.source )
+
+    if offer:
+        if '@' in offer:
+            failures.append( 'SOURCE-OFFER.txt has an unreplaced @variable@' )
+
+        if not re.search( r'https://github\.com/reckless-technology/kictium/archive/refs/tags/v\d+\.\d+\.\d+', offer ):
+            failures.append( 'SOURCE-OFFER.txt does not give the source archive of a tag' )
+
+        if 'section 6' not in offer:
+            failures.append( 'SOURCE-OFFER.txt does not say it is the GPLv3 section 6 offer' )
+
+    for phrase in ( 'CC-BY-SA 4.0', 'KiCad library team', 'waives article 3' ):
+        if libraries and phrase not in libraries:
+            failures.append( 'LIBRARIES-NOTICE.txt does not carry "%s"' % phrase )
+
+    for failure in failures:
+        print( 'FAIL: ' + failure )
+
+    print( 'notices check: ' + ( 'FAILED' if failures else 'passed' ) )
+    return 1 if failures else 0
+
+
+if __name__ == '__main__':
+    sys.exit( main() )

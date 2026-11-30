@@ -5,6 +5,7 @@ The co-install check: a Kictium package and a KiCad package installed side by si
 Both packages are installed (cmake --install) into prefixes of their own, one from a build with KICTIUM_BRANDING ON and
 one from a build with it OFF.  Then:
 
+  0. the package carries the source offer, the third-party license list and the library notice;
   1. the two file sets share no path (relative to the prefix, so the same holds when both go into one /usr), and
      nothing the Kictium prefix holds is a stock KiCad program, kiface, share directory or icon name;
   2. with --run, the Kictium install works from where it was installed: kictium-cli reports its version and exports
@@ -90,6 +91,45 @@ def check_kictium_names( kictium_files ):
 
         if path.startswith( 'share/doc/kicad' ):
             failures.append( '%s is in KiCad\'s documentation directory' % path )
+
+    return failures
+
+
+# the notices every package carries (cmake/KictiumNotices.cmake), relative to the prefix
+REQUIRED_NOTICES = (
+    ( 'share/doc/kictium/SOURCE-OFFER.txt', 'the GPL source offer' ),
+    ( 'share/doc/kictium/THIRD-PARTY-LICENSES.txt', 'the third-party license list' ),
+    ( 'share/doc/kictium/LIBRARIES-NOTICE.txt', 'the library notice' ),
+    ( 'share/doc/kictium/NOTICE', 'the modification notice' ),
+    ( 'share/doc/kictium/LICENSE.GPLv3', 'the GPL text' ),
+    ( 'share/doc/kictium/LICENSE.CC-BY-SA-4.0', 'the library license text' ),
+    ( 'share/kictium/LIBRARIES-NOTICE.txt', 'the library notice beside the stock libraries' ),
+)
+
+
+def check_notices( prefix, kictium_files ):
+    failures = []
+
+    for path, description in REQUIRED_NOTICES:
+        if path not in kictium_files:
+            failures.append( '%s (%s) is not installed' % ( path, description ) )
+        elif os.path.getsize( os.path.join( prefix, path ) ) == 0:
+            failures.append( '%s (%s) is empty' % ( path, description ) )
+
+    listing = os.path.join( prefix, 'share/doc/kictium/THIRD-PARTY-LICENSES.txt' )
+
+    if os.path.isfile( listing ):
+        with open( listing, encoding = 'utf-8' ) as handle:
+            text = handle.read()
+
+        for component in ( 'wxWidgets', 'Boost', 'OpenCascade' ):
+            if component not in text:
+                failures.append( 'THIRD-PARTY-LICENSES.txt does not name %s' % component )
+
+        # every license file the list points into third-party/ is installed
+        for relative in re.findall( r'License text: (third-party/\S+),', text ):
+            if 'share/doc/kictium/' + relative not in kictium_files:
+                failures.append( 'the list names %s, which is not installed' % relative )
 
     return failures
 
@@ -226,7 +266,8 @@ def main():
     count = lambda files: sum( 1 for path in files if not path.endswith( '/' ) )
     print( 'the Kictium package has %d files, the KiCad package %d' % ( count( kictium_files ), count( kicad_files ) ) )
 
-    failures = check_disjoint( kictium_files, kicad_files ) + check_kictium_names( kictium_files )
+    failures = check_disjoint( kictium_files, kicad_files ) + check_kictium_names( kictium_files ) \
+        + check_notices( arguments.kictium_prefix, kictium_files )
     print( 'files in common: %d' % len( [ p for p in kictium_files & kicad_files if not p.endswith( '/' ) ] ) )
 
     if arguments.run and not failures:

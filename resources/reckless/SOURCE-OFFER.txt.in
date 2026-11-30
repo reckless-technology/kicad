@@ -1,0 +1,29 @@
+Kictium @KICTIUM_VERSION@: offer of the Corresponding Source
+
+Kictium is a modified version of KiCad (https://www.kicad.org). It is free software: you can redistribute it and
+modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version.
+It comes with no warranty, to the extent the law allows. See NOTICE for what was modified and when, and
+LICENSE.GPLv3 for the license.
+
+WRITTEN OFFER (GNU General Public License, version 3, section 6(d))
+
+The complete Corresponding Source of this version of Kictium, with the scripts that control its build and
+installation and the files that name the exact third-party versions needed to rebuild it, is offered to you from
+the place you got this program, at no charge:
+
+    Source archive of the tag:  @KICTIUM_SOURCE_URL@/archive/refs/tags/@KICTIUM_TAG@.tar.gz
+    Repository at that tag:     @KICTIUM_SOURCE_URL@/tree/@KICTIUM_TAG@
+    The release and its page:   @KICTIUM_SOURCE_URL@/releases/tag/@KICTIUM_TAG@
+
+The release page also attaches a source archive of the tag. The tag names the exact commit this program was built
+from. The source stays available there for at least three years after the last release of this program. If the
+repository is renamed or moved, the old addresses are kept working by redirect, and the new address is given on the
+release page.
+
+THIRD-PARTY COMPONENTS
+
+The libraries this program is built with, and the licenses they are under, are listed in THIRD-PARTY-LICENSES.txt,
+which is installed beside this file. KiCad's symbol, footprint and 3D-model libraries, which come with this program,
+are under CC-BY-SA 4.0 with an exception for designs made using them: see LIBRARIES-NOTICE.txt.
+
+Names: "KiCad" is the name of the KiCad project, which does not endorse this program.
