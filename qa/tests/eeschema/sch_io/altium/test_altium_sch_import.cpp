@@ -701,7 +701,7 @@ BOOST_AUTO_TEST_CASE( Issue16903_ImportKeepsGeometryOnGrid )
 }
 
 
-// https://github.com/reckless-technology/kicad/issues/19
+// https://github.com/reckless-technology/kictium/issues/19
 // A sheet is parsed on a path of its own and becomes a sub-sheet afterwards, so a symbol on it must be
 // given its instance on the path it ends up on. Otherwise the symbol reads as unannotated there, and
 // the automatic net names of its pins are built from its UUID, which differs on every import.

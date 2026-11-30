@@ -1,7 +1,7 @@
 # KiCad, Reckless build
 
 This is a modified version of [KiCad](https://www.kicad.org), maintained by Reckless Technology
-(github.com/reckless-technology/kicad). It is not an official KiCad release and is not endorsed by the KiCad project.
+(github.com/reckless-technology/kictium). It is not an official KiCad release and is not endorsed by the KiCad project.
 
 - **Based on:** KiCad's development line (upstream `master`, gitlab.com/kicad/code/kicad), which becomes KiCad 11.
   Files it saves use the KiCad 11 development format, which KiCad 10 cannot open.

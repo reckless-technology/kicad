@@ -534,7 +534,7 @@ class TestImportAltiumProject:
     def test_import_altium_project( self, kitest: KiTestFixture ):
         """An Altium project (.PrjPcb) is imported whole, as File > Import Non-KiCad Project does:
         every sheet it lists, its board, its parameters and its output jobs
-        (https://github.com/reckless-technology/kicad/issues/16)"""
+        (https://github.com/reckless-technology/kictium/issues/16)"""
         source = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins", "altium",
                                "eDP_adapter_dvt1_source" )
 
@@ -601,7 +601,7 @@ class TestImportAltiumTemplateSheet:
     def test_template_is_plotted( self, kitest: KiTestFixture ):
         """The importer embeds the sheet's template as the drawing sheet; the project the import writes
         must name it, or a plot has no border and no title block
-        (https://github.com/reckless-technology/kicad/issues/17)"""
+        (https://github.com/reckless-technology/kictium/issues/17)"""
         stem = get_project_stem( kitest, "altium_template", "sheet" )
         command = [ utils.kicad_cli(), "import", get_template_sheet_test_file(), "-o", str( stem ) ]
 

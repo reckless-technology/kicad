@@ -99,9 +99,9 @@ BOOST_AUTO_TEST_CASE( ProductVersionFollowsTheOption )
 BOOST_AUTO_TEST_CASE( BugTrackerFollowsTheOption )
 {
 #ifdef KICTIUM_BRANDING
-    BOOST_CHECK_EQUAL( GetBugTrackerUrl(), wxString( wxS( "https://github.com/reckless-technology/kicad/issues" ) ) );
+    BOOST_CHECK_EQUAL( GetBugTrackerUrl(), wxString( wxS( "https://github.com/reckless-technology/kictium/issues" ) ) );
     BOOST_CHECK_EQUAL( GetBugReportUrl( wxS( "a%20b" ) ),
-                       wxString( wxS( "https://github.com/reckless-technology/kicad/issues/new?body=a%20b" ) ) );
+                       wxString( wxS( "https://github.com/reckless-technology/kictium/issues/new?body=a%20b" ) ) );
     BOOST_CHECK( GetBugReportUrl( wxEmptyString ).StartsWith( GetBugTrackerUrl() + wxS( "/new?body=" ) ) );
 #else
     BOOST_CHECK_EQUAL( GetBugTrackerUrl(), wxString( wxS( "https://go.kicad.org/bugs" ) ) );
