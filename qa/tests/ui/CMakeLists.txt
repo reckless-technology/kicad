@@ -55,6 +55,7 @@ kicad_add_ui_test( ui_startup_eeschema_altium  case_startup.py --editor eeschema
 kicad_add_ui_test( ui_startup_eeschema_stock   case_startup.py --editor eeschema --profile stock )
 kicad_add_ui_test( ui_key_sequence_route       case_key_sequence.py )
 kicad_add_ui_test( ui_positional_reannotate    case_positional_reannotate.py )
+kicad_add_ui_test( ui_altium_export            case_altium_export.py )
 kicad_add_ui_test( ui_3d_viewer_keys           case_3d_viewer.py )
 kicad_add_ui_test( ui_layer_tab_bar            case_layer_tab_bar.py )
 kicad_add_ui_test( ui_heads_up_display         case_heads_up_display.py )

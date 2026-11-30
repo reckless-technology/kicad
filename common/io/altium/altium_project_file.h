@@ -1,0 +1,54 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include <wx/string.h>
+
+
+/**
+ * The Altium project file (.PrjPcb) Kictium writes: an INI text that lists the documents of a design, which
+ * Altium Designer and Kictium's own importer both read.
+ *
+ * The schematic and the board are written by different parts of the program, so each adds its documents to the
+ * file the other may already have made.
+ */
+class ALTIUM_PROJECT_FILE
+{
+public:
+    /// A project that lists \a aDocuments, the names of the documents beside it (relative paths).
+    static std::string Text( const std::vector<wxString>& aDocuments );
+
+    /// The documents a project file lists, as written in it; empty if the file does not exist.
+    static std::vector<wxString> ReadDocuments( const wxString& aProjectPath );
+
+    /**
+     * Add \a aDocuments to the project at \a aProjectPath, which is made if it does not exist. A document already
+     * listed (by name, ignoring case) is not listed twice.
+     *
+     * @throw IO_ERROR if the file cannot be written.
+     */
+    static void AddDocuments( const wxString& aProjectPath, const std::vector<wxString>& aDocuments );
+
+    /// A stable eight-letter identifier made from \a aSeed, in the form Altium gives its unique identifiers.
+    static std::string UniqueId( const std::string& aSeed );
+};

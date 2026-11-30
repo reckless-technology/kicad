@@ -124,6 +124,7 @@ void SCH_EDIT_FRAME::doReCreateMenuBar()
     submenuExport->Add( SCH_ACTIONS::exportNetlist,          ACTION_MENU::NORMAL, _( "Netlist..." ) );
     submenuExport->Add( SCH_ACTIONS::exportSymbolsToLibrary, ACTION_MENU::NORMAL, _( "Symbols..." ) );
     submenuExport->Add( ACTIONS::exportForOlderVersion, ACTION_MENU::NORMAL, _( "For Older KiCad Version..." ) );
+    submenuExport->Add( ACTIONS::exportToAltium, ACTION_MENU::NORMAL, _( "Altium Designer Project..." ) );
     fileMenu->Add( submenuExport );
 
     fileMenu->AppendSeparator();

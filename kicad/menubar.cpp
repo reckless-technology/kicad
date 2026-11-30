@@ -114,6 +114,12 @@ void KICAD_MANAGER_FRAME::doReCreateMenuBar()
     fileMenu->Add( ACTIONS::saveAs );
     fileMenu->Add( ACTIONS::exportForOlderVersion );
 
+    ACTION_MENU* exportMenu = new ACTION_MENU( false, controlTool );
+    exportMenu->SetTitle( _( "Export" ) );
+    exportMenu->SetIcon( BITMAPS::export_file );
+    exportMenu->Add( ACTIONS::exportToAltium, ACTION_MENU::NORMAL, _( "Altium Designer Project..." ) );
+    fileMenu->Add( exportMenu );
+
     fileMenu->AppendSeparator();
 
     //Import Sub-menu

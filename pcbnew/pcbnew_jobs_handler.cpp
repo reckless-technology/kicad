@@ -37,6 +37,7 @@
 #include <nlohmann/json.hpp>
 
 #include "pcbnew_jobs_handler.h"
+#include "altium_export.h"
 #include <board_loader.h>
 #include <jobs/scratch_doc.h>
 #include <board_commit.h>
@@ -82,6 +83,7 @@
 #include <jobs/job_export_pcb_3d.h>
 #include <jobs/job_pcb_render.h>
 #include <jobs/job_pcb_drc.h>
+#include <jobs/job_export_altium.h>
 #include <jobs/job_pcb_import.h>
 #include <jobs/job_import_utils.h>
 #include <jobs/job_pcb_upgrade.h>
@@ -226,6 +228,11 @@ PCBNEW_JOBS_HANDLER::PCBNEW_JOBS_HANDLER( KIWAY* aKiway ) :
                   return true;
               } );
     Register( "downgrade", std::bind( &PCBNEW_JOBS_HANDLER::JobDowngrade, this, std::placeholders::_1 ),
+              []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
+              {
+                  return true;
+              } );
+    Register( "pcb_export_altium", std::bind( &PCBNEW_JOBS_HANDLER::JobExportAltium, this, std::placeholders::_1 ),
               []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
               {
                   return true;
@@ -2117,6 +2124,83 @@ int PCBNEW_JOBS_HANDLER::JobExportSpecctraDsn( JOB* aJob )
     m_reporter->Report( _( "Successfully created Specctra DSN file\n" ), RPT_SEVERITY_INFO );
 
     return CLI::EXIT_CODES::OK;
+}
+
+
+int PCBNEW_JOBS_HANDLER::JobExportAltium( JOB* aJob )
+{
+    JOB_EXPORT_PCB_ALTIUM* job = dynamic_cast<JOB_EXPORT_PCB_ALTIUM*>( aJob );
+
+    if( !job )
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+
+    // A project manager or an editor that has not opened the board has no frame to take it from
+    std::unique_ptr<BOARD> loadedBoard;
+    BOARD*                 board = nullptr;
+
+    if( Pgm().IsGUI() && Pgm().GetSettingsManager().IsProjectOpen() && !m_kiway->Player( FRAME_PCB_EDITOR, false ) )
+    {
+        PROJECT& project = Pgm().GetSettingsManager().Prj();
+
+        try
+        {
+            loadedBoard = BOARD_LOADER::Load( job->m_filename, PCB_IO_MGR::KICAD_SEXP, &project );
+        }
+        catch( const IO_ERROR& ioe )
+        {
+            m_reporter->Report( wxString::Format( _( "Failed to load board: %s\n" ), ioe.What() ), RPT_SEVERITY_ERROR );
+        }
+
+        board = loadedBoard.get();
+    }
+    else
+    {
+        board = getBoard( job->m_filename );
+    }
+
+    struct PROJECT_RELEASE
+    {
+        std::unique_ptr<BOARD>& m_board;
+
+        ~PROJECT_RELEASE()
+        {
+            if( m_board )
+                m_board->ClearProject();
+        }
+    } projectRelease{ loadedBoard };
+
+    if( !board )
+        return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    wxString directory = job->GetConfiguredOutputPath();
+
+    if( directory.IsEmpty() )
+        directory = wxFileName( job->m_filename ).GetPath();
+
+    if( !wxFileName::DirExists( directory ) && !wxFileName::Mkdir( directory, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
+    {
+        m_reporter->Report( wxString::Format( _( "Could not create output directory: %s\n" ), directory ),
+                            RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
+    }
+
+    wxString projectName = job->m_projectName.IsEmpty() ? wxFileName( job->m_filename ).GetName() : job->m_projectName;
+
+    try
+    {
+        job->m_report = ExportBoardToAltium( *board, directory, projectName );
+    }
+    catch( const IO_ERROR& ioe )
+    {
+        m_reporter->Report( wxString::Format( _( "Error exporting to Altium Designer: %s\n" ), ioe.What() ),
+                            RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+    }
+
+    for( const wxString& file : job->m_report.m_filesWritten )
+        m_reporter->Report( wxString::Format( _( "Wrote %s\n" ), file ), RPT_SEVERITY_ACTION );
+
+    return CLI::EXIT_CODES::SUCCESS;
 }
 
 

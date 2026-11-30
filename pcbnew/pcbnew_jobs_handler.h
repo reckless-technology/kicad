@@ -53,6 +53,7 @@ public:
     virtual ~PCBNEW_JOBS_HANDLER();
 
     int JobExportBom( JOB* aJob );
+    int JobExportAltium( JOB* aJob );
     int JobExportStep( JOB* aJob );
     int JobExportRender( JOB* aJob );
     int JobExportSvg( JOB* aJob );

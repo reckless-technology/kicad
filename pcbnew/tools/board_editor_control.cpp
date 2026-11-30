@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <dialogs/dialog_altium_export.h>
 #include <dialogs/dialog_export_older_version.h>
 #include <jobs/job_pcb_downgrade.h>
 #include "board_editor_control.h"
@@ -469,6 +470,13 @@ bool BOARD_EDITOR_CONTROL::Init()
         m_toolMgr->RunAction( PCB_ACTIONS::angleSnapModeChanged );
 
     return true;
+}
+
+
+int BOARD_EDITOR_CONTROL::ExportToAltium( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    RunProjectExportToAltium( m_frame, m_frame->Prj().GetProjectFullName() );
+    return 0;
 }
 
 
@@ -2424,6 +2432,7 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::Open,                   ACTIONS::open.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::Save,                   ACTIONS::save.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ExportForOlderVersion, ACTIONS::exportForOlderVersion.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::ExportToAltium, ACTIONS::exportToAltium.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::SaveAs,                 ACTIONS::saveAs.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::SaveCopy,               ACTIONS::saveCopy.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::Revert,                 ACTIONS::revert.MakeEvent() );

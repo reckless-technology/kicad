@@ -461,6 +461,7 @@ set( EESCHEMA_SRCS
     sch_design_block_utils.cpp
     eeschema_config.cpp
     eeschema_helpers.cpp
+    altium_export.cpp
     eeschema_jobs_handler.cpp
     eeschema_settings.cpp
     symbol_fields_data_model.cpp

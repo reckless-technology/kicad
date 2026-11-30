@@ -60,6 +60,7 @@ public:
     int ImportFootprint( const TOOL_EVENT& aEvent );
     int ExportFootprint( const TOOL_EVENT& aEvent );
     int ExportForOlderVersion( const TOOL_EVENT& aEvent );
+    int ExportToAltium( const TOOL_EVENT& aEvent );
     int ExportFootprintAsSVG( const TOOL_EVENT& aEvent );
 
     /// Diff the currently-selected footprint library against another .pretty directory.

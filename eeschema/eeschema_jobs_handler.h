@@ -52,6 +52,7 @@ public:
     EESCHEMA_JOBS_HANDLER( KIWAY* aKiway );
     int JobExportBom( JOB* aJob );
     int JobExportPythonBom( JOB* aJob );
+    int JobExportAltium( JOB* aJob );
     int JobExportNetlist( JOB* aJob );
     int JobExportPlot( JOB* aJob );
     int JobSchErc( JOB* aJob );

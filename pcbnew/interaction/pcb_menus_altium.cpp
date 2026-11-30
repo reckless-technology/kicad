@@ -194,6 +194,7 @@ MENU_DEF PcbAltiumMenuBar()
               M::Submenu( _( "&Export" ),
                           { M::Item( _( "Specctra &DSN..." ), PCB_ACTIONS::exportSpecctraDSN ),
                             M::Item( _( "For &Older KiCad Version..." ), ACTIONS::exportForOlderVersion ),
+                            M::Item( _( "&Altium Designer Project..." ), ACTIONS::exportToAltium ),
                             M::Item( _( "&GenCAD..." ), PCB_ACTIONS::exportGenCAD ),
                             M::Item( _( "&VRML..." ), PCB_ACTIONS::exportVRML ),
                             M::Item( _( "&IDFv3..." ), PCB_ACTIONS::exportIDF ),
