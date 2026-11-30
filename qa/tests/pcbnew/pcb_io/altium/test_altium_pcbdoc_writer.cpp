@@ -1969,6 +1969,149 @@ BOOST_AUTO_TEST_CASE( PourMeetsItsClearanceAfterConversion )
 }
 
 
+/// The layer of each region a board keeps in the stream of shape-based regions, in the order they were written
+std::vector<int> regionLayers( const std::vector<uint8_t>& aBytes )
+{
+    ALTIUM_PCB_COMPOUND_FILE   file( aBytes.data(), aBytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "ShapeBasedRegions6", "Data" );
+    std::vector<int>           layers;
+
+    for( size_t at = 0; at < data.size(); )
+    {
+        BOOST_REQUIRE_EQUAL( data[at], 11 );
+        const uint32_t length = u32At( data, at + 1 );
+        BOOST_REQUIRE_LE( at + 5 + length, data.size() );
+        layers.push_back( data[at + 5] );
+        at += 5 + length;
+    }
+
+    return layers;
+}
+
+
+/// A square rule area on the layers given, with the restrictions given, on a board or in one of its footprints
+ZONE* addRuleArea( BOARD& aBoard, FOOTPRINT* aFootprint, const LSET& aLayers, bool aKeepsEverythingOut,
+                   const VECTOR2I& aCenter )
+{
+    ZONE* zone = new ZONE( aFootprint ? static_cast<BOARD_ITEM_CONTAINER*>( aFootprint ) : &aBoard );
+    zone->SetIsRuleArea( true );
+    zone->SetLayerSet( aLayers );
+    zone->SetDoNotAllowTracks( true );
+    zone->SetDoNotAllowVias( aKeepsEverythingOut );
+    zone->SetDoNotAllowZoneFills( aKeepsEverythingOut );
+    zone->SetDoNotAllowPads( aKeepsEverythingOut );
+    zone->SetDoNotAllowFootprints( false );
+    zone->Outline()->NewOutline();
+    zone->Outline()->Append( aCenter.x - 2 * MM, aCenter.y - 2 * MM );
+    zone->Outline()->Append( aCenter.x + 2 * MM, aCenter.y - 2 * MM );
+    zone->Outline()->Append( aCenter.x + 2 * MM, aCenter.y + 2 * MM );
+    zone->Outline()->Append( aCenter.x - 2 * MM, aCenter.y + 2 * MM );
+
+    if( aFootprint )
+        aFootprint->Add( zone );
+    else
+        aBoard.Add( zone );
+
+    return zone;
+}
+
+
+/**
+ * A rule area that keeps tracks, vias, pads and pours out of every copper layer is a region on the Keep-Out layer,
+ * which Altium holds to no clearance; one that keeps out less, or only some layers, is a region on each copper layer
+ * it covers, which Altium holds to the clearance rule against the copper beside it
+ */
+BOOST_AUTO_TEST_CASE( RuleAreasOnTheKeepOutLayer )
+{
+    constexpr int KEEP_OUT_LAYER = 56;
+
+    for( const int copperLayers : { 2, 4 } )
+    {
+        std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+        board->SetCopperLayerCount( copperLayers );
+
+        const VECTOR2I corners[4] = { VECTOR2I( -10 * MM, -10 * MM ), VECTOR2I( 50 * MM, -10 * MM ),
+                                      VECTOR2I( 50 * MM, 20 * MM ), VECTOR2I( -10 * MM, 20 * MM ) };
+
+        for( int i = 0; i < 4; i++ )
+        {
+            PCB_SHAPE* edge = new PCB_SHAPE( board.get(), SHAPE_T::SEGMENT );
+            edge->SetLayer( Edge_Cuts );
+            edge->SetStart( corners[i] );
+            edge->SetEnd( corners[( i + 1 ) % 4] );
+            edge->SetWidth( 100000 );
+            board->Add( edge );
+        }
+
+        FOOTPRINT* footprint = addFootprint( *board, wxS( "U1" ), wxS( "Part" ), VECTOR2I( 10 * MM, 10 * MM ) );
+
+        const LSET everyCopperLayer = LSET::AllCuMask( copperLayers );
+
+        // On the board and in a footprint, on every copper layer
+        addRuleArea( *board, nullptr, everyCopperLayer, true, VECTOR2I( 0, 0 ) );
+        addRuleArea( *board, footprint, everyCopperLayer, true, VECTOR2I( 10 * MM, 10 * MM ) );
+
+        // Only tracks kept out of every layer, and everything kept out of the outer layers, which are every layer on a
+        // board of two and not on a board of four
+        addRuleArea( *board, nullptr, everyCopperLayer, false, VECTOR2I( 20 * MM, 0 ) );
+        addRuleArea( *board, nullptr, LSET( { F_Cu, B_Cu } ), true, VECTOR2I( 30 * MM, 0 ) );
+
+        ALTIUM_PCBDOC_WRITER       writer;
+        const std::vector<uint8_t> bytes = writer.Serialize( *board );
+        const std::vector<int>     layers = regionLayers( bytes );
+
+        const bool isOuterEveryLayer = copperLayers == 2;
+        const int  expectedOnKeepOut = isOuterEveryLayer ? 3 : 2;
+        int        onKeepOut = 0;
+
+        for( int layer : layers )
+            onKeepOut += layer == KEEP_OUT_LAYER;
+
+        BOOST_CHECK_EQUAL( onKeepOut, expectedOnKeepOut );
+
+        // The rest is one region on each copper layer an area covers: the tracks area on all of them, and the outer
+        // area on its two where it does not keep out of every layer
+        BOOST_CHECK_EQUAL( static_cast<int>( layers.size() ),
+                           expectedOnKeepOut + copperLayers + ( isOuterEveryLayer ? 0 : 2 ) );
+
+        // They read back as rule areas that keep out what they did
+        std::unique_ptr<BOARD> back;
+        roundTripBoard( *board, wxString::Format( wxS( "kictium_pcbdoc_keepout_%d" ), copperLayers ), nullptr, &back );
+
+        int keepsEverythingOut = 0;
+        int ruleAreas = 0;
+
+        std::vector<const ZONE*> zones;
+
+        for( const ZONE* zone : back->Zones() )
+            zones.push_back( zone );
+
+        for( const FOOTPRINT* backFootprint : back->Footprints() )
+        {
+            for( const ZONE* zone : backFootprint->Zones() )
+                zones.push_back( zone );
+        }
+
+        for( const ZONE* zone : zones )
+        {
+            if( !zone->GetIsRuleArea() )
+                continue;
+
+            ruleAreas++;
+
+            if( zone->GetDoNotAllowTracks() && zone->GetDoNotAllowVias() && zone->GetDoNotAllowZoneFills()
+                && zone->GetDoNotAllowPads() )
+            {
+                keepsEverythingOut++;
+            }
+        }
+
+        BOOST_CHECK_GE( keepsEverythingOut, 2 );
+        BOOST_CHECK_GE( ruleAreas, 4 );
+    }
+}
+
+
 /// The same of the boards of the test data
 BOOST_AUTO_TEST_CASE( StreamStructureOfTheTestData )
 {
