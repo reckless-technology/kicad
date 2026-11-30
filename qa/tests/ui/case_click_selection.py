@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# This program source code file is part of KiCad, a free EDA CAD application.
+#
+# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#
+# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <http://www.gnu.org/licenses/>.
+"""
+Click selection in the PCB editor (#233): a click takes the active layer's item first, repeated clicks at one spot step
+down through the items under it with no menu, and Shift+click toggles. On the demo board a spot over the ground pour
+(B.Cu) also holds a piece of top silkscreen text. With the B.Cu tab active a click selects the pour, a second click the
+text, a third wraps to the pour. With the F.Cu tab active the first click takes the text, since nothing there is on
+F.Cu. Shift+click on the selected text takes it out of the selection and again puts it back; Shift+click on a part
+adds it. The Properties panel is what is compared.
+"""
+
+import os
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+
+# a point over the ground pour that also lies on a piece of top silkscreen text
+OVERLAP_POINT = ( 600, 300 )
+
+
+def case( session, arguments ):
+    session.start_editor( 'pcbnew' )
+    properties = session.region( 'properties' )
+
+    def click_and_settle( point, modifier = None ):
+        session.click( *point, modifier = modifier )
+        session.wait_idle( properties )
+
+    # B.Cu active: the pour (the active layer's item) first, then the text, then back to the pour
+    session.click( *session.position( 'pcbnew', 'bottom_copper_tab' ) )
+    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.wait_idle()
+
+    click_and_settle( OVERLAP_POINT )
+    session.check_picture( 'bottom_first_click', properties )
+    first = session.capture( 'first', properties )
+
+    click_and_settle( OVERLAP_POINT )
+    session.check_picture( 'bottom_second_click', properties )
+    second = session.capture( 'second', properties )
+    session.check( session.pictures_differ( first, second ), 'a second click at the same spot did not select another item' )
+
+    click_and_settle( OVERLAP_POINT )
+    third = session.capture( 'third', properties )
+    session.check( not session.pictures_differ( first, third ), 'the third click did not wrap back to the first item' )
+
+    # F.Cu active: nothing there is on F.Cu, so the kinds decide and the text comes before the pour
+    session.click( *session.position( 'pcbnew', 'front_copper_tab' ) )
+    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.wait_idle()
+
+    click_and_settle( OVERLAP_POINT )
+    session.check_picture( 'top_first_click', properties )
+    top_first = session.capture( 'top_first', properties )
+    session.check( session.pictures_differ( first, top_first ), 'the active layer did not change what a click selects' )
+    session.check( not session.pictures_differ( second, top_first ), 'the F.Cu click did not take the text first' )
+
+    # Shift+click toggles the item in and out of the selection, and does not cycle
+    click_and_settle( OVERLAP_POINT, modifier = 'shift' )
+    session.check_picture( 'shift_toggled_out', properties )
+    click_and_settle( OVERLAP_POINT, modifier = 'shift' )
+    toggled_back = session.capture( 'toggled_back', properties )
+    session.check( not session.pictures_differ( top_first, toggled_back ), 'Shift+click did not toggle the item back in' )
+
+    # Shift+click on a part adds it to the selection
+    click_and_settle( session.position( 'pcbnew', 'footprint_click' ), modifier = 'shift' )
+    session.check_picture( 'shift_added', properties )
+
+
+if __name__ == '__main__':
+    sys.exit( harness.run_case( case, 'click_selection' ) )
