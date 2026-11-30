@@ -291,6 +291,10 @@ public:
     /// The move in progress for the display's move lines, or nothing when none is.
     void SetHeadsUpMove( const std::optional<HEADS_UP_MOVE>& aMove );
 
+    /// How a moving part's net lines are shown (`N` while moving cycles it). It lasts for the session.
+    NET_LINE_CONNECT_MODE GetNetLineConnectMode() const { return m_netLineConnectMode; }
+    void                  SetNetLineConnectMode( NET_LINE_CONNECT_MODE aMode ) { m_netLineConnectMode = aMode; }
+
     /// The status bar's refresh, which every cursor move, layer change and tool event reaches; the display follows it.
     void UpdateStatusBar() override;
 
@@ -337,6 +341,7 @@ protected:
     std::unique_ptr<PCB_HEADS_UP>        m_headsUp;
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
     std::optional<HEADS_UP_MOVE>         m_headsUpMove;
+    NET_LINE_CONNECT_MODE                m_netLineConnectMode = NET_LINE_CONNECT_MODE::PAD_TO_PAD;
     VECTOR2D                             m_headsUpLookupPosition;
     PCB_LAYER_ID                         m_headsUpLookupLayer;
     bool                                 m_isHeadsUpLookupValid;

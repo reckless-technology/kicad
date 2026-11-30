@@ -430,6 +430,7 @@ set( PCBNEW_CLASS_SRCS
     constraints/constraint_system_2d.cpp
     tools/constraint_edit_tool.cpp
     tools/pcb_jump_targets.cpp
+    tools/pcb_move_modes.cpp
     tools/pcb_jump_tool.cpp
     tools/constraint_overlay.cpp
     tools/view_overlay_holder.cpp

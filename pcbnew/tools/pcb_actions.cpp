@@ -1305,6 +1305,18 @@ TOOL_ACTION PCB_ACTIONS::propertiesWhileMoving( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Properties While Moving" ) )
         .ForwardTo( PCB_ACTIONS::properties ) );
 
+TOOL_ACTION PCB_ACTIONS::cycleNetLineModeWhileMoving( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.cycleNetLineModeWhileMoving" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Cycle Net Line Connect Mode While Moving" ) )
+        .Tooltip( _( "Show the moving part's net lines Pad To Pad, as Breaks, or Hidden" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::swapMoveAnchorWhileMoving( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.swapMoveAnchorWhileMoving" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Swap Component on Cursor While Moving" ) )
+        .Tooltip( _( "Put the next of the moving components on the cursor" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::rotateCcwWhilePlacing( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveDrawing.rotateCcwWhilePlacing" )
         .Scope( AS_CONTEXT )
@@ -2232,6 +2244,10 @@ TOOL_ACTION PCB_ACTIONS::localRatsnestTool( TOOL_ACTION_ARGS()
 
 TOOL_ACTION PCB_ACTIONS::hideLocalRatsnest( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.hideDynamicRatsnest" )
+        .Scope( AS_GLOBAL ) );
+
+TOOL_ACTION PCB_ACTIONS::redrawLocalRatsnest( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.redrawLocalRatsnest" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::updateLocalRatsnest( TOOL_ACTION_ARGS()

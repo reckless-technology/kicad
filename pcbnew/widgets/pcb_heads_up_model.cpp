@@ -204,6 +204,12 @@ std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNI
         lines.push_back( row );
     }
 
+    if( aMove.netLineMode )
+    {
+        lines.push_back( wxString::Format( _( "Net Line Connect Mode: %s (Press N to change mode)" ),
+                                           NetLineConnectModeName( *aMove.netLineMode ) ) );
+    }
+
     if( !aMove.notice.IsEmpty() )
     {
         wxStringTokenizer rows( aMove.notice, wxS( "\n" ) );

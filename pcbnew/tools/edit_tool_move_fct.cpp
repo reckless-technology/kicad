@@ -59,6 +59,7 @@
 #include <render_settings.h>
 #include <pcb_painter.h>
 #include <widgets/pcb_heads_up_model.h>
+#include <tools/pcb_move_modes.h>
 
 #include <connectivity/connectivity_data.h>
 #include <wx/richmsgdlg.h>
@@ -1323,6 +1324,7 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
         move.offset = VECTOR2D( travel ); // the display applies the user origin's axes
         move.notice = m_moveNotice;
+        move.netLineMode = editFrame->GetNetLineConnectMode();
 
         if( headsUpFootprint )
         {
@@ -1333,6 +1335,16 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
         editFrame->SetHeadsUpMove( move );
     };
+
+    // The footprints that move, in selection order, for Shift+Tab to put each on the cursor in turn. -1 is none yet.
+    std::vector<FOOTPRINT*> movingFootprints;
+    int                     anchorIndex = -1;
+
+    for( BOARD_ITEM* item : sel_items )
+    {
+        if( item->Type() == PCB_FOOTPRINT_T )
+            movingFootprints.push_back( static_cast<FOOTPRINT*>( item ) );
+    }
 
     // Prime the pump
     m_toolMgr->PostAction( ACTIONS::refreshPreview );
@@ -1713,6 +1725,51 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
             restore_state = true; // Canceling the tool means that items have to be restored
             break;                // Finish
+        }
+        else if( evt->IsAction( &PCB_ACTIONS::cycleNetLineModeWhileMoving ) )
+        {
+            editFrame->SetNetLineConnectMode( NextNetLineConnectMode( editFrame->GetNetLineConnectMode() ) );
+
+            if( enableLocalRatsnest )
+                m_toolMgr->PostAction( PCB_ACTIONS::redrawLocalRatsnest );
+        }
+        else if( evt->IsAction( &PCB_ACTIONS::swapMoveAnchorWhileMoving ) )
+        {
+            if( m_dragging && movingFootprints.size() > 1 )
+            {
+                if( anchorIndex < 0 )
+                {
+                    // The part on the cursor now is the one nearest it
+                    std::vector<VECTOR2I> positions;
+
+                    for( FOOTPRINT* footprint : movingFootprints )
+                        positions.push_back( footprint->GetPosition() );
+
+                    anchorIndex = NearestPointIndex( positions, m_cursor );
+                }
+
+                anchorIndex = NextMoveAnchorIndex( static_cast<int>( movingFootprints.size() ), anchorIndex );
+
+                // All the parts move together, so the next one lands on the cursor and the rest keep their places
+                // around it
+                const VECTOR2I shift = m_cursor - movingFootprints[anchorIndex]->GetPosition();
+
+                for( EDA_ITEM* item : selection )
+                {
+                    if( !item->IsBOARD_ITEM() || ( item->GetParent() && moved_items.count( item->GetParent() ) ) )
+                        continue;
+
+                    static_cast<BOARD_ITEM*>( item )->Move( shift );
+                }
+
+                updateBBox = true;
+                m_toolMgr->PostEvent( EVENTS::SelectedItemsModified );
+                m_toolMgr->PostAction( PCB_ACTIONS::updateLocalRatsnest, shift );
+            }
+            else
+            {
+                wxBell();
+            }
         }
         else if( evt->IsClick( BUT_RIGHT ) )
         {
