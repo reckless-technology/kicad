@@ -44,6 +44,13 @@ class BOARD;
  * Unions, orthogonal and leader dimensions, microvias (written as blind vias), text boxes, tables, groups, teardrop
  * zones and the other settings of a zone are not written; they are counted as losses.
  *
+ * The streams carry what Altium Designer 21 reads without a load error, as the files Altium itself writes show them:
+ * the one empty record of UnionNames, the 3D bodies with an outline after their properties, the board's own region
+ * (BoardRegions), every vertex of the outline with an arc ending on the vertex after it and the closing vertex, the
+ * layer stack in its V9 and V8 forms with the layer sets, and the numbers that open the rule records. Streams Altium
+ * writes and this does not: the shape based copy of the 3D bodies, the connection primitives of the pours, the DRC,
+ * pin swap and placer option streams, the version table and the embedded fonts.
+ *
  * Primitives are written with the record writers of ALTIUM_PCBLIB_WRITER.
  */
 class ALTIUM_PCBDOC_WRITER

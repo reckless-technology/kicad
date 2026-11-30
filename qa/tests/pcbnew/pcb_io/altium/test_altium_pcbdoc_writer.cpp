@@ -1381,6 +1381,324 @@ BOOST_AUTO_TEST_CASE( ClassesAndRules )
 
 
 /// Boards in a directory named by KICTIUM_PCBDOC_ROUNDTRIP_DIR, reported as counts
+namespace
+{
+
+std::vector<uint8_t> streamBytes( const ALTIUM_PCB_COMPOUND_FILE& aFile, const std::string& aStorage,
+                                  const std::string& aStream )
+{
+    const CFB::COMPOUND_FILE_ENTRY* entry = aFile.FindStream( { aStorage, aStream } );
+    BOOST_REQUIRE_MESSAGE( entry, "no stream " << aStorage << "/" << aStream );
+
+    std::vector<uint8_t> bytes( static_cast<size_t>( entry->size ) );
+
+    if( entry->size > 0 )
+        aFile.GetCompoundFileReader().ReadFile( entry, 0, reinterpret_cast<char*>( bytes.data() ), entry->size );
+
+    return bytes;
+}
+
+
+uint32_t u32At( const std::vector<uint8_t>& aBytes, size_t aOffset )
+{
+    BOOST_REQUIRE_LE( aOffset + 4, aBytes.size() );
+    return aBytes[aOffset] | ( aBytes[aOffset + 1] << 8 ) | ( aBytes[aOffset + 2] << 16 )
+           | ( static_cast<uint32_t>( aBytes[aOffset + 3] ) << 24 );
+}
+
+
+/// The text of a property block, "|KEY=VALUE|..." with a terminating zero, as a map; \a aLength is the block's length
+std::map<std::string, std::string> propertiesAt( const std::vector<uint8_t>& aBytes, size_t aOffset, size_t aLength )
+{
+    BOOST_REQUIRE_LE( aOffset + aLength, aBytes.size() );
+    BOOST_REQUIRE_GT( aLength, 0u );
+    BOOST_CHECK_EQUAL( aBytes[aOffset + aLength - 1], 0 ); // the terminator
+
+    std::string                        text( reinterpret_cast<const char*>( &aBytes[aOffset] ), aLength - 1 );
+    std::map<std::string, std::string> properties;
+    size_t                             start = 0;
+
+    while( start <= text.size() )
+    {
+        const size_t      end = std::min( text.find( '|', start ), text.size() );
+        const std::string field = text.substr( start, end - start );
+        const size_t      equals = field.find( '=' );
+
+        if( equals != std::string::npos )
+            properties[field.substr( 0, equals )] = field.substr( equals + 1 );
+
+        start = end + 1;
+    }
+
+    return properties;
+}
+
+
+constexpr double PI_CONSTANT = 3.14159265358979323846;
+
+
+/// What Altium wants of a board it opens, which the files of Altium's own writing show: the invariants of the streams
+void checkStreamStructure( const std::vector<uint8_t>& aBytes, BOARD& aBoard )
+{
+    ALTIUM_PCB_COMPOUND_FILE file( aBytes.data(), aBytes.size() );
+
+    // The list of union names has one empty record: without it Altium stops at "Stream read error"
+    {
+        const std::vector<uint8_t> header = streamBytes( file, "UnionNames", "Header" );
+        const std::vector<uint8_t> data = streamBytes( file, "UnionNames", "Data" );
+
+        BOOST_REQUIRE_EQUAL( header.size(), 4u );
+        BOOST_CHECK_EQUAL( u32At( header, 0 ), 1u );
+        BOOST_CHECK( data == ( std::vector<uint8_t>{ 0, 0, 0, 0 } ) );
+    }
+
+    // Tracks: never on Multi-Layer, whose number is 74 and whose V7 identity is 0x0103000F, and as many as the header says
+    {
+        const std::vector<uint8_t> header = streamBytes( file, "Tracks6", "Header" );
+        const std::vector<uint8_t> data = streamBytes( file, "Tracks6", "Data" );
+        uint32_t                   count = 0;
+
+        for( size_t at = 0; at < data.size(); count++ )
+        {
+            BOOST_REQUIRE_EQUAL( data[at], 4 );
+            const uint32_t length = u32At( data, at + 1 );
+            BOOST_REQUIRE_GE( length, 46u );
+            BOOST_REQUIRE_LE( at + 5 + length, data.size() );
+
+            BOOST_CHECK_NE( data[at + 5], 74 );
+            BOOST_CHECK_NE( data[at + 5], 0 );
+            BOOST_CHECK_NE( u32At( data, at + 5 + 41 ), 0x0103000Fu );
+
+            at += 5 + length;
+        }
+
+        BOOST_CHECK_EQUAL( u32At( header, 0 ), count );
+    }
+
+    // 3D bodies: the properties, then the outline as a count and that many points of two doubles, to the last byte
+    {
+        const std::vector<uint8_t> header = streamBytes( file, "ComponentBodies6", "Header" );
+        const std::vector<uint8_t> data = streamBytes( file, "ComponentBodies6", "Data" );
+        uint32_t                   count = 0;
+
+        for( size_t at = 0; at < data.size(); count++ )
+        {
+            BOOST_REQUIRE_EQUAL( data[at], 12 );
+            const uint32_t length = u32At( data, at + 1 );
+            const size_t   record = at + 5;
+            BOOST_REQUIRE_LE( record + length, data.size() );
+
+            BOOST_CHECK_EQUAL( data[record], 57 ); // the first mechanical layer, as every body of Altium's is
+            const uint32_t propertyLength = u32At( data, record + 18 );
+            const auto     properties = propertiesAt( data, record + 22, propertyLength );
+
+            BOOST_CHECK( properties.count( "MODELID" ) );
+            BOOST_CHECK( properties.count( "MODEL.NAME" ) );
+            BOOST_CHECK_EQUAL( properties.at( "V7_LAYER" ), "MECHANICAL1" );
+            BOOST_CHECK_EQUAL( properties.at( "SUBPOLYINDEX" ), "-1" );
+
+            const size_t   outline = record + 22 + propertyLength;
+            const uint32_t points = u32At( data, outline );
+            BOOST_CHECK_EQUAL( points, 4u );
+            BOOST_CHECK_EQUAL( outline + 4 + 16 * static_cast<size_t>( points ), record + length );
+
+            at = record + length;
+        }
+
+        BOOST_CHECK_EQUAL( u32At( header, 0 ), count );
+    }
+
+    // Rules: each record starts with the number of its kind, and the checks the compared designs switch off are off
+    {
+        static const std::map<std::string, uint32_t> numbers = {
+            { "Clearance", 0 },           { "Width", 2 },
+            { "RoutingVias", 11 },        { "SolderMaskExpansion", 13 },
+            { "PasteMaskExpansion", 14 }, { "PolygonConnect", 20 },
+            { "HoleSize", 42 },           { "HoleToHoleClearance", 52 },
+            { "SilkToSilkClearance", 55 }
+        };
+
+        const std::vector<uint8_t> data = streamBytes( file, "Rules6", "Data" );
+        int                        seen = 0;
+
+        for( size_t at = 0; at < data.size(); )
+        {
+            const uint32_t number = data[at] | ( data[at + 1] << 8 );
+            const uint32_t length = u32At( data, at + 2 );
+            const auto     properties = propertiesAt( data, at + 6, length );
+            const auto     found = numbers.find( properties.at( "RULEKIND" ) );
+
+            if( found != numbers.end() )
+            {
+                BOOST_CHECK_EQUAL( number, found->second );
+                seen++;
+            }
+
+            if( properties.at( "RULEKIND" ) == "SilkToSilkClearance" )
+                BOOST_CHECK_EQUAL( properties.at( "ENABLED" ), "FALSE" );
+
+            at += 6 + length;
+        }
+
+        BOOST_CHECK_GE( seen, 6 );
+    }
+
+    // The board record: the outline, the layer stack and the layer sets the tabs come from
+    const std::vector<uint8_t> boardData = streamBytes( file, "Board6", "Data" );
+    const auto                 board = propertiesAt( boardData, 4, u32At( boardData, 0 ) );
+
+    {
+        SHAPE_POLY_SET outlines;
+
+        if( aBoard.GetBoardPolygonOutlines( outlines, false, nullptr, true ) && outlines.OutlineCount() > 0 )
+        {
+            const SHAPE_LINE_CHAIN& chain = outlines.COutline( 0 );
+
+            // One vertex for each shape of the outline, and the closing one that repeats the first
+            size_t count = 0;
+
+            while( board.count( "VX" + std::to_string( count ) ) )
+                count++;
+
+            BOOST_REQUIRE_GE( count, 2u );
+            BOOST_CHECK_EQUAL( count, static_cast<size_t>( chain.ShapeCount() ) + 1 );
+            BOOST_CHECK_EQUAL( board.at( "VX0" ), board.at( "VX" + std::to_string( count - 1 ) ) );
+            BOOST_CHECK_EQUAL( board.at( "VY0" ), board.at( "VY" + std::to_string( count - 1 ) ) );
+            BOOST_CHECK_EQUAL( board.at( "KIND" + std::to_string( count - 1 ) ), "0" );
+
+            // An arc ends where the vertex after it is: that is where Altium draws it to
+            for( size_t i = 0; i + 1 < count; i++ )
+            {
+                const std::string at = std::to_string( i );
+
+                if( board.at( "KIND" + at ) != "1" )
+                    continue;
+
+                const auto mil = [&]( const std::string& aKey )
+                {
+                    return std::stod( board.at( aKey ) );
+                };
+                const double radius = mil( "R" + at );
+                const double start = std::stod( board.at( "SA" + at ) ) * PI_CONSTANT / 180.0;
+                const double end = std::stod( board.at( "EA" + at ) ) * PI_CONSTANT / 180.0;
+                const double nextX = mil( "VX" + std::to_string( i + 1 ) );
+                const double nextY = mil( "VY" + std::to_string( i + 1 ) );
+
+                auto distanceTo = [&]( double aAngle )
+                {
+                    return std::hypot( mil( "CX" + at ) + radius * std::cos( aAngle ) - nextX,
+                                       mil( "CY" + at ) + radius * std::sin( aAngle ) - nextY );
+                };
+
+                const double vertexX = mil( "VX" + at );
+                const double vertexY = mil( "VY" + at );
+                const double startToVertex = std::hypot( mil( "CX" + at ) + radius * std::cos( start ) - vertexX,
+                                                         mil( "CY" + at ) + radius * std::sin( start ) - vertexY );
+
+                // The vertex is one end of the arc and the next vertex the other, within a thousandth of a mil
+                BOOST_CHECK_SMALL(
+                        std::min( startToVertex, std::hypot( mil( "CX" + at ) + radius * std::cos( end ) - vertexX,
+                                                             mil( "CY" + at ) + radius * std::sin( end ) - vertexY ) ),
+                        0.01 );
+                BOOST_CHECK_SMALL( startToVertex < 0.01 ? distanceTo( end ) : distanceTo( start ), 0.01 );
+            }
+
+            // The region that is the board, in the name of the layer stack
+            const std::vector<uint8_t> regionHeader = streamBytes( file, "BoardRegions", "Header" );
+            const std::vector<uint8_t> regionData = streamBytes( file, "BoardRegions", "Data" );
+
+            BOOST_CHECK_EQUAL( u32At( regionHeader, 0 ), 1u );
+            BOOST_REQUIRE_GT( regionData.size(), 27u );
+            BOOST_CHECK_EQUAL( regionData[0], 11 );
+            BOOST_CHECK_EQUAL( regionData[5], 56 );
+
+            const uint32_t propertyLength = u32At( regionData, 5 + 18 );
+            const auto     properties = propertiesAt( regionData, 5 + 22, propertyLength );
+            BOOST_CHECK_EQUAL( properties.at( "OBJECTKIND" ), "BoardRegion" );
+            BOOST_CHECK_EQUAL( properties.at( "LAYERSTACKID" ), board.at( "V9_SUBSTACK0_ID" ) );
+
+            const size_t points = 5 + 22 + propertyLength;
+            BOOST_CHECK_EQUAL( u32At( regionData, points ), static_cast<uint32_t>( chain.PointCount() ) );
+            BOOST_CHECK_EQUAL( points + 4 + 16 * static_cast<size_t>( chain.PointCount() ), regionData.size() );
+        }
+    }
+
+    // The stack: the copper layers by identity, every cached layer once, and one toggle for each layer of the table
+    BOOST_CHECK_EQUAL( board.at( "TOGGLELAYERS" ).size(), 82u );
+    BOOST_CHECK_EQUAL( board.at( "LAYERSETSCOUNT" ), "5" );
+    BOOST_CHECK( board.at( "LAYERSET1LAYERS" ).find( "TopLayer" ) != std::string::npos );
+    BOOST_CHECK( board.at( "LAYERSET1LAYERS" ).find( "BottomLayer" ) != std::string::npos );
+    BOOST_CHECK( board.at( "LAYERSET1LAYERS" ).find( "KeepOutLayer" ) != std::string::npos );
+
+    std::map<std::string, std::string> stackLayerNames; // by LAYERID, as Altium lists them
+
+    for( int i = 0; board.count( "V9_STACK_LAYER" + std::to_string( i ) + "_ID" ); i++ )
+    {
+        const std::string prefix = "V9_STACK_LAYER" + std::to_string( i ) + "_";
+        stackLayerNames[board.at( prefix + "LAYERID" )] = board.at( prefix + "NAME" );
+    }
+
+    BOOST_CHECK( stackLayerNames.count( "16777217" ) ); // Top Layer
+    BOOST_CHECK( stackLayerNames.count( "16842751" ) ); // Bottom Layer
+    BOOST_CHECK( stackLayerNames.count( "16973830" ) ); // Top Overlay
+    BOOST_CHECK( stackLayerNames.count( "17039361" ) ); // Dielectric 1
+    BOOST_CHECK( board.count( "V9_CACHE_LAYER0_NAME" ) );
+
+    // The older naming of the same stack, with the layers a V9 reader finds in the cache
+    BOOST_CHECK( board.count( "LAYER_V8_0ID" ) );
+    BOOST_CHECK_EQUAL( board.at( "LAYERSUBSTACK_V8_0ID" ), board.at( "V9_SUBSTACK0_ID" ) );
+}
+
+} // namespace
+
+
+/// What Altium reads of the streams: the structure of the files it wrote itself, on the board of the tests
+BOOST_AUTO_TEST_CASE( StreamStructure )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    checkStreamStructure( bytes, *board );
+
+    // Three bodies of the three models, each with the outline Altium's reader wants after the properties
+    ALTIUM_PCB_COMPOUND_FILE file( bytes.data(), bytes.size() );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "ComponentBodies6", "Header" ), 0 ), 3u );
+}
+
+
+/// The same of the boards of the test data
+BOOST_AUTO_TEST_CASE( StreamStructureOfTheTestData )
+{
+    const wxString        directory = wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + "plugins" );
+    std::vector<wxString> files = boardsIn( directory );
+    int                   checked = 0;
+
+    for( const wxString& file : files )
+    {
+        PCB_IO_ALTIUM_DESIGNER plugin;
+        std::unique_ptr<BOARD> board;
+
+        try
+        {
+            board = plugin.LoadBoard( file, nullptr );
+        }
+        catch( ... )
+        {
+            continue;
+        }
+
+        ALTIUM_PCBDOC_WRITER writer;
+        checkStreamStructure( writer.Serialize( *board ), *board );
+
+        if( ++checked >= 12 )
+            break;
+    }
+
+    BOOST_CHECK_GT( checked, 0 );
+}
+
+
 BOOST_AUTO_TEST_CASE( BoardsInADirectory )
 {
     const char* directory = std::getenv( "KICTIUM_PCBDOC_ROUNDTRIP_DIR" );
