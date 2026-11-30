@@ -68,6 +68,7 @@
 #include <trigo.h>
 #include <utf.h>
 #include <wx/docview.h>
+#include <wx/intl.h>
 #include <wx/log.h>
 #include <wx/mstream.h>
 #include <wx/regex.h>
