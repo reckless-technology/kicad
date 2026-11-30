@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 128 128"
+   width="128"
+   height="128"
+   role="img"
+   version="1.1"
+   id="svg40"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs44" />
+  <title
+     id="title2">Kictium file icon, 16 px: Custom design rules (PCB editor's mark)</title>
+  <svg
+     x="8.5"
+     y="0"
+     width="111.73"
+     height="128"
+     viewBox="100 40 824 944"
+     version="1.1"
+     id="svg38">
+    <title
+       id="title4">Kictium App Icon, small sizes</title>
+    <desc
+       id="desc6">Simplified Kictium icon for sizes below 32 px: the gold hexagon, the blue badge, a bolder mark and the orange dot, with no circuit traces, bevels or shadows.</desc>
+    <defs
+       id="defs18">
+      <linearGradient
+         id="gold"
+         x1="0"
+         y1="0"
+         x2="1"
+         y2="1">
+        <stop
+           offset="0"
+           stop-color="#F3D27A"
+           id="stop8" />
+        <stop
+           offset="1"
+           stop-color="#B8892B"
+           id="stop10" />
+      </linearGradient>
+      <linearGradient
+         id="blue"
+         x1="0.18000001"
+         y1="0.1"
+         x2="0.81999999"
+         y2="0.92000002">
+        <stop
+           offset="0"
+           stop-color="#3556D6"
+           id="stop13" />
+        <stop
+           offset="1"
+           stop-color="#1C2F8F"
+           id="stop15" />
+      </linearGradient>
+    </defs>
+    <path
+       d="m 498,64.08 q 14,-8.08 28,0 l 366.91,211.84 q 14,8.08 14,24.25 v 423.66 q 0,16.17 -14,24.25 L 526,959.92 q -14,8.08 -28,0 L 131.09,748.08 q -14,-8.08 -14,-24.25 V 300.17 q 0,-16.17 14,-24.25 z"
+       fill="url(#gold)"
+       id="path20" />
+    <!-- The badge: the master's inner hexagon, grown about the center so the gold rim is thinner. -->
+    <path
+       d="m 503,183.2 q 9,-5.2 18,0 l 271.25,156.6 q 9,5.2 9,15.59 v 313.22 q 0,10.39 -9,15.59 L 521,840.8 q -9,5.2 -18,0 L 231.75,684.2 q -9,-5.2 -9,-15.59 V 355.39 q 0,-10.39 9,-15.59 z"
+       fill="url(#blue)"
+       transform="matrix(1.1,0,0,1.1,-51.2,-51.2)"
+       id="path22" />
+    <!-- The mark, grown and stroked so its stems are bolder. -->
+    <g
+       fill="#ffffff"
+       stroke="#ffffff"
+       stroke-width="26"
+       stroke-linejoin="round"
+       id="g32">
+      <g
+         transform="matrix(1.1,0,0,1.1,-51.2,-52.4)"
+         id="g30">
+        <g
+           transform="matrix(0.9101,0,0,0.9101,171.92,290.07)"
+           id="g28">
+          <path
+             d="m 118.75,400 v -23.63281 h 37.30469 V 132.03125 H 118.75 v -23.63281 h 166.01562 q 48.63282,0 77.34375,23.24218 28.71094,23.04688 28.71094,61.91407 0,39.0625 -28.90625,62.5 -28.71094,23.24218 -77.14844,23.24218 H 231.25 v 97.07032 h 47.07031 V 400 Z m 112.5,-144.33594 h 21.875 q 25.39062,0 40.42969,-16.79687 15.23437,-16.99219 15.23437,-45.3125 0,-28.125 -15.03906,-44.72657 -15.03906,-16.79687 -40.625,-16.79687 H 231.25 Z"
+             id="path24" />
+          <path
+             d="m 626.36719,335.15625 q -7.42188,35.54687 -30.46875,53.125 -22.85157,17.38281 -62.30469,17.38281 -55.46875,0 -85.9375,-28.71094 -30.46875,-28.71093 -30.46875,-80.85937 0,-51.5625 30.07812,-80.46875 30.07813,-28.90625 83.59375,-28.90625 21.67969,0 43.75,4.10156 22.07032,4.10156 44.92188,12.30469 v 57.61719 h -21.875 q -3.125,-26.36719 -15.42969,-39.0625 -12.30469,-12.89063 -34.57031,-12.89063 -28.90625,0 -41.21094,19.53125 -12.10937,19.53125 -12.10937,67.77344 0,47.07031 11.91406,67.38281 11.91406,20.11719 38.86719,20.11719 20.89843,0 33.39843,-12.5 12.69532,-12.5 15.42969,-35.9375 z"
+             id="path26" />
+        </g>
+      </g>
+    </g>
+    <path
+       id="circle34"
+       style="fill:#182766"
+       d="m 806,262 a 84,84 0 0 1 -84,84 84,84 0 0 1 -84,-84 84,84 0 0 1 84,-84 84,84 0 0 1 84,84 z" />
+    <path
+       id="circle36"
+       style="fill:#ff8a1f"
+       d="m 790,262 a 68,68 0 0 1 -68,68 68,68 0 0 1 -68,-68 68,68 0 0 1 68,-68 68,68 0 0 1 68,68 z" />
+  </svg>
+</svg>

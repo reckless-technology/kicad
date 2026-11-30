@@ -15,7 +15,8 @@ changes. Needs Inkscape 1.x and Pillow. Run from anywhere:
 
 Output, under resources/kictium/files/:
     svg/kictium-file-<id>.svg         the icon, for 32 px and above
-    svg/kictium-file-<id>-small.svg   the simplified form for 16 px and 24 px: wider page, the program's small hexagon
+    svg/kictium-file-<id>-small.svg   the simplified form for 24 px: wider page, the program's small hexagon
+    svg/kictium-file-<id>-16.svg      the 16 px form: the program's small hexagon alone, no page (owner, 2026-11-29)
     png/kictium-file-<id>-<size>.png  16, 32, 48 and 128 px
 """
 
@@ -133,6 +134,15 @@ def small_svg(identifier, mark, description, has_drawing):
 """
 
 
+def hexagon_only_svg(mark, description):
+    # 16 px: no page, only the program's small hexagon, filling the canvas.
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img">
+  <title>Kictium file icon, 16 px: {description}</title>
+  {hexagon(mark, True, 8.5, 0, 128)}
+</svg>
+"""
+
+
 def run_inkscape(arguments):
     environment = {"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": tempfile.gettempdir(), "DBUS_SESSION_BUS_ADDRESS": ""}
     subprocess.run(["inkscape", *arguments], check=True, capture_output=True, env=environment)
@@ -209,8 +219,10 @@ def main():
         small_path = OUTPUT / "svg" / f"kictium-file-{identifier}-small.svg"
         outline_text(full_svg(identifier, mark, description, has_drawing), full_path)
         outline_text(small_svg(identifier, mark, description, has_drawing), small_path)
+        hexagon_only_path = OUTPUT / "svg" / f"kictium-file-{identifier}-16.svg"
+        outline_text(hexagon_only_svg(mark, description), hexagon_only_path)
         for size in SIZES:
-            render_png(small_path if size < SMALL_BELOW else full_path, size, OUTPUT / "png" / f"kictium-file-{identifier}-{size}.png")
+            render_png(hexagon_only_path if size < 24 else small_path if size < SMALL_BELOW else full_path, size, OUTPUT / "png" / f"kictium-file-{identifier}-{size}.png")
     if arguments.contact_sheet:
         arguments.contact_sheet.parent.mkdir(parents=True, exist_ok=True)
         contact_sheet(arguments.contact_sheet)
