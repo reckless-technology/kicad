@@ -208,6 +208,57 @@ The opt-in tools are inside the checks too (#78). `KICAD_BUILD_PNS_DEBUG_TOOL` (
 Linux build turns them on with `-DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON`, so a warning in
 their code fails that build like any other, on MSVC as well as clang.
 
+## CI
+
+`.github/workflows/ci.yml` (#207) builds and tests on GitHub's hosted runners; there is no self-hosted machine.
+
+| Job | Runs on | Builds | Tests | Runs when |
+|---|---|---|---|---|
+| `linux` | Ubuntu 24.04 | clang 20, `-DKICAD_WERROR`, `-g1`, ccache | every ctest test except the UI suite, then the UI smoke suite under Xvfb | every pull request and every push to `reckless/main` |
+| `windows` | Windows Server 2025 | MSVC `/W4 /WX`, vcpkg (binary archives cached), ccache | non-blocking until green | push to `reckless/main` and by hand |
+| `macos` | macOS 15, arm64 | Apple clang, Homebrew, ccache | all | push to `reckless/main` and by hand |
+
+Policy (the owner's decisions of 2026-11-30):
+
+- **A pull request runs `linux` only.** `windows` and `macos` run on `reckless/main`, so a platform break shows up after
+  the merge. Windows and macOS work is deferred; the Windows tests do not block.
+- **A report-only step does not block.** The UI smoke suite is report-only until its pictures match on the runner
+  (#262). A `checks` job (#263: wxLogDebug and wxASSERT-on-null guards, formatting of the pull request's changed lines
+  with clang-format 22.1.8, and Linux metadata validation) runs beside `linux`; its metadata step is report-only.
+- **A push run on `reckless/main` is never cancelled once it runs**, so it finishes and saves the caches. The
+  concurrency group holds one running and one pending run, though: a newer push replaces a pending one, which ends as
+  `cancelled` without starting a job (run 46381682307, for `0a158b5725`, was replaced by the run for `255a935cbf`
+  at the second it was queued). Merging commits in quick succession therefore skips the intermediate runs.
+- **Caches are saved only by `reckless/main`.** A cache saved by a pull request is visible to that branch alone, so
+  pull requests restore what the last push saved and never save their own. Each push run prunes the cache entries it
+  supersedes (`.github/scripts/prune-caches.sh`).
+- **Weekly analysis** (`.github/workflows/weekly.yml`): CodeQL, a build with the newest GCC, AddressSanitizer with
+  UndefinedBehaviorSanitizer, ThreadSanitizer, and valgrind memcheck. Saturday 03:17 UTC and by hand. All of it is
+  report-only; none of it gates a pull request or saves a shared cache.
+
+Cache budget: the repository's Actions cache is capped at 10 GB, and GitHub evicts the oldest entries when it is
+exceeded. The entries are one ccache for each of Linux (1 GB cap), macOS (1 GB cap) and Windows (3 GB cap), the vcpkg
+archives for Windows (about 0.7 GB), and the small nng and wxWidgets/ngspice entries for macOS. The Linux and macOS
+objects are compiled with `-g1`, about a tenth of `-g`'s size (103 MB against 9 MB of objects over 24 sampled
+translation units): at the old 3 GB cap and `-g` the ccache evicted itself and hit 1.45 % of the time. On 2026-11-30
+the active total was 10.4 GB, over the budget, because caches saved by pull-request runs before this policy took
+effect were still there (2.8 GB each for Linux and macOS); the Linux entry saved by `reckless/main` was no longer
+listed.
+
+Measured, hosted runners, 2026-11-30, `linux` job, cold ccache (no cache found for the key or its prefix):
+
+| Run | Commit | Build step | Test step | UI suite | Whole job |
+|---|---|---|---|---|---|
+| 46363304589 (pull request) | 9740bb377e | 131 min | 5 min | 5 min | 143 min |
+| 46382529246 (pull request) | 3e0324c9a7 | 71 min | 3 min | 5 min | 80 min |
+| 46362196885 (`reckless/main`, 3 GB cap, `-g`) | adc131b7fe | 86 min | 3 min | 4 min | 96 min |
+
+All three missed the cache (a ccache hit rate of 1.4 %), so these are cold
+builds, and the spread (71 to 131 min) is the runner's, not the code's. A warm Linux time is not yet measured: it needs a
+`reckless/main` push run with the 1 GB `-g1` cache saved first, then a pull request run after it.
+`macos` on 2026-11-30 (run 46362196885): build 120 min cold, tests 8 min. `windows` (same run): dependencies and
+configure 102 min with a cold vcpkg cache.
+
 ## Commits
 
 Every commit in `reckless/main` is authored and committed by one identity, Jonny Reckless
