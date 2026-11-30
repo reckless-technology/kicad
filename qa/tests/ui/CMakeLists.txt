@@ -42,7 +42,7 @@ function( kicad_add_ui_test aName aScript )
 
     set_tests_properties( ${aName} PROPERTIES
         LABELS ui
-        TIMEOUT 300
+        TIMEOUT ${KICAD_QA_TIMEOUT_300}
         SKIP_RETURN_CODE 77
         # a case runs one editor in its own Xvfb, but the editors and the 3D viewer are heavy: do not run them in
         # parallel with each other under `ctest -j`

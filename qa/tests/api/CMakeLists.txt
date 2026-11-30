@@ -81,6 +81,6 @@ target_compile_definitions( qa_api PRIVATE
 kicad_add_boost_test( qa_api qa_api )
 
 # The e2e cases drive kicad-cli and take 8-12 s each under Windows Debug
-set_tests_properties( qa_api PROPERTIES TIMEOUT 200 )
+set_tests_properties( qa_api PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_200} )
 
 setup_qa_env( qa_api )

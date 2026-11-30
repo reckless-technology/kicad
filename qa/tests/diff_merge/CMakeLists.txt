@@ -99,7 +99,7 @@ if( UNIX )
 
     set_tests_properties( qa_diff_merge_mergetool_workflow_e2e PROPERTIES
         DEPENDS "kicad-cli;kicad"
-        TIMEOUT 600
+        TIMEOUT ${KICAD_QA_TIMEOUT_600}
     )
 
     setup_qa_env( qa_diff_merge_mergetool_workflow_e2e )

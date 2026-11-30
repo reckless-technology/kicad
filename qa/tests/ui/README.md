@@ -32,7 +32,13 @@ with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a ma
   `KICAD_CACHE_HOME` are all in a temporary directory that is deleted afterwards. A fixed `kicad_common.json` turns the
   first-run questions off, empty global library
   tables stop the first-run wizard, and the editor's own settings file fixes the window at 1600x1000 at the origin.
-  Fixed locale and language (`C.UTF-8`, English) and a fixed GTK theme (Adwaita).
+  Fixed locale and language (`C.UTF-8`, English).
+- **The same fonts and chrome on every machine.** fontconfig is given a configuration of the harness's own
+  (`FONTCONFIG_FILE`): it lists only the house fonts in `resources/fonts/house` (no system font), maps the fixed-width
+  family names onto Monaspace Xenon, falls back to Noto Serif for any other family, and fixes antialiasing, hinting
+  and the subpixel order. GTK reads a `settings.ini` under the scratch `XDG_CONFIG_HOME` that pins the Adwaita theme
+  and icons, the interface font (Noto Serif 10), the Xft settings and the DPI, and turns off animations and the text
+  cursor's blink, so the menu bar, the combo boxes and the menus draw the same pixels on any machine.
 - **A copy of a demo project**, never the original: `demos/pic_programmer`. The fixed view comes from zoom-to-fit
   (the toolbar button, since Home pans to the cursor) after the "older version" bar is closed, so a
   click at a fixed position lands on the same object every time.
@@ -56,9 +62,14 @@ stored one.
 
 References are PNGs cropped to the region that matters, each well under 150 KB. **When a reference changes, review the
 new picture in the pull request as an image**, and only commit references made from the demo projects in `demos/`.
-They are generated on Linux under Mesa software rendering with the fonts the build ships; the UI font of the toolkit
-(the menu bar's text) comes from the system, so a machine with different fonts installed may need its own references or
-a masked region. Update them with `KICAD_UI_UPDATE_REFERENCES=1`.
+They are generated on Linux under Mesa software rendering with the fonts the build ships and the harness's own
+fontconfig and GTK settings (above), so one set of references holds on every Linux machine. Update them with
+`KICAD_UI_UPDATE_REFERENCES=1`.
+
+A comparison that differs is captured again after a short wait (up to three times) before it fails, because a loaded
+machine can finish a canvas redraw a moment after the screen has looked still; a real difference stays on every
+attempt. `KICAD_UI_TIME_SCALE=<factor>` multiplies every wait's time limit (a sanitizer build is two to three times
+slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limits.
 
 ## The cases
 
@@ -125,7 +136,6 @@ Not on `reckless/main` when the suite was written, so not covered:
 
 ## What cannot be made exact
 
-- The menu bar's text depends on the system UI font, so references are tied to a machine type (above).
 - The editors draw the build's version, with the commit hash, in the schematic's title block: no picture of a whole
   schematic sheet is taken, only of panels, toolbars and menus.
 - The 3D viewer's picture depends on the GL driver; it is only compared within a run.
