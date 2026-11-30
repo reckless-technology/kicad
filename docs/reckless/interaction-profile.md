@@ -747,13 +747,15 @@ have it.
   a double-click or Enter jumps. A net lands on the pad of its first designator in natural order; a pad is `<designator>-<pad>`, split at
   every dash from the last so designators with dashes work. The lookups are in `tools/pcb_jump_targets.{h,cpp}`, with no
   window, and tested on a constructed board.
-- **`J` `A`, `J` `O`** (no direct keys: `Ctrl+Home` already is Fit Document in this profile) jump to (0, 0) and to
-  the grid origin Set Origin sets.
+- **`J` `A`, `J` `O`** (`Ctrl+Home`, `Ctrl+End`, as in Altium) jump to (0, 0) and to the grid origin Set Origin sets.
+  The PCB editor loses `Ctrl+Home` on Zoom to All Objects (`V` `F` stays); Fit Document is `V` `D`, whose key `Home`
+  `zoomCenter` already holds, and `Ctrl+PgDn` stays unbound (the table leaves it out: the schematic and the PCB editor
+  would need the same common action on one key for two meanings).
 - **`X`, `Y` while moving** are context aliases (`mirrorHWhileMoving`, `mirrorVWhileMoving`) of the mirror actions.
   A footprint is not in `EDIT_TOOL::MirrorableItems`, so it stays as it is and the status bar says footprints cannot be
   mirrored in place and `L` flips them to the other side (owner, 2026-11-29); text and graphics mirror as before.
 - **The move lines** of the heads-up display (`HEADS_UP_MOVE`, `BuildHeadsUpMoveLines`): "Moving 1 Object(s)", the
-  offset from the pick-up point, and for a single footprint its rotation since the pick-up and its side. The push,
+  offset from the pick-up point, and for a single footprint its rotation since the pick-up and its side (Top or Bottom, Altium's words). The push,
   re-route and net-line fields of Altium's line come with the parts that build them and are not shown as placeholders.
 - **Not in part 1:** `N`, `R`, `Shift+R`, `Shift+Tab` and the `Ctrl` and `Shift` alignment guides while moving, and the
   live DRC count.
@@ -1223,7 +1225,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `X` `A` | DeSelect All | `unselectAll` | = |
 | `A` `L` / `R` / `T` / `B` / `C` / `V` / `D` / `S` | Align and distribute | `AlignAndDistribute.*` | = |
 | `J` `C` / `J` `N` / `J` `P` | Jump to component, net, pad | `Jump.component`, `Jump.net`, `Jump.pad` (a small entry box) | new (part 1 of #205) |
-| `J` `A` / `J` `O` | Jump to absolute / current origin | `Jump.absoluteOrigin`, `Jump.currentOrigin` (the sequences only: `Ctrl+Home` is Fit Document here) | new (part 1 of #205) |
+| `J` `A` / `J` `O` | Jump to absolute / current origin | `Jump.absoluteOrigin`, `Jump.currentOrigin` (`Ctrl+Home`, `Ctrl+End`) | new (part 1 of #205) |
 | `V` `F` | Fit Board | `zoomFitObjects` | = |
 | `V` `D` (also `Ctrl+PgDn`) | Fit Document | `zoomFitScreen` | = |
 | `V` `A` / `V` `E` / `V` `Z` | Area / Selected / Zoom Last | `zoomTool` / `zoomFitSelection` / `zoomUndo` | = |

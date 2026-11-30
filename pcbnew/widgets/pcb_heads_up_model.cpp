@@ -198,7 +198,7 @@ std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNI
             if( !row.IsEmpty() )
                 row += wxS( "  " );
 
-            row += wxString::Format( _( "Side %s" ), *aMove.isOnBackSide ? _( "Back" ) : _( "Front" ) );
+            row += wxString::Format( _( "Side %s" ), *aMove.isOnBackSide ? _( "Bottom" ) : _( "Top" ) );
         }
 
         lines.push_back( row );

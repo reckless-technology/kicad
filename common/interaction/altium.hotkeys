@@ -125,6 +125,9 @@ pcbnew.Control.showGridMenu	G
 pcbnew.Control.toggleHeadsUp	Shift+H
 pcbnew.Control.toggleHeadsUpFollow	Shift+G
 pcbnew.Control.resetHeadsUpDelta	Ins
+# Jump > Absolute Origin and Current Origin, as in Altium; the PCB editor loses Ctrl+Home on Zoom to All Objects (V F)
+pcbnew.Jump.absoluteOrigin	Ctrl+Home
+pcbnew.Jump.currentOrigin	Ctrl+End
 # In-command keys of the move and placement loops (5.5), and the router's width and via editor
 pcbnew.InteractiveEdit.rotateCcwWhileMoving	Space
 pcbnew.InteractiveEdit.rotateCwWhileMoving	Shift+Space
