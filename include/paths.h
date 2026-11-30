@@ -35,30 +35,17 @@
 
 // The name a Kictium build is installed under, below the data, documentation and library directories ("share/kictium"),
 // and the name of its macOS bundle. They are CMake's KICAD_INSTALL_NAME and KICAD_BUNDLE_NAME.
-#if defined( KICTIUM_BRANDING )
 #define KICAD_INSTALL_DIR_NAME wxT( "kictium" )
 #define KICAD_BUNDLE_NAME_STR wxT( "Kictium" )
-#else
-#define KICAD_INSTALL_DIR_NAME wxT( "kicad" )
-#define KICAD_BUNDLE_NAME_STR wxT( "KiCad" )
-#endif
 
 
-// lowercase or pretty case depending on platform.  A Kictium build (KICTIUM_BRANDING) keeps its cache and documents
+// lowercase or pretty case depending on platform.  Kictium keeps its cache and documents
 // apart from an installed KiCad's, so it has its own name here; the configuration directory's name is
 // KICAD_CONFIG_DIR, which CMake sets to "kictium" in the same case.
-#if defined( KICTIUM_BRANDING )
 #if defined( __WXMAC__ ) || defined( __WXMSW__ )
 #define KICAD_PATH_STR wxT( "Kictium" )
 #else
 #define KICAD_PATH_STR wxT( "kictium" )
-#endif
-#else
-#if defined( __WXMAC__ ) || defined( __WXMSW__ )
-#define KICAD_PATH_STR wxT( "KiCad" )
-#else
-#define KICAD_PATH_STR  wxT( "kicad" )
-#endif
 #endif
 
 /**
@@ -270,9 +257,9 @@ public:
      * Read one of the variables that override a location: KICAD_CONFIG_HOME, KICAD_CACHE_HOME,
      * KICAD_DOCUMENTS_HOME or KICAD_STOCK_DATA_HOME.
      *
-     * A Kictium build looks for the variable of the same name with the prefix KICTIUM_ first, so that one program
+     * Kictium looks for the variable of the same name with the prefix KICTIUM_ first, so that one program
      * can be redirected without the other, and then for the KiCad one, which keeps working for scripts and
-     * portable setups.  A build without KICTIUM_BRANDING reads only the KiCad name.
+     * portable setups.  
      *
      * @param aKiCadName is the KiCad name, such as KICAD_CONFIG_HOME.
      * @param aValue receives the value when the variable is set; may be null.

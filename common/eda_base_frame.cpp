@@ -1048,10 +1048,6 @@ void EDA_BASE_FRAME::AddStandardHelpMenu( wxMenuBar* aMenuBar )
     helpMenu->Add( ACTIONS::listHotKeys );
     helpMenu->Add( ACTIONS::getInvolved );
 
-    // Kictium does not ask for donations to KiCad
-    if( !IsKictiumBranding() )
-        helpMenu->Add( ACTIONS::donate );
-
     helpMenu->Add( ACTIONS::reportBug );
 
     helpMenu->AppendSeparator();

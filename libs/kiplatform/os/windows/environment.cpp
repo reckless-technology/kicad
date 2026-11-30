@@ -428,14 +428,9 @@ wxString KIPLATFORM::ENV::GetAppUserModelId()
     // Because longer scope Windows features, such as "Pin to Taskbar"
     // on a running application, depend on this being consistent.
     std::vector<wxString> modelIdComponents;
-#if defined( KICTIUM_BRANDING )
     // Kictium's windows group on their own, apart from an installed KiCad's
     modelIdComponents.push_back( wxS( "Kictium" ) );
     modelIdComponents.push_back( wxS( "Kictium" ) );
-#else
-    modelIdComponents.push_back( wxS( "Kicad" ) );
-    modelIdComponents.push_back( wxS( "Kicad" ) );
-#endif
     modelIdComponents.push_back( wxTheApp->GetAppName() );
     modelIdComponents.push_back( KICAD_MAJOR_MINOR_VERSION );
 

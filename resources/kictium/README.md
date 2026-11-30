@@ -13,7 +13,7 @@ The Kictium application icon (chosen 2026-11-28, issue #182).
 - `png/`, `windows/`, `macos/`: the renders the build uses, made by `tools/reckless/kictium_icons.py` and committed so a
   build needs no Inkscape. Regenerate with `python3 tools/reckless/kictium_icons.py` (Inkscape 1.x and Pillow).
 
-With `KICTIUM_BRANDING` on, every program with an icon slot has its own Kictium icon: the same hexagon, badge and dot
+Every program with an icon slot has its own Kictium icon: the same hexagon, badge and dot
 with the Kt replaced by a two-letter mark (Sc schematic editor, Sy symbol editor, Pc PCB editor, Fp footprint editor,
 Gb Gerber viewer, Ca calculator, Ds drawing sheet editor, Fa footprint assignment, 3d 3D viewer, Pm plugin and content
 manager). `tools/reckless/kictium_icons.py --editors` makes them from the master with the mark as a parameter, into

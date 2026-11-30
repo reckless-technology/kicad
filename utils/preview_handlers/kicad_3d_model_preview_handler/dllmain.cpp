@@ -28,15 +28,9 @@
 // A Kictium build registers its own handler under its own class id and application id, so that registering it never
 // replaces the handler of an installed KiCad (the 3D preview handler in model_preview_manager_windows.cpp reads the same
 // ids)
-#if defined( KICTIUM_BRANDING )
 #define SZ_CLSID_KiCad3DPreviewHandler L"{7313BC6A-9201-440B-988A-7EC5E02105E6}"
 #define SZ_APPID_KiCad3DPreviewHandler L"{2B9C83BB-D2BD-4151-9767-37DF65069ED7}"
 #define SZ_KiCad3DPreviewHandler L"Kictium 3D Preview Handler"
-#else
-#define SZ_CLSID_KiCad3DPreviewHandler L"{072BD71D-CB70-4CC8-8F08-D0A763A17C2E}"
-#define SZ_APPID_KiCad3DPreviewHandler L"{6d2b5079-2f0b-48dd-ab7f-97cec514d30b}"
-#define SZ_KiCad3DPreviewHandler L"KICAD 3D Preview Handler"
-#endif
 
 // Keep in step with the extensions S3D::ImportModel sniffs and with EXTENSIONS in
 // model_preview_manager_windows.cpp, which verifies the registration this list creates.
@@ -44,19 +38,12 @@ PCWSTR fileTypes[] = { L".stp",  L".stpz", L".step", L".stepz", L".igs",
                        L".iges", L".wrl",  L".wrz",  L".x3d" };
 size_t fileTypeCount = ARRAYSIZE( fileTypes );
 
-#if defined( KICTIUM_BRANDING )
 const CLSID CLSID_KiCad3DPreviewHandler = {
     0x7313bc6a, 0x9201, 0x440b, 0x98, 0x8a, 0x7e, 0xc5, 0xe0, 0x21, 0x05, 0xe6
 };
 const CLSID APPID_KiCad3DPreviewHandler = {
     0x2b9c83bb, 0xd2bd, 0x4151, 0x97, 0x67, 0x37, 0xdf, 0x65, 0x06, 0x9e, 0xd7
 };
-#else
-const CLSID CLSID_KiCad3DPreviewHandler = { 0x72bd71d, 0xcb70, 0x4cc8, 0x8f, 0x8, 0xd0, 0xa7, 0x63, 0xa1, 0x7c, 0x2e };
-const CLSID APPID_KiCad3DPreviewHandler = {
-    0x6d2b5079, 0x2f0b, 0x48dd, 0xab, 0x7f, 0x97, 0xce, 0xc5, 0x14, 0xd3, 0x0b
-};
-#endif
 
 long g_cRefModule = 0;
 

@@ -87,13 +87,11 @@ public:
 
                 m_cbPath->SetSelection( 0 );
 
-#ifdef KICTIUM_BRANDING
                 // Say that the offer includes an installed KiCad's settings, which are copied and never changed
                 if( std::ranges::any_of( paths, &SETTINGS_MANAGER::IsKiCadSettingsPath ) )
                 {
                     m_btnPrevVer->SetLabelText( _( "Import a copy of settings from KiCad or a previous version:" ) );
                 }
-#endif
             }
 
             // SetValue does not fire the "OnRadioButton" event, so have to fabricate this

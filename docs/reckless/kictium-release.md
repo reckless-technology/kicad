@@ -196,7 +196,7 @@ Today KiCad 10.99 and this fork share their directories: configuration `<config>
 and the credential schema. A stock KiCad 10.99 nightly and this fork would overwrite each other's files, and so would
 the released Kictium and an installed KiCad 11 that happens to share a base version.
 
-Plan: three changes, all behind `KICTIUM_BRANDING`.
+Plan: three changes.
 
 1. `KICAD_CONFIG_DIR` already exists at `CMakeLists.txt:409`, so the configuration directory needs only the default
    `kictium`. Cache and documents use `KICAD_PATH_STR` (`include/paths.h:36-40`): give it a Kictium value
@@ -274,7 +274,7 @@ them apart, and it must be applied in both directions (5.3).
 
 1. `cmake/KiCadVersion.cmake:36` stays as it is: the base version, which an upstream rebase updates.
 2. New `cmake/KictiumVersion.cmake`, included from `cmake/BuildSteps/WriteVersionHeader.cmake` after
-   `KiCadFullVersion.cmake`, only when `KICTIUM_BRANDING` is ON. It runs the `git describe` above through the same
+   `KiCadFullVersion.cmake`. It runs the `git describe` above through the same
    `execute_process` pattern as `cmake/CreateGitVersionHeader.cmake:20-60` and sets `KICTIUM_VERSION_MAJOR`,
    `_MINOR`, `_BUILD`, `KICTIUM_VERSION` (`1.0.57`) and `KICTIUM_VERSION_FULL`. With no tag reachable (a shallow
    clone, a source archive) it falls back to `0.0.0-unknown`, as KiCad's file does with `10.99.0-unknown`, and
@@ -351,27 +351,25 @@ if Kictium bundles them, their license text is in the package and they are named
 
 ## 7. Order of work
 
-Everything in steps 1 to 5 is built behind one CMake option, `KICTIUM_BRANDING`. It was off by default while the work
-was built, so a normal build and every upstream rebase were unchanged; **since 2026-11-29 it is ON by default** (section
-8, decision 11), and `-DKICTIUM_BRANDING=OFF` still gives the stock KiCad-named build, which stays tested.
+Steps 1 to 5 were built behind a CMake branding option, so that a normal build and every upstream rebase were
+unchanged while the work was built. It was on by default from 2026-11-29 (section 8, decision 11) and **removed once the
+rebranding had landed (issue #209): Kictium is always branded, and there is one build.**
 
-- **Step 0.** This plan, merged. Without the option: docs only.
-- **Step 1.** `KICTIUM_BRANDING` option; `KictiumVersion.cmake` and the new version macros and functions (5.3). Tests:
-  the two versions come out apart; the base-version uses (5.2) are unchanged with the option on. Without the option:
-  no.
+- **Step 0.** This plan, merged.
+- **Step 1.** The branding option; `KictiumVersion.cmake` and the new version macros and functions (5.3). Tests:
+  the two versions come out apart; the base-version uses (5.2) are unchanged.
 - **Step 2.** A product-name layer: `GetProductName()` and a token for the 275 strings (7.1); window titles and About
-  box; "Based on KiCad" and `NOTICE`; `--version`. Without the option: only when ON.
-- **Step 3** (built, 9.5). Settings isolation (section 4): `KICAD_CONFIG_DIR`, `KICAD_PATH_STR`, the macOS directory, the socket,
-  the credential schema, the optional import of KiCad's settings. Tested by launching with a scratch home and checking
-  nothing outside it is read or written. Without the option: only when ON.
+  box; "Based on KiCad" and `NOTICE`; `--version`.
+- **Step 3** (built, 9.5). Settings isolation (section 4): `KICAD_CONFIG_DIR`, `KICAD_PATH_STR`, the macOS directory,
+  the socket, the credential schema, the optional import of KiCad's settings. Tested by launching with a scratch home and checking
+  nothing outside it is read or written.
 - **Step 4.** Package identity: program and package names, desktop entries, AppStream, MIME file name, `Info.plist`
   identifiers, `.rc` strings, the registry keys and class id, install directories. Co-install test: KiCad and Kictium
-  packages installed together. Without the option: only when ON.
-- **Step 5.** Artwork: icons, About art, splash; replaced under new names so the KiCad names still resolve for the off
-  build. The update check retargeted or disabled. Without the option: only when ON.
+  packages installed together.
+- **Step 5.** Artwork: icons, About art, splash; replaced under new names. The update check retargeted or disabled.
 - **Step 6.** An install test per platform from the CI packages: starts, About shows both versions, opens a KiCad
-  file, saves it, KiCad opens it, no file outside the Kictium directories changed. Without the option: CI.
-- **Step 7.** Release, on the owner's word only: (the option is already on by default, since 2026-11-29; section 8,
+  file, saves it, KiCad opens it, no file outside the Kictium directories changed.
+- **Step 7.** Release, on the owner's word only: (the build has been Kictium since 2026-11-29; section 8,
   decision 11) cut the release
   branch, tag `v1.0`, build, sign, publish with the source offer, **then rename the repository** `kicad` to `kictium`
   (GitHub keeps redirects; update the remote URLs, the clone paths in our docs and `NOTICE`'s source URL). Without the
@@ -414,41 +412,38 @@ contains a literal product name.
    license asks for. **Kictium has its own file-type icons**, original artwork in a style much closer to Altium's
    document icons than to KiCad's (a document page with a short type badge), not copies of anyone's artwork.
 10. **The first release is `v1.0`**, cut when the product changes are finished.
-11. **The fork builds as Kictium by default** (owner, 2026-11-29). `KICTIUM_BRANDING` is ON unless a configure passes
-    `-DKICTIUM_BRANDING=OFF`, which is kept working and tested. This brings forward only the first half of step 7;
+11. **The fork builds as Kictium** (owner, 2026-11-29). It was the default of a branding option, and the option was
+    removed with the rebranding (issue #209): there is one build, and it is Kictium. This brings forward only the first
+    half of step 7;
     tagging, the release and the repository rename still wait for the owner's word.
 
 ## 9. As built (steps 1 to 3)
 
-Issue #192. Everything here is behind `KICTIUM_BRANDING`, which was off by default when it was built and has been on
-by default since 2026-11-29 (issue #201); with it off a build's strings, titles
-and versions are what they were (checked by building both ways, and the one change that applies to both is the version
-filter below).
+Issue #192. This was built behind a branding option, which was off by default when it was built, on by default
+from 2026-11-29 (issue #201) and removed in issue #209: Kictium is always branded. The text below describes what the
+build does; where it says what a "stock" build did, that is KiCad's behavior for comparison.
 
 ### 9.1 The option and the two versions (step 1)
 
-- **`KICTIUM_BRANDING`** is a CMake option in the top-level `CMakeLists.txt`, independent of `KICAD_VERSION_EXTRA`. On,
-  it defines `KICTIUM_BRANDING` for every C++ target, and only then.
+- **There is no branding option.** The build is Kictium whatever `KICAD_VERSION_EXTRA` says.
 - **`cmake/KictiumVersion.cmake`** runs `git describe --tags --long --match 'v[0-9]*.[0-9]*' --exclude 'v*.*.*'` and
   sets `KICTIUM_VERSION_MAJOR`, `_MINOR`, `_BUILD` (commits since the mark) and `KICTIUM_VERSION`. The `--exclude` is
   from section 5.1: without it the release tag `v1.0.57` would be found as the mark. With no mark reachable the version
   is `0.0.<all commits>-untagged`, and with no git history at all `0.0.0-unknown`; both are said when it runs, at
   configure time and at every build.
-- **`WriteVersionHeader.cmake`** includes it only when the option is on, and writes `KICTIUM_VERSION`,
+- **`WriteVersionHeader.cmake`** includes it and writes `KICTIUM_VERSION`,
   `KICTIUM_VERSION_FULL` (`Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)`) and the parts into
-  `kicad_build_version.h`. With the option off those macros exist and are empty (`"0"` for the numbers).
+  `kicad_build_version.h`.
 - **The base version is separate.** `CreateGitVersionHeader.cmake` now runs `git describe --dirty --match '[0-9]*'
-  --exclude 'v*'`, so only upstream's numeric tags make it, with the option on or off; a `v1.0` mark cannot replace it.
-  Checked: the OFF build's `KICAD_VERSION` is the same string before and after (`10.99.0-7160-g22ff1eb900`).
-- **C++** (`include/build_version.h`): `IsKictiumBranding()`, `GetProductName()`, `GetKictiumVersion()`,
-  `GetKictiumMajorMinorVersion()`, `GetKictiumVersionFull()`, `GetProductMajorMinorVersion()` (Kictium's `1.0`, or
-  `GetMajorMinorVersion()` with the option off), `GetProductBuildVersion()`, `GetBasedOnKiCadNotice()` and
-  `GetSourceCodeUrl()`. Every use in 5.2 under "takes the base version" still calls the old functions, untouched.
+  --exclude 'v*'`, so only upstream's numeric tags make it; a `v1.0` mark cannot replace it. Checked: the base
+  `KICAD_VERSION` is the same string before and after the mark (`10.99.0-7160-g22ff1eb900`).
+- **C++** (`include/build_version.h`): `GetProductName()`, `GetKictiumVersion()`,
+  `GetKictiumMajorMinorVersion()`, `GetKictiumVersionFull()`, `GetProductMajorMinorVersion()` (Kictium's `1.0`),
+  `GetProductBuildVersion()`, `GetBasedOnKiCadNotice()` and `GetSourceCodeUrl()`. Every use in 5.2 under "takes the base version" still calls the old functions, untouched.
 - **Tests.** `tools/reckless/test_kictium_version.py` (ctest `reckless_kictium_version`) builds a scratch repository
   with an upstream-style tag, runs the real header step, and checks: untagged gives `0.0.N-untagged`; after `v1.0` and
   two commits `1.0.2`, with the base version unmoved; a three-component `v1.0.9` is not a mark; `v1.1` replaces `v1.0`;
-  no history gives `0.0.0-unknown`; and with the option off the Kictium macros are empty and the base is the same.
-  `qa_common`'s `ProductName` suite covers the C++ side in both states.
+  no history gives `0.0.0-unknown`. `qa_common`'s `ProductName` suite covers the C++ side.
 
 ### 9.2 The product-name layer (step 2)
 
@@ -476,19 +471,19 @@ The plan's option (b), with a token that is looked up before it is replaced:
   mentions does not match the English one (a sentence with one mention of the program and one of a KiCad layer).
 - **Where the name shows**: window and About titles (`m_aboutTitle`, the manager's `"KiCad " + version`, the
   relaunch name, `SetAppDisplayName`, "Quit KiCad"); the first-run wizard ("Welcome to Kictium 1.0"); the About box
-  (the version line is the full Kictium string, and a Kictium build adds "Based on KiCad <base version>", that it is
+  (the version line is the full Kictium string, and it adds "Based on KiCad <base version>", that it is
   modified and not endorsed, and the source link; the GPL text is kept); the version text of bug reports and
   `kicad-cli version --format about`; `kicad-cli --version` and `kicad-cli version`, which print the Kictium version and
-  then the line "Based on KiCad <base version>", and with the option off only KiCad's `major.minor.patch` as before.
-  `kicad-cli version --format base` prints KiCad's version in both builds, for a script that names things after it; the
+  then the line "Based on KiCad <base version>".
+  `kicad-cli version --format base` prints KiCad's version, for a script that names things after it; the
   CLI tests read the major version from it, since `KICAD<major>_SYMBOL_DIR` is named after KiCad's and a Kictium plain
   version is `1.0.57`.
 - **`NOTICE`** at the top level says the program is a modified version of KiCad, the date of the first modification,
-  the license, where the source is, and what "KiCad" names. It is true with the option on or off.
+  the license, where the source is, and what "KiCad" names. 
 
 ### 9.2a Donate and bug links (decision 8)
 
-Issue #194. With the option on, the Help menu has no donate item (`EDA_BASE_FRAME::AddStandardHelpMenu()`) and the
+Issue #194. The Help menu has no donate item (`EDA_BASE_FRAME::AddStandardHelpMenu()`) and the
 About box's Donate button is hidden (`DIALOG_ABOUT`; hidden, not destroyed, because the generated base class
 disconnects it in its destructor). Report Bug (the About box button and Help > Report Bug, one action),
 and the About box's "Bug tracker" link, go through `GetBugTrackerUrl()` and `GetBugReportUrl()` in `build_version.cpp`,
@@ -498,7 +493,7 @@ and so carries the KiCad base version too. "KiCad on the web" stays as credit, a
 KiCad" notice ("Kictium is derived from KiCad. Many thanks to the KiCad developers and community, whose work makes
 Kictium possible."): a courtesy, not a license requirement. That text is built inside `buildKicadAboutBanner()`, which
 needs a frame, so no unit test reaches it. Step 7's rename changes that line and
-`GetSourceCodeUrl()`. The `ACTIONS::donate` action itself stays defined (nothing triggers it with the option on).
+`GetSourceCodeUrl()`. The `ACTIONS::donate` action itself stays defined (nothing triggers it).
 
 ### 9.3 What is not done
 
@@ -550,12 +545,12 @@ description of the suite. The unsure ones are listed in the pull request for #19
 
 ### 9.5 As built (step 3: settings isolation and the KiCad settings import)
 
-Issue #200. Everything is behind `KICTIUM_BRANDING`; with the option off the paths and names are the stock ones, which
-`qa_common`'s `KictiumPaths` suite asserts in both builds.
+Issue #200. The paths and names below are Kictium's; the KiCad column is what an installed KiCad uses, for comparison.
+`qa_common`'s `KictiumPaths` suite asserts Kictium's.
 
-**Names that differ, option ON against OFF** (Linux; macOS and Windows by the same code, not yet run there):
+**Names that differ, KiCad against Kictium** (Linux; macOS and Windows by the same code, not yet run there):
 
-| What | OFF | ON |
+| What | KiCad | Kictium |
 |---|---|---|
 | Configuration directory (`KICAD_CONFIG_DIR`, the CMake define) | `<config>/kicad/<base version>`; macOS `~/Library/Preferences/kicad/`, Windows `%APPDATA%\kicad\` | `<config>/kictium/<base version>`, same bases |
 | Cache and documents (`KICAD_PATH_STR`) | `<cache>/kicad`, `<docs>/kicad` (`KiCad` on macOS and Windows) | `kictium` (`Kictium` on macOS and Windows) |
@@ -569,16 +564,16 @@ Issue #200. Everything is behind `KICTIUM_BRANDING`; with the option off the pat
 The configuration version subdirectory stays the base version (`10.99`), as section 4 says, so the migration's version
 comparison is unchanged.
 
-**How.** `CMakeLists.txt` sets the `KICAD_CONFIG_DIR` define to `kictium` when the option is on and the cache value is
-still the default `kicad` (the cache entry is not rewritten, so switching the option back needs no cleaning).
+**How.** `CMakeLists.txt` sets the `KICAD_CONFIG_DIR` define to `kictium` when the cache value is
+still the default `kicad` (the cache entry is not rewritten).
 `include/paths.h` gives `KICAD_PATH_STR` its Kictium value. `PATHS::GetConfigDirectoryName()` is the one reader of the
 define, used by the settings path, the API socket and the Windows temporary folder. `PATHS::GetLocationOverride()`
 is the one reader of the four location variables.
 
 **The import.** Nothing new in the dialog: the first-run wizard's "Configuration" page
 (`STARTWIZARD_PROVIDER_SETTINGS`) is shown when `kicad_common.json` is missing from our settings directory, and its
-"Import settings from a previous version" choice lists `SETTINGS_MANAGER::GetPreviousVersionPaths()`. With the option
-on that list now also scans KiCad's configuration directories (`GetKiCadImportBasePaths()`: `<config>/kicad`, and the
+"Import settings from a previous version" choice lists `SETTINGS_MANAGER::GetPreviousVersionPaths()`. That list
+also scans KiCad's configuration directories (`GetKiCadImportBasePaths()`: `<config>/kicad`, and the
 `~/.config/kicad` and Flatpak guesses), where the current base version is a candidate, which in our own directory it
 never is (it is ourselves). Versions newer than the base are refused by the existing comparison. The page's label says
 that KiCad's settings are among the choices and that a copy is imported. The scan is
@@ -589,7 +584,7 @@ reading only.
 **Shown once.** The wizard's test is the existence of our `kicad_common.json`. Choosing "Use defaults" writes it,
 "Import" copies KiCad's in, and cancelling the wizard writes the defaults too (`ApplyDefaults`), so it is not shown
 again after a decline, and not when Kictium settings already exist, which is what happens to a user who has run the
-build before #201 made the option the default. A wizard killed before it finished shows again, as it did.
+build before #201 made Kictium the default. A wizard killed before it finished shows again, as it did.
 
 **Judgment calls.**
 

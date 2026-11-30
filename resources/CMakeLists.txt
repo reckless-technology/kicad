@@ -19,10 +19,8 @@ elseif( UNIX )
             -DKICAD_CMAKE_MODULE_PATH=${PROJECT_SOURCE_DIR}/cmake
             -DKICAD_APP_NAME=${KICAD_APP_NAME}
             -DKICAD_PROVIDES_APP_ID=${KICAD_PROVIDES_APP_ID}
-            -DKICTIUM_BRANDING=${KICTIUM_BRANDING}
             -P ${KICAD_CMAKE_MODULE_PATH}/BuildSteps/WritePlatformMetadata_linux.cmake
         DEPENDS ${KICAD_CMAKE_MODULE_PATH}/BuildSteps/WritePlatformMetadata_linux.cmake
-                ${PROJECT_SOURCE_DIR}/resources/linux/metainfo/org.kicad.kicad.metainfo.xml.in
                 ${PROJECT_SOURCE_DIR}/resources/linux/metainfo/com.recklesstechnology.kictium.metainfo.xml.in
         COMMENT "Configuring Linux metainfo"
         )
@@ -125,85 +123,81 @@ elseif( UNIX )
           PATTERN "*.svg"
           )
 
-    if( KICTIUM_BRANDING )
-        # Kictium's file-type icons replace KiCad's MIME icons outright, at every size KiCad had: the theme then finds
-        # nothing of KiCad's to fall back to at the sizes Kictium does not draw (24 and 64 px scale from 32 and 48).
-        # The names are the generic-icon names the MIME packages declare (resources/linux/mime/).
-        file( GLOB _KICTIUM_STOCK_MIME_ICON_DIRECTORIES
-              LIST_DIRECTORIES true
-              ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/*/mimetypes )
-        file( REMOVE_RECURSE ${_KICTIUM_STOCK_MIME_ICON_DIRECTORIES} )
+    # Kictium's file-type icons replace KiCad's MIME icons outright, at every size KiCad had: the theme then finds
+    # nothing of KiCad's to fall back to at the sizes Kictium does not draw (24 and 64 px scale from 32 and 48).
+    # The names are the generic-icon names the MIME packages declare (resources/linux/mime/).
+    file( GLOB _KICTIUM_STOCK_MIME_ICON_DIRECTORIES
+          LIST_DIRECTORIES true
+          ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/*/mimetypes )
+    file( REMOVE_RECURSE ${_KICTIUM_STOCK_MIME_ICON_DIRECTORIES} )
 
-        # file type id | MIME icon name
-        set( _KICTIUM_FILE_ICONS
-             "project|application-x-kicad-project"
-             "schematic|application-x-kicad-schematic"
-             "pcb|application-x-kicad-pcb"
-             "symbol|application-x-kicad-symbol"
-             "footprint|application-x-kicad-footprint"
-             "drawing-sheet|application-x-kicad-worksheet"
-             "design-rules|application-x-kicad-design-rules"
-             "project-settings|application-x-kicad-project-settings"
-             "gerber|application-x-gerber"
-             "gerber-job|application-x-gerber-job"
-             "drill|application-x-excellon" )
-        foreach( _KICTIUM_FILE_ICON ${_KICTIUM_FILE_ICONS} )
-            string( REPLACE "|" ";" _KICTIUM_FILE_ICON ${_KICTIUM_FILE_ICON} )
-            list( GET _KICTIUM_FILE_ICON 0 _KICTIUM_FILE_TYPE )
-            list( GET _KICTIUM_FILE_ICON 1 _KICTIUM_MIME_ICON )
+    # file type id | MIME icon name
+    set( _KICTIUM_FILE_ICONS
+         "project|application-x-kicad-project"
+         "schematic|application-x-kicad-schematic"
+         "pcb|application-x-kicad-pcb"
+         "symbol|application-x-kicad-symbol"
+         "footprint|application-x-kicad-footprint"
+         "drawing-sheet|application-x-kicad-worksheet"
+         "design-rules|application-x-kicad-design-rules"
+         "project-settings|application-x-kicad-project-settings"
+         "gerber|application-x-gerber"
+         "gerber-job|application-x-gerber-job"
+         "drill|application-x-excellon" )
+    foreach( _KICTIUM_FILE_ICON ${_KICTIUM_FILE_ICONS} )
+        string( REPLACE "|" ";" _KICTIUM_FILE_ICON ${_KICTIUM_FILE_ICON} )
+        list( GET _KICTIUM_FILE_ICON 0 _KICTIUM_FILE_TYPE )
+        list( GET _KICTIUM_FILE_ICON 1 _KICTIUM_MIME_ICON )
 
-            foreach( _KICTIUM_SIZE 16 32 48 128 )
-                configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/files/png/kictium-file-${_KICTIUM_FILE_TYPE}-${_KICTIUM_SIZE}.png
-                                ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/mimetypes/${_KICTIUM_MIME_ICON}.png
-                                COPYONLY )
-            endforeach()
-
-            configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/files/svg/kictium-file-${_KICTIUM_FILE_TYPE}.svg
-                            ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/scalable/mimetypes/${_KICTIUM_MIME_ICON}.svg
+        foreach( _KICTIUM_SIZE 16 32 48 128 )
+            configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/files/png/kictium-file-${_KICTIUM_FILE_TYPE}-${_KICTIUM_SIZE}.png
+                            ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/mimetypes/${_KICTIUM_MIME_ICON}.png
                             COPYONLY )
         endforeach()
 
-        # Kictium's icons go in under the names the launchers ask for, over KiCad's, so the .desktop files and the
-        # flatpak renaming below need no change. Each is the program's own: the project manager's Kt, the schematic
-        # editor's Sc, and so on.
-        foreach( _KICTIUM_PROGRAM kicad eeschema pcbnew gerbview pcbcalculator )
-            foreach( _KICTIUM_SIZE 16 24 32 48 64 128 256 512 )
-                configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/png/kictium-${_KICTIUM_PROGRAM}-${_KICTIUM_SIZE}.png
-                                ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/apps/${_KICTIUM_PROGRAM}.png
-                                COPYONLY )
-            endforeach()
+        configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/files/svg/kictium-file-${_KICTIUM_FILE_TYPE}.svg
+                        ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/scalable/mimetypes/${_KICTIUM_MIME_ICON}.svg
+                        COPYONLY )
+    endforeach()
 
-            if( _KICTIUM_PROGRAM STREQUAL "kicad" )
-                set( _KICTIUM_SVG ${PROJECT_SOURCE_DIR}/resources/kictium/kictium-svg11.svg )
-            else()
-                set( _KICTIUM_SVG ${PROJECT_SOURCE_DIR}/resources/kictium/variants/kictium-${_KICTIUM_PROGRAM}.svg )
-            endif()
-
-            configure_file( ${_KICTIUM_SVG}
-                            ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/scalable/apps/${_KICTIUM_PROGRAM}.svg
+    # Kictium's icons go in under the names the launchers ask for, over KiCad's, so the .desktop files and the
+    # flatpak renaming below need no change. Each is the program's own: the project manager's Kt, the schematic
+    # editor's Sc, and so on.
+    foreach( _KICTIUM_PROGRAM kicad eeschema pcbnew gerbview pcbcalculator )
+        foreach( _KICTIUM_SIZE 16 24 32 48 64 128 256 512 )
+            configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/png/kictium-${_KICTIUM_PROGRAM}-${_KICTIUM_SIZE}.png
+                            ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/apps/${_KICTIUM_PROGRAM}.png
                             COPYONLY )
         endforeach()
-    endif()
 
-    if( KICAD_BUILD_FLATPAK OR KICTIUM_BRANDING )
-        # Rename all icons to start with KICAD_ICON_PREFIX
-        file( GLOB_RECURSE _ALL_ICONS
-              LIST_DIRECTORIES false
-              ${PROJECT_BINARY_DIR}/resources/linux/icons/*.png
-              ${PROJECT_BINARY_DIR}/resources/linux/icons/*.svg
-              )
-        foreach( _ICON ${_ALL_ICONS} )
-            get_filename_component( _ICON_PATH ${_ICON} DIRECTORY )
-            get_filename_component( _ICON_NAME ${_ICON} NAME_WE )
-            get_filename_component( _ICON_EXT ${_ICON} EXT )
-            if( _ICON_NAME STREQUAL "kicad" )
-                set( _RENAMED_ICON "${_ICON_PATH}/${KICAD_APP_NAME}${_ICON_EXT}" )
-            else()
-                set( _RENAMED_ICON "${_ICON_PATH}/${KICAD_ICON_PREFIX}.${_ICON_NAME}${_ICON_EXT}" )
-            endif()
-            file( RENAME ${_ICON} ${_RENAMED_ICON} )
-        endforeach()
-    endif()
+        if( _KICTIUM_PROGRAM STREQUAL "kicad" )
+            set( _KICTIUM_SVG ${PROJECT_SOURCE_DIR}/resources/kictium/kictium-svg11.svg )
+        else()
+            set( _KICTIUM_SVG ${PROJECT_SOURCE_DIR}/resources/kictium/variants/kictium-${_KICTIUM_PROGRAM}.svg )
+        endif()
+
+        configure_file( ${_KICTIUM_SVG}
+                        ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/scalable/apps/${_KICTIUM_PROGRAM}.svg
+                        COPYONLY )
+    endforeach()
+
+    # Rename all icons to start with KICAD_ICON_PREFIX
+    file( GLOB_RECURSE _ALL_ICONS
+          LIST_DIRECTORIES false
+          ${PROJECT_BINARY_DIR}/resources/linux/icons/*.png
+          ${PROJECT_BINARY_DIR}/resources/linux/icons/*.svg
+          )
+    foreach( _ICON ${_ALL_ICONS} )
+        get_filename_component( _ICON_PATH ${_ICON} DIRECTORY )
+        get_filename_component( _ICON_NAME ${_ICON} NAME_WE )
+        get_filename_component( _ICON_EXT ${_ICON} EXT )
+        if( _ICON_NAME STREQUAL "kicad" )
+            set( _RENAMED_ICON "${_ICON_PATH}/${KICAD_APP_NAME}${_ICON_EXT}" )
+        else()
+            set( _RENAMED_ICON "${_ICON_PATH}/${KICAD_ICON_PREFIX}.${_ICON_NAME}${_ICON_EXT}" )
+        endif()
+        file( RENAME ${_ICON} ${_RENAMED_ICON} )
+    endforeach()
 
     # Install icons from binary dir, as they might have been renamed above
     install( DIRECTORY ${PROJECT_BINARY_DIR}/resources/linux/icons/

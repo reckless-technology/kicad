@@ -57,8 +57,7 @@ DIALOG_ABOUT::DIALOG_ABOUT( EDA_BASE_FRAME *aParent, ABOUT_APP_INFO& aAppInfo ) 
 
     // Kictium does not ask for donations to KiCad. The button is hidden, not destroyed, because the generated base
     // class disconnects it when it is destroyed.
-    if( IsKictiumBranding() )
-        m_btDonate->Show( false );
+    m_btDonate->Show( false );
 
     SetEvtHandlerEnabled( false );
 

@@ -139,12 +139,7 @@ int CLI::MERGETOOL_COMMAND::doPerform( KIWAY& /* aKiway */ )
 
     if( kicadBinPath.IsEmpty() )
     {
-#if defined( KICTIUM_BRANDING )
         wxFprintf( stderr, wxS( "Cannot find the main %s binary alongside %s.\n" ), KICAD_EXE, KICAD_CLI_EXE );
-#else
-        wxFprintf( stderr,
-                   _( "Cannot find the main kicad binary alongside kicad-cli.\n" ) );
-#endif
         return 4;   // contract code 4 — initialization failure
     }
 

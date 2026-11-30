@@ -557,11 +557,7 @@ wxString PATHS::GetOSXKicadUserDataDir()
     // map all to "kicad" here
     udir.RemoveLastDir();
 
-#if defined( KICTIUM_BRANDING )
     udir.AppendDir( wxT( "kictium" ) );
-#else
-    udir.AppendDir(  wxT( "kicad" ) );
-#endif
 
     return udir.GetPath();
 }
@@ -646,7 +642,6 @@ wxString PATHS::CalculateUserSettingsPath( bool aIncludeVer, bool aUseEnv )
 
 bool PATHS::GetLocationOverride( const wxString& aKiCadName, wxString* aValue )
 {
-#if defined( KICTIUM_BRANDING )
     wxString kictiumName = aKiCadName;
 
     if( kictiumName.StartsWith( wxT( "KICAD_" ) ) )
@@ -656,7 +651,6 @@ bool PATHS::GetLocationOverride( const wxString& aKiCadName, wxString* aValue )
         if( wxGetEnv( kictiumName, aValue ) )
             return true;
     }
-#endif
 
     return wxGetEnv( aKiCadName, aValue );
 }

@@ -22,27 +22,14 @@
 include( ${KICAD_CMAKE_MODULE_PATH}/KiCadVersion.cmake )
 include( ${KICAD_CMAKE_MODULE_PATH}/KiCadFullVersion.cmake )
 
-# The Kictium product version, which is kept apart from the KiCad base version above. It is only worked out when the
-# build is a Kictium one, and is empty otherwise.
-if( KICTIUM_BRANDING )
-    include( ${KICAD_CMAKE_MODULE_PATH}/KictiumVersion.cmake )
-    set( KICTIUM_VERSION_FULL "Kictium ${KICTIUM_VERSION} (based on KiCad ${KICAD_VERSION})" )
-else()
-    set( KICTIUM_VERSION_MAJOR "0" )
-    set( KICTIUM_VERSION_MINOR "0" )
-    set( KICTIUM_VERSION_BUILD "0" )
-    set( KICTIUM_VERSION "" )
-    set( KICTIUM_VERSION_FULL "" )
-endif()
+# The Kictium product version, which is kept apart from the KiCad base version above.
+include( ${KICAD_CMAKE_MODULE_PATH}/KictiumVersion.cmake )
+set( KICTIUM_VERSION_FULL "Kictium ${KICTIUM_VERSION} (based on KiCad ${KICAD_VERSION})" )
 
 # The names a Windows version resource carries (resources/msw/*.rc): the product, the programs and the kiface modules
 include( ${KICAD_CMAKE_MODULE_PATH}/KictiumNames.cmake )
 
-if( KICTIUM_BRANDING )
-    set( KICAD_RC_PRODUCT_NAME "Kictium" )
-else()
-    set( KICAD_RC_PRODUCT_NAME "KiCad EDA" )
-endif()
+set( KICAD_RC_PRODUCT_NAME "Kictium" )
 
 # Extract the major and minor build version as a string
 string( REGEX MATCH
@@ -105,14 +92,14 @@ set( _wvh_new_version_text
 #define KICAD_WIN32_RC_FILEVER          ${KICAD_WIN32_RC_FILEVER}
 #define KICAD_WIN32_RC_FILEVER_STR      \"${KICAD_WIN32_RC_FILEVER_STR}\"
 
-/* The Kictium version: empty unless the build has KICTIUM_BRANDING on. */
+/* The Kictium version. */
 #define KICTIUM_VERSION                 \"${KICTIUM_VERSION}\"
 #define KICTIUM_VERSION_FULL            \"${KICTIUM_VERSION_FULL}\"
 #define KICTIUM_VERSION_MAJOR           \"${KICTIUM_VERSION_MAJOR}\"
 #define KICTIUM_VERSION_MINOR           \"${KICTIUM_VERSION_MINOR}\"
 #define KICTIUM_VERSION_BUILD           \"${KICTIUM_VERSION_BUILD}\"
 
-/* What the Windows version resources call the product and the programs (Kictium's, or KiCad's when the option is off). */
+/* What the Windows version resources call the product and the programs (Kictium's). */
 #define KICAD_RC_PRODUCT_NAME           \"${KICAD_RC_PRODUCT_NAME}\"
 #define KICAD_RC_TITLE                  \"${KICAD_DISPLAY_NAME}\"
 #define KICAD_RC_COPYRIGHT              \"${KICAD_COPYRIGHT}\"

@@ -1,15 +1,10 @@
 #include "resource.h"
 
-#ifdef KICTIUM_BRANDING
 IDI_APP_PLEDITOR_ICON ICON "../resources/kictium/windows/kictium-pagelayout_editor.ico"
 #else
 IDI_APP_PLEDITOR_ICON ICON "../resources/bitmaps_png/icons/icon_pagelayout_editor.ico"
 #endif
-#ifdef KICTIUM_BRANDING
 IDI_FILE_WORKSHEET_ICON ICON "../resources/kictium/files/windows/kictium-file-drawing-sheet.ico"
-#else
-IDI_FILE_WORKSHEET_ICON ICON "../resources/bitmaps_png/icons/fileicon_worksheet.ico"
-#endif
 
 #define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " Drawing Sheet Editor " KICAD_WIN32_RC_PRODVER_STR
 #define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "pl_editor"

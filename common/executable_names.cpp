@@ -49,7 +49,6 @@ wxString GetStockProgramName( const wxString& aProgramName )
 {
     wxString name = aProgramName.Lower();
 
-#if defined( KICTIUM_BRANDING )
     if( name == wxS( KICAD_MANAGER_PROGRAM ) )
         return wxS( "kicad" );
 
@@ -58,7 +57,6 @@ wxString GetStockProgramName( const wxString& aProgramName )
 
     if( name.StartsWith( wxS( KICAD_PROGRAM_PREFIX ) ) )
         return name.Mid( wxString( wxS( KICAD_PROGRAM_PREFIX ) ).length() );
-#endif
 
     return name;
 }

@@ -1,15 +1,12 @@
 #include "resource.h"
 
-#ifdef KICTIUM_BRANDING
 IDI_APP_GERBVIEW_ICON ICON "../resources/kictium/windows/kictium-gerbview.ico"
 #else
 IDI_APP_GERBVIEW_ICON ICON "../resources/bitmaps_png/icons/icon_gerbview.ico"
 #endif
-#ifdef KICTIUM_BRANDING
 IDI_FILE_GERBER_ICON ICON "../resources/kictium/files/windows/kictium-file-gerber.ico"
 IDI_FILE_GERBER_JOB_ICON ICON "../resources/kictium/files/windows/kictium-file-gerber-job.ico"
 IDI_FILE_DRILL_ICON ICON "../resources/kictium/files/windows/kictium-file-drill.ico"
-#endif
 
 #define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " Gerber Viewer " KICAD_WIN32_RC_PRODVER_STR
 #define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "gerbview"

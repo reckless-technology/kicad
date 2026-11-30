@@ -30,15 +30,9 @@
 BOOST_AUTO_TEST_SUITE( ProductName )
 
 
-BOOST_AUTO_TEST_CASE( NameFollowsTheOption )
+BOOST_AUTO_TEST_CASE( NameIsKictium )
 {
-#ifdef KICTIUM_BRANDING
-    BOOST_CHECK( IsKictiumBranding() );
     BOOST_CHECK_EQUAL( GetProductName(), wxString( wxS( "Kictium" ) ) );
-#else
-    BOOST_CHECK( !IsKictiumBranding() );
-    BOOST_CHECK_EQUAL( GetProductName(), wxString( wxS( "KiCad" ) ) );
-#endif
 }
 
 
@@ -74,9 +68,8 @@ BOOST_AUTO_TEST_CASE( BaseVersionIsNeverTheProductVersion )
 }
 
 
-BOOST_AUTO_TEST_CASE( ProductVersionFollowsTheOption )
+BOOST_AUTO_TEST_CASE( ProductVersionIsKictiums )
 {
-#ifdef KICTIUM_BRANDING
     wxRegEx format( wxS( "^[0-9]+\\.[0-9]+\\.[0-9]+(-untagged|-unknown)?$" ) );
     BOOST_REQUIRE( format.IsValid() );
 
@@ -87,28 +80,15 @@ BOOST_AUTO_TEST_CASE( ProductVersionFollowsTheOption )
                                                         + GetBaseVersion() + wxS( ")" ) );
     BOOST_CHECK_EQUAL( GetProductBuildVersion(), GetKictiumVersionFull() );
     BOOST_CHECK_NE( GetProductMajorMinorVersion(), GetMajorMinorVersion() );
-#else
-    BOOST_CHECK( GetKictiumVersion().IsEmpty() );
-    BOOST_CHECK( GetKictiumVersionFull().IsEmpty() );
-    BOOST_CHECK_EQUAL( GetProductMajorMinorVersion(), GetMajorMinorVersion() );
-    BOOST_CHECK_EQUAL( GetProductBuildVersion(), GetBuildVersion() );
-#endif
 }
 
 
-BOOST_AUTO_TEST_CASE( BugTrackerFollowsTheOption )
+BOOST_AUTO_TEST_CASE( BugTrackerIsKictiums )
 {
-#ifdef KICTIUM_BRANDING
     BOOST_CHECK_EQUAL( GetBugTrackerUrl(), wxString( wxS( "https://github.com/reckless-technology/kictium/issues" ) ) );
     BOOST_CHECK_EQUAL( GetBugReportUrl( wxS( "a%20b" ) ),
                        wxString( wxS( "https://github.com/reckless-technology/kictium/issues/new?body=a%20b" ) ) );
     BOOST_CHECK( GetBugReportUrl( wxEmptyString ).StartsWith( GetBugTrackerUrl() + wxS( "/new?body=" ) ) );
-#else
-    BOOST_CHECK_EQUAL( GetBugTrackerUrl(), wxString( wxS( "https://go.kicad.org/bugs" ) ) );
-    BOOST_CHECK_EQUAL( GetBugReportUrl( wxS( "a%20b" ) ),
-                       wxString( wxS( "https://gitlab.com/kicad/code/kicad/-/issues/new?issuable_template=bare"
-                                      "&issue[description]=a%20b" ) ) );
-#endif
 }
 
 
@@ -118,9 +98,7 @@ BOOST_AUTO_TEST_CASE( BugReportBodyCarriesBothVersions )
     const wxString report = GetVersionInfoData( wxS( "Test" ), false, true );
 
     BOOST_CHECK_MESSAGE( report.Contains( GetBaseVersion() ), report );
-#ifdef KICTIUM_BRANDING
     BOOST_CHECK_MESSAGE( report.Contains( wxS( "Kictium " ) + GetKictiumVersion() ), report );
-#endif
 }
 
 
@@ -133,7 +111,6 @@ BOOST_AUTO_TEST_CASE( GeneratorTextNamesTheProductAndKeepsTheKiCadToken )
     BOOST_CHECK( GetProductNameWithBase().Contains( wxS( "KiCad" ) ) );
     BOOST_CHECK( GetProductNameWithBase().StartsWith( GetProductName() ) );
 
-#ifdef KICTIUM_BRANDING
     BOOST_CHECK_EQUAL( GetGeneratorText(), GetKictiumVersionFull() );
     BOOST_CHECK_EQUAL( GetGeneratorVersion(),
                        GetKictiumVersion() + wxS( " (based on KiCad " ) + GetBaseVersion() + wxS( ")" ) );
@@ -147,11 +124,6 @@ BOOST_AUTO_TEST_CASE( GeneratorTextNamesTheProductAndKeepsTheKiCadToken )
         BOOST_CHECK( !text.Contains( wxS( "%" ) ) );
         BOOST_CHECK( !text.Contains( wxS( "\"" ) ) );
     }
-#else
-    BOOST_CHECK_EQUAL( GetGeneratorVersion(), GetBuildVersion() );
-    BOOST_CHECK_EQUAL( GetGeneratorText(), wxS( "KiCad " ) + GetBuildVersion() );
-    BOOST_CHECK_EQUAL( GetProductNameWithBase(), wxString( wxS( "KiCad" ) ) );
-#endif
 }
 
 

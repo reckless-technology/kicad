@@ -1764,8 +1764,7 @@ wxXmlNode* PCB_IO_IPC2581::generateHistorySection()
 
     wxXmlNode* softwarePackageNode = appendNode( fileRevisionNode, "SoftwarePackage" );
     addAttribute( softwarePackageNode, "name", GetProductName() );
-    addAttribute( softwarePackageNode, "revision",
-                  IsKictiumBranding() ? GetKictiumVersion() : GetMajorMinorPatchVersion() );
+    addAttribute( softwarePackageNode, "revision", GetKictiumVersion() );
     addAttribute( softwarePackageNode, "vendor", GetProductName() + wxS( " EDA" ) );
 
     wxXmlNode* certificationNode = appendNode( softwarePackageNode, "Certification" );

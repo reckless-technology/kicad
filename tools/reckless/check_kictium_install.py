@@ -2,8 +2,8 @@
 """
 The co-install check: a Kictium package and a KiCad package installed side by side.
 
-Both packages are installed (cmake --install) into prefixes of their own, one from a build with KICTIUM_BRANDING ON and
-one from a build with it OFF.  Then:
+Both packages are installed (cmake --install) into prefixes of their own, Kictium from a build of this tree and KiCad
+from an unmodified KiCad source tree built and installed the same way.  Then:
 
   0. the package carries the source offer, the third-party license list and the library notice;
   1. the two file sets share no path (relative to the prefix, so the same holds when both go into one /usr), and

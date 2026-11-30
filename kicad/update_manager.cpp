@@ -52,33 +52,6 @@
 #include <trace_helpers.h>
 
 
-struct UPDATE_REQUEST
-{
-    wxString platform;
-    wxString arch;
-    wxString current_version;
-    wxString lang;
-    wxString last_check;
-};
-
-
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE( UPDATE_REQUEST, platform, arch, current_version, lang,
-                                    last_check )
-
-struct UPDATE_RESPONSE
-{
-    wxString version;
-    wxString release_date;
-    wxString details_url;
-    wxString downloads_url;
-};
-
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE( UPDATE_RESPONSE, version, release_date, details_url,
-                                    downloads_url )
-
-#define UPDATE_QUERY_ENDPOINT wxS( "https://downloads.kicad.org/api/v1/update" )
-
-
 /**
  * Read Kictium's own update feed.
  *
@@ -212,137 +185,40 @@ void UPDATE_MANAGER::CheckForUpdate( wxWindow* aNoticeParent )
         std::shared_ptr<BACKGROUND_JOB_REPORTER> reporter = m_updateBackgroundJob->m_reporter;
 
         std::stringstream update_json_stream;
-        std::stringstream request_json_stream;
 
-        if( IsKictiumBranding() )
-        {
-            // Kictium reads its own feed and compares against its own version. A missing feed, no network or a
-            // malformed file says nothing to the user.
-            reporter->SetNumPhases( 1 );
-            reporter->Report( _( "Requesting update info" ) );
-
-            int         httpStatus = fetchKictiumFeed( &update_json_stream );
-            std::string runningVersion = GetKictiumVersion().ToStdString();
-
-            std::optional<KICTIUM_FEED_RELEASE> release =
-                    FindKictiumUpdate( httpStatus, update_json_stream.str(), runningVersion );
-
-            KICAD_SETTINGS* kictiumSettings = GetAppSettings<KICAD_SETTINGS>( "kicad" );
-
-            if( release && !Pgm().m_Quitting && release->version != kictiumSettings->m_lastReceivedUpdate )
-            {
-                aNoticeParent->CallAfter(
-                        [aNoticeParent, release]()
-                        {
-                            if( Pgm().m_Quitting )
-                                return;
-
-                            auto notice = new DIALOG_UPDATE_NOTICE( aNoticeParent, release->version, release->page,
-                                                                    release->page );
-
-                            if( notice->ShowModal() != wxID_RETRY )
-                            {
-                                if( KICAD_SETTINGS* cfg = GetAppSettings<KICAD_SETTINGS>( "kicad" ) )
-                                    cfg->m_lastReceivedUpdate = release->version;
-                            }
-                        } );
-            }
-
-            kictiumSettings->m_lastUpdateCheckTime = wxDateTime::Now().FormatISOCombined();
-
-            Pgm().GetBackgroundJobMonitor().Remove( m_updateBackgroundJob );
-            m_updateBackgroundJob = nullptr;
-            m_working = false;
-            return;
-        }
-
-        wxString aUrl = UPDATE_QUERY_ENDPOINT;
+        // Kictium reads its own feed and compares against its own version. A missing feed, no network or a
+        // malformed file says nothing to the user.
         reporter->SetNumPhases( 1 );
         reporter->Report( _( "Requesting update info" ) );
 
-        UPDATE_REQUEST requestContent;
+        int         httpStatus = fetchKictiumFeed( &update_json_stream );
+        std::string runningVersion = GetKictiumVersion().ToStdString();
 
+        std::optional<KICTIUM_FEED_RELEASE> release =
+                FindKictiumUpdate( httpStatus, update_json_stream.str(), runningVersion );
 
-        // These platform keys are specific to the downloads site
-#if defined( __WXMSW__ )
-        requestContent.platform = "windows";
+        KICAD_SETTINGS* kictiumSettings = GetAppSettings<KICAD_SETTINGS>( "kicad" );
 
-    #if defined( KICAD_BUILD_ARCH_X64 )
-        requestContent.arch = "amd64";
-    #elif defined( KICAD_BUILD_ARCH_X86 )
-        requestContent.arch = "i686";
-    #elif defined( KICAD_BUILD_ARCH_ARM )
-        requestContent.arch = "arm";
-    #elif defined( KICAD_BUILD_ARCH_ARM64 )
-        requestContent.arch = "arm64";
-    #endif
-#elif defined( __WXOSX__ )
-        requestContent.platform = "macos";
-        requestContent.arch = "unified";
-#else
-        //everything else gets lumped as linux
-        requestContent.platform = "linux";
-        requestContent.arch = "";
-#endif
-        wxString verString = GetSemanticVersion();
-        verString.Replace( "~", "-" ); // make the string valid for semver
-        requestContent.current_version = verString;
-        requestContent.lang = Pgm().GetLanguageTag();
-
-        KICAD_SETTINGS* settings = GetAppSettings<KICAD_SETTINGS>( "kicad" );
-
-        requestContent.last_check = settings->m_lastUpdateCheckTime;
-
-        nlohmann::json requestJson = nlohmann::json( requestContent );
-        request_json_stream << requestJson;
-
-        int responseCode = PostRequest( aUrl, request_json_stream.str(), &update_json_stream,
-                                        reporter.get(), 20480 );
-
-        // Check that the response is 200 (content provided)
-        // We can also return 204 for no update
-        if( responseCode == 200 && !Pgm().m_Quitting )
+        if( release && !Pgm().m_Quitting && release->version != kictiumSettings->m_lastReceivedUpdate )
         {
-            nlohmann::json  update_json;
-            UPDATE_RESPONSE response;
+            aNoticeParent->CallAfter(
+                    [aNoticeParent, release]()
+                    {
+                        if( Pgm().m_Quitting )
+                            return;
 
-            try
-            {
-                update_json_stream >> update_json;
-                response = update_json.get<UPDATE_RESPONSE>();
+                        auto notice = new DIALOG_UPDATE_NOTICE( aNoticeParent, release->version, release->page,
+                                                                release->page );
 
-                if( response.version != settings->m_lastReceivedUpdate && !Pgm().m_Quitting )
-                {
-                    aNoticeParent->CallAfter(
-                            [aNoticeParent, response]()
-                            {
-                                if( Pgm().m_Quitting )
-                                    return;
-
-                                auto notice = new DIALOG_UPDATE_NOTICE( aNoticeParent,
-                                                                        response.version,
-                                                                        response.details_url,
-                                                                        response.downloads_url );
-
-                                int retCode = notice->ShowModal();
-
-                                if( retCode != wxID_RETRY )
-                                {
-                                    // basically saving the last received update prevents us from
-                                    // prompting again
-                                    if( KICAD_SETTINGS* cfg = GetAppSettings<KICAD_SETTINGS>( "kicad" ) )
-                                        cfg->m_lastReceivedUpdate = response.version;
-                                }
-                            } );
-                }
-            }
-            catch( const std::exception& e )
-            {
-                wxLogError( wxString::Format( _( "Unable to parse update response: %s" ), e.what() ) );
-            }
+                        if( notice->ShowModal() != wxID_RETRY )
+                        {
+                            if( KICAD_SETTINGS* cfg = GetAppSettings<KICAD_SETTINGS>( "kicad" ) )
+                                cfg->m_lastReceivedUpdate = release->version;
+                        }
+                    } );
         }
 
-        settings->m_lastUpdateCheckTime = wxDateTime::Now().FormatISOCombined();
+        kictiumSettings->m_lastUpdateCheckTime = wxDateTime::Now().FormatISOCombined();
 
         Pgm().GetBackgroundJobMonitor().Remove( m_updateBackgroundJob );
         m_updateBackgroundJob = nullptr;

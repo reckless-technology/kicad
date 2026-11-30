@@ -34,13 +34,13 @@ def commit( repo, count ):
         git( repo, 'commit', '-q', '-m', 'change' )
 
 
-def versions( cmake, source, repo, branding ):
+def versions( cmake, source, repo ):
     """Run WriteVersionHeader.cmake on repo, return the macros of the header it writes."""
     out = repo / 'out'
     out.mkdir( exist_ok = True )
     header = out / 'kicad_build_version.h'
     header.unlink( missing_ok = True )
-    subprocess.run( [ cmake, '-DKICAD_VERSION_EXTRA=reckless', '-DKICTIUM_BRANDING=' + ( 'ON' if branding else 'OFF' ),
+    subprocess.run( [ cmake, '-DKICAD_VERSION_EXTRA=reckless',
                       '-DOUTPUT_FILE=' + header.as_posix(), '-DTEXT_OUTPUT_FILE=' + ( out / 'v.txt' ).as_posix(),
                       '-DSRC_PATH=' + repo.as_posix(),
                       '-DKICAD_CMAKE_MODULE_PATH=' + ( source / 'cmake' ).as_posix(), '-P',
@@ -74,7 +74,7 @@ def main():
         commit( repo, 2 )
 
         # No Kictium mark yet: 0.0 and every commit, and it says so.
-        h, _ = versions( args.cmake, source, repo, True )
+        h, _ = versions( args.cmake, source, repo )
         expect( 'untagged version', unquote( h['KICTIUM_VERSION'] ), '0.0.5-untagged' )
         expect( 'untagged base', unquote( h['KICAD_VERSION'] ), '10.99.0-2-g' + unquote( h['KICAD_COMMIT_HASH'] )[:7] )
         base_before = unquote( h['KICAD_VERSION'] )
@@ -82,7 +82,7 @@ def main():
         # A mark: the Kictium version counts from it, and the base version does not move.
         git( repo, 'tag', '-a', 'v1.0', '-m', 'mark' )
         commit( repo, 2 )
-        h, _ = versions( args.cmake, source, repo, True )
+        h, _ = versions( args.cmake, source, repo )
         expect( 'version after v1.0', unquote( h['KICTIUM_VERSION'] ), '1.0.2' )
         expect( 'major', unquote( h['KICTIUM_VERSION_MAJOR'] ), '1' )
         expect( 'minor', unquote( h['KICTIUM_VERSION_MINOR'] ), '0' )
@@ -92,31 +92,26 @@ def main():
         expect( 'full string', unquote( h['KICTIUM_VERSION_FULL'] ),
                 'Kictium 1.0.2 (based on KiCad %s)' % unquote( h['KICAD_VERSION'] ) )
 
-        # The same repository with the option off has the same base version, so a v1.0 tag never replaces it.
-        off, _ = versions( args.cmake, source, repo, False )
-        expect( 'semantic version with the option off', off['KICAD_SEMANTIC_VERSION'], h['KICAD_SEMANTIC_VERSION'] )
-        expect( 'base with the option off', unquote( off['KICAD_VERSION'] ), unquote( h['KICAD_VERSION'] ) )
-        expect( 'no Kictium version with the option off', unquote( off['KICTIUM_VERSION'] ), '' )
         expect( 'base before and after the mark differ only in the count', base_before.split( '-' )[0], '10.99.0' )
 
         # A release tag with three components is not a mark.
         commit( repo, 1 )
         git( repo, 'tag', '-a', 'v1.0.9', '-m', 'release' )
         commit( repo, 1 )
-        h, _ = versions( args.cmake, source, repo, True )
+        h, _ = versions( args.cmake, source, repo )
         expect( 'version with a release tag', unquote( h['KICTIUM_VERSION'] ), '1.0.4' )
 
         # A newer mark replaces it.
         git( repo, 'tag', '-a', 'v1.1', '-m', 'mark' )
         commit( repo, 3 )
-        h, _ = versions( args.cmake, source, repo, True )
+        h, _ = versions( args.cmake, source, repo )
         expect( 'version after v1.1', unquote( h['KICTIUM_VERSION'] ), '1.1.3' )
         expect( 'base after v1.1', unquote( h['KICAD_VERSION'] ).split( '-' )[0], '10.99.0' )
 
         # No git history at all, as in a source archive.
         archive = Path( tmp ) / 'archive'
         archive.mkdir()
-        h, _ = versions( args.cmake, source, archive, True )
+        h, _ = versions( args.cmake, source, archive )
         expect( 'version without git history', unquote( h['KICTIUM_VERSION'] ), '0.0.0-unknown' )
 
     for failure in failures:
