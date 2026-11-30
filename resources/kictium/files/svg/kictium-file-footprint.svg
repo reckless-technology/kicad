@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 128 128"
+   width="128"
+   height="128"
+   role="img"
+   version="1.1"
+   id="svg40"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <title
+     id="title2">Kictium file icon: Footprint</title>
+  <defs
+     id="defs19">
+    <linearGradient
+       id="page"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#FFFFFF"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#E4E8F5"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="gold"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#F3D27A"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#B8892B"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       id="blue"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#3556D6"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="#1C2F8F"
+         id="stop16" />
+    </linearGradient>
+  </defs>
+  <path
+     d="M20 6 H80 L108 34 V122 H20 Z"
+     fill="url(#page)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="path21" />
+  <path
+     d="M80 6 V34 H108 Z"
+     fill="url(#gold)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="path23" />
+  <g
+     transform="translate(0,8)"
+     id="g31">
+    <path
+       id="rect25"
+       style="fill:none;stroke:#182766;stroke-width:3;stroke-dasharray:7, 5"
+       d="M 32,30 H 96 V 62 H 32 Z" />
+    <path
+       id="rect27"
+       style="fill:#182766"
+       d="M 40,38 H 56 V 54 H 40 Z" />
+    <path
+       id="rect29"
+       style="fill:#182766"
+       d="M 72,38 H 88 V 54 H 72 Z" />
+  </g>
+  <rect
+     x="20"
+     y="82"
+     width="88"
+     height="40"
+     fill="url(#blue)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="rect33" />
+  <circle
+     cx="98"
+     cy="84"
+     r="8"
+     fill="#182766"
+     id="circle35" />
+  <circle
+     cx="98"
+     cy="84"
+     r="6"
+     fill="#FF8A1F"
+     id="circle37" />
+  <g
+     aria-label="FPT"
+     id="mark"
+     style="font-weight:bold;font-size:30px;font-family:'DejaVu Sans Condensed';letter-spacing:1;text-anchor:middle;fill:#ffffff">
+    <path
+       d="m 33.160156,93.129883 h 13.696289 v 4.262695 h -8.613281 v 4.072262 h 8.100586 v 4.2627 H 38.243164 V 115 h -5.083008 z"
+       id="path47" />
+    <path
+       d="m 52.602539,93.129883 h 8.422852 q 3.764648,0 5.771484,1.860351 2.006836,1.845703 2.006836,5.273436 0,3.44238 -2.006836,5.30274 -2.006836,1.8457 -5.771484,1.8457 H 57.685547 V 115 h -5.083008 z m 5.083008,4.086914 v 6.108403 h 2.797851 q 1.479493,0 2.285157,-0.79102 0.805664,-0.80566 0.805664,-2.27051 0,-1.464842 -0.805664,-2.255858 -0.805664,-0.791015 -2.285157,-0.791015 z"
+       id="path49" />
+    <path
+       d="m 71.03418,93.129883 h 18.134765 v 4.262695 H 82.650391 V 115 H 77.567383 V 97.392578 H 71.03418 Z"
+       id="path51" />
+  </g>
+</svg>

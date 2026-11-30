@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 128 128"
+   width="128"
+   height="128"
+   role="img"
+   version="1.1"
+   id="svg30"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <title
+     id="title2">Kictium file icon, small sizes: Gerber</title>
+  <defs
+     id="defs19">
+    <linearGradient
+       id="page"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#FFFFFF"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#E4E8F5"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="gold"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#F3D27A"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#B8892B"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       id="blue"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#3556D6"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="#1C2F8F"
+         id="stop16" />
+    </linearGradient>
+  </defs>
+  <path
+     d="M8 4 H82 L120 42 V124 H8 Z"
+     fill="#FFFFFF"
+     stroke="#1C2F8F"
+     stroke-width="8"
+     stroke-linejoin="round"
+     id="path21" />
+  <path
+     d="M82 4 V42 H120 Z"
+     fill="#F3D27A"
+     stroke="#1C2F8F"
+     stroke-width="8"
+     stroke-linejoin="round"
+     id="path23" />
+  <rect
+     x="8"
+     y="58"
+     width="112"
+     height="66"
+     fill="#1C2F8F"
+     stroke="#1C2F8F"
+     stroke-width="8"
+     stroke-linejoin="round"
+     id="rect25" />
+  <circle
+     cx="100"
+     cy="30"
+     r="10"
+     fill="#FF8A1F"
+     id="circle27" />
+  <g
+     aria-label="GB"
+     id="mark"
+     style="font-weight:bold;font-size:64px;font-family:'DejaVu Sans Condensed';text-anchor:middle;fill:#ffffff">
+    <path
+       d="m 61.46875,108.53125 q -4.0625,2.1875 -8.4375,3.28125 -4.34375,1.09375 -8.96875,1.09375 -10.5,0 -16.625,-6.5 -6.125,-6.53125 -6.125,-17.6875 0,-11.28125 6.21875,-17.75 6.25,-6.46875 17.125,-6.46875 4.1875,0 8.03125,0.875 3.84375,0.875 7.25,2.59375 V 77.625 q -3.53125,-2.21875 -7,-3.3125 Q 49.46875,73.21875 45.96875,73.21875 39.5,73.21875 36,77.25 q -3.5,4 -3.5,11.46875 0,7.40625 3.375,11.4375 3.375,4.03125 9.59375,4.03125 1.6875,0 3.125,-0.21875 1.46875,-0.25 2.59375,-0.75 v -9.0625 h -6.59375 v -8.0625 h 16.875 z"
+       id="path34" />
+    <path
+       d="m 87.78125,83.40625 q 2.5625,0 3.875,-1.25 Q 93,80.90625 93,78.46875 93,76.0625 91.65625,74.8125 q -1.3125,-1.28125 -3.875,-1.28125 H 81.8125 v 9.875 z m 0.375,20.40625 q 3.28125,0 4.90625,-1.53125 1.65625,-1.53125 1.65625,-4.625 0,-3.03125 -1.65625,-4.53125 -1.625,-1.53125 -4.90625,-1.53125 H 81.8125 v 12.21875 z m 10.0625,-16.78125 q 3.5,1.125 5.40625,4.15625 1.90625,3.03125 1.90625,7.4375 0,6.75 -4.125,10.0625 Q 97.3125,112 88.9375,112 H 70.96875 V 65.34375 h 16.25 q 8.75,0 12.65625,2.9375 3.9375,2.9375 3.9375,9.40625 0,3.40625 -1.4375,5.8125 -1.40625,2.375 -4.15625,3.53125 z"
+       id="path36" />
+  </g>
+</svg>

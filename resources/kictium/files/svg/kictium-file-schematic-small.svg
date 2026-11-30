@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 128 128"
+   width="128"
+   height="128"
+   role="img"
+   version="1.1"
+   id="svg30"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <title
+     id="title2">Kictium file icon, small sizes: Schematic</title>
+  <defs
+     id="defs19">
+    <linearGradient
+       id="page"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#FFFFFF"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#E4E8F5"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="gold"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#F3D27A"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#B8892B"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       id="blue"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#3556D6"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="#1C2F8F"
+         id="stop16" />
+    </linearGradient>
+  </defs>
+  <path
+     d="M8 4 H82 L120 42 V124 H8 Z"
+     fill="#FFFFFF"
+     stroke="#1C2F8F"
+     stroke-width="8"
+     stroke-linejoin="round"
+     id="path21" />
+  <path
+     d="M82 4 V42 H120 Z"
+     fill="#F3D27A"
+     stroke="#1C2F8F"
+     stroke-width="8"
+     stroke-linejoin="round"
+     id="path23" />
+  <rect
+     x="8"
+     y="58"
+     width="112"
+     height="66"
+     fill="#1C2F8F"
+     stroke="#1C2F8F"
+     stroke-width="8"
+     stroke-linejoin="round"
+     id="rect25" />
+  <circle
+     cx="100"
+     cy="30"
+     r="10"
+     fill="#FF8A1F"
+     id="circle27" />
+  <g
+     aria-label="SC"
+     id="mark"
+     style="font-weight:bold;font-size:64px;font-family:'DejaVu Sans Condensed';text-anchor:middle;fill:#ffffff">
+    <path
+       d="m 56.640625,66.8125 v 9.875 q -3.4375,-1.71875 -6.75,-2.59375 -3.28125,-0.875 -6.21875,-0.875 -3.875,0 -5.75,1.1875 -1.84375,1.1875 -1.84375,3.6875 0,1.875 1.25,2.9375 1.25,1.03125 4.5625,1.78125 l 4.59375,1.03125 q 7.03125,1.5625 9.96875,4.75 2.9375,3.1875 2.9375,9.0625 0,7.71875 -4.125,11.5 -4.09375,3.75 -12.5625,3.75 -4,0 -8.03125,-0.84375 -4,-0.84375 -8.03125,-2.5 V 99.40625 q 4.03125,2.375 7.78125,3.59375 3.75,1.1875 7.25,1.1875 3.53125,0 5.40625,-1.3125 1.90625,-1.3125 1.90625,-3.75 0,-2.1875 -1.28125,-3.375 -1.28125,-1.1875 -5.125,-2.125 l -4.1875,-1.03125 q -6.28125,-1.5 -9.21875,-4.78125 -2.90625,-3.28125 -2.90625,-8.84375 0,-6.96875 4.0625,-10.71875 4.0625,-3.75 11.625,-3.75 3.46875,0 7.125,0.59375 3.65625,0.5625 7.5625,1.71875 z"
+       id="path34" />
+    <path
+       d="m 102.20313,109.4375 q -3.000005,1.71875 -6.250005,2.59375 -3.21875,0.875 -6.71875,0.875 -10.5,0 -16.625,-6.5 -6.125,-6.53125 -6.125,-17.6875 0,-11.1875 6.125,-17.6875 6.125,-6.53125 16.625,-6.53125 3.5,0 6.71875,0.875 3.25,0.875 6.250005,2.59375 V 77.625 q -3.031255,-2.28125 -5.968755,-3.34375 -2.90625,-1.0625 -6.125,-1.0625 -5.8125,0 -9.125,4.125 -3.3125,4.125 -3.3125,11.375 0,7.21875 3.3125,11.34375 3.3125,4.125 9.125,4.125 3.21875,0 6.125,-1.0625 2.9375,-1.0625 5.968755,-3.34375 z"
+       id="path36" />
+  </g>
+</svg>
