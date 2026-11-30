@@ -136,6 +136,7 @@
 #include <tools/position_relative_tool.h>
 #include <tools/zone_filler_tool.h>
 #include <tools/multichannel_tool.h>
+#include <tools/pcb_jump_tool.h>
 #include <tools/match_properties_tool.h>
 #include <tools/graphic_edit_tool.h>
 #include <router/router_tool.h>
@@ -1168,6 +1169,7 @@ void PCB_EDIT_FRAME::setupTools()
     m_toolManager->RegisterTool( new VIA_STITCH_TOOL );
     m_toolManager->RegisterTool( new PROPERTIES_TOOL );
     m_toolManager->RegisterTool( new MULTICHANNEL_TOOL );
+    m_toolManager->RegisterTool( new PCB_JUMP_TOOL );
     m_toolManager->RegisterTool( new MATCH_PROPERTIES_TOOL );
     m_toolManager->RegisterTool( new GRAPHIC_EDIT_TOOL );
     m_toolManager->RegisterTool( new EMBED_TOOL );

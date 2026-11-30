@@ -129,6 +129,8 @@ pcbnew.Control.resetHeadsUpDelta	Ins
 pcbnew.InteractiveEdit.rotateCcwWhileMoving	Space
 pcbnew.InteractiveEdit.rotateCwWhileMoving	Shift+Space
 pcbnew.InteractiveEdit.flipWhileMoving	L
+pcbnew.InteractiveEdit.mirrorHWhileMoving	X
+pcbnew.InteractiveEdit.mirrorVWhileMoving	Y
 pcbnew.InteractiveEdit.propertiesWhileMoving	Tab
 pcbnew.InteractiveDrawing.rotateCcwWhilePlacing	Space
 pcbnew.InteractiveDrawing.rotateCwWhilePlacing	Shift+Space

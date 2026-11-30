@@ -421,6 +421,16 @@ void PCB_BASE_EDIT_FRAME::SetHeadsUpRoute( const std::optional<HEADS_UP_ROUTE>& 
 }
 
 
+void PCB_BASE_EDIT_FRAME::SetHeadsUpMove( const std::optional<HEADS_UP_MOVE>& aMove )
+{
+    if( aMove == m_headsUpMove )
+        return;
+
+    m_headsUpMove = aMove;
+    UpdateHeadsUp();
+}
+
+
 void PCB_BASE_EDIT_FRAME::UpdateStatusBar()
 {
     PCB_BASE_FRAME::UpdateStatusBar();
@@ -474,6 +484,13 @@ void PCB_BASE_EDIT_FRAME::UpdateHeadsUp()
 
     state.item = m_headsUpItem;
     state.route = m_headsUpRoute;
+    state.move = m_headsUpMove;
+
+    if( state.move )
+    {
+        state.move->offset = VECTOR2D( m_originTransforms.ToDisplayRelX( state.move->offset.x ),
+                                       m_originTransforms.ToDisplayRelY( state.move->offset.y ) );
+    }
 
     bool isChanged = m_headsUp->SetState( state );
 

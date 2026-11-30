@@ -188,7 +188,8 @@ EDIT_TOOL::EDIT_TOOL() :
         PCB_TOOL_BASE( "pcbnew.InteractiveEdit" ),
         m_selectionTool( nullptr ),
         m_dragging( false ),
-        m_inMoveWithReference( false )
+        m_inMoveWithReference( false ),
+        m_isMovingComponent( false )
 {
 }
 
@@ -197,6 +198,7 @@ void EDIT_TOOL::Reset( RESET_REASON aReason [[maybe_unused]] )
 {
     m_dragging = false;
     m_inMoveWithReference = false;
+    m_isMovingComponent = false;
 
     m_statusPopup = std::make_unique<STATUS_TEXT_POPUP>( getEditFrame<PCB_BASE_EDIT_FRAME>() );
 }
@@ -1028,6 +1030,108 @@ int EDIT_TOOL::GetAndPlace( const TOOL_EVENT& aEvent [[maybe_unused]] )
         selectionTool->GetSelection().SetReferencePoint( fp->GetPosition() );
         m_toolMgr->PostAction( PCB_ACTIONS::move );
     }
+
+    return 0;
+}
+
+
+namespace
+{
+/// The footprint a click at \a aPosition picks: of those whose body is under it on a visible side, the smallest, so a
+/// small part inside the outline of a big one is the one taken.
+FOOTPRINT* footprintAt( const BOARD& aBoard, const VECTOR2I& aPosition )
+{
+    FOOTPRINT* picked = nullptr;
+    double     pickedArea = 0.0;
+
+    for( FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        if( !aBoard.IsLayerVisible( footprint->GetLayer() ) )
+            continue;
+
+        const BOX2I body = footprint->GetBoundingBox( false );
+
+        if( !body.Contains( aPosition ) )
+            continue;
+
+        const double area = static_cast<double>( body.GetWidth() ) * static_cast<double>( body.GetHeight() );
+
+        if( !picked || area < pickedArea )
+        {
+            picked = footprint;
+            pickedArea = area;
+        }
+    }
+
+    return picked;
+}
+} // namespace
+
+
+int EDIT_TOOL::MoveComponent( const TOOL_EVENT& aEvent )
+{
+    if( IsFootprintEditor() || m_dragging )
+        return 0;
+
+    PCB_BASE_EDIT_FRAME*  editFrame = getEditFrame<PCB_BASE_EDIT_FRAME>();
+    KIGFX::VIEW_CONTROLS* controls = getViewControls();
+    FOOTPRINT*            clicked = nullptr;
+
+    {
+        TOOL_EVENT         originalEvent = aEvent;
+        SCOPED_TOOL_PUSHER raii( editFrame, originalEvent );
+
+        Activate();
+
+        controls->ShowCursor( true );
+        controls->SetAutoPan( true );
+        editFrame->GetCanvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
+
+        const wxString prompt = _( "Moving Component" );
+
+        HEADS_UP_MOVE promptOnly;
+        promptOnly.prompt = prompt;
+
+        editFrame->DisplayToolMsg( prompt );
+        editFrame->SetHeadsUpMove( promptOnly );
+
+        while( TOOL_EVENT* evt = Wait() )
+        {
+            if( evt->IsCancelInteractive() || evt->IsActivate() || evt->IsClick( BUT_RIGHT ) )
+            {
+                break;
+            }
+            else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) )
+            {
+                clicked = footprintAt( *board(), evt->Position() );
+
+                if( clicked )
+                    break;
+
+                // A click on nothing leaves the prompt up: Altium keeps asking until a part is clicked or Esc
+                wxBell();
+            }
+            else
+            {
+                evt->SetPassEvent();
+            }
+        }
+
+        editFrame->SetHeadsUpMove( std::nullopt );
+        editFrame->DisplayToolMsg( wxEmptyString );
+        editFrame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
+        controls->SetAutoPan( false );
+    }
+
+    if( !clicked )
+        return 0;
+
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+    m_toolMgr->RunAction<EDA_ITEM*>( ACTIONS::selectItem, clicked );
+
+    // The part stays where it is until the cursor moves: Move picks it up at the cursor, which is the click
+    m_isMovingComponent = true;
+    m_toolMgr->PostAction( PCB_ACTIONS::move );
 
     return 0;
 }
@@ -2698,6 +2802,24 @@ int EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
 }
 
 
+bool EDIT_TOOL::CanMirrorInPlace( KICAD_T aType )
+{
+    return std::find( MirrorableItems.begin(), MirrorableItems.end(), aType ) != MirrorableItems.end();
+}
+
+
+wxString EDIT_TOOL::FootprintMirrorRefusedMessage()
+{
+    return _( "Footprints cannot be mirrored in place. Press L to flip the footprint to the other side of the board." );
+}
+
+
+wxString EDIT_TOOL::FootprintMirrorRefusedNotice()
+{
+    return _( "Footprints cannot be mirrored in place.\nPress L to flip to the other side." );
+}
+
+
 const std::vector<KICAD_T> EDIT_TOOL::MirrorableItems = {
     PCB_SHAPE_T,
     PCB_FIELD_T,
@@ -2884,7 +3006,13 @@ int EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
         reSolveConstraintsAfterEdit( selection );
     }
 
-    if( skips.footprints > 0 && !m_dragging )
+    if( skips.footprints > 0 && m_dragging )
+    {
+        // The info bar is not shown while a move holds the canvas, the status bar is
+        frame()->DisplayToolMsg( FootprintMirrorRefusedMessage() );
+        m_moveNotice = FootprintMirrorRefusedNotice();
+    }
+    else if( skips.footprints > 0 )
     {
         frame()->ShowInfoBarMsg( _( "Footprints cannot be mirrored. Use Flip to move them to "
                                     "the other side of the board." ) );
@@ -4425,6 +4553,7 @@ void EDIT_TOOL::rebuildConnectivity()
 void EDIT_TOOL::setTransitions()
 {
     Go( &EDIT_TOOL::GetAndPlace,              PCB_ACTIONS::getAndPlace.MakeEvent() );
+    Go( &EDIT_TOOL::MoveComponent,            PCB_ACTIONS::moveComponent.MakeEvent() );
     Go( &EDIT_TOOL::Move,                     PCB_ACTIONS::move.MakeEvent() );
     Go( &EDIT_TOOL::Move,                     PCB_ACTIONS::moveIndividually.MakeEvent() );
     Go( &EDIT_TOOL::Drag,                     PCB_ACTIONS::drag45Degree.MakeEvent() );

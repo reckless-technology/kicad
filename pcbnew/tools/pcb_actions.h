@@ -185,6 +185,8 @@ public:
     static TOOL_ACTION rotateCcwWhileMoving;
     static TOOL_ACTION rotateCwWhileMoving;
     static TOOL_ACTION flipWhileMoving;
+    static TOOL_ACTION mirrorHWhileMoving;
+    static TOOL_ACTION mirrorVWhileMoving;
     static TOOL_ACTION propertiesWhileMoving;
     static TOOL_ACTION rotateCcwWhilePlacing;
     static TOOL_ACTION rotateCwWhilePlacing;
@@ -720,6 +722,18 @@ public:
 
     /// Find an item and start moving
     static TOOL_ACTION getAndPlace;
+
+    /// Click a footprint to pick it up at the click point and move it (Altium's Move Component)
+    static TOOL_ACTION moveComponent;
+
+    /// Move the cursor to a footprint, a pad of a net or a pad of a footprint, asking which in a small box
+    static TOOL_ACTION jumpToComponent;
+    static TOOL_ACTION jumpToNet;
+    static TOOL_ACTION jumpToPad;
+
+    /// Move the cursor to the absolute origin (0, 0) and to the current (grid) origin
+    static TOOL_ACTION jumpToAbsoluteOrigin;
+    static TOOL_ACTION jumpToCurrentOrigin;
 
     static TOOL_ACTION autoplaceOffboardComponents;
     static TOOL_ACTION autoplaceSelectedComponents;

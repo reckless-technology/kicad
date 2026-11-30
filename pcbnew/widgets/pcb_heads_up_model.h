@@ -127,6 +127,22 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
                                        bool aIsDiffPair, HEADS_UP_WIDTH_SOURCE aWidthSource, const wxString& aLayerFrom,
                                        const wxString& aLayerTo, long long aNetLength );
 
+/**
+ * A move in progress, as the display's move lines show it. Only what a move has today: the count, the offset, the
+ * rotation and the side. The push, re-route and net-line fields come with the features they report.
+ */
+struct HEADS_UP_MOVE
+{
+    wxString prompt;          ///< what a command that waits for a click says ("Moving Component"); empty once moving
+    int      objectCount = 0; ///< top-level objects on the cursor; 0 while only the prompt shows
+    VECTOR2D offset; ///< from where they were picked up, internal units (the frame applies the user origin's axes)
+    std::optional<double> rotationDegrees; ///< since the pick-up, counterclockwise; set for a single footprint
+    std::optional<bool>   isOnBackSide;    ///< where the footprint is now; set for a single footprint
+    wxString              notice;          ///< a refused key's reason, one row per line of text, until the move ends
+
+    bool operator==( const HEADS_UP_MOVE& aOther ) const = default;
+};
+
 /// The net and the footprint reference of what is under the cursor. An empty string is "none".
 struct HEADS_UP_ITEM
 {
@@ -153,6 +169,7 @@ struct HEADS_UP_STATE
 
     HEADS_UP_ITEM                 item;
     std::optional<HEADS_UP_ROUTE> route;
+    std::optional<HEADS_UP_MOVE>  move;
 
     bool operator==( const HEADS_UP_STATE& aOther ) const = default;
 };
@@ -178,6 +195,10 @@ std::vector<wxString> WrapAtCommas( const wxString& aLine, int aMaxCharacters );
  * wide as the router's state needs, so it is wrapped at commas into rows that fit the canvas.
  */
 std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState );
+
+/// The lines of a move: "Moving 1 Object(s)", the offset, then the rotation and side of a single footprint. A prompt
+/// with no objects on the cursor is the prompt alone.
+std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNITS aUnits );
 
 /// The routing line alone
 wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits );

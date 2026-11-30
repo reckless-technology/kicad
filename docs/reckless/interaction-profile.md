@@ -729,6 +729,35 @@ have it.
   small board, the tri-state setting and its stored keys, and the actions, their keys under each profile and the key
   conflicts above. `RECKLESS_HEADS_UP_BOARD=<board file>` makes its `HeadsUpCost` case time the model on that board.
 
+**As built (part 1 of #205, component placing and moving).** Altium's behavior is in the issue; this is what is in.
+
+- **`M` `C`** is `pcbnew.InteractiveEdit.moveComponent` (`EDIT_TOOL::MoveComponent`), no longer the reference prompt of
+  Get and Move (`T`, which keeps it). The tool says "Moving Component" in the status bar and the heads-up display and
+  waits: a click on a footprint (the smallest body under the point, on a visible side) selects it and posts the move,
+  a click on nothing keeps the prompt, `Esc` or a right-click ends it. The move then picks the part up where it was
+  clicked (`m_isMovingComponent` makes `doMoveSelection` keep the cursor where it is instead of warping it to the
+  part's anchor), dims everything else, and ends like any move: a click places, `Esc` puts it back, one undo reverts.
+  The dimming borrows the net highlight (selected items are exempt from it) with a net no item has, and gives the user's
+  own highlight back when the move ends.
+- **`J` `C`, `J` `N`, `J` `P`** are `pcbnew.Jump.component`, `.net` and `.pad` (`PCB_JUMP_TOOL`): a small entry box
+  ("Component Designator", "Net Name", "Pad"), then the cursor moves to the item through
+  `WarpMouseCursor( position, true, true )`, which pans (centering the item) only when it is off screen, never zooms,
+  and selects nothing. An empty designator opens "Components Placed": every part as `R40 (220k)` in natural order, a
+  live filter above (`*` and `?` wildcards, case ignored, a plain word matches anywhere in the designator, value or row),
+  a double-click or Enter jumps. A net lands on the pad of its first designator in natural order; a pad is `<designator>-<pad>`, split at
+  every dash from the last so designators with dashes work. The lookups are in `tools/pcb_jump_targets.{h,cpp}`, with no
+  window, and tested on a constructed board.
+- **`J` `A`, `J` `O`** (no direct keys: `Ctrl+Home` already is Fit Document in this profile) jump to (0, 0) and to
+  the grid origin Set Origin sets.
+- **`X`, `Y` while moving** are context aliases (`mirrorHWhileMoving`, `mirrorVWhileMoving`) of the mirror actions.
+  A footprint is not in `EDIT_TOOL::MirrorableItems`, so it stays as it is and the status bar says footprints cannot be
+  mirrored in place and `L` flips them to the other side (owner, 2026-11-29); text and graphics mirror as before.
+- **The move lines** of the heads-up display (`HEADS_UP_MOVE`, `BuildHeadsUpMoveLines`): "Moving 1 Object(s)", the
+  offset from the pick-up point, and for a single footprint its rotation since the pick-up and its side. The push,
+  re-route and net-line fields of Altium's line come with the parts that build them and are not shown as placeholders.
+- **Not in part 1:** `N`, `R`, `Shift+R`, `Shift+Tab` and the `Ctrl` and `Shift` alignment guides while moving, and the
+  live DRC count.
+
 ### 5.8 Routing
 
 All by rebinding unless marked new. Target keys are in section 6.4.
@@ -1182,7 +1211,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `E` `N` (also `Shift+F`) | Find Similar Objects | `EditorControl.findByProperties` | = |
 | `M` `M` / `M` `S` | Move / Move Selection | `InteractiveMove.move` | = |
 | `M` `D` | Drag | `InteractiveRouter.Drag45Degree` | = |
-| `M` `C` | Move Component (pick by name) | `InteractiveEdit.FindMove` | = |
+| `M` `C` | Move Component (click the part) | `InteractiveEdit.moveComponent` | new (part 1 of #205) |
 | `M` `B` | Break Track | `InteractiveRouter.BreakTrack` | = |
 | `M` `X` | Move Selection by X, Y | `InteractiveEdit.moveExact` | = |
 | `M` `I` | Flip Selection | `InteractiveEdit.flip` | = |
@@ -1193,8 +1222,8 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `S` `I` / `S` `E` | Inside Area / Lasso | `selectSetRect` / `selectSetLasso` | = |
 | `X` `A` | DeSelect All | `unselectAll` | = |
 | `A` `L` / `R` / `T` / `B` / `C` / `V` / `D` / `S` | Align and distribute | `AlignAndDistribute.*` | = |
-| `J` `C` / `J` `N` / `J` `P` | Jump to component, net, pad | `find` (Search panel) | = |
-| `J` `A` / `J` `O` | Jump to absolute / current origin | new (move cursor to origin) | new, small |
+| `J` `C` / `J` `N` / `J` `P` | Jump to component, net, pad | `Jump.component`, `Jump.net`, `Jump.pad` (a small entry box) | new (part 1 of #205) |
+| `J` `A` / `J` `O` | Jump to absolute / current origin | `Jump.absoluteOrigin`, `Jump.currentOrigin` (the sequences only: `Ctrl+Home` is Fit Document here) | new (part 1 of #205) |
 | `V` `F` | Fit Board | `zoomFitObjects` | = |
 | `V` `D` (also `Ctrl+PgDn`) | Fit Document | `zoomFitScreen` | = |
 | `V` `A` / `V` `E` / `V` `Z` | Area / Selected / Zoom Last | `zoomTool` / `zoomFitSelection` / `zoomUndo` | = |

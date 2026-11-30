@@ -290,6 +290,7 @@ class UiSession:
         'eeschema_symbol_value': ( 520, 270, 200, 60 ),   # the value "74HC125" of U2A, drawn inside its body
         'eeschema_status_bar': ( 0, -24, 700, 24 ),       # the left of the status bar, where the messages are
         'pcbnew_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
+        'pcbnew_tool_message': ( -420, -24, 420, 24 ),  # the tool message at the right end of the status bar
     }
 
     def position( self, editor, name ):
@@ -488,6 +489,12 @@ class UiSession:
 
     def move( self, x, y ):
         self._run( [ 'xdotool', 'mousemove', '--sync', str( x ), str( y ) ] )
+
+    def pointer( self ):
+        """Where the pointer is, as ( x, y ) screen coordinates."""
+        text = self._run( [ 'xdotool', 'getmouselocation' ] ).stdout.decode()
+        match = re.search( r'x:(-?\d+) y:(-?\d+)', text )
+        return int( match.group( 1 ) ), int( match.group( 2 ) )
 
     def click( self, x, y, button = 1 ):
         """Click at a screen position. The window sits at the origin, so these are also window coordinates."""
