@@ -1300,8 +1300,9 @@ APAD6::APAD6( ALTIUM_BINARY_PARSER& aReader )
         for( wxSize& size : sizeAndShape->inner_size )
             size.x = aReader.ReadKicadUnitX();
 
+        // A size is not a position: its height is not mirrored with the page's y axis
         for( wxSize& size : sizeAndShape->inner_size )
-            size.y = aReader.ReadKicadUnitY();
+            size.y = aReader.ReadKicadUnit();
 
         for( ALTIUM_PAD_SHAPE& shape : sizeAndShape->inner_shape )
             shape = static_cast<ALTIUM_PAD_SHAPE>( aReader.Read<uint8_t>() );

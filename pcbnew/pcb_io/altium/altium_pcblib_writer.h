@@ -1,0 +1,66 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef ALTIUM_PCBLIB_WRITER_H_
+#define ALTIUM_PCBLIB_WRITER_H_
+
+#include <cstdint>
+#include <map>
+#include <vector>
+
+#include <wx/string.h>
+
+class FOOTPRINT;
+
+
+/**
+ * Writes footprints as an Altium PCB library (.PcbLib, "PCB 6.0 Binary Library File").
+ *
+ * What is written is what PCB_IO_ALTIUM_DESIGNER reads back: pads (round, rectangular, oval, rounded
+ * rectangle, octagon and, as a numbered pad plus a region, any other outline, with plated and
+ * unplated round, square and slotted holes, sizes per layer, and mask and paste expansions), tracks,
+ * arcs, fills, regions, text, the reference and value as the designator and comment, the description,
+ * and the layer table that tells the reader which mechanical layer is a courtyard or an assembly layer.
+ * Anything else a footprint holds is left out and counted; the library's round-trip test lists what.
+ */
+class ALTIUM_PCBLIB_WRITER
+{
+public:
+    ALTIUM_PCBLIB_WRITER() = default;
+
+    /**
+     * The library as the bytes of its compound file.
+     *
+     * @throw IO_ERROR for a footprint that cannot be written.
+     */
+    std::vector<uint8_t> Serialize( const std::vector<const FOOTPRINT*>& aFootprints ) const;
+
+    /// @throw IO_ERROR if the file cannot be written
+    void Write( const wxString& aFilePath, const std::vector<const FOOTPRINT*>& aFootprints ) const;
+
+    /**
+     * What the most recent Serialize() left out or changed, by reason, with the number of items.
+     */
+    const std::map<wxString, int>& GetLosses() const { return m_losses; }
+
+private:
+    mutable std::map<wxString, int> m_losses;
+};
+
+#endif // ALTIUM_PCBLIB_WRITER_H_

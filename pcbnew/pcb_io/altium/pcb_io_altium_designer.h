@@ -92,7 +92,19 @@ public:
 
     //bool FootprintExists( const wxString& aLibraryPath, const wxString& aFootprintName, const PROPERTIES* aProperties = nullptr );
 
-    bool IsLibraryWritable( const wxString& aLibraryPath [[maybe_unused]] ) override { return false; }
+    /// Only a PCB library (.PcbLib) can be written
+    bool IsLibraryWritable( const wxString& aLibraryPath ) override;
+
+    /**
+     * Add \a aFootprint to the PCB library, replacing the footprint of the same name, and write the library.
+     * The library's other footprints are read and written again, so what the writer does not hold of them
+     * (ALTIUM_PCBLIB_WRITER) is lost.
+     */
+    void FootprintSave( const wxString& aLibraryPath, const FOOTPRINT* aFootprint,
+                        const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+
+    void FootprintDelete( const wxString& aLibraryPath, const wxString& aFootprintName,
+                          const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     // -----</PUBLIC PCB_IO API>-------------------------------------------------
 
@@ -128,6 +140,9 @@ private:
     std::map<wxString, ALTIUM_FILE_CACHE> m_fplibFiles;
 
     void loadAltiumLibrary( const wxString& aLibraryPath );
+
+    /// Write \a aFootprints as the PCB library at \a aLibraryPath and forget what was read from it before
+    void writeLibrary( const wxString& aLibraryPath, const std::vector<const FOOTPRINT*>& aFootprints );
 };
 
 #endif // PCB_IO_ALTIUM_DESIGNER_H_
