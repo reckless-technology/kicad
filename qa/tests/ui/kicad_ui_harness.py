@@ -479,7 +479,8 @@ class UiSession:
             if self.editor.poll() is not None:
                 raise CaseFailure( 'the project manager exited with code %s' % self.editor.returncode )
 
-            return [ w[0] for w in self.mapped_windows() if w[1].endswith( 'Kictium 0.0' ) and w[4] >= 800 ] or None
+            return [ w[0] for w in self.mapped_windows()
+                     if re.search( r'Kictium \d+\.\d+$', w[1] ) and w[4] >= 800 ] or None
 
         manager_id = wait_for( manager_window, 90, 'the project manager window' )
         self.wait_idle()
