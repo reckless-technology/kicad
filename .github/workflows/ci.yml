@@ -6,6 +6,12 @@
 #            the UI smoke suite under Xvfb as a report-only step.
 #   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), ccache.
 #   macos    macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache.
+# Caches (RECKLESS.md, "CI"): the repository's Actions cache is capped at 10 GB, and a cache saved on a pull request is
+# visible to that branch only. So pull requests restore the caches a push to reckless/main saved and never save their
+# own, and the push run prunes the entries it supersedes. The Linux and macOS objects are compiled with -g1: line
+# tables and function names, which backtraces and the tests need, and about a tenth of -g's size (measured: 103 MB
+# against 9 MB of objects over 24 sampled translation units), so a 1 GB ccache holds the whole object set, where a 3 GB
+# one evicted and hit 1.5 % of the time.
 name: CI
 
 on:
@@ -19,8 +25,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# actions: write only so that a push run on reckless/main can delete the caches it supersedes
 permissions:
   contents: read
+  actions: write
 
 jobs:
   linux:
@@ -30,7 +38,7 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
-      CCACHE_MAXSIZE: 3G
+      CCACHE_MAXSIZE: 1G
       CCACHE_SLOPPINESS: pch_defines,time_macros
     steps:
       - name: Check out
@@ -70,6 +78,7 @@ jobs:
           ccache --zero-stats
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
             -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON \
             -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
@@ -84,11 +93,18 @@ jobs:
           ccache --show-stats -vv
 
       - name: Save ccache
-        if: always() && steps.ccache.outcome == 'success'
+        if: always() && steps.ccache.outcome == 'success' && github.ref == 'refs/heads/reckless/main'
         uses: actions/cache/save@v4
         with:
           path: .ccache
           key: ccache-linux-${{ github.run_id }}
+
+      - name: Prune superseded caches
+        if: always() && github.ref == 'refs/heads/reckless/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/prune-caches.sh ccache-linux-
 
       - name: Test
         # qa_kiplatform needs a display connection, so the tests run under Xvfb
@@ -224,7 +240,7 @@ jobs:
           "Archives now: $count, restored: $env:ARCHIVES_RESTORED"
 
       - name: Store vcpkg binary archives
-        if: always() && steps.vcpkg-cache.outcome == 'success' && env.ARCHIVES_NOW != env.ARCHIVES_RESTORED
+        if: always() && steps.vcpkg-cache.outcome == 'success' && env.ARCHIVES_NOW != env.ARCHIVES_RESTORED && github.ref == 'refs/heads/reckless/main'
         uses: actions/cache/save@v4
         with:
           path: C:\vcpkg-archives
@@ -238,11 +254,18 @@ jobs:
           ccache --show-stats -vv
 
       - name: Save ccache
-        if: always() && steps.ccache.outcome == 'success'
+        if: always() && steps.ccache.outcome == 'success' && github.ref == 'refs/heads/reckless/main'
         uses: actions/cache/save@v4
         with:
           path: C:\ccache
           key: ccache-windows-${{ github.run_id }}
+
+      - name: Prune superseded caches
+        if: always() && github.ref == 'refs/heads/reckless/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/prune-caches.sh ccache-windows- vcpkg-windows-
 
       - name: Test
         # Not blocking yet: the Windows test failures are being worked through in issue #207
@@ -278,7 +301,7 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
-      CCACHE_MAXSIZE: 3G
+      CCACHE_MAXSIZE: 1G
       CCACHE_SLOPPINESS: pch_defines,time_macros
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
@@ -348,7 +371,7 @@ jobs:
           cat "$HOME/kmb/toolchain/kicad-mac-builder.cmake"
 
       - name: Save wxWidgets and ngspice
-        if: steps.wx.outputs.cache-hit != 'true'
+        if: steps.wx.outputs.cache-hit != 'true' && github.ref == 'refs/heads/reckless/main'
         uses: actions/cache/save@v4
         with:
           path: |
@@ -376,6 +399,7 @@ jobs:
           cmake -S . -B build -G Ninja \
             "-DCMAKE_TOOLCHAIN_FILE=$HOME/kmb/toolchain/kicad-mac-builder.cmake" \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo -DKICAD_WERROR=ON \
+            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
             -DKICAD_BUILD_QA_TESTS=ON -DKICAD_SPICE_QA=ON \
             -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON -DKICAD_HOUSE_FONTS=ON -DKICAD_HOUSE_THEME=ON \
             "-DCMAKE_PREFIX_PATH=$HOME/nng-1.12.5" \
@@ -388,11 +412,18 @@ jobs:
           ccache --show-stats -vv
 
       - name: Save ccache
-        if: always() && steps.ccache.outcome == 'success'
+        if: always() && steps.ccache.outcome == 'success' && github.ref == 'refs/heads/reckless/main'
         uses: actions/cache/save@v4
         with:
           path: .ccache
           key: ccache-macos-${{ github.run_id }}
+
+      - name: Prune superseded caches
+        if: always() && github.ref == 'refs/heads/reckless/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/prune-caches.sh ccache-macos-
 
       - name: Test
         run: ctest --test-dir build -j 3 --output-on-failure --output-log build/ctest.log
