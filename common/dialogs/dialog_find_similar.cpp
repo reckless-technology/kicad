@@ -21,6 +21,8 @@
 
 #include <dialogs/dialog_find_similar.h>
 
+#include <algorithm>
+
 #include <memory>
 
 #include <wx/checkbox.h>
@@ -195,7 +197,7 @@ DIALOG_FIND_SIMILAR::DIALOG_FIND_SIMILAR( wxWindow* aParent, FIND_SIMILAR& aCrit
 {
     wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
 
-    m_grid = new wxDataViewCtrl( this, wxID_ANY, wxDefaultPosition, FromDIP( wxSize( 560, 420 ) ),
+    m_grid = new wxDataViewCtrl( this, wxID_ANY, wxDefaultPosition, FromDIP( wxSize( 760, 420 ) ),
                                  wxDV_SINGLE | wxDV_ROW_LINES );
     m_grid->SetName( wxS( "FindSimilarGrid" ) );
 
@@ -203,9 +205,17 @@ DIALOG_FIND_SIMILAR::DIALOG_FIND_SIMILAR( wxWindow* aParent, FIND_SIMILAR& aCrit
     m_grid->AssociateModel( m_model );
     m_model->DecRef();
 
+    // The Property column is as wide as the longest name, and the rows sit under a group's arrow
+    int propertyWidth = FromDIP( 150 );
+
+    for( const FIND_SIMILAR::ROW& row : aCriteria.Rows() )
+        propertyWidth = std::max( propertyWidth, GetTextExtent( wxGetTranslation( row.m_name ) ).GetWidth() );
+
+    propertyWidth += FromDIP( 60 );
+
     // A group is a row of its own, so the title sits in the first column and the group collapses like a tree node
-    m_grid->AppendTextColumn( _( "Property" ), 0, wxDATAVIEW_CELL_INERT, FromDIP( 270 ) );
-    m_grid->AppendTextColumn( _( "Value" ), 1, wxDATAVIEW_CELL_INERT, FromDIP( 150 ) );
+    m_grid->AppendTextColumn( _( "Property" ), 0, wxDATAVIEW_CELL_INERT, propertyWidth );
+    m_grid->AppendTextColumn( _( "Value" ), 1, wxDATAVIEW_CELL_INERT, FromDIP( 260 ) );
 
     wxArrayString choices;
     choices.Add( wxGetTranslation( anyText ) );
