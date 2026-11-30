@@ -23,6 +23,7 @@
  */
 
 #include "altium_pcblib_writer.h"
+#include "altium_pcbdoc_writer.h"
 
 #include <algorithm>
 #include <array>
@@ -35,13 +36,19 @@
 #include <stdexcept>
 #include <string>
 
+#include <board.h>
+#include <board_design_settings.h>
+#include <board_stackup_manager/board_stackup.h>
 #include <convert_basic_shapes_to_polygon.h>
+#include <fmt/format.h>
+#include <netinfo.h>
 #include <font/font.h>
 #include <footprint.h>
 #include <io/altium/compound_file_writer.h>
 #include <ki_exception.h>
 #include <lseq.h>
 #include <pad.h>
+#include <pcb_track.h>
 #include <pcb_field.h>
 #include <pcb_shape.h>
 #include <pcb_text.h>
@@ -63,6 +70,8 @@ constexpr double NANOMETERS_PER_ALTIUM_UNIT = 2.54;
 
 constexpr int RECORD_ARC = 1;
 constexpr int RECORD_PAD = 2;
+constexpr int RECORD_VIA = 3;
+constexpr int VIA_SUBRECORD_LENGTH = 213;
 constexpr int RECORD_TRACK = 4;
 constexpr int RECORD_TEXT = 5;
 constexpr int RECORD_FILL = 6;
@@ -312,6 +321,17 @@ const char* mechanicalKind( PCB_LAYER_ID aLayer )
 }
 
 
+/// What a board says about one layer of its stackup, in the strings the layer table holds them
+struct STACK_LAYER
+{
+    std::string name;
+    std::string copperThickness = "1.4mil";
+    std::string dielectricHeight = "12.6mil";
+    std::string dielectricConstant = "4.800";
+    std::string dielectricMaterial = "FR-4";
+};
+
+
 /**
  * Which Altium layer each KiCad layer is written on. The copper and technical layers have fixed numbers;
  * User_n is the nth mechanical layer, which is where the reader looks for it; the courtyard, assembly and
@@ -354,6 +374,8 @@ public:
         }
     }
 
+    const std::map<PCB_LAYER_ID, int>& Mechanical() const { return m_mechanical; }
+
     /// The Altium layer for \a aLayer, or 0 if the library has no place for it
     int Altium( PCB_LAYER_ID aLayer ) const
     {
@@ -382,8 +404,28 @@ public:
     }
 
     /// The layer table, one entry for each of the 72 layers Altium numbers
-    std::string LayerTable() const
+    std::string LayerTable( int aCopperCount = 0, const std::map<int, STACK_LAYER>* aStack = nullptr ) const
     {
+        // A board's copper layers are the top, the mid layers it has and the bottom, in that order
+        std::map<int, int> next;
+        std::map<int, int> previous;
+
+        if( aCopperCount > 0 )
+        {
+            std::vector<int> chain;
+
+            for( int layer = 1; layer <= aCopperCount - 1 && layer < 32; layer++ )
+                chain.push_back( layer );
+
+            chain.push_back( 32 );
+
+            for( size_t i = 0; i < chain.size(); i++ )
+            {
+                next[chain[i]] = i + 1 < chain.size() ? chain[i + 1] : 0;
+                previous[chain[i]] = i > 0 ? chain[i - 1] : 0;
+            }
+        }
+
         std::map<int, std::string> kinds;
         std::set<int>              enabled;
 
@@ -429,9 +471,28 @@ public:
             else
                 name = "Mechanical " + std::to_string( number - 56 );
 
+            STACK_LAYER stack;
+
+            if( aStack && aStack->count( number ) )
+            {
+                stack = aStack->at( number );
+
+                if( !stack.name.empty() )
+                    name = stack.name;
+            }
+
+            int previousLayer = number == 1 ? 0 : number - 1;
+            int nextLayer = number == 32 ? 0 : number + 1;
+
+            if( aCopperCount > 0 && number <= 32 )
+            {
+                previousLayer = previous.count( number ) ? previous[number] : 0;
+                nextLayer = next.count( number ) ? next[number] : 0;
+            }
+
             text += prefix + "NAME=" + name;
-            text += prefix + "PREV=" + std::to_string( number == 1 ? 0 : number - 1 );
-            text += prefix + "NEXT=" + std::to_string( number == 32 ? 0 : number + 1 );
+            text += prefix + "PREV=" + std::to_string( previousLayer );
+            text += prefix + "NEXT=" + std::to_string( nextLayer );
 
             if( number >= ALTIUM_FIRST_MECHANICAL )
             {
@@ -447,11 +508,11 @@ public:
                 text += prefix + "MECHENABLED=FALSE";
             }
 
-            text += prefix + "COPTHICK=1.4mil";
-            text += prefix + "DIELTYPE=0";
-            text += prefix + "DIELCONST=4.800";
-            text += prefix + "DIELHEIGHT=12.6mil";
-            text += prefix + "DIELMATERIAL=FR-4";
+            text += prefix + "COPTHICK=" + stack.copperThickness;
+            text += prefix + "DIELTYPE=" + ( aStack ? "1" : "0" );
+            text += prefix + "DIELCONST=" + stack.dielectricConstant;
+            text += prefix + "DIELHEIGHT=" + stack.dielectricHeight;
+            text += prefix + "DIELMATERIAL=" + stack.dielectricMaterial;
         }
 
         return text;
@@ -529,13 +590,13 @@ VECTOR2I padPosition( const PAD& aPad )
 
 
 /// The first thirteen bytes every primitive starts with
-void commonHeader( BYTES& aBytes, int aLayer, uint16_t aFlags )
+void commonHeader( BYTES& aBytes, int aLayer, uint16_t aFlags, uint16_t aNet = 0xFFFF, uint16_t aComponent = 0xFFFF )
 {
     aBytes.U8( static_cast<uint32_t>( aLayer ) );
     aBytes.U16( aFlags );
-    aBytes.U16( 0xFFFF );      // net: none
+    aBytes.U16( aNet );        // 0xFFFF: none
     aBytes.U16( 0xFFFF );      // polygon: none
-    aBytes.U16( 0xFFFF );      // component: none
+    aBytes.U16( aComponent );  // 0xFFFF: none
     aBytes.U32( 0xFFFFFFFFu ); // reserved
 }
 
@@ -613,10 +674,81 @@ public:
     std::vector<uint8_t> FootprintData( const FOOTPRINT& aFootprint, int& aPrimitiveCount,
                                         std::vector<wxString>& aWideStrings );
 
-private:
-    void loss( const wxString& aReason, int aCount = 1 ) { m_losses[aReason] += aCount; }
+    /// The records of one kind a board holds, as the stream of that kind
+    struct RECORD_STREAM
+    {
+        BYTES bytes;
+        int   count = 0;
+    };
+
+    /**
+     * Write a board's primitives rather than a footprint's: positions are the board's, every primitive says which net
+     * and component it belongs to, and each kind of record has a stream of its own.
+     *
+     * @param aNetIndex maps a KiCad net code to the index of the net in the file's net table
+     */
+    void SetBoardMode( const std::map<int, int>& aNetIndex )
+    {
+        m_isBoard = true;
+        m_netIndex = aNetIndex;
+    }
+
+    /// A footprint's content as a board holds it, owned by component \a aComponent
+    void BoardFootprint( const FOOTPRINT& aFootprint, uint16_t aComponent );
+
+    /// Who the next primitives belong to
+    void SetOwner( uint16_t aNet, uint16_t aComponent, bool aIsLocked = false )
+    {
+        m_net = aNet;
+        m_component = aComponent;
+        m_isLocked = aIsLocked;
+    }
+
+    uint16_t NetOf( int aNetCode ) const
+    {
+        auto found = m_netIndex.find( aNetCode );
+        return found == m_netIndex.end() ? uint16_t( 0xFFFF ) : static_cast<uint16_t>( found->second );
+    }
+
+    std::map<int, RECORD_STREAM>& Streams() { return m_streams; }
+    const std::vector<wxString>&  WideStrings() const { return m_wideStrings; }
 
     void writePad( const PAD& aPad );
+    void writeVia( const PCB_VIA& aVia );
+    void writeShape( const PCB_SHAPE& aShape );
+    void writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLayer, bool aIsDesignator, bool aIsComment );
+    void writeTrack( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, int aLayer );
+    void writeArcShape( const SHAPE_ARC& aArc, int aWidth, int aLayer );
+    void writeRuleArea( const ZONE& aZone );
+    void writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD* aAnchorPad = nullptr,
+                      int aKeepoutRestrictions = -1, bool aIsBoardCutout = false );
+    void loss( const wxString& aReason, int aCount = 1 ) { m_losses[aReason] += aCount; }
+
+private:
+    void writeFootprintContent( const FOOTPRINT& aFootprint );
+
+    /// The header every primitive starts with, owned as the board says
+    void header( BYTES& aBytes, int aLayer, uint16_t aFlags ) const
+    {
+        commonHeader( aBytes, aLayer, m_isLocked ? static_cast<uint16_t>( aFlags & ~0x0004 ) : aFlags, m_net,
+                      m_component );
+    }
+
+    /// Where a pad is, in its footprint for a library and on the board for a board
+    VECTOR2I positionOf( const PAD& aPad ) const { return m_isBoard ? aPad.GetPosition() : padPosition( aPad ); }
+
+    EDA_ANGLE orientationOf( const PAD& aPad ) const
+    {
+        return m_isBoard ? aPad.GetOrientation() : aPad.GetFPRelativeOrientation();
+    }
+
+    /// Add a whole record to the stream of its kind
+    void emitRecord( int aRecordType, const std::vector<uint8_t>& aBytes )
+    {
+        RECORD_STREAM& stream = m_isBoard ? m_streams[aRecordType] : m_libraryStream;
+        stream.bytes.Raw( aBytes );
+        stream.count++;
+    }
 
     /// A pad of copper alone, of no size, that carries the number of another pad: what the reader makes of copper
     /// drawn over a pad
@@ -624,15 +756,8 @@ private:
 
     /// Its copper as tracks, arcs and regions, which the reader folds back into a pad of that number
     void writeCopperExtension( const PAD& aPad );
-    void writeShape( const PCB_SHAPE& aShape );
-    void writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLayer, bool aIsDesignator, bool aIsComment );
-    void writeTrack( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, int aLayer );
     void writeArc( const VECTOR2I& aCenter, int aRadius, double aStartAngle, double aEndAngle, int aWidth, int aLayer );
-    void writeArcShape( const SHAPE_ARC& aArc, int aWidth, int aLayer );
     void writeFill( const VECTOR2I& aCorner1, const VECTOR2I& aCorner2, int aLayer );
-    void writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD* aAnchorPad = nullptr,
-                      int aKeepoutRestrictions = -1 );
-    void writeRuleArea( const ZONE& aZone );
 
     /// The vertex of \a aOutline the reader will pair \a aPad with: its nearest numbered pad inside the outline
     int startVertex( const SHAPE_LINE_CHAIN& aOutline, const PAD& aPad ) const;
@@ -641,10 +766,14 @@ private:
 
     PAD_LAYER padLayer( const PAD& aPad, PCB_LAYER_ID aLayer, bool& aIsOutline ) const;
 
-    BYTES                    m_data;
-    BYTES&                   m_out = m_data;
-    int                      m_count = 0;
-    std::vector<wxString>    m_wideStrings;
+    bool                         m_isBoard = false;
+    RECORD_STREAM                m_libraryStream;
+    std::map<int, RECORD_STREAM> m_streams;
+    std::map<int, int>           m_netIndex;
+    uint16_t                     m_net = 0xFFFF;
+    uint16_t                     m_component = 0xFFFF;
+    bool                         m_isLocked = false;
+    std::vector<wxString>        m_wideStrings;
     std::string              m_footprintName;
     int                      m_padIndex = 0;
     std::map<wxString, int>& m_losses;
@@ -703,7 +832,7 @@ PAD_LAYER WRITER::padLayer( const PAD& aPad, PCB_LAYER_ID aLayer, bool& aIsOutli
 void WRITER::writeTrack( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, int aLayer )
 {
     BYTES body;
-    commonHeader( body, aLayer, FLAGS_SAVED_UNLOCKED );
+    header( body, aLayer, FLAGS_SAVED_UNLOCKED );
     writePoint( body, aStart );
     writePoint( body, aEnd );
     body.I32( toAltium( aWidth ) );
@@ -714,8 +843,7 @@ void WRITER::writeTrack( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidt
     body.U8( 0 ); // keepout restrictions
     body.Zeros( 3 );
 
-    m_out.U8( RECORD_TRACK ).Block( body.Data() );
-    m_count++;
+    emitRecord( RECORD_TRACK, BYTES().U8( RECORD_TRACK ).Block( body.Data() ).Data() );
 }
 
 
@@ -723,7 +851,7 @@ void WRITER::writeArc( const VECTOR2I& aCenter, int aRadius, double aStartAngle,
                        int aLayer )
 {
     BYTES body;
-    commonHeader( body, aLayer, FLAGS_SAVED_UNLOCKED );
+    header( body, aLayer, FLAGS_SAVED_UNLOCKED );
     writePoint( body, aCenter );
     body.I32( toAltium( aRadius ) );
     body.F64( aStartAngle );
@@ -736,8 +864,7 @@ void WRITER::writeArc( const VECTOR2I& aCenter, int aRadius, double aStartAngle,
     body.U8( 0 ); // keepout restrictions
     body.Zeros( 3 );
 
-    m_out.U8( RECORD_ARC ).Block( body.Data() );
-    m_count++;
+    emitRecord( RECORD_ARC, BYTES().U8( RECORD_ARC ).Block( body.Data() ).Data() );
 }
 
 
@@ -780,7 +907,7 @@ void WRITER::writeArcShape( const SHAPE_ARC& aArc, int aWidth, int aLayer )
 void WRITER::writeFill( const VECTOR2I& aCorner1, const VECTOR2I& aCorner2, int aLayer )
 {
     BYTES body;
-    commonHeader( body, aLayer, FLAGS_SAVED_UNLOCKED );
+    header( body, aLayer, FLAGS_SAVED_UNLOCKED );
     writePoint( body, aCorner1 );
     writePoint( body, aCorner2 );
     body.F64( 0.0 );
@@ -790,8 +917,7 @@ void WRITER::writeFill( const VECTOR2I& aCorner1, const VECTOR2I& aCorner2, int 
     body.U8( 0 ); // keepout restrictions
     body.Zeros( 3 );
 
-    m_out.U8( RECORD_FILL ).Block( body.Data() );
-    m_count++;
+    emitRecord( RECORD_FILL, BYTES().U8( RECORD_FILL ).Block( body.Data() ).Data() );
 }
 
 
@@ -856,7 +982,8 @@ int WRITER::startVertex( const SHAPE_LINE_CHAIN& aOutline, const PAD& aPad ) con
 }
 
 
-void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD* aAnchorPad, int aKeepoutRestrictions )
+void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD* aAnchorPad, int aKeepoutRestrictions,
+                          bool aIsBoardCutout )
 {
     for( int outlineIndex = 0; outlineIndex < aPolygons.OutlineCount(); outlineIndex++ )
     {
@@ -868,20 +995,37 @@ void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD
         const int first = aAnchorPad ? startVertex( outline, *aAnchorPad ) : 0;
 
         BYTES body;
-        commonHeader( body, aLayer,
-                      aKeepoutRestrictions >= 0 ? FLAGS_SAVED_UNLOCKED | FLAG_KEEPOUT : FLAGS_SAVED_UNLOCKED );
+        header( body, aLayer, aKeepoutRestrictions >= 0 ? FLAGS_SAVED_UNLOCKED | FLAG_KEEPOUT : FLAGS_SAVED_UNLOCKED );
         body.U8( 0 );
         body.U16( static_cast<uint32_t>( aPolygons.HoleCount( outlineIndex ) ) );
         body.U8( 0 ).U8( 0 );
 
         std::string properties = "V7_LAYER=" + altiumLayerName( aLayer )
                                  + "|NAME= |KIND=0|SUBPOLYINDEX=65535"
-                                   "|UNIONINDEX=0|ARCRESOLUTION=0.5mil|ISSHAPEBASED=FALSE|CAVITYHEIGHT=0mil";
+                                   "|UNIONINDEX=0|ARCRESOLUTION=0.5mil|CAVITYHEIGHT=0mil";
+
+        // A board keeps its regions in the stream of shape-based regions, whose outline vertices carry arcs
+        properties += m_isBoard ? "|ISSHAPEBASED=TRUE" : "|ISSHAPEBASED=FALSE";
+
+        if( aIsBoardCutout )
+            properties += "|ISBOARDCUTOUT=TRUE";
 
         if( aKeepoutRestrictions >= 0 )
             properties += "|KEEPOUTRESTRICTIONS=" + std::to_string( aKeepoutRestrictions );
 
         body.Raw( propertyBlock( properties ) );
+
+        auto writeOutlineVertices = [&]( const SHAPE_LINE_CHAIN& aChain )
+        {
+            body.U32( static_cast<uint32_t>( aChain.PointCount() ) );
+
+            // The count leaves out the closing vertex, which repeats the first
+            for( int i = 0; i <= aChain.PointCount(); i++ )
+            {
+                VECTOR2I point = altiumPoint( aChain.CPoint( ( i + first ) % aChain.PointCount() ) );
+                body.U8( 0 ).I32( point.x ).I32( point.y ).I32( 0 ).I32( 0 ).I32( 0 ).F64( 0.0 ).F64( 0.0 );
+            }
+        };
 
         auto writeVertices = [&]( const SHAPE_LINE_CHAIN& aChain )
         {
@@ -895,14 +1039,96 @@ void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD
             }
         };
 
-        writeVertices( outline );
+        if( m_isBoard )
+            writeOutlineVertices( outline );
+        else
+            writeVertices( outline );
 
         for( int holeIndex = 0; holeIndex < aPolygons.HoleCount( outlineIndex ); holeIndex++ )
             writeVertices( aPolygons.CHole( outlineIndex, holeIndex ) );
 
-        m_out.U8( RECORD_REGION ).Block( body.Data() );
-        m_count++;
+        emitRecord( RECORD_REGION, BYTES().U8( RECORD_REGION ).Block( body.Data() ).Data() );
     }
+}
+
+
+void WRITER::writeVia( const PCB_VIA& aVia )
+{
+    PCB_LAYER_ID top = F_Cu;
+    PCB_LAYER_ID bottom = B_Cu;
+    aVia.LayerPair( &top, &bottom );
+
+    const int topAltium = m_plan.Altium( top );
+    const int bottomAltium = m_plan.Altium( bottom );
+
+    if( topAltium == 0 || bottomAltium == 0 )
+    {
+        loss( wxS( "via on a layer with no Altium counterpart" ) );
+        return;
+    }
+
+    if( aVia.GetViaType() == VIATYPE::MICROVIA )
+        loss( wxS( "microvia written as a blind via" ) );
+
+    int mode = PAD_MODE_SIMPLE;
+
+    if( aVia.Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK )
+        mode = PAD_MODE_TOP_MIDDLE_BOTTOM;
+    else if( aVia.Padstack().Mode() == PADSTACK::MODE::CUSTOM )
+        mode = PAD_MODE_FULL_STACK;
+
+    // The land on each slot of Altium's padstack: the top, the thirty mid layers, the bottom
+    std::array<int, 32> lands;
+    lands.fill( aVia.GetWidth( PADSTACK::ALL_LAYERS ) );
+
+    if( mode == PAD_MODE_TOP_MIDDLE_BOTTOM )
+    {
+        lands.fill( aVia.GetWidth( PADSTACK::INNER_LAYERS ) );
+        lands[0] = aVia.GetWidth( F_Cu );
+        lands[31] = aVia.GetWidth( B_Cu );
+    }
+    else if( mode == PAD_MODE_FULL_STACK )
+    {
+        for( PCB_LAYER_ID layer : LSET::AllCuMask() )
+        {
+            const int altium = m_plan.Altium( layer );
+
+            if( altium >= 1 && altium <= 32 )
+                lands[altium - 1] = aVia.GetWidth( layer );
+        }
+    }
+
+    uint16_t flags = FLAGS_SAVED_UNLOCKED;
+
+    if( aVia.IsTented( F_Cu ) )
+        flags |= FLAG_TENT_TOP;
+
+    if( aVia.IsTented( B_Cu ) )
+        flags |= FLAG_TENT_BOTTOM;
+
+    std::vector<uint8_t> record( VIA_SUBRECORD_LENGTH, 0 );
+
+    {
+        BYTES head;
+        header( head, ALTIUM_MULTI_LAYER, flags );
+        writePoint( head, aVia.GetPosition() );
+        head.I32( toAltium( lands[0] ) ).I32( toAltium( aVia.GetDrillValue() ) );
+        head.U8( static_cast<uint32_t>( topAltium ) ).U8( static_cast<uint32_t>( bottomAltium ) );
+        std::copy( head.Data().begin(), head.Data().end(), record.begin() );
+    }
+
+    // What Altium holds in the rest of a via the reader does not look at: the thermal relief to a plane
+    putI32( record, 32, toAltium( 254000 ) ); // air gap, 10 mil
+    record[36] = 4;                           // conductors
+    putI32( record, 38, toAltium( 254000 ) ); // conductor width, 10 mil
+    putI32( record, 42, toAltium( 508000 ) );
+    putI32( record, 46, toAltium( 508000 ) );
+    record[74] = static_cast<uint8_t>( mode );
+
+    for( int slot = 0; slot < 32; slot++ )
+        putI32( record, 75 + 4 * slot, toAltium( lands[slot] ) );
+
+    emitRecord( RECORD_VIA, BYTES().U8( RECORD_VIA ).Block( record ).Data() );
 }
 
 
@@ -937,8 +1163,8 @@ void WRITER::writeCopperExtension( const PAD& aPad )
     for( const std::shared_ptr<PCB_SHAPE>& primitive : aPad.GetPrimitives( PADSTACK::ALL_LAYERS ) )
     {
         std::unique_ptr<PCB_SHAPE> moved( static_cast<PCB_SHAPE*>( primitive->Clone() ) );
-        moved->Rotate( VECTOR2I( 0, 0 ), aPad.GetFPRelativeOrientation() );
-        moved->Move( padPosition( aPad ) );
+        moved->Rotate( VECTOR2I( 0, 0 ), orientationOf( aPad ) );
+        moved->Move( positionOf( aPad ) );
         moved->SetLayer( layer );
 
         if( moved->IsAnyFill() || moved->GetShape() == SHAPE_T::POLY )
@@ -1010,7 +1236,7 @@ void WRITER::writePad( const PAD& aPad )
         return;
     }
 
-    const double direction = EDA_ANGLE( aPad.GetFPRelativeOrientation() ).Normalize().AsDegrees();
+    const double direction = EDA_ANGLE( orientationOf( aPad ) ).Normalize().AsDegrees();
 
     int layer;
 
@@ -1103,8 +1329,8 @@ void WRITER::writePad( const PAD& aPad )
                 if( !primitive->IsAnyFill() && primitive->GetShape() != SHAPE_T::POLY )
                 {
                     PCB_SHAPE* stroke = static_cast<PCB_SHAPE*>( primitive->Clone() );
-                    stroke->Rotate( VECTOR2I( 0, 0 ), aPad.GetFPRelativeOrientation() );
-                    stroke->Move( padPosition( aPad ) + aPad.GetOffset( outlineLayer ) );
+                    stroke->Rotate( VECTOR2I( 0, 0 ), orientationOf( aPad ) );
+                    stroke->Move( positionOf( aPad ) + aPad.GetOffset( outlineLayer ) );
                     stroke->SetLayer( outlineLayer );
                     strokes.emplace_back( stroke );
                     continue;
@@ -1112,8 +1338,8 @@ void WRITER::writePad( const PAD& aPad )
 
                 SHAPE_POLY_SET shapePolygon;
                 primitive->TransformShapeToPolygon( shapePolygon, UNDEFINED_LAYER, 0, maxError, ERROR_INSIDE );
-                shapePolygon.Rotate( aPad.GetFPRelativeOrientation() );
-                shapePolygon.Move( padPosition( aPad ) + aPad.GetOffset( outlineLayer ) );
+                shapePolygon.Rotate( orientationOf( aPad ) );
+                shapePolygon.Move( positionOf( aPad ) + aPad.GetOffset( outlineLayer ) );
                 outline.BooleanAdd( shapePolygon );
             }
 
@@ -1216,8 +1442,8 @@ void WRITER::writePad( const PAD& aPad )
     std::vector<uint8_t> five( PAD_FIFTH_SUBRECORD_LENGTH, 0 );
     {
         BYTES head;
-        commonHeader( head, layer, flags );
-        writePoint( head, padPosition( aPad ) );
+        header( head, layer, flags );
+        writePoint( head, positionOf( aPad ) );
 
         VECTOR2I topSize = slots[0].size;
         VECTOR2I middleSize = slots[1].size;
@@ -1316,8 +1542,7 @@ void WRITER::writePad( const PAD& aPad )
 
     record.Block( six.Data() );
 
-    m_out.Raw( record.Data() );
-    m_count++;
+    emitRecord( RECORD_PAD, record.Data() );
 
     if( isOutlinePad )
     {
@@ -1432,10 +1657,13 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
 {
     wxString text = aText.GetText();
 
-    if( aIsDesignator )
+    // A library's designator and comment are the special strings; a board's hold the designator and comment themselves
+    if( aIsDesignator && !m_isBoard )
         text = wxS( ".Designator" );
-    else if( aIsComment )
+    else if( aIsComment && !m_isBoard )
         text = wxS( ".Comment" );
+    else if( aIsDesignator || aIsComment )
+        text = aText.GetText();
     else if( text == wxS( "${VALUE}" ) )
         text = wxS( ".Comment" );
     else if( text == wxS( "${REFERENCE}" ) )
@@ -1590,7 +1818,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
 
     {
         BYTES head;
-        commonHeader( head, aLayer, FLAGS_SAVED_UNLOCKED );
+        header( head, aLayer, FLAGS_SAVED_UNLOCKED );
         std::copy( head.Data().begin(), head.Data().end(), record.begin() );
     }
 
@@ -1619,26 +1847,54 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
 
     m_wideStrings.push_back( text );
 
-    m_out.U8( RECORD_TEXT ).Block( record );
-    m_out.Raw( stringBlock( text ) );
-    m_count++;
+    BYTES textRecord;
+    textRecord.U8( RECORD_TEXT ).Block( record );
+    textRecord.Raw( stringBlock( text ) );
+    emitRecord( RECORD_TEXT, textRecord.Data() );
 }
 
 
 std::vector<uint8_t> WRITER::FootprintData( const FOOTPRINT& aFootprint, int& aPrimitiveCount,
                                             std::vector<wxString>& aWideStrings )
 {
-    m_data = BYTES();
-    m_count = 0;
-    m_padIndex = 0;
+    m_libraryStream = RECORD_STREAM();
     m_wideStrings.clear();
+    m_libraryStream.bytes.Raw( stringBlock( aFootprint.GetFPID().GetLibItemName().wx_str() ) );
+
+    writeFootprintContent( aFootprint );
+
+    aPrimitiveCount = m_libraryStream.count;
+    aWideStrings = m_wideStrings;
+    return m_libraryStream.bytes.Data();
+}
+
+
+void WRITER::BoardFootprint( const FOOTPRINT& aFootprint, uint16_t aComponent )
+{
+    m_component = aComponent;
+    writeFootprintContent( aFootprint );
+    m_component = 0xFFFF;
+    m_net = 0xFFFF;
+    m_footprint = nullptr;
+}
+
+
+void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
+{
+    m_padIndex = 0;
     m_footprint = &aFootprint;
     m_footprintName = aFootprint.GetFPID().GetLibItemName().wx_str().ToStdString();
 
-    m_data.Raw( stringBlock( aFootprint.GetFPID().GetLibItemName().wx_str() ) );
+    if( m_isBoard )
+        m_footprintName += "/" + aFootprint.GetReference().ToStdString();
 
     for( const PAD* pad : aFootprint.Pads() )
+    {
+        m_net = NetOf( pad->GetNetCode() );
         writePad( *pad );
+    }
+
+    m_net = 0xFFFF;
 
     for( const BOARD_ITEM* item : aFootprint.GraphicalItems() )
     {
@@ -1668,7 +1924,8 @@ std::vector<uint8_t> WRITER::FootprintData( const FOOTPRINT& aFootprint, int& aP
     {
         int layer = m_plan.Altium( field->GetLayer() );
 
-        if( !field->IsVisible() || layer == 0 || field->GetText().IsEmpty() )
+        // A board keeps a hidden designator or comment, and says in the component that it is hidden
+        if( ( !field->IsVisible() && !m_isBoard ) || layer == 0 || field->GetText().IsEmpty() )
         {
             loss( wxS( "hidden reference or value" ) );
             continue;
@@ -1687,10 +1944,6 @@ std::vector<uint8_t> WRITER::FootprintData( const FOOTPRINT& aFootprint, int& aP
 
     if( !aFootprint.Models().empty() )
         loss( wxS( "3D model reference" ), static_cast<int>( aFootprint.Models().size() ) );
-
-    aPrimitiveCount = m_count;
-    aWideStrings = m_wideStrings;
-    return m_data.Data();
 }
 
 
@@ -1931,6 +2184,731 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 void ALTIUM_PCBLIB_WRITER::Write( const wxString& aFilePath, const std::vector<const FOOTPRINT*>& aFootprints ) const
 {
     std::vector<uint8_t> buffer = Serialize( aFootprints );
+
+    FILE* output = wxFopen( aFilePath, wxS( "wb" ) );
+
+    if( !output )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aFilePath ) );
+
+    size_t written = fwrite( buffer.data(), 1, buffer.size(), output );
+
+    if( fclose( output ) != 0 || written != buffer.size() )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aFilePath ) );
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// The board: .PcbDoc
+//
+// The streams and the board, net and component records are written from what PCB_IO_ALTIUM_DESIGNER reads and from
+// the public test boards of this repository; AltiumSharp was not consulted for them. The primitives are those of the
+// library writer above.
+// ---------------------------------------------------------------------------------------------------------------
+
+namespace
+{
+
+/// A coordinate in the text of a property: mils, to the tenth of a micro-inch Altium keeps
+std::string milText( int aNanometers )
+{
+    int64_t units = toAltium( aNanometers );
+    bool    isNegative = units < 0;
+    units = std::abs( units );
+
+    return fmt::format( "{}{}.{:04d}mil", isNegative ? "-" : "", units / 10000, units % 10000 );
+}
+
+
+std::string degreesText( double aDegrees )
+{
+    return fmt::format( "{:.9f}", aDegrees );
+}
+
+
+/// A text property, in the encodings the reader looks for: Latin-1 as it is, anything else as UTF-8
+std::string textProperty( const std::string& aKey, const wxString& aValue )
+{
+    wxString clean = aValue;
+    clean.Replace( wxS( "|" ), wxS( "_" ) );
+    clean.Replace( wxS( "\n" ), wxS( " " ) );
+    clean.Replace( wxS( "\r" ), wxS( " " ) );
+
+    if( isLatin1( clean ) )
+        return "|" + aKey + "=" + latin1( clean );
+
+    return "|%UTF8%" + aKey + "=" + std::string( clean.utf8_str() );
+}
+
+
+/// A property the reader reads as a Unicode string: the Latin-1 text, and the character codes if it needs more
+std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bool& aHasUnicode )
+{
+    std::string text = "|" + aKey + "=" + latin1( aValue );
+
+    if( !isLatin1( aValue ) )
+    {
+        std::string codes;
+
+        for( wxUniChar character : aValue )
+            codes += ( codes.empty() ? "" : "," ) + std::to_string( character.GetValue() );
+
+        text += "|UNICODE__" + aKey + "=" + codes;
+        aHasUnicode = true;
+    }
+
+    return text;
+}
+
+
+/// One vertex of an outline, in KiCad's coordinates
+struct OUTLINE_VERTEX
+{
+    bool     isRound = false;
+    VECTOR2I position;
+    VECTOR2I center;
+    int      radius = 0;
+    double   startAngle = 0.0;
+    double   endAngle = 0.0;
+};
+
+
+/// The vertices of an outline as Altium holds them: a point, or an arc from where it starts as the outline goes
+std::vector<OUTLINE_VERTEX> outlineVertices( const SHAPE_LINE_CHAIN& aChain )
+{
+    std::vector<OUTLINE_VERTEX> vertices;
+    VECTOR2I                    lastArcEnd;
+    bool                        hasLastArcEnd = false;
+
+    // Altium measures angles counter-clockwise on a page whose y axis points up
+    auto angleOf = []( const VECTOR2I& aPoint, const VECTOR2I& aCenter )
+    {
+        double degrees = RAD2DEG( std::atan2( -static_cast<double>( aPoint.y - aCenter.y ),
+                                              static_cast<double>( aPoint.x - aCenter.x ) ) );
+        return degrees < 0 ? degrees + 360.0 : degrees;
+    };
+
+    auto isBetween = []( double aFrom, double aTo, double aAngle )
+    {
+        double span = std::fmod( aTo - aFrom + 720.0, 360.0 );
+        double reach = std::fmod( aAngle - aFrom + 720.0, 360.0 );
+        return reach <= span;
+    };
+
+    for( int i = 0; i < aChain.PointCount() && i != -1; i = aChain.NextShape( i ) )
+    {
+        OUTLINE_VERTEX vertex;
+
+        if( aChain.IsArcStart( i ) )
+        {
+            const SHAPE_ARC& arc = aChain.Arc( aChain.ArcIndex( i ) );
+
+            vertex.isRound = true;
+            vertex.position = arc.GetP0();
+            vertex.center = arc.GetCenter();
+            vertex.radius = arc.GetRadius();
+
+            double fromAngle = angleOf( arc.GetP0(), vertex.center );
+            double toAngle = angleOf( arc.GetP1(), vertex.center );
+            double midAngle = angleOf( arc.GetArcMid(), vertex.center );
+
+            // A whole circle is two half circles: an arc from an angle to itself is none, to Altium
+            if( ( arc.GetP0() - arc.GetP1() ).EuclideanNorm() < 10 )
+            {
+                vertex.startAngle = fromAngle;
+                vertex.endAngle = std::fmod( fromAngle + 180.0, 360.0 );
+                vertices.push_back( vertex );
+
+                OUTLINE_VERTEX other = vertex;
+                other.position = vertex.center * 2 - vertex.position;
+                other.startAngle = vertex.endAngle;
+                other.endAngle = vertex.startAngle;
+                vertices.push_back( other );
+
+                lastArcEnd = arc.GetP1();
+                hasLastArcEnd = true;
+                continue;
+            }
+
+            // The vertex is where the outline reaches the arc, and the arc runs counter-clockwise from its start
+            // angle to its end angle
+            if( isBetween( fromAngle, toAngle, midAngle ) )
+            {
+                vertex.startAngle = fromAngle;
+                vertex.endAngle = toAngle;
+            }
+            else
+            {
+                vertex.startAngle = toAngle;
+                vertex.endAngle = fromAngle;
+            }
+
+            lastArcEnd = arc.GetP1();
+            hasLastArcEnd = true;
+        }
+        else
+        {
+            vertex.position = aChain.CPoint( i );
+
+            // An arc's end is already where the next shape starts
+            if( hasLastArcEnd && vertex.position == lastArcEnd )
+            {
+                hasLastArcEnd = false;
+                continue;
+            }
+
+            hasLastArcEnd = false;
+        }
+
+        vertices.push_back( vertex );
+    }
+
+    return vertices;
+}
+
+
+/// The vertices of a region's outline in the shape-based layout, which carries arcs
+void appendRegionOutline( BYTES& aBody, const std::vector<OUTLINE_VERTEX>& aVertices )
+{
+    aBody.U32( static_cast<uint32_t>( aVertices.size() ) );
+
+    // One more than the count: the closing vertex repeats the first, as a point
+    for( size_t i = 0; i <= aVertices.size(); i++ )
+    {
+        const OUTLINE_VERTEX& vertex = aVertices[i % aVertices.size()];
+        const bool            isClosing = i == aVertices.size();
+        const bool            isRound = vertex.isRound && !isClosing;
+        VECTOR2I              position = altiumPoint( vertex.position );
+        VECTOR2I              center = altiumPoint( vertex.center );
+
+        aBody.U8( isRound ? 1 : 0 ).I32( position.x ).I32( position.y );
+        aBody.I32( isRound ? center.x : 0 ).I32( isRound ? center.y : 0 );
+        aBody.I32( isRound ? toAltium( vertex.radius ) : 0 );
+        aBody.F64( isRound ? vertex.startAngle : 0.0 ).F64( isRound ? vertex.endAngle : 0.0 );
+    }
+}
+
+
+/// A region of a board: an outline with arcs, as the shape-based stream holds it
+void writeOutlineRegion( WRITER& aWriter, BYTES& aStream, int& aCount, const std::vector<OUTLINE_VERTEX>& aVertices,
+                         int aLayer, bool aIsBoardCutout )
+{
+    BYTES body;
+    commonHeader( body, aLayer, FLAGS_SAVED_UNLOCKED );
+    body.U8( 0 );
+    body.U16( 0 );
+    body.U8( 0 ).U8( 0 );
+
+    std::string properties = "V7_LAYER=" + altiumLayerName( aLayer )
+                             + "|NAME= |KIND=0|SUBPOLYINDEX=65535|UNIONINDEX=0|ARCRESOLUTION=0.5mil"
+                               "|ISSHAPEBASED=TRUE|CAVITYHEIGHT=0mil";
+
+    if( aIsBoardCutout )
+        properties += "|ISBOARDCUTOUT=TRUE";
+
+    body.Raw( propertyBlock( properties ) );
+    appendRegionOutline( body, aVertices );
+
+    aStream.U8( RECORD_REGION ).Block( body.Data() );
+    aCount++;
+    (void) aWriter;
+}
+
+
+/// What the stackup of a board says about the layers of the layer table, by Altium layer number
+std::map<int, STACK_LAYER> stackLayers( BOARD& aBoard, const LAYER_PLAN& aPlan, int aCopperCount,
+                                        const std::vector<int>& aCopperNumbers )
+{
+    std::map<int, STACK_LAYER> layers;
+
+    // Names: copper by its place in the stack, the others by their own layers
+    std::vector<PCB_LAYER_ID> copper;
+
+    for( int i = 0; i < aCopperCount; i++ )
+    {
+        if( i == 0 )
+            copper.push_back( F_Cu );
+        else if( i == aCopperCount - 1 )
+            copper.push_back( B_Cu );
+        else
+            copper.push_back( static_cast<PCB_LAYER_ID>( B_Cu + 2 * i ) );
+    }
+
+    for( size_t i = 0; i < copper.size() && i < aCopperNumbers.size(); i++ )
+        layers[aCopperNumbers[i]].name = std::string( aBoard.GetLayerName( copper[i] ).utf8_str() );
+
+    for( PCB_LAYER_ID layer : { F_SilkS, B_SilkS, F_Paste, B_Paste, F_Mask, B_Mask } )
+        layers[aPlan.Altium( layer )].name = std::string( aBoard.GetLayerName( layer ).utf8_str() );
+
+    for( const auto& [layer, slot] : aPlan.Mechanical() )
+        layers[ALTIUM_FIRST_MECHANICAL + slot - 1].name = std::string( aBoard.GetLayerName( layer ).utf8_str() );
+
+    // The copper and the dielectric under it, down the stack
+    const BOARD_STACKUP& stackup = aBoard.GetDesignSettings().GetStackupDescriptor();
+    size_t               copperIndex = 0;
+    STACK_LAYER*         current = nullptr;
+    bool                 hasDielectric = false;
+    int64_t              dielectricThickness = 0;
+
+    auto finishDielectric = [&]()
+    {
+        if( current && hasDielectric )
+            current->dielectricHeight = milText( static_cast<int>( dielectricThickness ) );
+
+        hasDielectric = false;
+        dielectricThickness = 0;
+    };
+
+    for( const BOARD_STACKUP_ITEM* item : stackup.GetList() )
+    {
+        if( item->GetType() == BS_ITEM_TYPE_COPPER )
+        {
+            finishDielectric();
+
+            if( copperIndex >= aCopperNumbers.size() )
+                break;
+
+            current = &layers[aCopperNumbers[copperIndex++]];
+            current->copperThickness = milText( item->GetThickness() );
+        }
+        else if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC && current )
+        {
+            for( int sub = 0; sub < std::max( item->GetSublayersCount(), 1 ); sub++ )
+            {
+                if( !hasDielectric )
+                {
+                    current->dielectricMaterial = std::string( item->GetMaterial( sub ).utf8_str() );
+                    current->dielectricConstant = fmt::format( "{:.3f}", item->GetEpsilonR( sub ) );
+                }
+
+                hasDielectric = true;
+                dielectricThickness += item->GetThickness( sub );
+            }
+        }
+    }
+
+    finishDielectric();
+    return layers;
+}
+
+
+std::string guidText( const std::string& aSeed )
+{
+    uint8_t bytes[16];
+    fillIdentity( bytes, 16, aSeed );
+
+    std::string text = "{";
+
+    for( int i = 0; i < 16; i++ )
+    {
+        text += fmt::format( "{:02X}", bytes[i] );
+
+        if( i == 3 || i == 5 || i == 7 || i == 9 )
+            text += "-";
+    }
+
+    return text + "}";
+}
+
+
+} // namespace
+
+
+std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
+{
+    m_losses.clear();
+
+    // The layers the board uses, and so the mechanical layers its technical layers are written on
+    std::set<PCB_LAYER_ID> usedLayers;
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+        collectLayers( *footprint, usedLayers );
+
+    for( const BOARD_ITEM* item : aBoard.Drawings() )
+        usedLayers.insert( item->GetLayer() );
+
+    usedLayers.erase( Edge_Cuts ); // the outline is the board's, not a layer of primitives
+
+    LAYER_PLAN plan( usedLayers );
+    WRITER     writer( m_losses, plan );
+
+    // The nets, by their place in the table
+    std::map<int, int>    netIndex;
+    std::vector<wxString> netNames;
+
+    for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
+    {
+        if( net->GetNetCode() <= 0 )
+            continue;
+
+        if( netNames.size() >= 0xFFFE )
+        {
+            m_losses[wxS( "net beyond the 65534 a file holds" )]++;
+            continue;
+        }
+
+        netIndex[net->GetNetCode()] = static_cast<int>( netNames.size() );
+        netNames.push_back( net->GetNetname() );
+    }
+
+    writer.SetBoardMode( netIndex );
+
+    // The components, and what they own
+    BYTES components;
+    int   componentCount = 0;
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        if( componentCount >= 0xFFFE )
+        {
+            m_losses[wxS( "footprint beyond the 65534 components a file holds" )]++;
+            continue;
+        }
+
+        // A free pad is a footprint of its own with no designator, which the reader makes to hold it; it goes back as
+        // the free primitive it came from, not as a component
+        if( ( footprint->GetAttributes() & FP_BOARD_ONLY ) && footprint->GetReference().IsEmpty() )
+        {
+            writer.BoardFootprint( *footprint, 0xFFFF );
+            continue;
+        }
+
+        const uint16_t index = static_cast<uint16_t>( componentCount++ );
+        const wxString name = footprint->GetFPID().GetLibItemName().wx_str();
+
+        std::string properties =
+                "|SELECTION=FALSE|LAYER=" + std::string( footprint->GetLayer() == B_Cu ? "BOTTOM" : "TOP" )
+                + "|LOCKED=" + ( footprint->IsLocked() ? "TRUE" : "FALSE" )
+                + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|PRIMITIVELOCK=FALSE";
+        properties += "|X=" + milText( footprint->GetPosition().x ) + "|Y=" + milText( -footprint->GetPosition().y );
+
+        bool hasUnicode = false;
+        properties += unicodeProperty( "PATTERN", name, hasUnicode );
+        properties += std::string( "|NAMEON=" ) + ( footprint->Reference().IsVisible() ? "TRUE" : "FALSE" );
+        properties += std::string( "|COMMENTON=" ) + ( footprint->Value().IsVisible() ? "TRUE" : "FALSE" );
+        properties += "|GROUPNUM=0|COUNT=0|ROTATION=" + degreesText( footprint->GetOrientationDegrees() );
+        properties += "|HEIGHT=" + milText( footprint->GetHeight() );
+        properties += textProperty( "SOURCEDESIGNATOR", footprint->GetReference() );
+
+        const wxString library = footprint->GetFPID().GetLibNickname().wx_str();
+
+        if( !library.IsEmpty() )
+            properties += unicodeProperty( "SOURCEFOOTPRINTLIBRARY", library + wxS( ".PcbLib" ), hasUnicode );
+
+        if( hasUnicode )
+            properties += "|UNICODE=EXISTS";
+
+        components.Raw( propertyBlock( properties ) );
+
+        writer.BoardFootprint( *footprint, index );
+    }
+
+    // The free primitives
+    for( const PCB_TRACK* track : aBoard.Tracks() )
+    {
+        writer.SetOwner( writer.NetOf( track->GetNetCode() ), 0xFFFF, track->IsLocked() );
+
+        switch( track->Type() )
+        {
+        case PCB_VIA_T: writer.writeVia( *static_cast<const PCB_VIA*>( track ) ); break;
+
+        case PCB_ARC_T:
+        {
+            const PCB_ARC* arc = static_cast<const PCB_ARC*>( track );
+            const int      layer = plan.Altium( arc->GetLayer() );
+
+            if( layer == 0 )
+                writer.loss( wxS( "track on a layer with no Altium counterpart" ) );
+            else
+                writer.writeArcShape( SHAPE_ARC( arc->GetStart(), arc->GetMid(), arc->GetEnd(), arc->GetWidth() ),
+                                      arc->GetWidth(), layer );
+
+            break;
+        }
+
+        default:
+        {
+            const int layer = plan.Altium( track->GetLayer() );
+
+            if( layer == 0 )
+                writer.loss( wxS( "track on a layer with no Altium counterpart" ) );
+            else
+                writer.writeTrack( track->GetStart(), track->GetEnd(), track->GetWidth(), layer );
+
+            break;
+        }
+        }
+    }
+
+    writer.SetOwner( 0xFFFF, 0xFFFF );
+
+    for( const BOARD_ITEM* item : aBoard.Drawings() )
+    {
+        if( item->Type() == PCB_SHAPE_T )
+        {
+            if( item->GetLayer() != Edge_Cuts )
+                writer.writeShape( *static_cast<const PCB_SHAPE*>( item ) );
+        }
+        else if( item->Type() == PCB_TEXT_T )
+        {
+            const PCB_TEXT* text = static_cast<const PCB_TEXT*>( item );
+            int             layer = plan.Altium( text->GetLayer() );
+
+            if( !text->IsVisible() )
+                writer.loss( wxS( "hidden text" ) );
+            else if( layer == 0 || text->GetText().IsEmpty() )
+                writer.loss( wxS( "text on a layer with no Altium counterpart" ) );
+            else
+                writer.writeText( *text, *text, layer, false, false );
+        }
+        else
+        {
+            writer.loss(
+                    wxS( "board graphic item Altium cannot hold in step 4a (dimension, text box, table or other)" ) );
+        }
+    }
+
+    for( const ZONE* zone : aBoard.Zones() )
+    {
+        if( zone->GetIsRuleArea() )
+            writer.writeRuleArea( *zone );
+        else
+            m_losses[wxS( "copper zone (polygon pour and its fill: step 4b)" )]++;
+    }
+
+    if( !aBoard.Groups().empty() )
+        m_losses[wxS( "group" )] += static_cast<int>( aBoard.Groups().size() );
+
+    // The outline, and the cutouts inside it
+    SHAPE_POLY_SET              outlines;
+    std::vector<OUTLINE_VERTEX> boardVertices;
+
+    if( aBoard.GetBoardPolygonOutlines( outlines, false, nullptr, true ) && outlines.OutlineCount() > 0 )
+    {
+        boardVertices = outlineVertices( outlines.COutline( 0 ) );
+
+        if( outlines.OutlineCount() > 1 )
+            m_losses[wxS( "board outline beyond the first" )] += outlines.OutlineCount() - 1;
+
+        for( int holeIndex = 0; holeIndex < outlines.HoleCount( 0 ); holeIndex++ )
+        {
+            std::vector<OUTLINE_VERTEX> cutout = outlineVertices( outlines.CHole( 0, holeIndex ) );
+
+            if( cutout.size() >= 2 )
+            {
+                auto& stream = writer.Streams()[RECORD_REGION];
+                writeOutlineRegion( writer, stream.bytes, stream.count, cutout, ALTIUM_MULTI_LAYER, true );
+            }
+        }
+    }
+
+    // The layer stack: the copper layers are the top, the mid layers there are and the bottom
+    const int copperCount = std::clamp( aBoard.GetCopperLayerCount(), 2, 32 );
+
+    std::vector<int> copperNumbers;
+
+    for( int layer = 1; layer <= copperCount - 1; layer++ )
+        copperNumbers.push_back( layer );
+
+    copperNumbers.push_back( 32 );
+
+    std::map<int, STACK_LAYER> stack = stackLayers( aBoard, plan, copperCount, copperNumbers );
+
+    // Board6
+    std::string board = "|SELECTION=FALSE|LAYER=UNKNOWN|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE"
+                        "|UNIONINDEX=0|FILENAME=|KIND=Protel_Advanced_PCB|VERSION=5.01";
+
+    {
+        time_t    now = time( nullptr );
+        struct tm parts;
+        char      date[32];
+        char      clock[32];
+
+        gmtime_r( &now, &parts );
+        snprintf( date, sizeof( date ), "%d/%d/%d", parts.tm_mday, parts.tm_mon + 1, parts.tm_year + 1900 );
+        snprintf( clock, sizeof( clock ), "%d:%02d:%02d", parts.tm_hour, parts.tm_min, parts.tm_sec );
+        board += std::string( "|DATE=" ) + date + "|TIME=" + clock;
+    }
+
+    const VECTOR2I origin = aBoard.GetDesignSettings().GetAuxOrigin();
+    board += "|ORIGINX=" + milText( origin.x ) + "|ORIGINY=" + milText( -origin.y );
+
+    const BOX2I edges = aBoard.GetBoardEdgesBoundingBox();
+    board += "|SHEETX=" + milText( edges.GetX() ) + "|SHEETY=" + milText( -edges.GetBottom() );
+    board += "|SHEETWIDTH=" + milText( edges.GetWidth() ) + "|SHEETHEIGHT=" + milText( edges.GetHeight() );
+    board += "|V9_MASTERSTACK_STYLE=0|V9_MASTERSTACK_NAME=Master layer stack"
+             "|V9_MASTERSTACK_SHOWTOPDIELECTRIC=FALSE|V9_MASTERSTACK_SHOWBOTTOMDIELECTRIC=FALSE"
+             "|V9_MASTERSTACK_ISFLEX=FALSE";
+    board += plan.LayerTable( copperCount, &stack );
+    board += "|LAYERSETSCOUNT=1";
+
+    for( size_t i = 0; i < boardVertices.size(); i++ )
+    {
+        const OUTLINE_VERTEX& vertex = boardVertices[i];
+        const std::string     index = std::to_string( i );
+        const VECTOR2I        center = vertex.isRound ? vertex.center : VECTOR2I( 0, 0 );
+
+        board += "|KIND" + index + "=" + ( vertex.isRound ? "1" : "0" );
+        board += "|VX" + index + "=" + milText( vertex.position.x ) + "|VY" + index + "="
+                 + milText( -vertex.position.y );
+        board += "|CX" + index + "=" + milText( center.x ) + "|CY" + index + "=" + milText( -center.y );
+        board += "|SA" + index + "=" + degreesText( vertex.startAngle ) + "|EA" + index + "="
+                 + degreesText( vertex.endAngle );
+        board += "|R" + index + "=" + milText( vertex.radius );
+    }
+
+    // The streams
+    COMPOUND_FILE_WRITER file;
+
+    try
+    {
+        file.AddStream( "FileHeader",
+                        [&]()
+                        {
+                            BYTES header;
+                            header.U32( 19 );
+
+                            for( char character : std::string( "PCB 5.0 Bi" ) )
+                                header.U16( static_cast<uint8_t>( character ) );
+
+                            return header.Data();
+                        }() );
+
+        {
+            BYTES             header;
+            const std::string title = "PCB 6.0 Binary File";
+            const std::string guid =
+                    guidText( "board" + std::to_string( netNames.size() ) + "/" + std::to_string( componentCount ) );
+            header.U32( 19 ).U8( 19 );
+            header.Raw( reinterpret_cast<const uint8_t*>( title.data() ), title.size() );
+            header.F64( 5.01 );
+            header.U32( static_cast<uint32_t>( guid.size() ) ).U8( static_cast<uint32_t>( guid.size() ) );
+            header.Raw( reinterpret_cast<const uint8_t*>( guid.data() ), guid.size() );
+            file.AddStream( "FileHeaderSix", header.Data() );
+        }
+
+        auto addStream = [&]( const std::string& aName, uint32_t aCount, const std::vector<uint8_t>& aData )
+        {
+            file.AddStorage( aName );
+            file.AddStream( aName + "/Header", BYTES().U32( aCount ).Data() );
+            file.AddStream( aName + "/Data", aData );
+        };
+
+        addStream( "Board6", 1, propertyBlock( board ) );
+
+        {
+            BYTES nets;
+
+            for( const wxString& name : netNames )
+            {
+                nets.Raw( propertyBlock( "|SELECTION=FALSE|LAYER=UNKNOWN|LOCKED=FALSE|POLYGONOUTLINE=FALSE"
+                                         "|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0"
+                                         + textProperty( "NAME", name ) + "|VISIBLE=TRUE" ) );
+            }
+
+            addStream( "Nets6", static_cast<uint32_t>( netNames.size() ), nets.Data() );
+        }
+
+        addStream( "Components6", static_cast<uint32_t>( componentCount ), components.Data() );
+
+        // Primitives, one stream a kind
+        const std::vector<std::pair<int, std::string>> kinds = { { RECORD_ARC, "Arcs6" },
+                                                                 { RECORD_PAD, "Pads6" },
+                                                                 { RECORD_VIA, "Vias6" },
+                                                                 { RECORD_TRACK, "Tracks6" },
+                                                                 { RECORD_TEXT, "Texts6" },
+                                                                 { RECORD_FILL, "Fills6" },
+                                                                 { RECORD_REGION, "ShapeBasedRegions6" } };
+
+        for( const auto& [record, name] : kinds )
+        {
+            WRITER::RECORD_STREAM& stream = writer.Streams()[record];
+            addStream( name, static_cast<uint32_t>( stream.count ), stream.bytes.Data() );
+        }
+
+        {
+            // A board's table is an index, a length in bytes and the UTF-16 text with its terminator, for each string
+            BYTES wide;
+
+            for( size_t textIndex = 0; textIndex < writer.WideStrings().size(); textIndex++ )
+            {
+                std::vector<uint16_t> units;
+
+                for( wxUniChar character : writer.WideStrings()[textIndex] )
+                {
+                    unsigned long code = character.GetValue();
+
+                    if( code > 0xFFFF )
+                    {
+                        code -= 0x10000;
+                        units.push_back( static_cast<uint16_t>( 0xD800 + ( code >> 10 ) ) );
+                        units.push_back( static_cast<uint16_t>( 0xDC00 + ( code & 0x3FF ) ) );
+                    }
+                    else
+                    {
+                        units.push_back( static_cast<uint16_t>( code ) );
+                    }
+                }
+
+                wide.U32( static_cast<uint32_t>( textIndex ) ).U32( static_cast<uint32_t>( ( units.size() + 1 ) * 2 ) );
+
+                for( uint16_t unit : units )
+                    wide.U16( unit );
+
+                wide.U16( 0 );
+            }
+
+            addStream( "WideStrings6", static_cast<uint32_t>( writer.WideStrings().size() ), wide.Data() );
+        }
+
+        // The streams a board has and this step does not fill, empty as Altium writes them when there is nothing
+        for( const char* name : { "Classes6",
+                                  "Rules6",
+                                  "Polygons6",
+                                  "Dimensions6",
+                                  "BoardRegions",
+                                  "Regions6",
+                                  "ComponentBodies6",
+                                  "ShapeBasedComponentBodies6",
+                                  "Models",
+                                  "ModelsNoEmbed",
+                                  "ExtendedPrimitiveInformation",
+                                  "Connections6",
+                                  "Coordinates6",
+                                  "EmbeddedBoards6",
+                                  "Embeddeds6",
+                                  "FromTos6",
+                                  "DifferentialPairs6",
+                                  "SmartUnions",
+                                  "UnionNames",
+                                  "Textures",
+                                  "PinPairsSection",
+                                  "PadViaLibraryLinks",
+                                  "WaivedViolations" } )
+        {
+            addStream( name, 0, std::vector<uint8_t>() );
+        }
+
+        for( const char* name : { "PadViaLibrary", "PadViaLibraryCache" } )
+        {
+            addStream( name, 0,
+                       propertyBlock( "|PADVIALIBRARY.LIBRARYID={00000000-0000-0000-0000-000000000000}"
+                                      "|PADVIALIBRARY.LIBRARYNAME=|PADVIALIBRARY.DISPLAYUNITS=1" ) );
+        }
+
+        return file.ToBuffer();
+    }
+    catch( const std::invalid_argument& error )
+    {
+        THROW_IO_ERROR( error.what() );
+    }
+
+    return {};
+}
+
+
+void ALTIUM_PCBDOC_WRITER::Write( const wxString& aFilePath, BOARD& aBoard ) const
+{
+    std::vector<uint8_t> buffer = Serialize( aBoard );
 
     FILE* output = wxFopen( aFilePath, wxS( "wb" ) );
 
