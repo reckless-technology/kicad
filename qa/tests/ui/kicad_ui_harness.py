@@ -435,6 +435,112 @@ class UiSession:
 
         wait_for( is_stable, timeout, 'the screen to stop changing', interval = interval )
 
+    # -- the project manager --------------------------------------------------------------------------------------
+
+    # The launcher buttons of the project manager's window, which the update commands between the schematic and the PCB
+    # editor need: they exist only when both editors run in the manager's process.
+    MANAGER_LAUNCHERS = { 'eeschema': ( 552, 60 ), 'pcbnew': ( 552, 176 ) }
+
+    def launch_in_manager( self, editor, profile, mutate = None ):
+        """
+        Start the project manager on a copy of the demo project, open an editor from it and return its window. The
+        copy is changed by mutate( project_directory ) first, so that the two documents differ.
+        """
+        manager = os.path.join( self.build_dir, 'kicad', 'kicad' )
+
+        if not os.access( manager, os.X_OK ):
+            raise Skip( 'the project manager is not built in ' + self.build_dir )
+
+        # the manager's own window is fixed too, so that its launcher buttons are where MANAGER_LAUNCHERS says
+        for name in ( 'kicad', *self.EDITORS ):
+            self.write_settings( profile, None, None, name )
+
+        self.project_directory = self.copy_demo()
+        self.project_path = os.path.join( self.project_directory, 'pic_programmer.kicad_pro' )
+
+        if mutate:
+            mutate( self.project_directory )
+
+        log = open( os.path.join( self.work_dir, 'kicad.log' ), 'wb' )
+        self.editor = subprocess.Popen( [ manager, self.project_path ], env = self.env, stdin = subprocess.DEVNULL,
+                                        stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory )
+        self.editor_log = log.name
+
+        def manager_window():
+            if self.editor.poll() is not None:
+                raise CaseFailure( 'the project manager exited with code %s' % self.editor.returncode )
+
+            return [ w[0] for w in self.mapped_windows() if w[1].endswith( 'Kictium 0.0' ) and w[4] >= 800 ] or None
+
+        manager_id = wait_for( manager_window, 90, 'the project manager window' )
+        self.wait_idle()
+        self.dismiss_error_dialogs()
+        self.click( *self.MANAGER_LAUNCHERS[editor] )
+
+        title_pattern = self.EDITORS[editor][1]
+
+        def editor_window():
+            self.dismiss_error_dialogs()
+            return self.find_window( title_pattern, 800 )
+
+        self.window_id = wait_for( editor_window, 90, 'the %s window' % editor, interval = 0.5 )
+        self.editor_name = editor
+        self.wait_idle()
+        self.manager_id = manager_id
+        return self.window_id
+
+    def find_window( self, title_pattern, minimum_width = 0 ):
+        """The id of the first mapped window whose title matches the regular expression, or None."""
+        for window in self.mapped_windows():
+            if re.search( title_pattern, window[1] ) and window[4] >= minimum_width:
+                return window[0]
+
+        return None
+
+    def window_geometry( self, window ):
+        """( x, y, width, height ) of a mapped window."""
+        for found in self.mapped_windows():
+            if found[0] == window:
+                return found[2:]
+
+        raise CaseFailure( 'window %d is not mapped' % window )
+
+    def dismiss_error_dialogs( self ):
+        """
+        Close the error boxes a build tree can raise (a data file that only an installation has): they are modal, and
+        nothing about the case depends on them.
+        """
+        for window in self.mapped_windows():
+            if window[1].endswith( 'Error' ):
+                self.key( 'Return', window = window[0] )
+
+    def raise_window( self, window ):
+        """Put a window on top: there is no window manager to do it."""
+        self._run( [ 'xdotool', 'windowraise', str( window ) ], check = False )
+
+    def wait_for_window( self, title_pattern, timeout = 60 ):
+        """Wait for a window whose title matches, put it on top and return its id."""
+        def appeared():
+            self.dismiss_error_dialogs()
+            return self.find_window( title_pattern )
+
+        try:
+            window = wait_for( appeared, timeout, 'a window titled %r' % title_pattern, interval = 0.5 )
+        except CaseFailure as failure:
+            # Leave the screen and the titles of the windows that are up, so that a window that never came can be told
+            # from one that came under another title, or one hidden behind another
+            path = os.path.join( self.output_dir, '%s.window_timeout.actual.png' % self.case_name )
+
+            with open( path, 'wb' ) as handle:
+                handle.write( self.grab( None ) )
+
+            self.captures.append( path )
+            titles = [ found[1] for found in self.mapped_windows() ]
+            raise CaseFailure( '%s (windows up: %r; screen: %s)' % ( failure, titles, path ) )
+
+        self.raise_window( window )
+        return window
+
     # -- xdotool --------------------------------------------------------------------------------------------------
 
     def _run( self, command, check = True, timeout = 30 ):

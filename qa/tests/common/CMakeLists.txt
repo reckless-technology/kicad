@@ -84,6 +84,7 @@ set( QA_COMMON_SRCS
     test_in_place_editing.cpp
     test_key_sequence.cpp
     test_key_sequence_rows.cpp
+    test_eco_change_order.cpp
     test_menu_def.cpp
     test_increment.cpp
     test_inplace_function.cpp

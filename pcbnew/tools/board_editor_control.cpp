@@ -49,7 +49,7 @@
 #include <pcb_marker.h>
 #include <confirm.h>
 #include <dialogs/dialog_page_settings.h>
-#include <dialogs/dialog_update_pcb.h>
+#include <dialogs/forward_annotation.h>
 #include <dialogs/dialog_assign_netclass.h>
 #include <dialogs/dialog_footprint_fields_table.h>
 #include <dialog_plot.h>
@@ -923,8 +923,7 @@ int BOARD_EDITOR_CONTROL::UpdatePCBFromSchematic( const TOOL_EVENT& aEvent [[may
 
     if( fetched )
     {
-        DIALOG_UPDATE_PCB updateDialog( m_frame, &netlist );
-        updateDialog.ShowModal();
+        ShowForwardChangeOrder( m_frame, netlist );
     }
 
     return 0;

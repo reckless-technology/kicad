@@ -58,7 +58,7 @@
 #include <dialogs/dialog_plot_schematic.h>
 #include <dialogs/dialog_symbol_remap.h>
 #include <dialogs/dialog_assign_netclass.h>
-#include <dialogs/dialog_update_from_pcb.h>
+#include <dialogs/back_annotation.h>
 #include <dialogs/hotkey_cycle_popup.h>
 #include <dialogs/dialog_increment_annotations_base.h>
 #include <dialogs/dialog_create_net_chain.h>
@@ -3528,8 +3528,7 @@ int SCH_EDITOR_CONTROL::UpdatePCB( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 int SCH_EDITOR_CONTROL::UpdateFromPCB( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    DIALOG_UPDATE_FROM_PCB dlg( m_frame );
-    dlg.ShowModal();
+    ShowBackAnnotationChangeOrder( m_frame );
     return 0;
 }
 

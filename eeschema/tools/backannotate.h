@@ -25,6 +25,7 @@
 #include <set>
 #include <memory>
 #include <vector>
+#include <eco/eco_change_order.h>
 #include <sch_reference_list.h>
 #include <template_fieldnames.h>
 #include <wx/string.h>
@@ -170,6 +171,16 @@ public:
     void PushNewLinksToPCB();
 
     /**
+     * List each change in aChangeOrder and make only the ones it enables (see ECO_CHANGE_ORDER::Propose()).
+     *
+     * Unit and pin swaps, which move whole pins, are not individual changes and are made along with the net names.
+     */
+    void SetChangeOrder( ECO_CHANGE_ORDER* aChangeOrder ) { m_changeOrder = aChangeOrder; }
+
+    /// The number of user-level changes the last run made or, on a dry run, would make.
+    int GetChangesCount() const { return m_changesCount; }
+
+    /**
      * Run back annotation algorithm. If any errors, back annotation doesn't run.
      *
      * @param aNetlist is the netlist to use for back annotation.
@@ -206,6 +217,12 @@ private:
     std::set<wxString> applyPinSwaps( SCH_SYMBOL* aSymbol, const SCH_REFERENCE& aReference, const PCB_FP_DATA& aFpData,
                                       SCH_COMMIT* aCommit );
 
+    bool proposeChange( ECO_KIND aKind, ECO_ACTION aAction, const wxString& aObject, const SCH_REFERENCE& aReference,
+                        std::vector<std::pair<wxString, wxString>> aLogParameters );
+    bool proposeChange( ECO_KIND aKind, ECO_ACTION aAction, const wxString& aObject, const SCH_SHEET_PATH& aSheet,
+                        std::vector<std::pair<wxString, wxString>> aLogParameters );
+    void listUnmatched( const wxString& aObject, const wxString& aMessage );
+
     void processNetNameChange( SCH_COMMIT* aCommit, const wxString& aRef, SCH_PIN* aPin,
                                const SCH_SHEET_PATH& aSheet, const wxString& aOldName, const wxString& aNewName );
 
@@ -230,4 +247,7 @@ private:
     SCH_EDIT_FRAME*              m_frame;
 
     int                          m_changesCount;    // Number of user-level changes
+
+    ECO_CHANGE_ORDER*        m_changeOrder = nullptr;
+    std::map<wxString, bool> m_netRenameAllowed;
 };

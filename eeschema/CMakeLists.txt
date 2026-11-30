@@ -208,8 +208,7 @@ set( EESCHEMA_DLGS
     dialogs/dialog_tablecell_properties_base.cpp
     dialogs/dialog_text_properties.cpp
     dialogs/dialog_text_properties_base.cpp
-    dialogs/dialog_update_from_pcb.cpp
-    dialogs/dialog_update_from_pcb_base.cpp
+    dialogs/back_annotation.cpp
     dialogs/dialog_update_symbol_fields.cpp
     dialogs/dialog_update_symbol_fields_base.cpp
     dialogs/dialog_wire_bus_properties.cpp
