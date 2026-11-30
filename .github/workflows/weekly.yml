@@ -159,6 +159,8 @@ jobs:
     env:
       KICAD_QA_TIMEOUT_SCALE: 3
       KICAD_UI_TIME_SCALE: 3
+      ASAN_SYMBOLIZER_PATH: /usr/lib/llvm-20/bin/llvm-symbolizer
+      UBSAN_SYMBOLIZER_PATH: /usr/lib/llvm-20/bin/llvm-symbolizer
       ASAN_OPTIONS: detect_leaks=1:halt_on_error=0:log_path=${{ github.workspace }}/sanitizer-logs/asan
       LSAN_OPTIONS: suppressions=${{ github.workspace }}/tools/lsan.supp:print_suppressions=0
       UBSAN_OPTIONS: print_stacktrace=1:log_path=${{ github.workspace }}/sanitizer-logs/ubsan
@@ -169,9 +171,10 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/linux-dependencies
 
-      # The sanitizer runtimes (libclang_rt.ubsan_standalone, sanitizer/tsan_interface.h) are a separate package
+      # The sanitizer runtimes (libclang_rt.ubsan_standalone, sanitizer/tsan_interface.h) and llvm-symbolizer (stack frames
+      # are bare addresses without it) are separate packages
       - name: Install the sanitizer runtimes
-        run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends libclang-rt-20-dev
+        run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends libclang-rt-20-dev llvm-20
 
       # UBSan without its vptr check: the probe's ASan+UBSan link failed on 'undefined reference to typeinfo for' the
       # tree's own classes (EDA_ITEM, KIWAY_PLAYER, ...), which only that check refers to
@@ -221,6 +224,7 @@ jobs:
     timeout-minutes: 360
     env:
       KICAD_QA_TIMEOUT_SCALE: 15
+      TSAN_SYMBOLIZER_PATH: /usr/lib/llvm-20/bin/llvm-symbolizer
       TSAN_OPTIONS: suppressions=${{ github.workspace }}/tools/tsan.supp:halt_on_error=0:log_path=${{ github.workspace }}/sanitizer-logs/tsan
     steps:
       - name: Check out
@@ -229,9 +233,10 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/linux-dependencies
 
-      # The sanitizer runtimes (libclang_rt.ubsan_standalone, sanitizer/tsan_interface.h) are a separate package
+      # The sanitizer runtimes (libclang_rt.ubsan_standalone, sanitizer/tsan_interface.h) and llvm-symbolizer (stack frames
+      # are bare addresses without it) are separate packages
       - name: Install the sanitizer runtimes
-        run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends libclang-rt-20-dev
+        run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends libclang-rt-20-dev llvm-20
 
       - name: Configure
         run: |
