@@ -35,6 +35,8 @@
 #include <string>
 #include <tuple>
 
+#include <fmt/format.h>
+
 #include <wx/mstream.h>
 #include <wx/wxcrt.h>
 #include <wx/zstream.h>
@@ -228,9 +230,8 @@ public:
 
     void AddAngle( const std::string& aKey, double aDegrees )
     {
-        char buffer[64];
-        std::snprintf( buffer, sizeof( buffer ), "%.9f", aDegrees );
-        AddRaw( aKey, buffer );
+        // fmt is locale-independent: fixed notation, nine decimals, '.' as the separator, in every locale
+        AddRaw( aKey, fmt::format( "{:.9f}", aDegrees ) );
     }
 
     std::vector<uint8_t> ToBlock() const
