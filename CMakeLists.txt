@@ -1279,7 +1279,8 @@ add_test( NAME reckless_kictium_program_names
 if( KICTIUM_BRANDING )
     add_test( NAME reckless_kictium_notices
         COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_notices.py
-            --notices ${CMAKE_BINARY_DIR}/kictium-notices --source ${PROJECT_SOURCE_DIR} )
+            --notices ${CMAKE_BINARY_DIR}/kictium-notices --source ${PROJECT_SOURCE_DIR}
+            --cmake ${CMAKE_COMMAND} )
 endif()
 add_test( NAME reckless_product_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
