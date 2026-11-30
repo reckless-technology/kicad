@@ -88,7 +88,6 @@ def case( session, arguments ):
     session.key( 'Escape' )
 
     # Shift+Tab puts the next of several moving parts on the cursor
-    session.click( *R15_POINT )
     session.drag( 300, 400, 420, 460 )
     session.wait_idle( BOARD_REGION )
     session.key( 'm', 's' )

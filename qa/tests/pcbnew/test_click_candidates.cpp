@@ -183,14 +183,14 @@ BOOST_FIXTURE_TEST_CASE( APartsChildOnTheActiveLayerMakesThePartActive, CLICK_FI
 
 BOOST_FIXTURE_TEST_CASE( AFreePadIsSelectedAsAPad, CLICK_FIXTURE )
 {
-    PAD* freePad = new PAD( &board );
+    PAD* freePad = new PAD( static_cast<FOOTPRINT*>( nullptr ) ); // no parent footprint
     freePad->SetLayerSet( PAD::SMDMask() );
-    board.Add( freePad );
 
     std::vector<BOARD_ITEM*> ordered =
             CLICK_CANDIDATES::Order( { topPour, topPart, freePad }, F_Cu, CLICK_POINT, ACCURACY );
     std::vector<BOARD_ITEM*> expected = { freePad, topPart, topPour };
     BOOST_CHECK( ordered == expected );
+    delete freePad;
 }
 
 
