@@ -603,6 +603,29 @@ class UiSession:
 
         print( 'picture %s matches (%d pixels differ, allowed %d)' % ( name, differing, threshold ) )
 
+    def pixel( self, x, y ):
+        """The ( red, green, blue ) of one screen pixel, each 0 to 255."""
+        text = self._run( [ 'import', '-window', 'root', '-crop', '1x1+%d+%d' % ( x, y ), '+repage', '-depth', '8',
+                            'txt:-' ] ).stdout.decode()
+        found = re.search( r'\( *(\d+), *(\d+), *(\d+)', text.split( '\n', 1 )[-1] )
+
+        if not found:
+            raise CaseFailure( 'cannot read the pixel at %d,%d from: %s' % ( x, y, text.strip() ) )
+
+        return tuple( int( value ) for value in found.groups() )
+
+    def wait_for_pixel( self, x, y, color, description, timeout = 30, tolerance = 2 ):
+        """
+        Wait until the screen pixel is `color` ( within `tolerance` per channel ), the state a drawing reaches when the
+        thing it shows has been applied, and return the color it settled on.
+        """
+        def has_color():
+            seen = self.pixel( x, y )
+            return seen if all( abs( seen[i] - color[i] ) <= tolerance for i in range( 3 ) ) else None
+
+        return wait_for( has_color, timeout, '%s (pixel %d,%d to be %s)' % ( description, x, y, str( color ) ),
+                         interval = 0.2 )
+
     def wait_for_change( self, region, baseline, timeout = 15, fuzz = 2.0 ):
         """Wait until the region no longer looks like the baseline picture (a path from capture())."""
         probe = os.path.join( self.work_dir, 'probe.png' )
