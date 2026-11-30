@@ -46,17 +46,38 @@ int CLICK_CANDIDATES::KindRank( const BOARD_ITEM& aItem )
 
 
 std::vector<BOARD_ITEM*> CLICK_CANDIDATES::Order( const std::vector<BOARD_ITEM*>& aItems, PCB_LAYER_ID aActiveLayer,
-                                                  const VECTOR2I& aWhere, int aAccuracy )
+                                                  const VECTOR2I& aWhere, int aAccuracy,
+                                                  bool aAreFootprintChildrenLocked )
 {
+    // A part's primitives are locked to it: a click on its pad, outline, text or silk is a click on the part
+    std::vector<BOARD_ITEM*> ordered;
+    std::vector<BOARD_ITEM*> lockedChildHits; // footprints reached through a child lying on the active layer
+
+    for( BOARD_ITEM* item : aItems )
+    {
+        FOOTPRINT* parent =
+                aAreFootprintChildrenLocked && item->Type() != PCB_FOOTPRINT_T ? item->GetParentFootprint() : nullptr;
+
+        BOARD_ITEM* chosen = parent ? static_cast<BOARD_ITEM*>( parent ) : item;
+
+        if( parent && item->IsOnLayer( aActiveLayer ) )
+            lockedChildHits.push_back( parent );
+
+        if( std::find( ordered.begin(), ordered.end(), chosen ) == ordered.end() )
+            ordered.push_back( chosen );
+    }
+
     auto isOnActiveLayer = [&]( const BOARD_ITEM* aItem )
     {
         if( aItem->Type() == PCB_FOOTPRINT_T )
-            return static_cast<const FOOTPRINT*>( aItem )->HitTestOnLayer( aWhere, aActiveLayer, aAccuracy );
+        {
+            return std::find( lockedChildHits.begin(), lockedChildHits.end(), aItem ) != lockedChildHits.end()
+                   || static_cast<const FOOTPRINT*>( aItem )->HitTestOnLayer( aWhere, aActiveLayer, aAccuracy );
+        }
 
         return aItem->IsOnLayer( aActiveLayer );
     };
 
-    std::vector<BOARD_ITEM*>                 ordered = aItems;
     std::vector<std::pair<int, BOARD_ITEM*>> keyed;
 
     for( BOARD_ITEM* item : ordered )

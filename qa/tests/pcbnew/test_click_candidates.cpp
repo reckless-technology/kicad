@@ -149,6 +149,60 @@ BOOST_FIXTURE_TEST_CASE( AFootprintOnlyCountsWhereItsLayerItemLies, CLICK_FIXTUR
 }
 
 
+BOOST_FIXTURE_TEST_CASE( AClickOnAPartsPadSelectsThePart, CLICK_FIXTURE )
+{
+    // the collector delivers the pad, the part and the part's pour-side neighbors
+    std::vector<BOARD_ITEM*> items = { topPour, topPad, topPart };
+    std::vector<BOARD_ITEM*> ordered = CLICK_CANDIDATES::Order( items, F_Cu, CLICK_POINT, ACCURACY );
+
+    // a part over a pour gets the part first, and the pad is not a candidate of its own
+    std::vector<BOARD_ITEM*> expected = { topPart, topPour };
+    BOOST_CHECK( ordered == expected );
+
+    // the pad alone still leads to its part
+    ordered = CLICK_CANDIDATES::Order( { topPour, topPad }, F_Cu, CLICK_POINT, ACCURACY );
+    BOOST_CHECK( ordered == expected );
+
+    // cycling visits the part, then the pour, then wraps
+    CLICK_CYCLE cycle;
+    BOOST_CHECK( cycle.Next( CLICK_POINT, ordered, 100 ) == topPart );
+    BOOST_CHECK( cycle.Next( CLICK_POINT, ordered, 100 ) == topPour );
+    BOOST_CHECK( cycle.Next( CLICK_POINT, ordered, 100 ) == topPart );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( APartsChildOnTheActiveLayerMakesThePartActive, CLICK_FIXTURE )
+{
+    // the click is off the part's own hit area, so only the child's layer can put it ahead of the bottom track
+    std::vector<BOARD_ITEM*> ordered =
+            CLICK_CANDIDATES::Order( { bottomTrack, backRing }, B_SilkS, VECTOR2I( 5000000, 0 ), ACCURACY );
+    std::vector<BOARD_ITEM*> expected = { backPart, bottomTrack };
+    BOOST_CHECK( ordered == expected );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( AFreePadIsSelectedAsAPad, CLICK_FIXTURE )
+{
+    PAD* freePad = new PAD( &board );
+    freePad->SetLayerSet( PAD::SMDMask() );
+    board.Add( freePad );
+
+    std::vector<BOARD_ITEM*> ordered =
+            CLICK_CANDIDATES::Order( { topPour, topPart, freePad }, F_Cu, CLICK_POINT, ACCURACY );
+    std::vector<BOARD_ITEM*> expected = { freePad, topPart, topPour };
+    BOOST_CHECK( ordered == expected );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( TheFootprintEditorKeepsPadsAsObjects, CLICK_FIXTURE )
+{
+    std::vector<BOARD_ITEM*> ordered =
+            CLICK_CANDIDATES::Order( { topPour, topPart, topPad }, F_Cu, CLICK_POINT, ACCURACY, false );
+    std::vector<BOARD_ITEM*> expected = { topPad, topPart, topPour };
+    BOOST_CHECK( ordered == expected );
+}
+
+
 BOOST_AUTO_TEST_CASE( OrderingIsStableAndHandlesEmpty )
 {
     BOOST_CHECK( CLICK_CANDIDATES::Order( {}, F_Cu, CLICK_POINT, ACCURACY ).empty() );

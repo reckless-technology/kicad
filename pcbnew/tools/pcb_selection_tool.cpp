@@ -1888,7 +1888,7 @@ void PCB_SELECTION_TOOL::orderForClick( const VECTOR2I& aWhere, GENERAL_COLLECTO
     }
 
     std::vector<BOARD_ITEM*> ordered =
-            CLICK_CANDIDATES::Order( candidates, m_frame->GetActiveLayer(), aWhere, singlePixel );
+            CLICK_CANDIDATES::Order( candidates, m_frame->GetActiveLayer(), aWhere, singlePixel, !m_isFootprintEditor );
 
     aCollector.Empty();
 

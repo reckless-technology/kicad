@@ -50,9 +50,14 @@ public:
      * @param aActiveLayer the layer the user is working on.
      * @param aWhere the point clicked.
      * @param aAccuracy the hit-test slop used to decide whether a footprint is on the layer at aWhere.
+     * @param aAreFootprintChildrenLocked true (the board editor) to treat a footprint's pads, graphics and text
+     *        as the footprint, as Altium's locked primitives do: each is replaced by its footprint, once, and the
+     *        footprint counts as on the active layer when the child hit is. Free pads are unaffected. False in the
+     *        footprint editor, where the pads are the objects.
      */
     static std::vector<BOARD_ITEM*> Order( const std::vector<BOARD_ITEM*>& aItems, PCB_LAYER_ID aActiveLayer,
-                                           const VECTOR2I& aWhere, int aAccuracy );
+                                           const VECTOR2I& aWhere, int aAccuracy,
+                                           bool aAreFootprintChildrenLocked = true );
 
     /// Lower is picked first; zones last.
     static int KindRank( const BOARD_ITEM& aItem );
