@@ -65,6 +65,7 @@ public:
 
     /// Hide ratsnest for selected items. Called when there are no items selected.
     int HideLocalRatsnest( const TOOL_EVENT& aEvent );
+    int RedrawLocalRatsnest( const TOOL_EVENT& aEvent );
 
     /// Show local ratsnest of a component.
     int LocalRatsnestTool( const TOOL_EVENT& aEvent );

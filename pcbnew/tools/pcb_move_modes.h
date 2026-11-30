@@ -1,0 +1,81 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation, either version 3 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef PCB_MOVE_MODES_H
+#define PCB_MOVE_MODES_H
+
+#include <map>
+#include <vector>
+
+#include <wx/string.h>
+
+#include <math/vector2d.h>
+
+
+/**
+ * @file pcb_move_modes.h
+ * The modes of an Altium-style move that need no window to decide: how the moving part's net lines are shown (`N`),
+ * and which of several moving parts is on the cursor (`Shift+Tab`).
+ */
+
+/// How the ratsnest of the part being moved is drawn, in the order `N` cycles them
+enum class NET_LINE_CONNECT_MODE
+{
+    PAD_TO_PAD, ///< from each pad of the moving part to the nearest pad of the same net that stays
+    BREAKS,     ///< one line per net, the shortest connection between the moving part and the rest of the net
+    HIDDEN      ///< none
+};
+
+/// The mode after this one, the first after the last
+NET_LINE_CONNECT_MODE NextNetLineConnectMode( NET_LINE_CONNECT_MODE aMode );
+
+/// The mode as the heads-up display and the status bar word it: "Pad To Pad", "Breaks", "Hidden"
+wxString NetLineConnectModeName( NET_LINE_CONNECT_MODE aMode );
+
+/// A pad that moves, as the net lines see it
+struct MOVING_PAD_POINT
+{
+    int      m_netCode = 0;
+    VECTOR2I m_position;
+};
+
+/// One net line
+struct NET_LINE
+{
+    int      m_netCode = 0;
+    VECTOR2I m_from;
+    VECTOR2I m_to;
+};
+
+/**
+ * The Pad To Pad lines: one from each moving pad that has a net (net code above zero) to the nearest staying pad of
+ * the same net. A moving pad with no staying pad on its net has no line.
+ *
+ * @param aStayingPads the positions of the pads that do not move, by net code.
+ */
+std::vector<NET_LINE> PadToPadLines( const std::vector<MOVING_PAD_POINT>&        aMovingPads,
+                                     const std::map<int, std::vector<VECTOR2I>>& aStayingPads );
+
+/// The anchor after this one among \a aCount moving parts, wrapping round; \a aCurrent of -1 is none yet. -1 for no parts.
+int NextMoveAnchorIndex( int aCount, int aCurrent );
+
+/// The index of the point nearest \a aPoint (the first of equals), or -1 when there are none
+int NearestPointIndex( const std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPoint );
+
+#endif // PCB_MOVE_MODES_H
