@@ -145,6 +145,10 @@ class ISOLATION_RUN:
                 if path in ( self.home, self.config, self.data, self.cache, self.temp, self.runtime ):
                     continue
 
+                # the harness's own fontconfig file, written before the program starts (kicad_ui_harness.py)
+                if path == os.path.join( self.root, 'fonts.conf' ):
+                    continue
+
                 if re.search( r'kic', relative, re.IGNORECASE ):
                     problems.append( 'outside the program\'s own directories: ' + relative )
                 elif os.path.lexists( path ) and not TOOLKIT_NOISE.search( relative ):
