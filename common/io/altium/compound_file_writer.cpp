@@ -507,3 +507,78 @@ void COMPOUND_FILE_WRITER::Write( const wxString& aFilePath ) const
     if( !output )
         throw std::runtime_error( "compound file: cannot write " + aFilePath.ToStdString() );
 }
+
+
+namespace
+{
+/// The length of a name in the UTF-16 units a storage's name is limited in
+size_t utf16Units( const wxString& aText )
+{
+    size_t units = 0;
+
+    for( wxUniChar character : aText )
+        units += character.GetValue() > 0xFFFF ? 2 : 1;
+
+    return units;
+}
+
+
+std::string upperKey( const wxString& aKey )
+{
+    return std::string( aKey.Upper().utf8_str() );
+}
+} // namespace
+
+
+wxString COMPOUND_STORAGE_KEYS::Sanitize( const wxString& aName, bool aAsciiOnly )
+{
+    wxString key;
+
+    for( wxUniChar character : aName )
+    {
+        unsigned long code = character.GetValue();
+
+        bool isForbidden =
+                code < 32 || code == 127 || code == '/' || code == '\\' || code == ':' || code == '!' || code == ';';
+
+        if( isForbidden || ( aAsciiOnly && code > 126 ) )
+            key += wxS( '_' );
+        else
+            key += character;
+    }
+
+    // Cut at a character, never between the two units of a surrogate pair
+    while( utf16Units( key ) > 31 )
+        key.RemoveLast();
+
+    return key.empty() ? wxString( wxS( "_" ) ) : key;
+}
+
+
+COMPOUND_STORAGE_KEYS::COMPOUND_STORAGE_KEYS( const std::vector<std::string>& aReservedNames, bool aAsciiOnly ) :
+        m_asciiOnly( aAsciiOnly )
+{
+    for( const std::string& name : aReservedNames )
+        m_taken.insert( upperKey( wxString::FromUTF8( name.c_str() ) ) );
+}
+
+
+std::string COMPOUND_STORAGE_KEYS::KeyFor( const wxString& aName )
+{
+    wxString base = Sanitize( aName, m_asciiOnly );
+    wxString key = base;
+
+    for( int suffix = 2; m_taken.count( upperKey( key ) ); suffix++ )
+    {
+        wxString tail = wxString::Format( wxS( "_%d" ), suffix );
+        wxString head = base;
+
+        while( utf16Units( head ) + tail.length() > 31 )
+            head.RemoveLast();
+
+        key = head + tail;
+    }
+
+    m_taken.insert( upperKey( key ) );
+    return std::string( key.utf8_str() );
+}

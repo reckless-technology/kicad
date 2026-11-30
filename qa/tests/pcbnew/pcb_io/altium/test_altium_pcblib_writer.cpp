@@ -46,6 +46,7 @@
 #include <pcb_field.h>
 #include <pcb_shape.h>
 #include <pcb_text.h>
+#include <string_utils.h>
 #include <trigo.h>
 #include <zone.h>
 
@@ -1183,6 +1184,79 @@ BOOST_AUTO_TEST_CASE( NamesAltiumCannotKeyAStorageBy )
     BOOST_CHECK( names.count( wxS( "A name over thirty-one characters long, 0.5mm" ) ) );
     BOOST_CHECK( names.count( wxS( "A name over thirty-one characters long, 0.6mm" ) ) );
     BOOST_CHECK( names.count( wxS( "R/C 0402" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( EveryNameShapeRoundTrips )
+{
+    // Over 31 characters, each forbidden character, two names that shorten to
+    // the same 31 characters, and the names the file uses itself
+    std::vector<wxString> names = { wxS( "A name over thirty-one characters long, 0.5mm" ),
+                                    wxS( "A name over thirty-one characters long, 0.6mm" ),
+                                    wxS( "Slash/Name" ),
+                                    wxS( "Back\\Slash" ),
+                                    wxS( "Colon:Name" ),
+                                    wxS( "Bang!Name" ),
+                                    wxS( "Semi;Name" ),
+                                    wxS( "Library" ),
+                                    wxS( "SectionKeys" ),
+                                    wxS( "FileHeader" ),
+                                    wxS( "R_C" ),
+                                    wxS( "R/C" ) };
+
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    std::vector<const FOOTPRINT*>           toWrite;
+
+    for( const wxString& name : names )
+    {
+        footprints.push_back( makeFootprint( name ) );
+        toWrite.push_back( footprints.back().get() );
+    }
+
+    wxFileName output = tempLibrary( wxS( "kictium_pcblib_every_name" ) );
+    BOOST_REQUIRE_NO_THROW( ALTIUM_PCBLIB_WRITER().Write( output.GetFullPath(), toWrite ) );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> reread = loadAll( output.GetFullPath() );
+    removeTemp( output );
+
+    BOOST_REQUIRE_EQUAL( reread.size(), names.size() );
+
+    std::multiset<wxString> found;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : reread )
+        found.insert( footprint->GetFPID().GetLibItemName() );
+
+    // The importer makes a name a library identifier, which has no backslash or colon: that is its doing, not the
+    // writer's, and Altium itself compares names without regard to case, so none of these differ by case alone
+    for( const wxString& name : names )
+    {
+        wxString expected = EscapeString( name, CTX_LIBID );
+
+        BOOST_CHECK_MESSAGE( found.count( expected ) == 1, "name came back once: " << name.ToStdString() );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( EmptyNamesAreStillWritten )
+{
+    // A footprint with no name cannot be asked for by name, but it must not stop the library being written
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    footprints.push_back( makeFootprint( wxS( "" ) ) );
+    footprints.push_back( makeFootprint( wxS( "Named" ) ) );
+
+    std::vector<const FOOTPRINT*> toWrite;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : footprints )
+        toWrite.push_back( footprint.get() );
+
+    wxFileName output = tempLibrary( wxS( "kictium_pcblib_empty_names" ) );
+    BOOST_CHECK_NO_THROW( ALTIUM_PCBLIB_WRITER().Write( output.GetFullPath(), toWrite ) );
+
+    wxArrayString names;
+    PCB_IO_ALTIUM_DESIGNER().FootprintEnumerate( names, output.GetFullPath(), false, nullptr );
+    removeTemp( output );
+
+    BOOST_CHECK( names.Index( wxS( "Named" ) ) != wxNOT_FOUND );
 }
 
 

@@ -29,36 +29,6 @@
 
 using namespace ALTIUM_WRITING;
 
-namespace
-{
-
-/// The length of a name in the UTF-16 units a storage's name is limited in
-size_t utf16Length( const wxString& aText )
-{
-    size_t units = 0;
-
-    for( wxUniChar ch : aText )
-        units += ch.GetValue() > 0xFFFF ? 2 : 1;
-
-    return units;
-}
-
-
-/// The name Altium keys a symbol's storage by: 31 UTF-16 units at most and no slash
-std::string sectionKeyOf( const wxString& aName )
-{
-    wxString key = aName;
-    key.Replace( wxS( "/" ), wxS( "_" ) );
-
-    while( utf16Length( key ) > 31 )
-        key.RemoveLast();
-
-    return key.empty() ? "_" : std::string( key.utf8_str() );
-}
-
-} // namespace
-
-
 std::vector<uint8_t> ALTIUM_SCHLIB_WRITER::Serialize( const std::vector<const LIB_SYMBOL*>& aSymbols ) const
 {
     FONT_TABLE fonts( m_options.m_fontFace );
@@ -73,26 +43,12 @@ std::vector<uint8_t> ALTIUM_SCHLIB_WRITER::Serialize( const std::vector<const LI
 
     // Storage keys: the name where it fits, and a SectionKeys stream where it does not
     std::vector<std::string> keys;
-    std::set<std::string>    usedKeys;
+    COMPOUND_STORAGE_KEYS    keyMaker( { "FileHeader", "SectionKeys", "Storage" } );
     bool                     needsSectionKeys = false;
 
     for( const LIB_SYMBOL* symbol : aSymbols )
     {
-        std::string key = sectionKeyOf( symbol->GetName() );
-        std::string base = key;
-
-        for( int suffix = 2; usedKeys.count( wxString::FromUTF8( key.c_str() ).Upper().ToStdString() ); suffix++ )
-        {
-            std::string tail = "_" + std::to_string( suffix );
-            wxString    head = wxString::FromUTF8( base.c_str() );
-
-            while( utf16Length( head ) + tail.length() > 31 )
-                head.RemoveLast();
-
-            key = std::string( head.utf8_str() ) + tail;
-        }
-
-        usedKeys.insert( wxString::FromUTF8( key.c_str() ).Upper().ToStdString() );
+        std::string key = keyMaker.KeyFor( symbol->GetName() );
 
         if( wxString::FromUTF8( key.c_str() ) != symbol->GetName() )
             needsSectionKeys = true;
