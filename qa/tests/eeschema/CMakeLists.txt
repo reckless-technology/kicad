@@ -62,6 +62,7 @@ set( QA_EESCHEMA_SRCS
 
     sch_io/altium/test_altium_parser_sch.cpp
     sch_io/altium/test_altium_protel2_schlib.cpp
+    sch_io/altium/test_altium_schlib_writer.cpp
     sch_io/altium/test_altium_sch_import.cpp
     sch_io/database/test_sch_io_database_cycle.cpp
     sch_io/pads/test_pads_sch_parser.cpp

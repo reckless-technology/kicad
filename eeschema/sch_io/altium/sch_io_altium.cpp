@@ -82,6 +82,7 @@
 #include "sch_io_altium.h"
 #include <import_proj_properties.h>
 #include "altium_protel2_schlib.h"
+#include "altium_schlib_writer.h"
 
 
 // Harness port object itself does not contain color information about itself
@@ -4097,7 +4098,7 @@ void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties
                     line->AddPoint( pos );
                 }
 
-                line->SetStroke( STROKE_PARAMS( elem.LineWidth, LINE_STYLE::SOLID ) );
+                SetLibShapeLine( elem, line, ALTIUM_SCH_RECORD::BEZIER );
             }
             else if( i + 3 == elem.points.size() )
             {
@@ -4123,7 +4124,7 @@ void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties
                     line->AddPoint( pos );
                 }
 
-                line->SetStroke( STROKE_PARAMS( elem.LineWidth, LINE_STYLE::SOLID ) );
+                SetLibShapeLine( elem, line, ALTIUM_SCH_RECORD::BEZIER );
             }
             else
             {
@@ -4153,7 +4154,7 @@ void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties
                     }
                 }
 
-                bezier->SetStroke( STROKE_PARAMS( elem.LineWidth, LINE_STYLE::SOLID ) );
+                SetLibShapeLine( elem, bezier, ALTIUM_SCH_RECORD::BEZIER );
                 bezier->RebuildBezierToSegmentsPointsList( schIUScale.mmToIU( ARC_LOW_DEF_MM ) );
             }
         }
@@ -7471,8 +7472,32 @@ SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
 
     std::map<wxString, ALTIUM_SYMBOL_DATA> syms = aAltiumLibFile.GetLibSymbols( nullptr );
 
-    for( auto& [name, entry] : syms )
+    // A symbol's storage is named by at most 31 characters and no slash; SectionKeys gives the symbol's own name
+    std::map<wxString, wxString> sectionNames;
+
+    if( const CFB::COMPOUND_FILE_ENTRY* keysEntry = aAltiumLibFile.FindStream( { "SectionKeys" } ) )
     {
+        ALTIUM_BINARY_PARSER         keysReader( aAltiumLibFile, keysEntry );
+        std::map<wxString, wxString> keys = keysReader.ReadProperties();
+        int                          keyCount = ALTIUM_PROPS_UTILS::ReadInt( keys, "KEYCOUNT", 0 );
+
+        for( int i = 0; i < keyCount; i++ )
+        {
+            wxString libraryReference = ALTIUM_PROPS_UTILS::ReadString( keys, wxString::Format( "LIBREF%d", i ), "" );
+            wxString sectionKey = ALTIUM_PROPS_UTILS::ReadString( keys, wxString::Format( "SECTIONKEY%d", i ), "" );
+
+            if( !libraryReference.IsEmpty() && !sectionKey.IsEmpty() )
+                sectionNames[sectionKey] = libraryReference;
+        }
+    }
+
+    for( auto& [storageName, entry] : syms )
+    {
+        wxString name = storageName;
+
+        if( auto sectionName = sectionNames.find( storageName ); sectionName != sectionNames.end() )
+            name = sectionName->second;
+
         if( m_reporter )
             m_reporter->Report( wxString::Format( _( "Converting symbol '%s'" ), name ), RPT_SEVERITY_ACTION );
 
@@ -7960,4 +7985,83 @@ LIB_SYMBOL* SCH_IO_ALTIUM::LoadSymbol( const wxString& aLibraryPath, const wxStr
     }
 
     return nullptr;
+}
+
+
+bool SCH_IO_ALTIUM::IsLibraryWritable( const wxString& aLibraryPath )
+{
+    return aLibraryPath.Lower().EndsWith( wxS( ".schlib" ) );
+}
+
+
+void SCH_IO_ALTIUM::writeLibraryCache( const wxString& aLibraryPath, const wxString& aFileName )
+{
+    auto cached = m_libCache.find( aLibraryPath );
+
+    if( cached == m_libCache.end() )
+        THROW_IO_ERROR( wxString::Format( _( "Library '%s' is not loaded." ), aLibraryPath ) );
+
+    std::vector<const LIB_SYMBOL*> symbols;
+
+    for( const auto& [name, symbol] : cached->second )
+        symbols.push_back( symbol );
+
+    ALTIUM_SCHLIB_WRITER().Write( aFileName, symbols );
+
+    if( aFileName == aLibraryPath )
+        m_timestamps[aLibraryPath] = getLibraryTimestamp( aLibraryPath );
+}
+
+
+void SCH_IO_ALTIUM::SaveLibrary( const wxString& aFileName, const std::map<std::string, UTF8>* aProperties )
+{
+    ensureLoadedLibrary( aFileName, aProperties );
+    writeLibraryCache( aFileName, aFileName );
+}
+
+
+void SCH_IO_ALTIUM::SaveSymbol( const wxString& aLibraryPath, std::unique_ptr<LIB_SYMBOL> aSymbol,
+                                const std::map<std::string, UTF8>* aProperties )
+{
+    if( !IsLibraryWritable( aLibraryPath ) )
+        THROW_IO_ERROR( wxString::Format( _( "Cannot write '%s': only schematic libraries (.SchLib) can be written." ),
+                                          aLibraryPath ) );
+
+    if( wxFileExists( aLibraryPath ) )
+        ensureLoadedLibrary( aLibraryPath, aProperties );
+
+    CASE_INSENSITIVE_MAP<LIB_SYMBOL*>& library = m_libCache[aLibraryPath];
+
+    if( auto existing = library.find( aSymbol->GetName() ); existing != library.end() )
+    {
+        delete existing->second;
+        library.erase( existing );
+    }
+
+    wxString name = aSymbol->GetName();
+    library[name] = aSymbol.release();
+
+    writeLibraryCache( aLibraryPath, aLibraryPath );
+}
+
+
+void SCH_IO_ALTIUM::DeleteSymbol( const wxString& aLibraryPath, const wxString& aSymbolName,
+                                  const std::map<std::string, UTF8>* aProperties )
+{
+    if( !IsLibraryWritable( aLibraryPath ) )
+        THROW_IO_ERROR( wxString::Format( _( "Cannot write '%s': only schematic libraries (.SchLib) can be written." ),
+                                          aLibraryPath ) );
+
+    ensureLoadedLibrary( aLibraryPath, aProperties );
+
+    CASE_INSENSITIVE_MAP<LIB_SYMBOL*>& library = m_libCache[aLibraryPath];
+    auto                               existing = library.find( aSymbolName );
+
+    if( existing == library.end() )
+        THROW_IO_ERROR( wxString::Format( _( "Symbol '%s' is not in library '%s'." ), aSymbolName, aLibraryPath ) );
+
+    delete existing->second;
+    library.erase( existing );
+
+    writeLibraryCache( aLibraryPath, aLibraryPath );
 }
