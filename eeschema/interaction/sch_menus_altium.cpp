@@ -182,6 +182,7 @@ MENU_DEF SchAltiumMenuBar()
               M::Separator(),
               M::Item( _( "&Delete" ), ACTIONS::deleteTool ),
               M::Item( _( "Break &Wire" ), SCH_ACTIONS::breakWire ),
+              M::Item( _( "Fi&nd Similar Objects..." ), SCH_ACTIONS::findSimilar ),
               M::Separator(),
               M::Submenu( _( "&Move" ),
                           { M::Item( _( "&Move" ), SCH_ACTIONS::move ), M::Item( _( "&Drag" ), SCH_ACTIONS::drag ),
@@ -201,9 +202,9 @@ MENU_DEF SchAltiumMenuBar()
               M::Item( _( "&Find..." ), ACTIONS::find ),
               M::Item( _( "F&ind and Replace..." ), ACTIONS::findAndReplace ),
               M::Separator(),
-              M::Item( _( "Text and &Graphics Properties..." ), SCH_ACTIONS::editTextAndGraphics ),
+              M::Item( _( "Text and Grap&hics Properties..." ), SCH_ACTIONS::editTextAndGraphics ),
               M::Item( _( "Change S&ymbols..." ), SCH_ACTIONS::changeSymbols ),
-              M::Item( _( "Page &Number..." ), SCH_ACTIONS::editPageNumber ),
+              M::Item( _( "Pa&ge Number..." ), SCH_ACTIONS::editPageNumber ),
               M::Submenu( _( "Attri&butes" ),
                           { M::CheckItem( _( "Exclude from &Simulation" ), SCH_ACTIONS::setExcludeFromSim ),
                             M::CheckItem( _( "Exclude from &BOM" ), SCH_ACTIONS::setExcludeFromBOM ),
@@ -342,7 +343,6 @@ MENU_DEF SchAltiumMenuBar()
 const std::vector<MENU_OMISSION>& SchAltiumMenuOmissions()
 {
     static const std::vector<MENU_OMISSION> omissions = {
-        { "E N, Shift+F", nullptr, "Find Similar Objects: the schematic has no such command" },
         { "T H", nullptr, "Up/Down Hierarchy: a new action, built with the sequence engine" },
     };
 

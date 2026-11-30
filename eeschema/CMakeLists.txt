@@ -586,6 +586,7 @@ set( EESCHEMA_SRCS
     tools/sch_edit_table_tool.cpp
     tools/sch_edit_tool.cpp
     tools/sch_editor_control.cpp
+    tools/sch_find_similar.cpp
     tools/sch_editor_conditions.cpp
     tools/sch_find_replace_tool.cpp
     tools/sch_group_tool.cpp

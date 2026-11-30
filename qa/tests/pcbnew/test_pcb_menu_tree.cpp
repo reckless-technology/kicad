@@ -61,7 +61,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "E D", "common.Interactive.deleteTool", true },
         { "E O S", "common.Control.gridSetOrigin", true },
         { "E O R", "common.Control.gridResetOrigin", true },
-        { "E N", "pcbnew.EditorControl.findByProperties", true },
+        { "E N", "pcbnew.EditorControl.findSimilar", true },
         { "M M", "pcbnew.InteractiveMove.move", true },
         { "M S", "pcbnew.InteractiveMove.move", true },
         { "M D", "pcbnew.InteractiveRouter.Drag45Degree", true },

@@ -18,6 +18,7 @@
  */
 
 #include "dialog_find_by_properties.h"
+#include <tools/pcb_find_similar.h>
 
 #include <pcb_edit_frame.h>
 #include <board.h>
@@ -377,6 +378,12 @@ bool matchAliasAt( const wxString& aExpression, size_t aPos, const wxString& aAl
 
 
 } // namespace
+
+
+wxString formatBoardPropertyValue( PCB_EDIT_FRAME* aFrame, PROPERTY_BASE* aProperty, const wxVariant& aValue )
+{
+    return formatFindByPropertiesDisplayValue( aFrame, aProperty, aValue );
+}
 
 
 wxString normalizeQueryFieldAliases( const wxString& aExpression, const std::vector<PROPERTY_ROW_DATA>& aRows )
@@ -812,37 +819,8 @@ std::vector<BOARD_ITEM*> DIALOG_FIND_BY_PROPERTIES::collectAllBoardItems()
 {
     std::vector<BOARD_ITEM*> items;
 
-    if( !m_board )
-        return items;
-
-    for( PCB_TRACK* track : m_board->Tracks() )
-        items.push_back( track );
-
-    for( FOOTPRINT* fp : m_board->Footprints() )
-    {
-        items.push_back( fp );
-
-        for( PAD* pad : fp->Pads() )
-            items.push_back( pad );
-
-        for( PCB_FIELD* field : fp->GetFields() )
-            items.push_back( field );
-
-        for( BOARD_ITEM* gi : fp->GraphicalItems() )
-            items.push_back( gi );
-
-        for( ZONE* zone : fp->Zones() )
-            items.push_back( zone );
-    }
-
-    for( BOARD_ITEM* item : m_board->Drawings() )
-        items.push_back( item );
-
-    for( ZONE* zone : m_board->Zones() )
-        items.push_back( zone );
-
-    for( PCB_GROUP* group : m_board->Groups() )
-        items.push_back( group );
+    for( EDA_ITEM* item : CollectFindSimilarCandidates( m_board ) )
+        items.push_back( static_cast<BOARD_ITEM*>( item ) );
 
     return items;
 }

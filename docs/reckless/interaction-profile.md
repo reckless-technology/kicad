@@ -1050,6 +1050,34 @@ and snap are settings of the frame, so showing them needs a second property sour
 and write the frame's grid list, units and snap) and a rule for when it replaces the empty page; that is a piece of
 work for its own ticket.
 
+### 5.12 Find Similar Objects and the Properties panel with many objects (#244)
+
+`Shift+F` (also `E` `N`) asks for a template object (the status bar says "Choose Template Object") and waits for a
+click. The right-click menu's Find Similar Objects takes the object that was clicked, and does not ask. Both editors
+use one dialog (`DIALOG_FIND_SIMILAR`) and one matching class (`FIND_SIMILAR`, `include/find_similar.h`).
+
+*Rows.* The rows are the template's properties from `PROPERTY_MANAGER`, the same list the Properties panel shows plus
+the object kind, so every property of every kind of object is covered with no list of its own. Each row has the
+template's value and a mode: Any (ignored), Same or Different. A candidate with no such property, or one the property
+is not available for, is neither Same nor Different, so it fails a row that is not Any.
+
+*Groups.* Kind holds Object Kind alone and is preset to Same. Graphical holds where an object is, how big, which way and
+how it is drawn: the properties of KiCad's groups Fill Style, Text Properties, Dimension Properties, Pin Display, Image
+Properties, Barcode Properties, Pad Primitives and Technical Layers, and the ungrouped base properties named in
+`FIND_SIMILAR::GroupFor` (position, start and end, width, height, orientation, locked, line width, color and the like).
+Object Specific holds the rest (layer, net, reference, value, library link, and so on). Space on a selected row steps
+it through Any, Same and Different.
+
+*Options.* Zoom Matching, Select Matched, Clear Existing (on), Create Expression and Open Properties (on). **Create
+Expression is shown disabled with a tooltip**: writing the rules as an expression is not built (the PCB editor's Find by
+Properties has its own query writer). **Mask and Dim modes are not built**, so there is no mode choice: the search
+selects. OK searches, selects, zooms and opens Properties; Apply does the same and leaves the dialog open, with the count
+of matches under the options.
+
+*Properties with many objects selected.* The header reads "Footprint / Footprints (and 12 more)" for one kind and "13
+objects selected" for a mix. A value that differs shows `*` (it was `<...>`). A per-object identifier (a reference, a pad
+number) shows the first object's value, read-only.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in
@@ -1081,7 +1109,7 @@ differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's
 | `P` `D` `L` / `R` / `A` / `U` / `E` / `Y` / `B` / `G` | Drawing Tools: line, rectangle, arc, full circle, ellipse, polygon, Bezier, graphic | `drawLines`, `drawRectangle`, `drawArc`, `drawCircle`, `drawEllipse`, `drawPolygon`, `drawBezier`, `placeImage` | = |
 | `E` `D` | Delete (pick objects) | `common.Interactive.deleteTool` | = |
 | `E` `W` | Break Wire | `InteractiveEdit.breakWire` | = |
-| `E` `N` (also `Shift+F`) | Find Similar Objects | - (no schematic equivalent; Find, `Ctrl+F`) | - |
+| `E` `N` (also `Shift+F`) | Find Similar Objects | `EditorControl.findSimilar` (and `findSimilarFromSelection`, from the right-click menu) | new (#244) |
 | `M` `M` / `M` `S` | Move / Move Selection | `InteractiveMove.move` | = |
 | `M` `D` / `M` `R` | Drag / Drag Selection | `InteractiveMove.drag` | = |
 | `M` `E` / `M` `L` | Rotate Selection / clockwise | `InteractiveEdit.rotateCCW` / `rotateCW` | = |
@@ -1179,7 +1207,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `P` `B` / `P` `O` | Extruded 3D Body / 3D Body | footprint properties, 3D Models tab | new (5.10) |
 | `E` `D` | Delete (pick objects) | `common.Interactive.deleteTool` | = |
 | `E` `O` `S` / `R` | Origin set / reset | `gridSetOrigin` / `gridResetOrigin` | = |
-| `E` `N` (also `Shift+F`) | Find Similar Objects | `EditorControl.findByProperties` | = |
+| `E` `N` (also `Shift+F`) | Find Similar Objects | `EditorControl.findSimilar` (and `findSimilarFromSelection`, from the right-click menu) | new (#244) |
 | `M` `M` / `M` `S` | Move / Move Selection | `InteractiveMove.move` | = |
 | `M` `D` | Drag | `InteractiveRouter.Drag45Degree` | = |
 | `M` `C` | Move Component (pick by name) | `InteractiveEdit.FindMove` | = |

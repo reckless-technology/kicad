@@ -99,9 +99,14 @@ eeschema.EditorControl.nextNetItem
 # Zoom Out in stock KiCad, which this table has on PgDn, so it is free; it does nothing with nothing selected, with
 # several items, or with an item whose text has a dialog of its own, and the setting input.in_place_editing gates it.
 eeschema.InteractiveEdit.editTextInPlace	F2
+# Find Similar Objects (Altium's Shift+F)
+eeschema.EditorControl.findSimilar	Shift+F
 #
 # PCB editor (6.4)
 pcbnew.EditorControl.clearHighlight	Shift+C
+# Find Similar Objects. It was Attempt Finish Selected (autoroute) in stock KiCad, which Altium has on Shift+F only
+# while routing, as follow mode (below)
+pcbnew.EditorControl.findSimilar	Shift+F
 pcbnew.Control.flipBoard	Ctrl+F
 pcbnew.Control.netColorMode	F5
 pcbnew.Control.layerNext	Num Pad *

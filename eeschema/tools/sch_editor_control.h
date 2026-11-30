@@ -118,6 +118,9 @@ public:
     int AssignNetclass( const TOOL_EVENT& aEvent );
     int FindNetInInspector( const TOOL_EVENT& aEvent );
 
+    /// Find Similar Objects: from a template the user clicks, or from the selected object.
+    int FindSimilar( const TOOL_EVENT& aEvent );
+
     int Undo( const TOOL_EVENT& aEvent );
     int Redo( const TOOL_EVENT& aEvent );
 
@@ -220,6 +223,9 @@ public:
     int CopyVariant( const TOOL_EVENT& aEvent );
 
 private:
+    /// Show Find Similar Objects for a template object, and do what the dialog asks.
+    void showFindSimilarDialog( EDA_ITEM* aTemplate );
+
     /// copy selection to clipboard or to m_duplicateClipboard
     bool doCopy( bool aUseDuplicateClipboard = false );
 

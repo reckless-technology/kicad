@@ -38,6 +38,9 @@ struct PROPERTY_ROW_DATA
     bool                isMixed;
 };
 
+/// A property's value as the Properties panel writes it, with the board's own layer names.
+wxString formatBoardPropertyValue( PCB_EDIT_FRAME* aFrame, PROPERTY_BASE* aProperty, const wxVariant& aValue );
+
 wxString normalizeQueryFieldAliases( const wxString& aExpression, const std::vector<PROPERTY_ROW_DATA>& aRows );
 
 class DIALOG_FIND_BY_PROPERTIES : public DIALOG_FIND_BY_PROPERTIES_BASE

@@ -232,7 +232,7 @@ MENU_DEF PcbAltiumMenuBar()
               M::Item( _( "&Delete" ), ACTIONS::deleteTool ),
               M::Separator(),
               M::Item( _( "&Find..." ), ACTIONS::find ),
-              M::Item( _( "Fi&nd Similar Objects..." ), PCB_ACTIONS::findByProperties ),
+              M::Item( _( "Fi&nd Similar Objects..." ), PCB_ACTIONS::findSimilar ),
               M::Separator(),
               M::Submenu( _( "&Move" ), { M::Item( _( "&Move" ), PCB_ACTIONS::move ),
                                           M::Item( _( "Move &Selection" ), PCB_ACTIONS::move ).KeyOnly(),

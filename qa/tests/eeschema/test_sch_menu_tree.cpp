@@ -60,6 +60,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "P D G", "eeschema.InteractiveDrawing.placeImage", true },
         { "E D", "common.Interactive.deleteTool", true },
         { "E W", "eeschema.InteractiveEdit.breakWire", true },
+        { "E N", "eeschema.EditorControl.findSimilar", true },
         { "M M", "eeschema.InteractiveMove.move", true },
         { "M S", "eeschema.InteractiveMove.move", true },
         { "M D", "eeschema.InteractiveMove.drag", true },

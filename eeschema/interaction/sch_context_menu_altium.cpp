@@ -136,6 +136,7 @@ MENU_DEF SchAltiumContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSele
             wxEmptyString,
             { M::Item( _( "Find Text..." ), ACTIONS::find ),
               M::Item( _( "Clear Filter" ), SCH_ACTIONS::clearHighlight ),
+              M::Item( _( "Find Similar Objects..." ), SCH_ACTIONS::findSimilarFromSelection ),
               M::Separator(),
               M::Item( _( "Draw Wires" ), SCH_ACTIONS::drawWire, wireOrPin ),
               M::Item( _( "Finish" ), ACTIONS::finishInteractive, SCH_LINE_WIRE_BUS_TOOL::IsDrawingLineWireOrBus ),

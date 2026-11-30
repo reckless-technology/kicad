@@ -139,7 +139,8 @@ BOOST_AUTO_TEST_CASE( TheTopLevelFollowsTheNote )
     BOOST_CHECK( tree.m_children.front().m_action == &ACTIONS::find );
     BOOST_CHECK( tree.m_children[1].m_action == &SCH_ACTIONS::clearHighlight );
     BOOST_CHECK( tree.m_children.back().m_action == &SCH_ACTIONS::properties );
-    BOOST_CHECK( tree.m_children[2].IsSeparator() );
+    BOOST_CHECK( tree.m_children[2].m_action == &SCH_ACTIONS::findSimilarFromSelection );
+    BOOST_CHECK( tree.m_children[3].IsSeparator() );
 
     // The submenus keep the note's order: Altium's own, then KiCad's for their kind, then Align
     std::vector<wxString> order;

@@ -711,6 +711,7 @@ set( COMMON_GIT_DLG_SRCS
     )
 
 set( COMMON_DLG_SRCS
+    dialogs/dialog_find_similar.cpp
     ${COMMON_GIT_DLG_SRCS}
     dialogs/dialog_assign_netclass.cpp
     dialogs/dialog_assign_netclass_base.cpp
@@ -849,6 +850,7 @@ set( COMMON_WIDGET_SRCS
     widgets/msgpanel.cpp
     widgets/paged_dialog.cpp
     widgets/panel_design_block_chooser.cpp
+    find_similar.cpp
     widgets/properties_panel.cpp
     widgets/search_pane.cpp
     widgets/search_pane_base.cpp

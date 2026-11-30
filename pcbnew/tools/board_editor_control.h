@@ -30,6 +30,7 @@ namespace KIGFX {
     class ORIGIN_VIEWITEM;
 }
 
+class EDA_ITEM;
 class PCB_EDIT_FRAME;
 
 /**
@@ -67,6 +68,9 @@ public:
     int Find( const TOOL_EVENT& aEvent );
     int FindNext( const TOOL_EVENT& aEvent );
     int FindByProperties( const TOOL_EVENT& aEvent );
+
+    /// Find Similar Objects: from a template the user clicks, or from the selected object.
+    int FindSimilar( const TOOL_EVENT& aEvent );
 
     int BoardSetup( const TOOL_EVENT& aEvent );
     int DesignRules( const TOOL_EVENT& aEvent );
@@ -177,6 +181,9 @@ private:
     void setTransitions() override;
 
     void doCrossProbePcbToSch( const TOOL_EVENT& aEvent, bool aForce );
+
+    /// Show Find Similar Objects for a template object, and do what the dialog asks.
+    void showFindSimilarDialog( EDA_ITEM* aTemplate );
 
 private:
     PCB_EDIT_FRAME*  m_frame;

@@ -961,6 +961,20 @@ TOOL_ACTION PCB_ACTIONS::findByProperties( TOOL_ACTION_ARGS()
         .Tooltip( _( "Find board items matching property criteria or expressions" ) )
         .Icon( BITMAPS::find ) );
 
+TOOL_ACTION PCB_ACTIONS::findSimilar( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.EditorControl.findSimilar" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Find Similar Objects..." ) )
+        .Tooltip( _( "Choose a template object, then find the objects that are like it" ) )
+        .Icon( BITMAPS::find ) );
+
+TOOL_ACTION PCB_ACTIONS::findSimilarFromSelection( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.EditorControl.findSimilarFromSelection" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Find Similar Objects..." ) )
+        .Tooltip( _( "Find the objects that are like the one under the cursor" ) )
+        .Icon( BITMAPS::find ) );
+
 TOOL_ACTION PCB_ACTIONS::getAndPlace( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveEdit.FindMove" )
         .Scope( AS_GLOBAL )

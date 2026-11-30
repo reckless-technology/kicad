@@ -208,6 +208,12 @@ public:
     static TOOL_ACTION assignFootprints;
     static TOOL_ACTION assignNetclass;
     static TOOL_ACTION findNetInInspector;
+
+    /// Find Similar Objects: ask for a template object, then find the objects like it (Altium's Shift+F)
+    static TOOL_ACTION findSimilar;
+
+    /// Find Similar Objects from the object under the cursor, or the one selected, without asking
+    static TOOL_ACTION findSimilarFromSelection;
     static TOOL_ACTION schematicSetup;
     static TOOL_ACTION editPageNumber;
     static TOOL_ACTION checkSymbol;

@@ -116,6 +116,7 @@ set( QA_PCBNEW_SRCS
     test_line_ending_load_save.cpp
     test_lset.cpp
     test_match_properties.cpp
+    test_find_similar.cpp
     test_meander_corner_radius.cpp
     test_odb_dimension_export.cpp
     test_odb_drill_tools.cpp
