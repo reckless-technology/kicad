@@ -36,9 +36,9 @@ def new_dialog( session, before ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
 
-    session.key( 'f', 'e', 'a' )
+    session.key( 'f', 'e', 'p' )
     dialog = harness.wait_for( lambda: session.search_windows( EXPORT_TITLE ), 15, 'the export dialog' )
     session.wait_idle( None )
     geometry = [ entry for entry in session.mapped_windows() if entry[0] == dialog[0] ][0]
