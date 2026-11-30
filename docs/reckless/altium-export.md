@@ -48,6 +48,10 @@ In short:
 - Board: zone minimum width, island removal, corner style and per-zone clearance (one polygon rule), microvias (written
   as blind vias), teardrops, orthogonal and leader dimensions, text boxes, tables, groups, custom pad shapes that Altium
   has no pad shape for (written as a region), outline fonts and hidden text.
+- Keep-outs: a rule area that keeps tracks, vias, pads and pours out of every copper layer of the board is written on
+  Altium's Keep-Out layer, which its clearance rule never checks. Any other rule area is written as a region on each
+  copper layer it covers, which Altium holds to its clearance rule (KiCad holds a rule area to none), so a track
+  running beside one can show a Clearance violation in Altium that KiCad does not report.
 - Libraries: rectangular holes that are not square, and the layers Altium has no counterpart for.
 
 ## Tests

@@ -103,6 +103,7 @@ constexpr int POUR_RETREAT = 200;
 constexpr int ALTIUM_TOP = 1;
 constexpr int ALTIUM_BOTTOM = 32;
 constexpr int ALTIUM_MULTI_LAYER = 74;
+constexpr int ALTIUM_KEEP_OUT_LAYER = 56;
 constexpr int ALTIUM_FIRST_MECHANICAL = 57;
 constexpr int MECHANICAL_SLOTS = 16;
 
@@ -278,6 +279,7 @@ std::string altiumLayerName( int aLayer )
     case 36: return "BOTTOMPASTE";
     case 37: return "TOPSOLDER";
     case 38: return "BOTTOMSOLDER";
+    case 56: return "KEEPOUT";
     case 74: return "MULTILAYER";
     default: break;
     }
@@ -1298,6 +1300,20 @@ void WRITER::writeRuleArea( const ZONE& aZone )
     if( restrictions == 0 )
     {
         loss( wxS( "rule area with no restriction Altium holds" ) );
+        return;
+    }
+
+    // A rule area that keeps everything out of every copper layer is what Altium's Keep-Out layer is: the layer
+    // means "keep everything out", so the reader takes an empty restriction mask there for all of them. The same
+    // area written as a region on each copper layer is an object of no net there, which Altium's clearance rule holds
+    // against the tracks, pads and pours beside it (the copper keep-out of a part's body, a board edge keep-out),
+    // though KiCad holds a rule area to no clearance at all
+    const BOARD* board = aZone.GetBoard();
+    const LSET   boardCopper = board ? LSET::AllCuMask( board->GetCopperLayerCount() ) : LSET::AllCuMask();
+
+    if( restrictions == 0x1F && ( copper & boardCopper ) == boardCopper )
+    {
+        writeRegion( *aZone.Outline(), ALTIUM_KEEP_OUT_LAYER, nullptr, 0 );
         return;
     }
 
