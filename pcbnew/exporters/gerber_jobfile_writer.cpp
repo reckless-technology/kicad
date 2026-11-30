@@ -144,19 +144,11 @@ bool GERBER_JOBFILE_WRITER::CreateJobFile( const wxString& aFullFilename )
 void GERBER_JOBFILE_WRITER::addJSONHeader()
 {
     m_json["Header"] = {
-        {
-            "GenerationSoftware",
-            {
-                { "Vendor", "KiCad" },
-                { "Application", "Pcbnew" },
-                { "Version", GetBuildVersion() }
-            }
-        },
-        {
-            // The attribute value must conform to the full version of the ISO 8601
-            // date and time format, including time and time zone.
-            "CreationDate", GbrMakeCreationDateAttributeString( GBR_NC_STRING_FORMAT_GBRJOB )
-        }
+        { "GenerationSoftware",
+          { { "Vendor", GetProductName() }, { "Application", "Pcbnew" }, { "Version", GetGeneratorVersion() } } },
+        { // The attribute value must conform to the full version of the ISO 8601
+          // date and time format, including time and time zone.
+          "CreationDate", GbrMakeCreationDateAttributeString( GBR_NC_STRING_FORMAT_GBRJOB ) }
     };
 }
 

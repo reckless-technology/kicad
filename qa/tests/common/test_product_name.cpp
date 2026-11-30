@@ -124,4 +124,35 @@ BOOST_AUTO_TEST_CASE( BugReportBodyCarriesBothVersions )
 }
 
 
+BOOST_AUTO_TEST_CASE( GeneratorTextNamesTheProductAndKeepsTheKiCadToken )
+{
+    // What an exported file says about the program that wrote it, and a tool that looks for "KiCad" still finds.
+    BOOST_CHECK( GetGeneratorText().StartsWith( GetProductName() + wxS( " " ) ) );
+    BOOST_CHECK_EQUAL( GetGeneratorText(), GetProductName() + wxS( " " ) + GetGeneratorVersion() );
+    BOOST_CHECK( GetGeneratorText().Contains( wxS( "KiCad" ) ) );
+    BOOST_CHECK( GetProductNameWithBase().Contains( wxS( "KiCad" ) ) );
+    BOOST_CHECK( GetProductNameWithBase().StartsWith( GetProductName() ) );
+
+#ifdef KICTIUM_BRANDING
+    BOOST_CHECK_EQUAL( GetGeneratorText(), GetKictiumVersionFull() );
+    BOOST_CHECK_EQUAL( GetGeneratorVersion(),
+                       GetKictiumVersion() + wxS( " (based on KiCad " ) + GetBaseVersion() + wxS( ")" ) );
+    BOOST_CHECK_EQUAL( GetProductNameWithBase(), wxString( wxS( "Kictium (based on KiCad)" ) ) );
+
+    // The characters a Gerber attribute or a comment cannot carry.
+    for( const wxString& text : { GetGeneratorVersion(), GetGeneratorText() } )
+    {
+        BOOST_CHECK( !text.Contains( wxS( "," ) ) );
+        BOOST_CHECK( !text.Contains( wxS( "*" ) ) );
+        BOOST_CHECK( !text.Contains( wxS( "%" ) ) );
+        BOOST_CHECK( !text.Contains( wxS( "\"" ) ) );
+    }
+#else
+    BOOST_CHECK_EQUAL( GetGeneratorVersion(), GetBuildVersion() );
+    BOOST_CHECK_EQUAL( GetGeneratorText(), wxS( "KiCad " ) + GetBuildVersion() );
+    BOOST_CHECK_EQUAL( GetProductNameWithBase(), wxString( wxS( "KiCad" ) ) );
+#endif
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -41,6 +41,7 @@
 #include <macros.h>
 #include <trace_helpers.h>
 #include <trigo.h>
+#include <build_version.h>
 #include <string_utils.h>
 #include <core/utf8.h>
 #include <markup_parser.h>
@@ -2110,17 +2111,14 @@ bool PDF_PLOTTER::EndPlot()
 
     fmt::print( m_outputFile,
                 "<<\n"
-                "/Producer (KiCad PDF)\n"
+                "/Producer ({} PDF)\n"
                 "/CreationDate ({})\n"
                 "/Creator {}\n"
                 "/Title {}\n"
                 "/Author {}\n"
                 "/Subject {}\n",
-                dt,
-                encodeStringForPlotter( m_creator ),
-                encodeStringForPlotter( m_title ),
-                encodeStringForPlotter( m_author ),
-                encodeStringForPlotter( m_subject ) );
+                TO_UTF8( GetProductName() ), dt, encodeStringForPlotter( m_creator ), encodeStringForPlotter( m_title ),
+                encodeStringForPlotter( m_author ), encodeStringForPlotter( m_subject ) );
 
     fmt::println( m_outputFile, ">>" );
     closePdfObject();

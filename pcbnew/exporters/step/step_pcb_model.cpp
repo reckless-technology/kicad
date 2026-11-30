@@ -3320,7 +3320,8 @@ bool STEP_PCB_MODEL::WriteIGES( const wxString& aFileName )
     writer.SetNameMode( true );
     IGESData_GlobalSection header = writer.Model()->GlobalSection();
     header.SetFileName( new TCollection_HAsciiString( fn.GetFullName().ToAscii() ) );
-    header.SetSendName( new TCollection_HAsciiString( "KiCad electronic assembly" ) );
+    header.SetSendName(
+            new TCollection_HAsciiString( ( GetProductName() + wxS( " electronic assembly" ) ).ToAscii() ) );
     header.SetAuthorName( new TCollection_HAsciiString( Interface_Static::CVal( "write.iges.header.author" ) ) );
     header.SetCompanyName( new TCollection_HAsciiString( Interface_Static::CVal( "write.iges.header.company" ) ) );
     writer.Model()->SetGlobalSection( header );
@@ -3419,9 +3420,12 @@ bool STEP_PCB_MODEL::WriteSTEP( const wxString& aFileName, bool aOptimize, bool 
 
     // TODO: how to control and ensure consistency with IGES?
     hdr.SetAuthorValue( 1, new TCollection_HAsciiString( "Pcbnew" ) );
-    hdr.SetOrganizationValue( 1, new TCollection_HAsciiString( "Kicad" ) );
-    hdr.SetOriginatingSystem( new TCollection_HAsciiString( "KiCad to STEP converter" ) );
-    hdr.SetDescriptionValue( 1, new TCollection_HAsciiString( "KiCad electronic assembly" ) );
+    hdr.SetOrganizationValue( 1, new TCollection_HAsciiString( GetProductName().ToAscii() ) );
+    // A reader that looks for KiCad here still finds it in a Kictium file.
+    hdr.SetOriginatingSystem(
+            new TCollection_HAsciiString( ( GetProductNameWithBase() + wxS( " to STEP converter" ) ).ToAscii() ) );
+    hdr.SetDescriptionValue(
+            1, new TCollection_HAsciiString( ( GetProductName() + wxS( " electronic assembly" ) ).ToAscii() ) );
 
     bool success = true;
 
@@ -3576,7 +3580,7 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
 
     // Based on Gmsh code
     file << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << std::endl;
-    file << "<XAO version=\"1.0\" author=\"KiCad\">" << std::endl;
+    file << "<XAO version=\"1.0\" author=\"" << GetProductName().ToStdString() << "\">" << std::endl;
     file << "  <geometry name=\"" << fn.GetName() << "\">" << std::endl;
     file << "    <shape format=\"BREP\"><![CDATA[";
 #if OCC_VERSION_HEX < 0x070600
@@ -4232,8 +4236,7 @@ bool STEP_PCB_MODEL::WriteGLTF( const wxString& aFileName )
                   TCollection_ExtendedString( fn.GetName().wc_str() ) );
     metadata.Add( TCollection_AsciiString( "source_pcb_file" ),
                   TCollection_ExtendedString( fn.GetFullName().wc_str() ) );
-    metadata.Add( TCollection_AsciiString( "generator" ),
-                  TCollection_AsciiString( wxString::Format( wxS( "KiCad %s" ), GetSemanticVersion() ).ToAscii() ) );
+    metadata.Add( TCollection_AsciiString( "generator" ), TCollection_AsciiString( GetGeneratorText().ToAscii() ) );
     metadata.Add( TCollection_AsciiString( "generated_at" ),
                   TCollection_AsciiString( GetISO8601CurrentDateTime().ToAscii() ) );
 
@@ -4317,9 +4320,7 @@ bool STEP_PCB_MODEL::WritePLY( const wxString& aFileName [[maybe_unused]] )
                   TCollection_ExtendedString( fn.GetName().wc_str() ) );
     metadata.Add( TCollection_AsciiString( "source_pcb_file" ),
                   TCollection_ExtendedString( fn.GetFullName().wc_str() ) );
-    metadata.Add( TCollection_AsciiString( "generator" ),
-                  TCollection_AsciiString( wxString::Format( wxS( "KiCad %s" ),
-                                                             GetSemanticVersion() ).ToAscii() ) );
+    metadata.Add( TCollection_AsciiString( "generator" ), TCollection_AsciiString( GetGeneratorText().ToAscii() ) );
     metadata.Add( TCollection_AsciiString( "generated_at" ),
                   TCollection_AsciiString( GetISO8601CurrentDateTime().ToAscii() ) );
 
@@ -4479,7 +4480,7 @@ bool STEP_PCB_MODEL::WritePDF( const wxString& aFileName )
 
     plotter->SetColorMode( true );
     plotter->Set3DExport( true );
-    plotter->SetCreator( wxString::Format( "KiCad %s", GetMajorMinorPatchVersion() ) );
+    plotter->SetCreator( GetGeneratorText() );
     KIGFX::PCB_RENDER_SETTINGS renderSettings;
     plotter->SetRenderSettings( &renderSettings );
 

@@ -1126,7 +1126,7 @@ bool IDF_EXPORTER::Export( const wxString& aFullFileName ) const
     idfBoard.SetLibraryVersion( 0 );
 
     std::ostringstream ostr;
-    ostr << "KiCad " << TO_UTF8( GetBuildVersion() );
+    ostr << TO_UTF8( GetGeneratorText() );
     idfBoard.SetIDFSource( ostr.str() );
 
     try

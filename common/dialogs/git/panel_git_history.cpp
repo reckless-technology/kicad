@@ -35,6 +35,7 @@
 
 #include <picosha2.h>
 
+#include <build_version.h>
 #include <confirm.h>
 #include <dialogs/git/git_advanced_dialog.h>
 #include <dialogs/git/git_credentials_prompt.h>
@@ -138,7 +139,7 @@ std::string fetchGravatarBytes( const wxString& aEmail, int aPixels, const std::
 
     KICAD_CURL_EASY curl;
     curl.SetURL( "https://www.gravatar.com/avatar/" + hash + "?s=" + std::to_string( aPixels ) + "&d=404" );
-    curl.SetUserAgent( "KiCad" );
+    curl.SetUserAgent( GetProductName().ToStdString() );
     curl.SetFollowRedirects( true );
 
     // A photo is decoration, so it must not sit on an unresponsive host for the default 30

@@ -52,7 +52,7 @@ bool NETLIST_EXPORTER_CADSTAR::writeNetlist( const wxString& aOutFileName, unsig
         wxString msg;
         wxString footprint;
         SCH_SYMBOL* symbol;
-        wxString title = wxT( "Eeschema " ) + GetBuildVersion();
+        wxString    title = wxT( "Eeschema " ) + GetGeneratorText();
 
         fmt::print( f, "{}HEA\n", TO_UTF8( StartLine ) );
         fmt::print( f, "{}TIM {}\n", TO_UTF8( StartLine ), TO_UTF8( GetISO8601CurrentDateTime() ) );

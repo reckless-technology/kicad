@@ -113,7 +113,7 @@ public:
         m_mainSizer->Add( m_welcomeText, 0, wxEXPAND | wxALL, 5 );
 
         wxBoxSizer* helpSizer = new wxBoxSizer( wxHORIZONTAL );
-        wxStaticText* helpLabel = new wxStaticText( this, -1, _( "For help, please visit " ) );
+        wxStaticText*    helpLabel = new wxStaticText( this, -1, _( "For help, see KiCad's documentation at " ) );
         wxString docsUrl = wxString::Format( "https://go.kicad.org/docs/%s", GetMajorMinorVersion() );
         wxHyperlinkCtrl* helpLink = new wxHyperlinkCtrl( this, -1, wxT( "docs.kicad.org" ), docsUrl );
         helpSizer->Add( helpLabel, 0, wxLEFT | wxTOP | wxBOTTOM | wxALIGN_CENTER_VERTICAL, 5 );

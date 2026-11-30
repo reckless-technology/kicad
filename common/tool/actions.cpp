@@ -1648,11 +1648,11 @@ TOOL_ACTION ACTIONS::gettingStarted( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::help ) );
 
 TOOL_ACTION ACTIONS::help( TOOL_ACTION_ARGS()
-        .Name( "common.SuiteControl.help" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Help" ) )
-        .Tooltip( _( "Open product documentation in a web browser" ) )
-        .Icon( BITMAPS::help_online ) );
+                                   .Name( "common.SuiteControl.help" )
+                                   .Scope( AS_GLOBAL )
+                                   .FriendlyName( _( "Help" ) )
+                                   .Tooltip( _( "Open KiCad's documentation in a web browser" ) )
+                                   .Icon( BITMAPS::help_online ) );
 
 TOOL_ACTION ACTIONS::about( TOOL_ACTION_ARGS()
                                     .Name( "common.SuiteControl.about" )
@@ -1671,11 +1671,11 @@ TOOL_ACTION ACTIONS::listHotKeys( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::hotkeys ) );
 
 TOOL_ACTION ACTIONS::getInvolved( TOOL_ACTION_ARGS()
-        .Name( "common.SuiteControl.getInvolved" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Get Involved" ) )
-        .Tooltip( _( "Open \"Contribute to KiCad\" in a web browser" ) )
-        .Icon( BITMAPS::info ) );
+                                          .Name( "common.SuiteControl.getInvolved" )
+                                          .Scope( AS_GLOBAL )
+                                          .FriendlyName( _( "Get Involved" ) )
+                                          .Tooltip( _( "Open \"Contribute to {product}\" in a web browser" ) )
+                                          .Icon( BITMAPS::info ) );
 
 TOOL_ACTION ACTIONS::donate( TOOL_ACTION_ARGS()
         .Name( "common.SuiteControl.donate" )

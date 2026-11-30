@@ -401,8 +401,9 @@ contains a literal product name.
 6. **The GPL is what is required, and it is respected.** Kictium is a derived work of KiCad, published under the same
    license with its source public; no other permission is sought. The repository stays public, the downloads are on
    the Reckless website, and the update check reads the Reckless releases feed, as the other Reckless programs do.
-7. **Exported files name Kictium as their generator**, in the form "Kictium (based on KiCad <base version>)", so a
-   downstream tool that looks for "KiCad" still finds it.
+7. **Exported files name Kictium as their generator**, in the form "Kictium <version> (based on KiCad <base version>)", so a
+   downstream tool that looks for "KiCad" still finds it and a bug report from a file can name the Kictium version
+   (owner, 2026-11-29).
 8. **The Help menu's donate link is removed**, and "Report a Bug" goes to this repository's issues.
 9. **The packages bundle KiCad's stock symbol, footprint and 3D-model libraries**, with the credit their CC-BY-SA 4.0
    license asks for. **Kictium has its own file-type icons**, original artwork in a style much closer to Altium's
@@ -496,11 +497,42 @@ needs a frame, so no unit test reaches it. Step 7's rename changes that line and
 
 ### 9.3 What is not done
 
-Steps 4 to 7 are untouched (the settings directory and `KICAD_PATH_STR` are step 3, 9.5 below): the macOS and Windows
-identities, the executables and packages, the desktop entries and the `NOTICE` in the packages, the icons and About art, the update
-check (which still posts KiCad's version to KiCad's feed), exported files' generator text (`GetBuildVersion()` at 22
-sites), the help menu's links, and the HTTP user agent. The user-facing strings that are not translatable
+Steps 3 to 7 are mostly untouched: the settings directory, `KICAD_PATH_STR`, the macOS and Windows identities (the
+Windows application model id in `libs/kiplatform/os/windows/environment.cpp` still says "Kicad"), the executables and
+packages, the desktop entries and the `NOTICE` in the packages, the icons and About art, and the update check (which
+still posts KiCad's version to KiCad's feed). Done since: `SetVendorName`, the exported files' generator text, the HTTP
+user agent and the Help menu's links (section 9.5). The user-facing strings that are not translatable
 (`wxT( "..." )` only) were left alone except the ones in the titles above.
+
+### 9.5 Generator text, vendor name, user agent and Help links
+
+`GetGeneratorVersion()` and `GetGeneratorText()` (`include/build_version.h`) are what an exported file says about the
+program that wrote it: "KiCad <build version>" in a KiCad build, and "Kictium 1.0.57 (based on KiCad <base>)" in a
+Kictium one (decision 7). `GetBuildVersion()` is
+the KiCad base build and is called only by the definition, the KiCad API's version, the crash report's KiCad tag and the
+About box; `tools/reckless/product_names.py --check` fails on any other caller, and on the literals it replaced.
+
+| File | What it carries now | KiCad token |
+|---|---|---|
+| Gerber X2 (`TF.GenerationSoftware`), copper and drill | vendor `Kictium`, `Pcbnew`, the generator version | in the version |
+| Gerber comment (`G04 Created by`), job file (`GenerationSoftware`) | the product name; the generator version | in the version |
+| Excellon header comment | the generator text | in the text |
+| Footprint position and report files | `Printed by Kictium version <generator version>` | in the version |
+| IDF, GenCAD (`USER`), ODB++ (`HDR`, `SAVE_APP`, `ODB_SOURCE`) | the generator text, or `Kictium EDA` | in the version |
+| IPC-2581 (`software`, `SoftwarePackage`, `AvlHeader`) | `Kictium EDA`; revision is the Kictium version | no |
+| STEP, IGES, XAO, glTF metadata | `Kictium electronic assembly`; originating system `Kictium (based on KiCad) to STEP converter`; glTF generator is the generator text | in the originating system and the glTF text |
+| PDF `/Producer`, step-export PDF creator | `Kictium PDF`; the generator text | in the creator |
+| Specctra DSN (`host_cad`, `host_version`) | `host_cad` stays `KiCad's Pcbnew`, because routers key on it; `host_version` is the generator version | yes, kept |
+| XML netlist (`<tool>`), CADSTAR netlist (`APP`), PCB Calculator data file (`tool`) | `Eeschema` or the program name, then the generator text or version | in the text |
+| Board statistics JSON (`generator`) | the generator text | in the text |
+
+Kept as KiCad, and why: the KiCad API's version reply (clients check it); the remote symbol protocol's `client_name`;
+the SPICE netlist's `.title KiCad schematic` (golden netlists compare it, and a SPICE reader takes it as a comment);
+PostScript and PDF font resource names (`KicadFont`); Vulkan's application name (drivers key their profiles on it); and
+the module names the plotters take (`PCBNEW`, `Eeschema-PDF`), which name the editor and not the product. The vendor
+name wx uses is `GetProductName()`: no settings path is built from it. The user agent is `Kictium/<version> (<platform>)
+Kictium/<build date> KiCad/<base>`. The Help menu's documentation, Getting Started and online-help prompts name KiCad's
+documentation, which is where they go; Get Involved goes to this repository in a Kictium build.
 
 ### 9.4 Kept as KiCad, and the cases that are judgment
 

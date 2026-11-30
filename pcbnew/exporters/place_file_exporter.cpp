@@ -227,8 +227,9 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
 
         buffer += line;
 
-        wxString Title = GetBuildVersion();
-        snprintf( line, sizeof(line), "### Printed by KiCad version %s\n", TO_UTF8( Title ) );
+        wxString Title = GetGeneratorVersion();
+        snprintf( line, sizeof( line ), "### Printed by %s version %s\n", TO_UTF8( GetProductName() ),
+                  TO_UTF8( Title ) );
         buffer += line;
 
         buffer +=  unit_text;
@@ -306,8 +307,8 @@ std::string PLACE_FILE_EXPORTER::GenReportData()
 
     buffer += fmt::format( "## Footprint report - date {}\n", TO_UTF8( GetISO8601CurrentDateTime() ) );
 
-    wxString Title = GetBuildVersion();
-    buffer += fmt::format( "## Printed by KiCad version {}\n", TO_UTF8( Title ) );
+    wxString Title = GetGeneratorVersion();
+    buffer += fmt::format( "## Printed by {} version {}\n", TO_UTF8( GetProductName() ), TO_UTF8( Title ) );
 
     buffer += unit_text;
 

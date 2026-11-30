@@ -443,7 +443,7 @@ void EDA_DATA::PACKAGE::Write( std::ostream& ost, const ODB_FORMAT& aFormat ) co
 void EDA_DATA::Write( std::ostream& ost, const ODB_FORMAT& aFormat ) const
 {
     ost << "# " << wxDateTime::Now().FormatISOCombined() << std::endl;
-    ost << "HDR KiCad EDA " << TO_UTF8( GetBuildVersion() ) << std::endl;
+    ost << "HDR " << TO_UTF8( GetProductName() ) << " EDA " << TO_UTF8( GetGeneratorVersion() ) << std::endl;
     ost << "UNITS=" << aFormat.m_unitsStr << std::endl;
     ost << "LYR";
 

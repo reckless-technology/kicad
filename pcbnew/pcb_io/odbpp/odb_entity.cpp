@@ -194,10 +194,10 @@ ODB_MISC_ENTITY::ODB_MISC_ENTITY( BOARD* aBoard, PCB_IO_ODBPP* aPlugin ) :
                { wxS( ODB_UNITS ), m_plugin->GetFormat().m_unitsStr },
                { wxS( "ODB_VERSION_MAJOR" ), wxS( "8" ) },
                { wxS( "ODB_VERSION_MINOR" ), wxS( "1" ) },
-               { wxS( "ODB_SOURCE" ), wxS( "KiCad EDA" ) },
+               { wxS( "ODB_SOURCE" ), GetProductName() + wxS( " EDA" ) },
                { wxS( "CREATION_DATE" ), wxDateTime::Now().Format( "%Y%m%d.%H%M%S" ) },
                { wxS( "SAVE_DATE" ), wxDateTime::Now().Format( "%Y%m%d.%H%M%S" ) },
-               { wxS( "SAVE_APP" ), wxString::Format( wxS( "KiCad EDA %s" ), GetBuildVersion() ) } };
+               { wxS( "SAVE_APP" ), wxString::Format( wxS( "%s EDA %s" ), GetProductName(), GetGeneratorVersion() ) } };
 
     if( !m_plugin->GetFormat().m_productModelName.IsEmpty() )
         m_info.emplace_back( wxS( "PRODUCT_MODEL_NAME" ), m_plugin->GetFormat().m_productModelName );

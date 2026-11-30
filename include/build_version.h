@@ -158,6 +158,32 @@ KICOMMON_API wxString GetProductMajorMinorVersion();
 KICOMMON_API wxString GetProductBuildVersion();
 
 /**
+ * Get the version text an exported file carries for the program that wrote it, for a field that sits beside a
+ * vendor or application field: the KiCad build version in a KiCad build, and "1.0.57 (based on KiCad
+ * 10.99.0-7145-g61340fa14e)" in a Kictium one. The KiCad it is based on stays in the text, so a downstream tool that
+ * looks for "KiCad" still finds it (docs/reckless/kictium-release.md, decision 7).
+ *
+ * @return the version text for a file's generator field
+ */
+KICOMMON_API wxString GetGeneratorVersion();
+
+/**
+ * Get the product name for a field where a downstream tool may look for "KiCad": "KiCad" in a KiCad build and
+ * "Kictium (based on KiCad)" in a Kictium one.
+ *
+ * @return the product name, with the KiCad it is based on
+ */
+KICOMMON_API wxString GetProductNameWithBase();
+
+/**
+ * Get the whole generator text an exported file carries: GetProductName() and GetGeneratorVersion(), such as
+ * "KiCad 10.99.0-7145-g61340fa14e" or "Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)".
+ *
+ * @return the generator text for a file that has one free-form field
+ */
+KICOMMON_API wxString GetGeneratorText();
+
+/**
  * Get the sentence that credits KiCad, "Based on KiCad 10.99.0-7145-g61340fa14e", that a modified version must carry
  * (GNU GPL version 3, section 5).
  *
