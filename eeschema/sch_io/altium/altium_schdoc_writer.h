@@ -1,0 +1,104 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * Portions derived from AltiumSharp, MIT License, Copyright (c) 2019-2026 Original Circuit Limited
+ * (https://github.com/issus/AltiumSharp): the stream layout of a schematic document and the record vocabulary of
+ * its sheet, wire, port and power port records, re-implemented here from reading its SchDoc writer.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef ALTIUM_SCHDOC_WRITER_H_
+#define ALTIUM_SCHDOC_WRITER_H_
+
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+#include <wx/string.h>
+
+class SCH_SCREEN;
+class SCH_SHEET;
+class SCH_SHEET_PATH;
+class SCHEMATIC;
+
+
+/**
+ * Writes schematic sheets as Altium schematic documents (.SchDoc, "Protel for Windows - Schematic Capture Binary File
+ * Version 5.0") and the project (.PrjPcb) that lists them.
+ *
+ * What is written is what SCH_IO_ALTIUM reads back: the sheet record, components with their pins, graphics,
+ * designator, parameters and footprint, wires, buses, bus entries, junctions, net labels, power ports, ports, sheet
+ * symbols with their entries, no-connect markers, text and text boxes, and the title block as sheet parameters. What a
+ * sheet holds that has no record here is left out and counted in the omissions.
+ */
+class ALTIUM_SCHDOC_WRITER
+{
+public:
+    struct OPTIONS
+    {
+        /**
+         * The face every font of the document's font table names. Empty names none: the importer then draws text where
+         * the file says and does not emulate the face's metrics, which is what makes text positions round trip
+         * exactly. Altium's own files always name a face.
+         */
+        wxString m_fontFace;
+    };
+
+    /// What was left out of a document, by kind, with how many
+    using OMISSIONS = std::map<std::string, int>;
+
+    ALTIUM_SCHDOC_WRITER() = default;
+    explicit ALTIUM_SCHDOC_WRITER( const OPTIONS& aOptions ) :
+            m_options( aOptions )
+    {
+    }
+
+    /**
+     * One sheet as the bytes of its compound file.
+     *
+     * @param aScreen is the sheet's drawing.
+     * @param aPath is the sheet as the hierarchy reaches it: the designators and the page number come from it.
+     * @param aSchematic gives the connection grid the importer places the sheet's origin by.
+     * @param aSheetFiles names the document file of every sheet symbol's screen, by screen.
+     * @param aIsFlat is true for a design in which only labels join the sheets: its global labels are then written as
+     *                net labels, which Altium makes global by name, and not as ports.
+     * @param aOmissions collects what the sheet holds that is not written.
+     * @throw IO_ERROR for a sheet that cannot be written.
+     */
+    std::vector<uint8_t> Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
+                                    const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
+                                    OMISSIONS* aOmissions = nullptr ) const;
+
+    /**
+     * Write \a aRootSheet and every sheet below it, each once: the root at \a aRootFile, the others beside it, and
+     * the project file beside the root, named after it.
+     *
+     * @return the files written, the root first and the project last.
+     * @throw IO_ERROR if a file cannot be written
+     */
+    std::vector<wxString> WriteHierarchy( const wxString& aRootFile, SCH_SHEET* aRootSheet, const SCHEMATIC& aSchematic,
+                                          OMISSIONS* aOmissions = nullptr ) const;
+
+    /// The text of the project (.PrjPcb) that lists \a aDocuments, the names of the .SchDoc files
+    static std::string ProjectText( const std::vector<wxString>& aDocuments );
+
+private:
+    OPTIONS m_options;
+};
+
+#endif // ALTIUM_SCHDOC_WRITER_H_

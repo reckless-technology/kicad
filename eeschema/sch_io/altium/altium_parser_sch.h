@@ -880,6 +880,7 @@ struct ASCH_DESIGNATOR : ASCH_OWNER_INTERFACE
     wxString name;
     wxString text;
     int      fontId;
+    bool     isHidden;
 
     ASCH_RECORD_ORIENTATION  orientation;
     ASCH_LABEL_JUSTIFICATION justification;

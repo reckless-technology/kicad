@@ -38,6 +38,7 @@ Licensed under MIT:
 - thread-pool in thirdparty/thread-pool
 - tinyspline_lib in thirdparty/tinyspline_lib
 - portions of eeschema/sch_io/altium/altium_schlib_writer.cpp, derived from AltiumSharp [https://github.com/issus/AltiumSharp]
+- portions of eeschema/sch_io/altium/altium_schdoc_writer.cpp, derived from AltiumSharp [https://github.com/issus/AltiumSharp]
 Licensed under BSD2:
 - gzip-hpp in thirdparty/gzip-hpp
 - libpopcnt in thirdparty/libpopcnt
