@@ -31,6 +31,7 @@
 #include <layer_ids.h>
 #include <math/vector2d.h>
 #include <tools/pcb_move_modes.h>
+#include <tools/pcb_move_placement.h>
 
 class BASE_SCREEN;
 
@@ -137,10 +138,12 @@ struct HEADS_UP_MOVE
 {
     wxString prompt;          ///< what a command that waits for a click says ("Moving Component"); empty once moving
     int      objectCount = 0; ///< top-level objects on the cursor; 0 while only the prompt shows
+    std::optional<COMPONENT_PUSH_MODE> pushMode; ///< what the moving components do about the others ("R" cycles it)
     VECTOR2D offset; ///< from where they were picked up, internal units (the frame applies the user origin's axes)
     std::optional<double> rotationDegrees; ///< since the pick-up, counterclockwise; set for a single footprint
     std::optional<bool>   isOnBackSide;    ///< where the footprint is now; set for a single footprint
     std::optional<NET_LINE_CONNECT_MODE> netLineMode; ///< how the net lines are shown ("N" cycles it)
+    bool                  isSnapSuspended = false; ///< Ctrl is held: no snapping, so the display has no snap line
     wxString              notice;          ///< a refused key's reason, one row per line of text, until the move ends
 
     bool operator==( const HEADS_UP_MOVE& aOther ) const = default;

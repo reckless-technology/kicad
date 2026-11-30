@@ -431,6 +431,8 @@ set( PCBNEW_CLASS_SRCS
     tools/constraint_edit_tool.cpp
     tools/pcb_jump_targets.cpp
     tools/pcb_move_modes.cpp
+    tools/pcb_move_placement.cpp
+    tools/pcb_connecting_copper.cpp
     tools/pcb_jump_tool.cpp
     tools/constraint_overlay.cpp
     tools/view_overlay_holder.cpp
@@ -575,6 +577,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/pcb_layer_tab_bar_model.cpp
     widgets/pcb_heads_up.cpp
     widgets/pcb_heads_up_model.cpp
+    widgets/pcb_snap_toggles.cpp
     widgets/footprint_wizard_properties_panel.cpp
     widgets/constraint_list_view.cpp
     widgets/panel_constraints.cpp

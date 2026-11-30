@@ -72,9 +72,6 @@ struct NET_LINE
 std::vector<NET_LINE> PadToPadLines( const std::vector<MOVING_PAD_POINT>&        aMovingPads,
                                      const std::map<int, std::vector<VECTOR2I>>& aStayingPads );
 
-/// The anchor after this one among \a aCount moving parts, wrapping round; \a aCurrent of -1 is none yet. -1 for no parts.
-int NextMoveAnchorIndex( int aCount, int aCurrent );
-
 /// The index of the point nearest \a aPoint (the first of equals), or -1 when there are none
 int NearestPointIndex( const std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPoint );
 

@@ -60,6 +60,13 @@
 #include <pcb_painter.h>
 #include <widgets/pcb_heads_up_model.h>
 #include <tools/pcb_move_modes.h>
+#include <tools/pcb_move_placement.h>
+#include <tools/pcb_connecting_copper.h>
+#include <pcb_track.h>
+#include <map>
+#include <widgets/pcb_snap_toggles.h>
+#include <gal/gal_display_options.h>
+#include <set>
 
 #include <connectivity/connectivity_data.h>
 #include <wx/richmsgdlg.h>
@@ -156,6 +163,21 @@ static bool ValidateNetSwapLocks( PCB_BASE_EDIT_FRAME* aFrame,
 
     return true;
 }
+
+
+namespace
+{
+/// The box a footprint is placed by: its courtyard on the side it is on, or its body when it has none
+BOX2I placementBox( const FOOTPRINT& aFootprint )
+{
+    const SHAPE_POLY_SET& courtyard = aFootprint.GetCourtyard( aFootprint.GetSide() );
+
+    if( courtyard.OutlineCount() > 0 )
+        return courtyard.BBox();
+
+    return aFootprint.GetBoundingBox( false );
+}
+} // namespace
 
 
 int EDIT_TOOL::Swap( const TOOL_EVENT& aEvent )
@@ -1311,6 +1333,147 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     FOOTPRINT*      headsUpFootprint = findSingleFp();
     const EDA_ANGLE headsUpStartOrientation = headsUpFootprint ? headsUpFootprint->GetOrientation() : ANGLE_0;
 
+    // How the moving footprints meet the others: `R` cycles ignoring, avoiding and pushing them. It is for a move of
+    // footprints and nothing else, so it is empty for any other selection.
+    bool isCopperCarried = false; // Shift+Tab has the copper between the moving footprints moving too
+
+    const auto movingFootprints = [&]()
+    {
+        std::vector<FOOTPRINT*> footprints;
+
+        for( EDA_ITEM* item : moved_items )
+        {
+            // The copper carried along with them (Shift+Tab) is not a reason to call this more than footprints
+            if( isCopperCarried
+                && ( item->Type() == PCB_TRACE_T || item->Type() == PCB_ARC_T || item->Type() == PCB_VIA_T ) )
+            {
+                continue;
+            }
+
+            if( item->Type() != PCB_FOOTPRINT_T )
+                return std::vector<FOOTPRINT*>();
+
+            footprints.push_back( static_cast<FOOTPRINT*>( item ) );
+        }
+
+        return footprints;
+    };
+
+    // The footprints the moving ones may meet: those not moving, on a side one of them is on
+    const auto footprintsToMeet = [&]( const std::vector<FOOTPRINT*>& aMovers )
+    {
+        bool isOnFront = false;
+        bool isOnBack = false;
+
+        for( FOOTPRINT* mover : aMovers )
+            ( IsBackLayer( mover->GetSide() ) ? isOnBack : isOnFront ) = true;
+
+        std::vector<FOOTPRINT*> others;
+
+        for( FOOTPRINT* footprint : board->Footprints() )
+        {
+            if( moved_items.count( footprint ) )
+                continue;
+
+            if( IsBackLayer( footprint->GetSide() ) ? isOnBack : isOnFront )
+                others.push_back( footprint );
+        }
+
+        return others;
+    };
+
+    const auto placementBoxes = [&]( const std::vector<FOOTPRINT*>& aFootprints )
+    {
+        std::vector<BOX2I> boxes;
+
+        for( FOOTPRINT* footprint : aFootprints )
+            boxes.push_back( placementBox( *footprint ) );
+
+        return boxes;
+    };
+
+    std::set<FOOTPRINT*> pushedFootprints;
+    bool                 isSnapSuspended = false;
+
+    // Shift+Tab: the tracks and vias that join the moving footprints to each other go with them, or stay. A run of
+    // copper is put back where it was when it is left, so what is kept is how it began.
+    struct CARRIED_COPPER
+    {
+        PCB_TRACK* m_track;
+        VECTOR2I   m_start;
+        VECTOR2I   m_end;
+        VECTOR2I   m_mid;
+    };
+
+    std::vector<CARRIED_COPPER>    carriedCopper;
+    std::set<PCB_TRACK*>           copperInCommit;
+    std::map<FOOTPRINT*, VECTOR2I> pickUpPositions;
+
+    const auto carryConnectingCopper = [&]()
+    {
+        const std::vector<FOOTPRINT*> movers = movingFootprints();
+        std::set<const FOOTPRINT*>    moving( movers.begin(), movers.end() );
+        const std::vector<PCB_TRACK*> copper = ConnectingCopper( *board, moving );
+
+        if( copper.empty() )
+        {
+            m_moveNotice = _( "No tracks join the moving components" );
+            return;
+        }
+
+        // The parts are already part-way, and the copper joins them where they began
+        VECTOR2I shift;
+
+        if( auto found = pickUpPositions.find( movers.front() ); found != pickUpPositions.end() )
+            shift = movers.front()->GetPosition() - found->second;
+
+        for( PCB_TRACK* track : copper )
+        {
+            if( copperInCommit.insert( track ).second )
+                aCommit->Modify( track );
+
+            CARRIED_COPPER carried = { track, track->GetStart(), track->GetEnd(), VECTOR2I() };
+
+            if( track->Type() == PCB_ARC_T )
+                carried.m_mid = static_cast<PCB_ARC*>( track )->GetMid();
+
+            carriedCopper.push_back( carried );
+
+            track->Move( shift );
+            track->SetFlags( IS_MOVING );
+            sel_items.push_back( track );
+            moved_items.insert( track );
+            m_selectionTool->AddItemToSel( track, true );
+            view()->Update( track );
+        }
+
+        m_moveNotice.clear();
+        isCopperCarried = true;
+    };
+
+    const auto leaveConnectingCopper = [&]()
+    {
+        for( const CARRIED_COPPER& carried : carriedCopper )
+        {
+            PCB_TRACK* track = carried.m_track;
+
+            track->SetStart( carried.m_start );
+            track->SetEnd( carried.m_end );
+
+            if( track->Type() == PCB_ARC_T )
+                static_cast<PCB_ARC*>( track )->SetMid( carried.m_mid );
+
+            track->ClearFlags( IS_MOVING );
+            std::erase( sel_items, track );
+            moved_items.erase( track );
+            m_selectionTool->RemoveItemFromSel( track, true );
+            view()->Update( track );
+        }
+
+        carriedCopper.clear();
+        isCopperCarried = false;
+    };
+
     auto updateMoveHeadsUp = [&]()
     {
         if( !m_dragging )
@@ -1319,6 +1482,11 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
         HEADS_UP_MOVE move;
 
         move.objectCount = static_cast<int>( moved_items.size() );
+
+        if( !movingFootprints().empty() )
+            move.pushMode = m_componentPushMode;
+
+        move.isSnapSuspended = isSnapSuspended;
 
         const VECTOR2I travel = m_cursor - originalPos;
 
@@ -1336,16 +1504,6 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
         editFrame->SetHeadsUpMove( move );
     };
 
-    // The footprints that move, in selection order, for Shift+Tab to put each on the cursor in turn. -1 is none yet.
-    std::vector<FOOTPRINT*> movingFootprints;
-    int                     anchorIndex = -1;
-
-    for( BOARD_ITEM* item : sel_items )
-    {
-        if( item->Type() == PCB_FOOTPRINT_T )
-            movingFootprints.push_back( static_cast<FOOTPRINT*>( item ) );
-    }
-
     // Prime the pump
     m_toolMgr->PostAction( ACTIONS::refreshPreview );
 
@@ -1354,8 +1512,14 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     {
         VECTOR2I movement;
         editFrame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
-        grid.SetSnap( !evt->Modifier( MD_SHIFT ) );
-        grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
+
+        // Ctrl suspends all snapping, so the part follows the cursor to off-grid places; Shift changes nothing
+        // (read from the mouse's own events: the refreshes the move posts to itself carry no keys)
+        if( evt->IsMotion() || evt->IsDrag( BUT_LEFT ) )
+            isSnapSuspended = evt->Modifier( MD_CTRL );
+
+        grid.SetSnap( !isSnapSuspended );
+        grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !isSnapSuspended );
 
         bool isSkip = evt->IsAction( &PCB_ACTIONS::skip ) && moveIndividually;
 
@@ -1465,6 +1629,35 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 VECTOR2I previousCursor = prevPos;
                 movement = getSafeMovement( m_cursor - prevPos, originalBBox, bboxMovement );
 
+                // R: the moving footprints ignore the others, stop at them, or push them out of the way
+                PUSH_RESULT             pushResult;
+                std::vector<FOOTPRINT*> footprintsInTheWay;
+
+                const std::vector<FOOTPRINT*> placementMovers = movingFootprints();
+
+                if( !placementMovers.empty() && m_componentPushMode != COMPONENT_PUSH_MODE::IGNORE_OTHERS
+                    && movement != VECTOR2I() )
+                {
+                    footprintsInTheWay = footprintsToMeet( placementMovers );
+
+                    const std::vector<BOX2I> moverBoxes = placementBoxes( placementMovers );
+                    std::vector<BOX2I>       otherBoxes = placementBoxes( footprintsInTheWay );
+
+                    if( m_componentPushMode == COMPONENT_PUSH_MODE::AVOID )
+                    {
+                        movement = LimitMovementByAvoid( moverBoxes, otherBoxes, movement );
+                    }
+                    else
+                    {
+                        std::vector<PUSHABLE_BODY> bodies;
+
+                        for( size_t ii = 0; ii < otherBoxes.size(); ++ii )
+                            bodies.push_back( { otherBoxes[ii], footprintsInTheWay[ii]->IsLocked() } );
+
+                        movement = LimitMovementByPush( moverBoxes, bodies, movement, pushResult );
+                    }
+                }
+
                 // Apply constrained movement
                 m_cursor = prevPos + movement;
 
@@ -1497,6 +1690,22 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
                     if( item->Type() == PCB_FOOTPRINT_T )
                         redraw3D = true;
+                }
+
+                // The parts pushed out of the way go into the same commit, so the whole push is one undo
+                for( size_t ii = 0; ii < pushResult.m_shifts.size(); ++ii )
+                {
+                    if( pushResult.m_shifts[ii] == VECTOR2I() )
+                        continue;
+
+                    FOOTPRINT* pushed = footprintsInTheWay[ii];
+
+                    if( pushedFootprints.insert( pushed ).second )
+                        aCommit->Modify( pushed, nullptr, RECURSE_MODE::RECURSE );
+
+                    pushed->Move( pushResult.m_shifts[ii] );
+                    view()->Update( pushed );
+                    redraw3D = true;
                 }
 
                 // Constrained neighbors sit unselected with no IS_MOVING flag outside the move overlay
@@ -1571,6 +1780,9 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 editFrame->HideSolderMask();
 
                 m_dragging = true;
+
+                for( FOOTPRINT* footprint : movingFootprints() )
+                    pickUpPositions[footprint] = footprint->GetPosition();
 
                 for( BOARD_ITEM* item : sel_items )
                 {
@@ -1733,38 +1945,16 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
             if( enableLocalRatsnest )
                 m_toolMgr->PostAction( PCB_ACTIONS::redrawLocalRatsnest );
         }
-        else if( evt->IsAction( &PCB_ACTIONS::swapMoveAnchorWhileMoving ) )
+        else if( evt->IsAction( &PCB_ACTIONS::toggleConnectingCopperWhileMoving ) )
         {
-            if( m_dragging && movingFootprints.size() > 1 )
+            if( m_dragging && movingFootprints().size() > 1 )
             {
-                if( anchorIndex < 0 )
-                {
-                    // The part on the cursor now is the one nearest it
-                    std::vector<VECTOR2I> positions;
+                if( isCopperCarried )
+                    leaveConnectingCopper();
+                else
+                    carryConnectingCopper();
 
-                    for( FOOTPRINT* footprint : movingFootprints )
-                        positions.push_back( footprint->GetPosition() );
-
-                    anchorIndex = NearestPointIndex( positions, m_cursor );
-                }
-
-                anchorIndex = NextMoveAnchorIndex( static_cast<int>( movingFootprints.size() ), anchorIndex );
-
-                // All the parts move together, so the next one lands on the cursor and the rest keep their places
-                // around it
-                const VECTOR2I shift = m_cursor - movingFootprints[anchorIndex]->GetPosition();
-
-                for( EDA_ITEM* item : selection )
-                {
-                    if( !item->IsBOARD_ITEM() || ( item->GetParent() && moved_items.count( item->GetParent() ) ) )
-                        continue;
-
-                    static_cast<BOARD_ITEM*>( item )->Move( shift );
-                }
-
-                updateBBox = true;
                 m_toolMgr->PostEvent( EVENTS::SelectedItemsModified );
-                m_toolMgr->PostAction( PCB_ACTIONS::updateLocalRatsnest, shift );
             }
             else
             {
@@ -1888,6 +2078,37 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
             else
                 m_toolMgr->RunSynchronousAction( ACTIONS::increment, aCommit, ACTIONS::INCREMENT { 1, 0 } );
         }
+        else if( evt->IsAction( &PCB_ACTIONS::snapOptionsWhileMoving ) )
+        {
+            // A small panel of snap toggles at the pointer. It is modal, so the part stops following the mouse until
+            // Esc closes it
+            if( m_dragging )
+            {
+                SNAP_TOGGLE_SETTINGS toggles;
+                toggles.m_isGridSnapping = getView()->GetGAL()->GetGridSnapping();
+                toggles.m_magnetic = *editFrame->GetMagneticItemsSettings();
+
+                const SNAP_TOGGLE_SETTINGS opened = toggles;
+
+                ShowSnapTogglePanel( editFrame, toggles );
+
+                *editFrame->GetMagneticItemsSettings() = toggles.m_magnetic;
+
+                if( toggles.m_isGridSnapping != opened.m_isGridSnapping )
+                {
+                    editFrame->GetGalDisplayOptions().m_gridSnapping =
+                            toggles.m_isGridSnapping ? KIGFX::GRID_SNAPPING::ALWAYS : KIGFX::GRID_SNAPPING::NEVER;
+                    editFrame->GetGalDisplayOptions().NotifyChanged();
+                }
+            }
+        }
+        else if( evt->IsAction( &PCB_ACTIONS::cycleComponentPushWhileMoving ) )
+        {
+            if( m_dragging && !movingFootprints().empty() )
+                m_componentPushMode = NextComponentPushMode( m_componentPushMode );
+            else
+                wxBell();
+        }
         else if( ZONE_FILLER_TOOL::IsZoneFillAction( evt )
                  || evt->IsAction( &PCB_ACTIONS::moveExact )
                  || evt->IsAction( &PCB_ACTIONS::moveWithReference )
@@ -1926,6 +2147,9 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
         view()->UpdateAllLayersColor();
     }
+
+    // Esc puts the part back and leaves Move Component asking for another; a second Esc ends the command
+    const bool isReArmed = isComponentMove && evt && evt->IsCancelInteractive();
 
     // A shutdown abandons the move rather than committing it
     if( !evt )
@@ -2006,5 +2230,9 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     editFrame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
 
     m_inMoveWithReference = false;
+
+    if( isReArmed && restore_state )
+        m_toolMgr->PostAction( PCB_ACTIONS::moveComponent );
+
     return !restore_state;
 }

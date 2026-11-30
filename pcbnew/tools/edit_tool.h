@@ -25,6 +25,7 @@
 #define __EDIT_TOOL_H
 
 #include <math/vector2d.h>
+#include <tools/pcb_move_placement.h>
 #include <tools/pcb_tool_base.h>
 #include <tools/pcb_selection_tool.h>
 #include <status_popup.h>
@@ -276,6 +277,7 @@ private:
     bool                  m_dragging;         // Indicates objects are currently being dragged
     bool                  m_inMoveWithReference; // True while doMoveSelection runs a Move with Reference
     bool                  m_isMovingComponent;   // True for a Move Component: pick up at the click, dim the rest
+    COMPONENT_PUSH_MODE   m_componentPushMode = COMPONENT_PUSH_MODE::IGNORE_OTHERS; // `R` while moving, per session
     wxString              m_moveNotice;          // What the heads-up display says of a key the move refused
     VECTOR2I              m_cursor;           // Last cursor position (so getModificationPoint()
                                               // can avoid changes of edit reference point).

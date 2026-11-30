@@ -788,6 +788,25 @@ have it.
 - **`Shift+Tab` while moving several footprints** is `pcbnew.InteractiveEdit.swapMoveAnchorWhileMoving`: it takes the
   next footprint of the selection, in selection order, wrapping round, starting from the one nearest the cursor, and
   shifts the whole selection so that footprint is on the cursor. With fewer than two footprints it beeps.
+- **`R` while moving** (`cycleComponentPushWhileMoving`, a context action) cycles Ignore, Avoid and Push for a move of
+  footprints, and the display says "Moving [Push : Ignore]" (the mode lasts the session). The parts are the boxes of their
+  courtyards, or of their bodies without one, and the logic is in `pcb_move_placement.cpp`. Avoid stops the moving
+  part at first contact and slides what is left along the face it met. Push moves each part a moving one overlaps by the
+  least translation that clears it in the direction the move is heading, each such part pushing the parts it then
+  overlaps, to at most `MAX_PUSH_DEPTH` links; locked parts are never pushed, and a push that cannot settle stops the
+  move where it is. The move is made in steps of half the part's smallest side, so a fast move pushes what it crosses.
+  The pushed parts are modified in the move's own commit: one undo.
+- **`Ctrl` while moving suspends all snapping** (the grid and the magnetic snap), and the display's "Grid ..., snap"
+  line goes until it is released. `Shift` changes nothing (Altium's capture, 21.7.2). **`Ctrl+E`**
+  (`snapOptionsWhileMoving`) opens a modal panel of Altium's sixteen snap toggles at the pointer, so the part stops
+  following the mouse; Esc closes it. Five are switches of KiCad's own snapping: Grids (grid snapping), Pad Centers
+  (magnetic pads), Track Vertices and Track Lines (both the one magnetic Tracks setting) and Board Shape (magnetic
+  graphics). The other eleven (Guides, Axes, Arc Centers, Intersections, Pad Vertices, Pad Edges, Via Centers, Texts,
+  Regions, Footprint Origins, 3D Body Snap Points) are shown disabled with a tooltip.
+- **Move Component** taken by a click on a pad grabs the part at that pad's center; Esc puts the part back and leaves the
+  command asking for a part, and a second Esc ends it.
+- **Not built yet:** `Shift+R` (component re-route), the Axes alignment line, `Shift+Tab`'s copper toggle and the live
+  DRC count.
 
 ### 5.8 Routing
 

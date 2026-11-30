@@ -16,7 +16,7 @@
 """
 Move Component (M C): the prompt, a click that picks R10 up at the point clicked, the dimmed board and the heads-up
 move lines while it moves, X refused on a footprint with its message, a click that places it, one undo that puts it
-back; and Esc, which puts it back at once.
+back; and Esc, which puts it back at once and leaves the command asking for a part, a second Esc ending it.
 """
 
 import os
@@ -29,6 +29,8 @@ import kicad_ui_harness as harness
 
 # the heads-up display with its move lines, at the canvas's top left
 HUD_REGION = ( 38, 108, 390, 200 )
+# the display's last row, which reads "Moving Component" while the command waits for a part
+PROMPT_ROW = ( 38, 197, 200, 20 )
 # the board's top left, where R10 sits, and the board at large
 PART_REGION = ( 250, 225, 300, 180 )
 BOARD_REGION = ( 36, 205, 984, 600 )
@@ -91,10 +93,13 @@ def case( session, arguments ):
     undone = session.capture( 'undone', PART_REGION )
     session.check( not session.pictures_differ( before, undone ), 'one undo did not put the part back' )
 
-    # Esc puts it back at once
+    # Esc puts it back at once and leaves the command asking for a part; a second Esc ends it
     pick_up_and_carry( session )
     session.key( 'Escape' )
-    session.key( 'Escape' )  # the second clears the selection the first leaves
+    session.wait_idle( BOARD_REGION )
+    session.check_picture( 'rearmed_prompt_row', PROMPT_ROW )
+    session.key( 'Escape' )
+    session.key( 'Escape' )  # the third clears the selection that is left
     session.move( 801, 500 )
     session.move( 800, 500 )
     escaped = session.capture( 'escaped', PART_REGION )

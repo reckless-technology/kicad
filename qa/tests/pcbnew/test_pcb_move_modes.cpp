@@ -65,14 +65,8 @@ BOOST_AUTO_TEST_CASE( PadToPadDrawsEachMovingPadToTheNearestStayingPadOfItsNet )
 }
 
 
-BOOST_AUTO_TEST_CASE( ShiftTabWalksTheMovingPartsAndWrapsRound )
+BOOST_AUTO_TEST_CASE( NearestPointIndexFindsTheClosestPoint )
 {
-    BOOST_CHECK_EQUAL( NextMoveAnchorIndex( 0, -1 ), -1 );
-    BOOST_CHECK_EQUAL( NextMoveAnchorIndex( 3, 0 ), 1 );
-    BOOST_CHECK_EQUAL( NextMoveAnchorIndex( 3, 1 ), 2 );
-    BOOST_CHECK_EQUAL( NextMoveAnchorIndex( 3, 2 ), 0 );
-    BOOST_CHECK_EQUAL( NextMoveAnchorIndex( 1, 0 ), 0 );
-
     const std::vector<VECTOR2I> parts = { VECTOR2I( 0, 0 ), VECTOR2I( 1000, 0 ), VECTOR2I( 0, 2000 ) };
 
     BOOST_CHECK_EQUAL( NearestPointIndex( parts, VECTOR2I( 900, 100 ) ), 1 );

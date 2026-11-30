@@ -1311,11 +1311,22 @@ TOOL_ACTION PCB_ACTIONS::cycleNetLineModeWhileMoving( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Cycle Net Line Connect Mode While Moving" ) )
         .Tooltip( _( "Show the moving part's net lines Pad To Pad, as Breaks, or Hidden" ) ) );
 
-TOOL_ACTION PCB_ACTIONS::swapMoveAnchorWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.swapMoveAnchorWhileMoving" )
+TOOL_ACTION PCB_ACTIONS::toggleConnectingCopperWhileMoving( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.toggleConnectingCopperWhileMoving" )
         .Scope( AS_CONTEXT )
-        .FriendlyName( _( "Swap Component on Cursor While Moving" ) )
-        .Tooltip( _( "Put the next of the moving components on the cursor" ) ) );
+        .FriendlyName( _( "Toggle Connecting Copper While Moving" ) )
+        .Tooltip( _( "Move the tracks and vias that join the moving components along with them, or leave them" ) ) );
+TOOL_ACTION PCB_ACTIONS::cycleComponentPushWhileMoving( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.cycleComponentPushWhileMoving" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Cycle Component Pushing While Moving" ) )
+        .Tooltip( _( "Ignore the other components, avoid them, or push them out of the way" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::snapOptionsWhileMoving( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.snapOptionsWhileMoving" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Snap Options While Moving" ) )
+        .Tooltip( _( "Choose what the moving part snaps to" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::rotateCcwWhilePlacing( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveDrawing.rotateCcwWhilePlacing" )

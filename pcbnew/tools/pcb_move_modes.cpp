@@ -75,15 +75,6 @@ std::vector<NET_LINE> PadToPadLines( const std::vector<MOVING_PAD_POINT>&       
 }
 
 
-int NextMoveAnchorIndex( int aCount, int aCurrent )
-{
-    if( aCount <= 0 )
-        return -1;
-
-    return ( aCurrent + 1 ) % aCount;
-}
-
-
 int NearestPointIndex( const std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPoint )
 {
     int                     nearest = -1;

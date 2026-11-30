@@ -183,6 +183,9 @@ std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNI
 
     lines.push_back( wxString::Format( _( "Moving %d Object(s)" ), aMove.objectCount ) );
 
+    if( aMove.pushMode )
+        lines.push_back( wxString::Format( _( "Moving [Push : %s]" ), ComponentPushModeName( *aMove.pushMode ) ) );
+
     lines.push_back( wxString::Format( _( "Offset dX %s  dY %s" ), formatDistance( aUnits, aMove.offset.x, false ),
                                        formatDistance( aUnits, aMove.offset.y, true ) ) );
 
@@ -276,9 +279,13 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
     if( aState.gridX != aState.gridY )
         grid += wxS( " x " ) + formatDistance( aState.units, aState.gridY, false );
 
-    lines.push_back( { wxString::Format( _( "Grid %s %s, snap %s" ), grid, unitLabel,
-                                         aState.isSnapEnabled ? _( "on" ) : _( "off" ) ),
-                       false } );
+    // Ctrl held while moving suspends all snapping, and the line that says what snaps goes until it is let go
+    if( !( aState.move && aState.move->isSnapSuspended ) )
+    {
+        lines.push_back( { wxString::Format( _( "Grid %s %s, snap %s" ), grid, unitLabel,
+                                             aState.isSnapEnabled ? _( "on" ) : _( "off" ) ),
+                           false } );
+    }
 
     const wxString none = wxS( "-" );
 
