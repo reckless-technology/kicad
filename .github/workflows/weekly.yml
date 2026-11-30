@@ -173,15 +173,17 @@ jobs:
       - name: Install the sanitizer runtimes
         run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends libclang-rt-20-dev
 
+      # UBSan without its vptr check: the probe's ASan+UBSan link failed on 'undefined reference to typeinfo for' the
+      # tree's own classes (EDA_ITEM, KIWAY_PLAYER, ...), which only that check refers to
       - name: Configure
         run: |
           mkdir -p sanitizer-logs
           cmake -S . -B build $CMAKE_COMMON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
             -DKICAD_SANITIZE_ADDRESS=ON -DKICAD_QA_TIMEOUT_SCALE=3 \
-            "-DCMAKE_C_FLAGS=-fsanitize=undefined -fno-omit-frame-pointer" \
-            "-DCMAKE_CXX_FLAGS=-fsanitize=undefined -fno-omit-frame-pointer" \
-            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=undefined" "-DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=undefined" \
+            "-DCMAKE_C_FLAGS=-fsanitize=undefined -fno-sanitize=vptr -fno-omit-frame-pointer" \
+            "-DCMAKE_CXX_FLAGS=-fsanitize=undefined -fno-sanitize=vptr -fno-omit-frame-pointer" \
+            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=undefined -fno-sanitize=vptr" "-DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=undefined -fno-sanitize=vptr" \
             -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" -DKICAD_BUILD_QA_TESTS=ON
 
       # Sanitizer compiles are heavy: two at a time keeps the 16 GB runner out of swap
