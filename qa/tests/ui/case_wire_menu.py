@@ -43,12 +43,16 @@ def case( session, arguments ):
                  if window[0] not in before and window[4] > 100 and window[5] > 100 ]
 
     popup = harness.wait_for( menu_windows, 10, 'the context menu window' )
-    session.check( abs( popup[0][2] - wire_point[0] ) <= 4 and abs( popup[0][3] - wire_point[1] ) <= 4,
+    # the menu is as tall as the screen allows below the pointer, so a long one is moved up to fit
+    popup_height = popup[0][5]
+    session.check( abs( popup[0][2] - wire_point[0] ) <= 4
+                   and ( abs( popup[0][3] - wire_point[1] ) <= 4
+                         or popup[0][3] + popup_height <= session.window_size( session.window_id )[1] ),
                    'the context menu is not at the pointer: %r' % ( popup[0], ) )
 
     session.check_picture( 'selected_wire', session.region( 'properties' ) )
-    # the menu opens at the pointer and runs down and to the right of it
-    session.check_picture( 'menu', ( wire_point[0] - 50, wire_point[1] - 60, 360, 680 ) )
+    # the menu opens at the pointer, or above it when it is too tall, and runs to the right of it
+    session.check_picture( 'menu', ( wire_point[0] - 50, popup[0][3] - 60, 360, popup_height + 20 ) )
 
     session.key( 'Escape' )
     harness.wait_for( lambda: not menu_windows(), 10, 'the context menu to close' )

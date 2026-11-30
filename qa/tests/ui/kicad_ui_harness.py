@@ -259,6 +259,7 @@ class UiSession:
             'infobar_close_stock': ( 1315, 116 ),   # the same under the stock layout, with no panel on the right
             'zoom_fit': ( 481, 45 ),           # the main toolbar's zoom-to-fit button
             'canvas_center': ( 800, 500 ),     # a point over the canvas, clear of the panels
+            'footprint_click': ( 205, 320 ),   # inside the body of U3, clear of its pads and text, zoomed to fit
             'front_copper_tab': ( 130, 923 ),   # the F.Cu tab (top_layer on the demo board), first in the tab bar
             'bottom_copper_tab': ( 255, 923 ),  # the B.Cu tab of the layer tab bar under the canvas
             'search_box': ( 500, 821 ),         # the text box of the Search panel, docked under the canvas
@@ -289,6 +290,8 @@ class UiSession:
         'pcbnew_view_presets_menu': ( 80, 440, 400, 80 ),  # the View menu's 2D View Presets entry and its submenu
         'eeschema_symbol_value': ( 520, 270, 200, 60 ),   # the value "74HC125" of U2A, drawn inside its body
         'eeschema_status_bar': ( 0, -24, 700, 24 ),       # the left of the status bar, where the messages are
+        'eeschema_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is
+        'pcbnew_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is
         'pcbnew_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
     }
 
