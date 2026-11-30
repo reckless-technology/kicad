@@ -88,8 +88,9 @@ inline double ToDouble( const KI_INT128& aValue )
     return KIGEOM_WIDE::WordsToDouble( static_cast<int64_t>( aValue._Word[1] ), aValue._Word[0] );
 }
 #else
-using KI_INT128 = __int128;
-using KI_UINT128 = unsigned __int128;
+// __extension__ marks the GCC and Clang built-in 128-bit types as deliberate, so -Wpedantic stays on everywhere else
+__extension__ typedef __int128 KI_INT128;
+__extension__ typedef unsigned __int128 KI_UINT128;
 
 inline double ToDouble( KI_INT128 aValue )
 {

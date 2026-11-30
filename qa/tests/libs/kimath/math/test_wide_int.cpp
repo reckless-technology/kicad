@@ -153,14 +153,14 @@ BOOST_AUTO_TEST_CASE( WordsToDoubleAgainstInt128 )
 
     for( int i = 0; i < 300000; i++ )
     {
-        unsigned __int128 mag = ( static_cast<unsigned __int128>( rng() ) << 64 ) | rng();
+        KI_UINT128 mag = ( static_cast<KI_UINT128>( rng() ) << 64 ) | rng();
         mag >>= rng() % 128;
 
         // Sticky and tie patterns need many trailing zeros
         if( i % 3 == 0 )
-            mag &= ~( ( static_cast<unsigned __int128>( 1 ) << ( rng() % 100 ) ) - 1 );
+            mag &= ~( ( static_cast<KI_UINT128>( 1 ) << ( rng() % 100 ) ) - 1 );
 
-        __int128 v = static_cast<__int128>( mag );
+        KI_INT128 v = static_cast<KI_INT128>( mag );
 
         BOOST_REQUIRE_EQUAL( KIGEOM_WIDE::WordsToDouble( static_cast<int64_t>( v >> 64 ), static_cast<uint64_t>( v ) ),
                              static_cast<double>( v ) );
