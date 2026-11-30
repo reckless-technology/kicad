@@ -216,3 +216,44 @@ common.Control.show3DViewer	3
 common.Control.showSelectionFilter	F12
 common.Control.toggleAllPanes	F4
 common.Control.switchPanelFocus	Shift+F5
+#
+# Selection memories (#236). Ctrl+1 to Ctrl+8 store the selection in a memory, Alt+1 to Alt+8 recall it as the Selection
+# Memory panel's options say, Ctrl+Shift+1 to Ctrl+Shift+8 apply it without clearing the selection, Alt+Shift+1 to
+# Alt+Shift+8 add it to the selection, and Ctrl+Q shows the panel. The actions are common.*, so the keys are taken in
+# every editor: the editors whose selection tool has no memories do nothing with them. Adding the selection to a memory
+# is Shift+click on the panel's Store button and has no key, because Ctrl+Shift+digit applies. This takes Alt+1, Alt+2
+# and Alt+4 from the fast grids, Ctrl+4 from the schematic's Select Connection (it stays in the Select menu) and Ctrl+Q
+# from Quit, which stays in the File menu. On macOS Alt+digit types a character in a text field.
+common.SelectionMemory.store1	Ctrl+1
+common.SelectionMemory.store2	Ctrl+2
+common.SelectionMemory.store3	Ctrl+3
+common.SelectionMemory.store4	Ctrl+4
+common.SelectionMemory.store5	Ctrl+5
+common.SelectionMemory.store6	Ctrl+6
+common.SelectionMemory.store7	Ctrl+7
+common.SelectionMemory.store8	Ctrl+8
+common.SelectionMemory.recall1	Alt+1
+common.SelectionMemory.recall2	Alt+2
+common.SelectionMemory.recall3	Alt+3
+common.SelectionMemory.recall4	Alt+4
+common.SelectionMemory.recall5	Alt+5
+common.SelectionMemory.recall6	Alt+6
+common.SelectionMemory.recall7	Alt+7
+common.SelectionMemory.recall8	Alt+8
+common.SelectionMemory.apply1	Ctrl+Shift+1
+common.SelectionMemory.apply2	Ctrl+Shift+2
+common.SelectionMemory.apply3	Ctrl+Shift+3
+common.SelectionMemory.apply4	Ctrl+Shift+4
+common.SelectionMemory.apply5	Ctrl+Shift+5
+common.SelectionMemory.apply6	Ctrl+Shift+6
+common.SelectionMemory.apply7	Ctrl+Shift+7
+common.SelectionMemory.apply8	Ctrl+Shift+8
+common.SelectionMemory.addToSelection1	Alt+Shift+1
+common.SelectionMemory.addToSelection2	Alt+Shift+2
+common.SelectionMemory.addToSelection3	Alt+Shift+3
+common.SelectionMemory.addToSelection4	Alt+Shift+4
+common.SelectionMemory.addToSelection5	Alt+Shift+5
+common.SelectionMemory.addToSelection6	Alt+Shift+6
+common.SelectionMemory.addToSelection7	Alt+Shift+7
+common.SelectionMemory.addToSelection8	Alt+Shift+8
+common.SelectionMemory.panel	Ctrl+Q

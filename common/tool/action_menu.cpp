@@ -246,16 +246,14 @@ void ACTION_MENU::AddClose( const wxString& aAppname )
 }
 
 
-void ACTION_MENU::AddQuitOrClose( KIFACE_BASE* aKiface, wxString aAppname )
+void ACTION_MENU::AddQuitOrClose( KIFACE_BASE* aKiface, wxString aAppname, bool aHasQuitKey )
 {
     if( !aKiface || aKiface->IsSingle() ) // not when under a project mgr
     {
         // Don't use ACTIONS::quit; wxWidgets moves this on OSX and expects to find it via
         // wxID_EXIT
-        Add( _( "Quit" ) + wxS( "\tCtrl+Q" ),
-             wxString::Format( _( "Quit %s" ), aAppname ),
-             wxID_EXIT,
-             BITMAPS::exit );
+        Add( _( "Quit" ) + ( aHasQuitKey ? wxS( "\tCtrl+Q" ) : wxS( "\tCtrl+Shift+Q" ) ),
+             wxString::Format( _( "Quit %s" ), aAppname ), wxID_EXIT, BITMAPS::exit );
     }
     else
     {

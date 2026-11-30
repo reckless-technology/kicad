@@ -247,6 +247,18 @@ public:
     /// Run a selection menu to select from a list of items
     static TOOL_ACTION selectionMenu;
 
+    /// Altium's selection memories, eight slots each: store the selection in a slot, add the selection to a slot,
+    /// recall a slot (replacing the selection), add a slot to the selection and apply a slot without clearing
+    /// the selection first. Handled by the selection tools of the editors that have memories.
+    static TOOL_ACTION selectionMemoryStore[8];
+    static TOOL_ACTION selectionMemoryAdd[8];
+    static TOOL_ACTION selectionMemoryRecall[8];
+    static TOOL_ACTION selectionMemoryAddToSelection[8];
+    static TOOL_ACTION selectionMemoryApply[8];
+
+    /// Show the Selection Memory panel
+    static TOOL_ACTION selectionMemoryPanel;
+
     // Grouping
     static TOOL_ACTION group;
     static TOOL_ACTION ungroup;

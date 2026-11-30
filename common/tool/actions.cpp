@@ -204,6 +204,253 @@ TOOL_ACTION ACTIONS::selectionMenu( TOOL_ACTION_ARGS()
         .Name( "common.InteractiveSelection.selectionMenu" )
         .Scope( AS_GLOBAL ) );
 
+// Selection memories (Altium): eight slots, one action per slot because a hotkey belongs to an action
+TOOL_ACTION ACTIONS::selectionMemoryStore[8] = {
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.store1" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Store Selection in Memory 1" ) )
+                         .Tooltip( _( "Replace the content of the memory with the selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.store2" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Store Selection in Memory 2" ) )
+                         .Tooltip( _( "Replace the content of the memory with the selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.store3" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Store Selection in Memory 3" ) )
+                         .Tooltip( _( "Replace the content of the memory with the selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.store4" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Store Selection in Memory 4" ) )
+                         .Tooltip( _( "Replace the content of the memory with the selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.store5" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Store Selection in Memory 5" ) )
+                         .Tooltip( _( "Replace the content of the memory with the selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.store6" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Store Selection in Memory 6" ) )
+                         .Tooltip( _( "Replace the content of the memory with the selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.store7" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Store Selection in Memory 7" ) )
+                         .Tooltip( _( "Replace the content of the memory with the selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.store8" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Store Selection in Memory 8" ) )
+                         .Tooltip( _( "Replace the content of the memory with the selection" ) ) )
+};
+
+TOOL_ACTION ACTIONS::selectionMemoryAdd[8] = {
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.add1" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection to Memory 1" ) )
+                         .Tooltip( _( "Add the selection to the items the memory holds" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.add2" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection to Memory 2" ) )
+                         .Tooltip( _( "Add the selection to the items the memory holds" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.add3" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection to Memory 3" ) )
+                         .Tooltip( _( "Add the selection to the items the memory holds" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.add4" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection to Memory 4" ) )
+                         .Tooltip( _( "Add the selection to the items the memory holds" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.add5" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection to Memory 5" ) )
+                         .Tooltip( _( "Add the selection to the items the memory holds" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.add6" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection to Memory 6" ) )
+                         .Tooltip( _( "Add the selection to the items the memory holds" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.add7" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection to Memory 7" ) )
+                         .Tooltip( _( "Add the selection to the items the memory holds" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.add8" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection to Memory 8" ) )
+                         .Tooltip( _( "Add the selection to the items the memory holds" ) ) )
+};
+
+TOOL_ACTION ACTIONS::selectionMemoryRecall[8] = {
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.recall1" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Recall Selection Memory 1" ) )
+                    .Tooltip( _( "Select the items the memory holds, as the Selection Memory panel's options say" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.recall2" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Recall Selection Memory 2" ) )
+                    .Tooltip( _( "Select the items the memory holds, as the Selection Memory panel's options say" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.recall3" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Recall Selection Memory 3" ) )
+                    .Tooltip( _( "Select the items the memory holds, as the Selection Memory panel's options say" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.recall4" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Recall Selection Memory 4" ) )
+                    .Tooltip( _( "Select the items the memory holds, as the Selection Memory panel's options say" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.recall5" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Recall Selection Memory 5" ) )
+                    .Tooltip( _( "Select the items the memory holds, as the Selection Memory panel's options say" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.recall6" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Recall Selection Memory 6" ) )
+                    .Tooltip( _( "Select the items the memory holds, as the Selection Memory panel's options say" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.recall7" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Recall Selection Memory 7" ) )
+                    .Tooltip( _( "Select the items the memory holds, as the Selection Memory panel's options say" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.recall8" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Recall Selection Memory 8" ) )
+                    .Tooltip(
+                            _( "Select the items the memory holds, as the Selection Memory panel's options say" ) ) )
+};
+
+TOOL_ACTION ACTIONS::selectionMemoryAddToSelection[8] = {
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.addToSelection1" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection Memory to Selection 1" ) )
+                         .Tooltip( _( "Add the items the memory holds to the current selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.addToSelection2" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection Memory to Selection 2" ) )
+                         .Tooltip( _( "Add the items the memory holds to the current selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.addToSelection3" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection Memory to Selection 3" ) )
+                         .Tooltip( _( "Add the items the memory holds to the current selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.addToSelection4" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection Memory to Selection 4" ) )
+                         .Tooltip( _( "Add the items the memory holds to the current selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.addToSelection5" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection Memory to Selection 5" ) )
+                         .Tooltip( _( "Add the items the memory holds to the current selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.addToSelection6" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection Memory to Selection 6" ) )
+                         .Tooltip( _( "Add the items the memory holds to the current selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.addToSelection7" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection Memory to Selection 7" ) )
+                         .Tooltip( _( "Add the items the memory holds to the current selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.addToSelection8" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Add Selection Memory to Selection 8" ) )
+                         .Tooltip( _( "Add the items the memory holds to the current selection" ) ) )
+};
+
+TOOL_ACTION ACTIONS::selectionMemoryApply[8] = {
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.apply1" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Apply Selection Memory 1" ) )
+                    .Tooltip( _(
+                            "Apply the items the memory holds as the panel's options say, keeping the selection" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.apply2" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Apply Selection Memory 2" ) )
+                    .Tooltip( _(
+                            "Apply the items the memory holds as the panel's options say, keeping the selection" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.apply3" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Apply Selection Memory 3" ) )
+                    .Tooltip( _(
+                            "Apply the items the memory holds as the panel's options say, keeping the selection" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.apply4" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Apply Selection Memory 4" ) )
+                    .Tooltip( _(
+                            "Apply the items the memory holds as the panel's options say, keeping the selection" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.apply5" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Apply Selection Memory 5" ) )
+                    .Tooltip( _(
+                            "Apply the items the memory holds as the panel's options say, keeping the selection" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.apply6" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Apply Selection Memory 6" ) )
+                    .Tooltip( _(
+                            "Apply the items the memory holds as the panel's options say, keeping the selection" ) ) ),
+    TOOL_ACTION(
+            TOOL_ACTION_ARGS()
+                    .Name( "common.SelectionMemory.apply7" )
+                    .Scope( AS_GLOBAL )
+                    .FriendlyName( _( "Apply Selection Memory 7" ) )
+                    .Tooltip( _(
+                            "Apply the items the memory holds as the panel's options say, keeping the selection" ) ) ),
+    TOOL_ACTION( TOOL_ACTION_ARGS()
+                         .Name( "common.SelectionMemory.apply8" )
+                         .Scope( AS_GLOBAL )
+                         .FriendlyName( _( "Apply Selection Memory 8" ) )
+                         .Tooltip( _( "Apply the items the memory holds as the panel's options say, keeping the "
+                                      "selection" ) ) )
+};
+
+TOOL_ACTION ACTIONS::selectionMemoryPanel(
+        TOOL_ACTION_ARGS()
+                .Name( "common.SelectionMemory.panel" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Selection Memory..." ) )
+                .Tooltip( _( "Store, recall and apply the eight selection memories" ) ) );
+
 
 // Group actions
 TOOL_ACTION ACTIONS::group( TOOL_ACTION_ARGS()

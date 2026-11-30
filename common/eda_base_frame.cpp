@@ -2001,8 +2001,11 @@ bool EDA_BASE_FRAME::IsContentModified() const
 
 void EDA_BASE_FRAME::initExitKey()
 {
+    // Ctrl+Q shows the Selection Memory panel in the editors that have selection memories, and quitting is Ctrl+Shift+Q
+    const bool hasSelectionMemory = m_ident == FRAME_SCH || m_ident == FRAME_PCB_EDITOR;
+
     wxAcceleratorEntry entries[1];
-    entries[0].Set( wxACCEL_CTRL, int( 'Q' ), wxID_EXIT );
+    entries[0].Set( hasSelectionMemory ? wxACCEL_CTRL | wxACCEL_SHIFT : wxACCEL_CTRL, int( 'Q' ), wxID_EXIT );
     wxAcceleratorTable accel( 1, entries );
     SetAcceleratorTable( accel );
 }

@@ -248,6 +248,11 @@ public:
 protected:
     SELECTION& selection() override { return m_selection; }
 
+    EDA_ITEM*   resolveMemoryItem( const KIID& aId ) override;
+    EDA_ITEM*   resolveSelectableMemoryItem( const KIID& aId ) override;
+    const void* memoryDocument() override;
+    void        maskMemoryItems( const EDA_ITEMS* aItems ) override;
+
     /// Ctrl+drag is the other of move and drag in the schematic editor, not in the symbol editor, which only moves.
     bool ctrlDragMayInvertDragAction() override { return !m_isSymbolEditor; }
 

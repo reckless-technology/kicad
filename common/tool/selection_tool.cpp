@@ -26,6 +26,7 @@
 #include <tool/selection_tool.h>
 #include <view/view.h>
 #include <eda_draw_frame.h>
+#include <dialogs/dialog_selection_memory.h>
 #include <eda_item.h>
 
 
@@ -481,4 +482,199 @@ bool SELECTION_TOOL::doSelectionMenu( COLLECTOR* aCollector )
     }
 
     return false;
+}
+
+
+void SELECTION_TOOL::setSelectionMemoryTransitions()
+{
+    for( int slot = 0; slot < SELECTION_MEMORY::SLOT_COUNT; ++slot )
+    {
+        Go( &SELECTION_TOOL::SelectionMemoryCommand, ACTIONS::selectionMemoryStore[slot].MakeEvent() );
+        Go( &SELECTION_TOOL::SelectionMemoryCommand, ACTIONS::selectionMemoryAdd[slot].MakeEvent() );
+        Go( &SELECTION_TOOL::SelectionMemoryCommand, ACTIONS::selectionMemoryRecall[slot].MakeEvent() );
+        Go( &SELECTION_TOOL::SelectionMemoryCommand, ACTIONS::selectionMemoryAddToSelection[slot].MakeEvent() );
+        Go( &SELECTION_TOOL::SelectionMemoryCommand, ACTIONS::selectionMemoryApply[slot].MakeEvent() );
+    }
+
+    Go( &SELECTION_TOOL::ShowSelectionMemoryPanel, ACTIONS::selectionMemoryPanel.MakeEvent() );
+}
+
+
+int SELECTION_TOOL::SelectionMemoryCommand( const TOOL_EVENT& aEvent )
+{
+    for( int slot = 0; slot < SELECTION_MEMORY::SLOT_COUNT; ++slot )
+    {
+        if( aEvent.IsAction( &ACTIONS::selectionMemoryStore[slot] ) )
+        {
+            StoreMemory( slot, false );
+            return 0;
+        }
+
+        if( aEvent.IsAction( &ACTIONS::selectionMemoryAdd[slot] ) )
+        {
+            StoreMemory( slot, true );
+            return 0;
+        }
+
+        if( aEvent.IsAction( &ACTIONS::selectionMemoryRecall[slot] ) )
+        {
+            RecallMemory( slot, m_memory.Options() );
+            return 0;
+        }
+
+        if( aEvent.IsAction( &ACTIONS::selectionMemoryAddToSelection[slot] ) )
+        {
+            // Adding a memory to the selection is a plain select: the panel's options do not apply
+            SELECTION_MEMORY::RECALL_OPTIONS options;
+            options.m_isClearExisting = false;
+            RecallMemory( slot, options, true );
+            return 0;
+        }
+
+        if( aEvent.IsAction( &ACTIONS::selectionMemoryApply[slot] ) )
+        {
+            RecallMemory( slot, m_memory.Options(), true );
+            return 0;
+        }
+    }
+
+    return 0;
+}
+
+
+int SELECTION_TOOL::ShowSelectionMemoryPanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    EDA_DRAW_FRAME* frame = getEditFrame<EDA_DRAW_FRAME>();
+
+    if( !frame )
+        return 0;
+
+    if( !m_memoryPanel )
+        m_memoryPanel = new DIALOG_SELECTION_MEMORY( frame, *this );
+
+    DIALOG_SELECTION_MEMORY* panel = static_cast<DIALOG_SELECTION_MEMORY*>( m_memoryPanel );
+
+    panel->RefreshStatus();
+    panel->Show( true );
+    panel->Raise();
+    return 0;
+}
+
+
+void SELECTION_TOOL::StoreMemory( int aSlot, bool aIsAdding )
+{
+    syncMemoryDocument();
+
+    std::vector<KIID> selected;
+
+    for( EDA_ITEM* item : selection() )
+        selected.push_back( item->m_Uuid );
+
+    const bool isChanged = aIsAdding ? m_memory.Add( aSlot, selected ) : m_memory.Store( aSlot, selected );
+
+    if( !isChanged )
+        wxBell();
+}
+
+
+void SELECTION_TOOL::ClearMemory( int aSlot )
+{
+    if( !m_memory.Clear( aSlot ) )
+        wxBell();
+}
+
+
+int SELECTION_TOOL::CountMemoryItems( int aSlot )
+{
+    syncMemoryDocument();
+
+    return m_memory.Count( aSlot,
+                           [this]( const KIID& aId )
+                           {
+                               return resolveMemoryItem( aId ) != nullptr;
+                           } );
+}
+
+
+wxString SELECTION_TOOL::MemoryStatusText( int aSlot )
+{
+    syncMemoryDocument();
+
+    return m_memory.StatusText( aSlot,
+                                [this]( const KIID& aId )
+                                {
+                                    return resolveMemoryItem( aId ) != nullptr;
+                                } );
+}
+
+
+int SELECTION_TOOL::RecallMemory( int aSlot, const SELECTION_MEMORY::RECALL_OPTIONS& aOptions,
+                                  bool aIsKeepingSelection )
+{
+    if( !SELECTION_MEMORY::IsValidSlot( aSlot ) )
+        return 0;
+
+    syncMemoryDocument();
+
+    // Items that were deleted are dropped from the memory here
+    const std::vector<KIID> found = m_memory.Recall( aSlot,
+                                                     [this]( const KIID& aId )
+                                                     {
+                                                         return resolveMemoryItem( aId ) != nullptr;
+                                                     } );
+
+    EDA_ITEMS items;
+
+    for( const KIID& id : found )
+    {
+        if( EDA_ITEM* item = resolveSelectableMemoryItem( id ) )
+            items.push_back( item );
+    }
+
+    if( aOptions.m_isSelect )
+    {
+        if( aOptions.m_isClearExisting && !aIsKeepingSelection )
+            m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+        if( !items.empty() )
+            AddItemsToSel( &items, false );
+    }
+
+    maskMemoryItems( aOptions.m_isMask ? &items : nullptr );
+
+    if( aOptions.m_isZoom && !items.empty() )
+    {
+        // Zoom fits the selection, so a recall that does not select zooms to the items by selecting them quietly
+        // for the moment it takes
+        if( aOptions.m_isSelect )
+        {
+            m_toolMgr->RunAction( ACTIONS::zoomFitSelection );
+        }
+        else
+        {
+            EDA_ITEMS previous( selection().begin(), selection().end() );
+
+            m_toolMgr->RunAction( ACTIONS::selectionClear );
+            AddItemsToSel( &items, true );
+            m_toolMgr->RunAction( ACTIONS::zoomFitSelection );
+            m_toolMgr->RunAction( ACTIONS::selectionClear );
+            AddItemsToSel( &previous, false );
+        }
+    }
+
+    return static_cast<int>( items.size() );
+}
+
+
+void SELECTION_TOOL::syncMemoryDocument()
+{
+    if( m_memory.BindDocument( memoryDocument() ) )
+        maskMemoryItems( nullptr );
+}
+
+
+void SELECTION_TOOL::ResetMemory()
+{
+    m_memory.Reset();
+    maskMemoryItems( nullptr );
 }

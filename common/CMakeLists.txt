@@ -712,6 +712,7 @@ set( COMMON_GIT_DLG_SRCS
 
 set( COMMON_DLG_SRCS
     dialogs/dialog_find_similar.cpp
+    dialogs/dialog_selection_memory.cpp
     ${COMMON_GIT_DLG_SRCS}
     dialogs/dialog_assign_netclass.cpp
     dialogs/dialog_assign_netclass_base.cpp
@@ -1064,6 +1065,7 @@ set( COMMON_SRCS
     interaction/key_sequence.cpp
     interaction/key_sequence_rows.cpp
     interaction/menu_builder.cpp
+    selection_memory.cpp
     interaction/menu_def.cpp
     item_realignment.cpp
     kiface_base.cpp

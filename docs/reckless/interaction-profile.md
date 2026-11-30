@@ -1164,6 +1164,34 @@ Both directions of annotation end in one dialog, Altium's Engineering Change Ord
 - **What the rows do not cover.** Groups, component classes, variants, unit metadata, zone reconnections, unit and pin
   swaps and the removal of nets nothing uses are made with the other changes and are not rows of their own.
 
+### 5.14 Selection memories (#236)
+
+Altium's eight selection memories, in the PCB and the schematic editors (and the footprint editor's PCB selection tool),
+kept by `SELECTION_TOOL` (`include/tool/selection_tool.h`) in a `SELECTION_MEMORY` (`include/selection_memory.h`).
+
+- **Keys.** `Ctrl+1` to `Ctrl+8` store the selection in a memory; `Alt+1` to `Alt+8` recall it as the panel's options say
+  (replacing the selection when Clear Existing is on); `Ctrl+Shift+1` to `Ctrl+Shift+8` apply it, which is a recall that
+  never clears the selection; `Alt+Shift+1` to `Alt+Shift+8` add it to the selection whatever the options say; `Ctrl+Q`
+  shows the Selection Memory panel. Adding the selection to what a memory holds is Shift+click on the panel's Store
+  button and has no key: the issue gives `Ctrl+Shift` both to adding to a memory and to applying one, and applying
+  keeps the key. They are `common.SelectionMemory.*` actions, one per memory (a hotkey belongs to an action), so the
+  table takes the keys in every editor; an editor whose selection tool has no memories does nothing with them.
+- **What they take.** `Alt+1`, `Alt+2` and `Alt+4` from the fast grids, `Ctrl+4` from the schematic's Select Connection
+  (still in the Select menu) and `Ctrl+Q` from Quit. In the two editors Quit is `Ctrl+Shift+Q`, in the menu and as an
+  accelerator (`EDA_BASE_FRAME::initExitKey`). `Alt` plus a digit is also a character on macOS and may be a menu
+  mnemonic on some platforms; not checked there.
+- **What a memory holds.** The identifiers (`KIID`) of the selected items, not pointers, so an edit does not change a
+  memory. A recall resolves them in the document (`BOARD::ResolveItem`, `SCHEMATIC::ResolveItem`), and one that no longer
+  exists is dropped from the memory for good. In the schematic an item on another sheet exists but is not selectable
+  from this one, so it stays in the memory and is skipped. The memories belong to the document: when the tool is
+  asked about another board or root screen than the last it resets them, locks included.
+- **The panel** (`DIALOG_SELECTION_MEMORY`, not modal): eight rows of Store, Clear, Apply and Recall with a status
+  ("4 Objects", "Memory 2 is empty") and a Lock, which stops the memory being stored into, added to or cleared; the
+  options Mask, Select, Zoom and Clear Existing (Select and Clear Existing on to start with); Clear All and Close.
+  Mask dims everything that is not in the recalled memory, in the PCB editor by `PCB_RENDER_SETTINGS::SetItemMask` and in
+  the schematic by `SCH_RENDER_SETTINGS::m_IsItemMaskActive`; it stays until a recall without Mask, turning the option off, or
+  another document.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in

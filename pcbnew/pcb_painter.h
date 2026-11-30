@@ -113,6 +113,27 @@ public:
      */
     void SetHighContrastDimming( double aDimmingFactor );
 
+    /// The opacity of an item that a mask dims
+    static constexpr double ITEM_MASK_OPACITY = 0.2;
+
+    /**
+     * Dim everything but these items, as a selection memory recall with Mask does. An empty set masks everything.
+     */
+    void SetItemMask( std::unordered_set<KIID> aMaskedItems )
+    {
+        m_maskedItems = std::move( aMaskedItems );
+        m_isItemMaskActive = true;
+    }
+
+    /// Stop dimming. @return true if a mask was in effect.
+    bool ClearItemMask()
+    {
+        const bool wasActive = m_isItemMaskActive;
+        m_isItemMaskActive = false;
+        m_maskedItems.clear();
+        return wasActive;
+    }
+
     /// @copydoc RENDER_SETTINGS::GetColor()
     COLOR4D GetColor( const VIEW_ITEM* aItem, int aLayer ) const override;
 
@@ -263,6 +284,11 @@ protected:
 
     /// Selected constraint members shadow highlighted
     std::unordered_set<KIID> m_highlightedConstraintMembers;
+
+    /// True while a selection memory recall masks everything but the items in m_maskedItems
+    bool m_isItemMaskActive = false;
+
+    std::unordered_set<KIID> m_maskedItems;
 
     /// Through-hole pads and through vias stay visible in the dimmed and hidden modes, see IsThroughHoleKept()
     bool m_keepThroughHolesVisible = false;

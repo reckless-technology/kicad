@@ -4324,6 +4324,53 @@ void SCH_SELECTION_TOOL::ClearSelection( bool aQuietMode )
 }
 
 
+EDA_ITEM* SCH_SELECTION_TOOL::resolveMemoryItem( const KIID& aId )
+{
+    SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
+
+    return frame ? frame->Schematic().ResolveItem( aId, nullptr, true ) : nullptr;
+}
+
+
+EDA_ITEM* SCH_SELECTION_TOOL::resolveSelectableMemoryItem( const KIID& aId )
+{
+    SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
+
+    return frame ? frame->GetCurrentSheet().ResolveItem( aId ) : nullptr;
+}
+
+
+const void* SCH_SELECTION_TOOL::memoryDocument()
+{
+    SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
+
+    return frame ? frame->Schematic().RootScreen() : nullptr;
+}
+
+
+void SCH_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* aItems )
+{
+    SCH_RENDER_SETTINGS* settings = static_cast<SCH_RENDER_SETTINGS*>( getView()->GetPainter()->GetSettings() );
+
+    const bool wasActive = settings->m_IsItemMaskActive;
+
+    settings->m_IsItemMaskActive = aItems != nullptr;
+    settings->m_MaskedItems.clear();
+
+    if( aItems )
+    {
+        for( EDA_ITEM* item : *aItems )
+            settings->m_MaskedItems.insert( item->m_Uuid );
+    }
+
+    if( wasActive || aItems )
+    {
+        getView()->UpdateAllItems( KIGFX::ALL );
+        m_frame->GetCanvas()->Refresh();
+    }
+}
+
+
 void SCH_SELECTION_TOOL::select( EDA_ITEM* aItem )
 {
     // Don't group when we select new items, the schematic editor selects all new items for moving.
@@ -4503,6 +4550,8 @@ int SCH_SELECTION_TOOL::SelectPrevious( const TOOL_EVENT& aEvent [[maybe_unused]
 void SCH_SELECTION_TOOL::setTransitions()
 {
     Go( &SCH_SELECTION_TOOL::UpdateMenu,          ACTIONS::updateMenu.MakeEvent() );
+
+    setSelectionMemoryTransitions();
 
     Go( &SCH_SELECTION_TOOL::Main,                ACTIONS::selectionActivate.MakeEvent() );
     Go( &SCH_SELECTION_TOOL::SelectNode,          SCH_ACTIONS::selectNode.MakeEvent() );
