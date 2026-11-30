@@ -16,10 +16,10 @@
 """
 Click selection in the PCB editor (#233): a click takes the active layer's item first, repeated clicks at one spot step
 down through the items under it with no menu, and Shift+click toggles. On the demo board a spot over the ground pour
-(B.Cu) also holds a piece of top silkscreen text. With the B.Cu tab active a click selects the pour, a second click the
-text, a third wraps to the pour. With the F.Cu tab active the first click takes the text, since nothing there is on
-F.Cu. Shift+click on the selected text takes it out of the selection and again puts it back; Shift+click on a part
-adds it. The Properties panel is what is compared.
+(B.Cu) also holds a piece of top silkscreen text, which belongs to a part: a part's primitives are locked to it, so a
+click on them selects the part. With the B.Cu tab active a click selects the pour, a second click the part, a third
+wraps to the pour. With the F.Cu tab active the first click takes the part, since nothing there is on F.Cu. Shift+click
+on the selected part takes it out of the selection and again puts it back; Shift+click on another part adds it. The Properties panel is what is compared.
 """
 
 import os
@@ -41,7 +41,7 @@ def case( session, arguments ):
         session.click( *point, modifier = modifier )
         session.wait_idle( properties )
 
-    # B.Cu active: the pour (the active layer's item) first, then the text, then back to the pour
+    # B.Cu active: the pour (the active layer's item) first, then the part, then back to the pour
     session.click( *session.position( 'pcbnew', 'bottom_copper_tab' ) )
     session.move( *session.position( 'pcbnew', 'canvas_center' ) )
     session.wait_idle()
@@ -59,7 +59,7 @@ def case( session, arguments ):
     third = session.capture( 'third', properties )
     session.check( not session.pictures_differ( first, third ), 'the third click did not wrap back to the first item' )
 
-    # F.Cu active: nothing there is on F.Cu, so the kinds decide and the text comes before the pour
+    # F.Cu active: nothing there is on F.Cu, so the kinds decide and the part comes before the pour
     session.click( *session.position( 'pcbnew', 'front_copper_tab' ) )
     session.move( *session.position( 'pcbnew', 'canvas_center' ) )
     session.wait_idle()
@@ -68,7 +68,7 @@ def case( session, arguments ):
     session.check_picture( 'top_first_click', properties )
     top_first = session.capture( 'top_first', properties )
     session.check( session.pictures_differ( first, top_first ), 'the active layer did not change what a click selects' )
-    session.check( not session.pictures_differ( second, top_first ), 'the F.Cu click did not take the text first' )
+    session.check( not session.pictures_differ( second, top_first ), 'the F.Cu click did not take the part first' )
 
     # Shift+click toggles the item in and out of the selection, and does not cycle
     click_and_settle( OVERLAP_POINT, modifier = 'shift' )
