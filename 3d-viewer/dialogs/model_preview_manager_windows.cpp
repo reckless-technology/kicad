@@ -38,22 +38,12 @@ namespace
 {
 // A Kictium build has its own handler class and application ids, registered by its own DLL (the preview handler's
 // dllmain.cpp has the same ones)
-#if defined( KICTIUM_BRANDING )
 constexpr wchar_t HANDLER_CLSID[] = L"{7313BC6A-9201-440B-988A-7EC5E02105E6}";
 constexpr wchar_t HANDLER_APPID[] = L"{2B9C83BB-D2BD-4151-9767-37DF65069ED7}";
-constexpr wchar_t HANDLER_VERSION_VALUE[] = L"KictiumHandlerVersion";
-#else
-constexpr wchar_t                       HANDLER_CLSID[] = L"{072BD71D-CB70-4CC8-8F08-D0A763A17C2E}";
-constexpr wchar_t                       HANDLER_APPID[] = L"{6D2B5079-2F0B-48DD-AB7F-97CEC514D30B}";
-constexpr wchar_t                       HANDLER_VERSION_VALUE[] = L"KiCadHandlerVersion";
-#endif
+constexpr wchar_t                       HANDLER_VERSION_VALUE[] = L"KictiumHandlerVersion";
 constexpr wchar_t                       PREVIEW_HANDLER_IID[] = L"{8895B1C6-B41F-4C1C-A562-0D564250836F}";
 constexpr wchar_t                       REQUIREMENT_ID[] = L"windows-preview-handler-v1";
-#if defined( KICTIUM_BRANDING )
-constexpr wchar_t HANDLER_NAME[] = L"kictium_3d_model_previewer.dll";
-#else
-constexpr wchar_t                       HANDLER_NAME[] = L"kicad_3d_model_previewer.dll";
-#endif
+constexpr wchar_t                       HANDLER_NAME[] = L"kictium_3d_model_previewer.dll";
 // Must match fileTypes[] in the preview handler's dllmain.cpp, which writes the registration.
 constexpr std::array<const wchar_t*, 9> EXTENSIONS = { L".stp",  L".stpz", L".step", L".stepz", L".igs",
                                                        L".iges", L".wrl",  L".wrz",  L".x3d" };

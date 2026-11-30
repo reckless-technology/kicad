@@ -2,12 +2,12 @@
 """
 Test the names of the programs and the kiface modules a build tree holds.
 
-A build with KICTIUM_BRANDING on has every program named kictium-* (the project manager is kictium, the command-line
-program kictium-cli) and its kiface modules named _kictium-*.kiface, and none of the stock names; a build with it off has
-the stock names and none of Kictium's (docs/reckless/kictium-release.md, decision 2).  The tree is the one the build
-wrote, so this runs after a build and tests what was built, not what CMake was told.
+Every program is named kictium-* (the project manager is kictium, the command-line program kictium-cli) and its kiface
+modules _kictium-*.kiface, and none of the tree has the stock KiCad names (docs/reckless/kictium-release.md,
+decision 2).  The tree is the one the build wrote, so this runs after a build and tests what was built, not what CMake
+was told.
 
-Usage: test_kictium_programs.py --build-dir <build tree> --branding ON|OFF
+Usage: test_kictium_programs.py --build-dir <build tree>
 """
 
 import argparse
@@ -35,24 +35,19 @@ KIFACES = {
 }
 
 
-def program_name( stock_name, is_branded ):
-    if not is_branded:
-        return stock_name
-
+def program_name( stock_name ):
     return { 'kicad': 'kictium', 'kicad-cli': 'kictium-cli' }.get( stock_name, 'kictium-' + stock_name )
 
 
-def kiface_name( stock_name, is_branded ):
-    return ( '_kictium-' if is_branded else '_' ) + stock_name + '.kiface'
+def kiface_name( stock_name, is_kictium = True ):
+    return ( '_kictium-' if is_kictium else '_' ) + stock_name + '.kiface'
 
 
 def main():
     parser = argparse.ArgumentParser( description = __doc__ )
     parser.add_argument( '--build-dir', required = True )
-    parser.add_argument( '--branding', required = True, choices = ( 'ON', 'OFF' ) )
     arguments = parser.parse_args()
 
-    is_branded = arguments.branding == 'ON'
     failures = []
 
     def is_file( directory, name ):
@@ -60,41 +55,25 @@ def main():
 
     for directory, stock_names in PROGRAMS.items():
         for stock_name in stock_names:
-            wanted = program_name( stock_name, is_branded )
+            wanted = program_name( stock_name )
 
             if not is_file( directory, wanted ):
                 failures.append( '%s/%s was not built' % ( directory, wanted ) )
 
-            # a program that has a name in both builds must not be there under the other build's name
-            other = program_name( stock_name, not is_branded )
-
-            if other != wanted and is_file( directory, other ):
-                failures.append( '%s/%s is here, and this build is branding %s' % ( directory, other,
-                                                                                      arguments.branding ) )
+            # the stock name must not be there beside it
+            if is_file( directory, stock_name ):
+                failures.append( '%s/%s is here, and every program is named for Kictium' % ( directory, stock_name ) )
 
     for directory, stock_name in KIFACES.items():
-        wanted = kiface_name( stock_name, is_branded )
+        wanted = kiface_name( stock_name )
 
         if not is_file( directory, wanted ):
             failures.append( '%s/%s was not built' % ( directory, wanted ) )
 
-        other = kiface_name( stock_name, not is_branded )
+        stock = kiface_name( stock_name, False )
 
-        if is_file( directory, other ):
-            failures.append( '%s/%s is here, and this build is branding %s' % ( directory, other, arguments.branding ) )
-
-    # the programs of one build have one prefix: every file that starts with kictium is a Kictium one, and an OFF
-    # build has none
-    for directory in sorted( set( list( PROGRAMS ) + list( KIFACES ) ) ):
-        path = os.path.join( arguments.build_dir, directory )
-
-        if not os.path.isdir( path ):
-            continue
-
-        for name in os.listdir( path ):
-            if not is_branded and 'kictium' in name.lower() and os.path.isfile( os.path.join( path, name ) ) \
-                    and not name.endswith( ( '.cmake', '.ninja', '.txt', '.json' ) ):
-                failures.append( '%s/%s is named for Kictium in a build without KICTIUM_BRANDING' % ( directory, name ) )
+        if is_file( directory, stock ):
+            failures.append( '%s/%s is here, and every kiface module is named for Kictium' % ( directory, stock ) )
 
     if failures:
         for failure in failures:
@@ -102,7 +81,7 @@ def main():
 
         return 1
 
-    print( 'ok: the programs and the kiface modules are named for KICTIUM_BRANDING %s' % arguments.branding )
+    print( 'ok: the programs and the kiface modules are named for Kictium' )
     return 0
 
 

@@ -1,5 +1,5 @@
 # Stage the bitmap folder for the image archive with the Kictium art laid over the project manager's icons and the
-# splash. Run in script mode by resources/bitmaps_png/CMakeLists.txt when KICTIUM_BRANDING is on:
+# splash. Run in script mode by resources/bitmaps_png/CMakeLists.txt:
 #
 #   cmake -DBITMAP_DIR=<resources/bitmaps_png/png> -DKICTIUM_PNG_DIR=<resources/kictium/png> -DSTAGE_DIR=<out> -P ...
 #

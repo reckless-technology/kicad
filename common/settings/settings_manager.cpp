@@ -690,7 +690,6 @@ bool SETTINGS_MANAGER::MigrateFromPreviousVersion( const wxString& aSourcePath )
 
 bool SETTINGS_MANAGER::IsKiCadSettingsPath( const wxString& aPath )
 {
-#ifdef KICTIUM_BRANDING
     // Compare whole directories, so ".../kicad2" is not taken for ".../kicad"
     wxFileName candidate = wxFileName::DirName( aPath );
     candidate.MakeAbsolute();
@@ -709,9 +708,6 @@ bool SETTINGS_MANAGER::IsKiCadSettingsPath( const wxString& aPath )
             return true;
         }
     }
-#else
-    wxUnusedVar( aPath );
-#endif
 
     return false;
 }
@@ -805,7 +801,6 @@ bool SETTINGS_MANAGER::MigrateFromPreviousVersion( const wxString& aSourcePath, 
         common.SaveToFile( commonPath );
     }
 
-#ifdef KICTIUM_BRANDING
     // KiCad's settings can point its user directories (the 3rd party packages, the user templates) at KiCad's own
     // documents directory, and importing the setting would make this program write there.  Those variables are
     // dropped, so ours come from our own documents directory.
@@ -813,7 +808,6 @@ bool SETTINGS_MANAGER::MigrateFromPreviousVersion( const wxString& aSourcePath, 
     {
         RemoveVariablesWithin( aDestinationPath, PATHS::CalculateKiCadDocumentsPath() );
     }
-#endif
 
     return true;
 }
@@ -823,7 +817,6 @@ std::vector<wxFileName> SETTINGS_MANAGER::GetKiCadImportBasePaths()
 {
     std::vector<wxFileName> base_paths;
 
-#ifdef KICTIUM_BRANDING
     // The settings of an installed KiCad of a matching or older base version, offered for import.  This only ever
     // reads them.  KiCad keeps them in the same place whatever we are redirected to, so the platform's configuration
     // directory is used, not the override.
@@ -841,7 +834,6 @@ std::vector<wxFileName> SETTINGS_MANAGER::GetKiCadImportBasePaths()
     wxGtkPath.AssignDir( wxS( "~/.var/app/org.kicad.KiCad/config/kicad" ) );
     wxGtkPath.MakeAbsolute();
     base_paths.emplace_back( wxGtkPath );
-#endif
 #endif
 
     return base_paths;
@@ -868,21 +860,13 @@ std::vector<wxFileName> SETTINGS_MANAGER::GetPreviousVersionBasePaths()
     {
         wxFileName wxGtkPath;
 
-#ifdef KICTIUM_BRANDING
         wxGtkPath.AssignDir( wxS( "~/.config/" ) + PATHS::GetConfigDirectoryName() );
-#else
-        wxGtkPath.AssignDir( wxS( "~/.config/kicad" ) );
-#endif
         wxGtkPath.MakeAbsolute();
         base_paths.emplace_back( wxGtkPath );
 
         // We also want to pick up regular flatpak if we are nightly
-#ifdef KICTIUM_BRANDING
         wxGtkPath.AssignDir( wxS( "~/.var/app/com.recklesstechnology.kictium/config/" )
                              + PATHS::GetConfigDirectoryName() );
-#else
-        wxGtkPath.AssignDir( wxS( "~/.var/app/org.kicad.KiCad/config/kicad" ) );
-#endif
         wxGtkPath.MakeAbsolute();
         base_paths.emplace_back( wxGtkPath );
     }

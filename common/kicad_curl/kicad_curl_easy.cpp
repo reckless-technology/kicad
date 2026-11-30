@@ -172,7 +172,7 @@ KICAD_CURL_EASY::KICAD_CURL_EASY() :
     }
 
     wxString application( GetProductName() );
-    wxString version( IsKictiumBranding() ? GetKictiumVersion() : GetGeneratorVersion() );
+    wxString version( GetKictiumVersion() );
     wxString platform = wxS( "(" ) + wxGetOsDescription() + wxS( ";" ) + GetPlatformGetBitnessName();
 
 #if defined( KICAD_BUILD_ARCH_X64 )
@@ -191,9 +191,8 @@ KICAD_CURL_EASY::KICAD_CURL_EASY() :
 
     user_agent << wxS( "/" ) << GetBuildDate();
 
-    // A Kictium build says what it is based on, as a second product token.
-    if( IsKictiumBranding() )
-        user_agent << wxS( " KiCad/" ) << GetBaseVersion();
+    // Kictium says what it is based on, as a second product token.
+    user_agent << wxS( " KiCad/" ) << GetBaseVersion();
 
     setOption<const char*>( CURLOPT_USERAGENT, user_agent.ToStdString().c_str() );
     setOption( CURLOPT_ACCEPT_ENCODING, "gzip,deflate" );

@@ -42,21 +42,13 @@ CLI::VERSION_COMMAND::VERSION_COMMAND() : COMMAND( "version" )
 
 
 /**
- * Print the version a script reads. In a Kictium build it is the Kictium version, and a second line credits KiCad with
- * the base version this is built from, as a modified version must (GNU GPL version 3, section 5). Otherwise it is
- * KiCad's major.minor.patch, as it always was.
+ * Print the version a script reads. It is the Kictium version, and a second line credits KiCad with the base version
+ * this is built from, as a modified version must (GNU GPL version 3, section 5).
  */
 static void printPlainVersion()
 {
-    if( IsKictiumBranding() )
-    {
-        wxPrintf( "%s\n", GetKictiumVersion() );
-        wxPrintf( "%s\n", GetBasedOnKiCadNotice() );
-    }
-    else
-    {
-        wxPrintf( "%s\n", GetMajorMinorPatchVersion() );
-    }
+    wxPrintf( "%s\n", GetKictiumVersion() );
+    wxPrintf( "%s\n", GetBasedOnKiCadNotice() );
 }
 
 

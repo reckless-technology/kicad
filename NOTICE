@@ -1,10 +1,9 @@
 NOTICE: this is a modified version of KiCad
 
 This program is a modified version of KiCad (https://www.kicad.org), the electronic design automation suite written
-by the KiCad Developers. It is maintained by Reckless Technology, which distributes it as Kictium, and a build made
-with the CMake option KICTIUM_BRANDING calls itself by that name. A build made without the option calls itself KiCad,
-with the suffix -reckless when it is built with KICAD_VERSION_EXTRA set to reckless. It is not an official KiCad
-release, and the KiCad project does not endorse it.
+by the KiCad Developers. It is maintained by Reckless Technology, which distributes it as Kictium, and every build calls
+itself by that name, with the suffix -reckless when it is built with KICAD_VERSION_EXTRA set to reckless. It is not an
+official KiCad release, and the KiCad project does not endorse it.
 
 Modified: the first modification was made on 2026-11-22. Every change since is a separate commit in this repository,
 listed by `git log upstream/master..reckless/main`, and the date of each is in that history. The modifications are

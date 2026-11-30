@@ -17,11 +17,9 @@
 """
 Settings isolation: kicad-cli, and pcbnew started and quit, run under a scratch HOME and XDG directories with none of
 the KICAD_*_HOME overrides, traced with strace.  Every path they touch under the scratch tree must be a directory of
-the program's own (kictium when the build has KICTIUM_BRANDING, kicad when it does not), or an ancestor of one, or the
+the program's own (kictium), or an ancestor of one, or the
 project copy, or something the toolkits (GTK, Mesa) keep that is named for none of them.  Nothing may be named for the
 other program, and nothing may be touched in the real user's directories for either.
-
-A build without the option is run the same way and must keep to the stock "kicad" names.
 """
 
 import os
@@ -42,7 +40,6 @@ TOOLKIT_NOISE = re.compile( r'(^|/)(\.XCompose|\.Xauthority|\.Xdefaults.*|\.drir
                             r'cairo|at-spi|pulse|xdg-.*|user-dirs\..*|trashinfo|Trash|\.X11-unix)(/|$)' )
 
 
-is_branded = harness.is_branded
 
 
 def traced_paths( trace_file ):
@@ -70,10 +67,10 @@ def is_ancestor( path, directory ):
 
 
 class ISOLATION_RUN:
-    def __init__( self, session, branded ):
+    def __init__( self, session ):
         self.session = session
-        self.own = 'kictium' if branded else 'kicad'
-        self.other = 'kicad' if branded else 'kictium'
+        self.own = 'kictium'
+        self.other = 'kicad'
 
         self.root = os.path.realpath( session.work_dir )
         self.home = os.path.join( self.root, 'home' )
@@ -206,10 +203,9 @@ class ISOLATION_RUN:
 
 
 def case( session, arguments ):
-    branded = is_branded( session.build_dir )
-    run = ISOLATION_RUN( session, branded )
+    run = ISOLATION_RUN( session )
     version = session._version_directory()
-    print( 'build with KICTIUM_BRANDING %s: the program\'s directories are named %s' % ( 'ON' if branded else 'OFF', run.own ) )
+    print( 'the program\'s directories are named %s' % run.own )
 
     # 1. kicad-cli version
     cli = os.path.join( session.build_dir, 'kicad', harness.program_name( session.build_dir, 'kicad-cli' ) )

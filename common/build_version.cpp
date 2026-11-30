@@ -101,19 +101,9 @@ wxString GetBaseVersion()
 }
 
 
-bool IsKictiumBranding()
-{
-#ifdef KICTIUM_BRANDING
-    return true;
-#else
-    return false;
-#endif
-}
-
-
 wxString GetProductName()
 {
-    return IsKictiumBranding() ? wxS( "Kictium" ) : wxS( "KiCad" );
+    return wxS( "Kictium" );
 }
 
 
@@ -125,9 +115,6 @@ wxString GetKictiumVersion()
 
 wxString GetKictiumMajorMinorVersion()
 {
-    if( !IsKictiumBranding() )
-        return wxEmptyString;
-
     return wxString::FromUTF8( KICTIUM_VERSION_MAJOR ) + wxS( "." ) + wxString::FromUTF8( KICTIUM_VERSION_MINOR );
 }
 
@@ -140,28 +127,25 @@ wxString GetKictiumVersionFull()
 
 wxString GetProductMajorMinorVersion()
 {
-    return IsKictiumBranding() ? GetKictiumMajorMinorVersion() : GetMajorMinorVersion();
+    return GetKictiumMajorMinorVersion();
 }
 
 
 wxString GetProductBuildVersion()
 {
-    return IsKictiumBranding() ? GetKictiumVersionFull() : GetBuildVersion();
+    return GetKictiumVersionFull();
 }
 
 
 wxString GetGeneratorVersion()
 {
-    if( !IsKictiumBranding() )
-        return GetBuildVersion();
-
     return GetKictiumVersion() + wxS( " (based on KiCad " ) + GetBaseVersion() + wxS( ")" );
 }
 
 
 wxString GetProductNameWithBase()
 {
-    return IsKictiumBranding() ? GetProductName() + wxS( " (based on KiCad)" ) : GetProductName();
+    return GetProductName() + wxS( " (based on KiCad)" );
 }
 
 
@@ -173,9 +157,6 @@ wxString GetGeneratorText()
 
 wxString GetBasedOnKiCadNotice()
 {
-    if( !IsKictiumBranding() )
-        return wxEmptyString;
-
     return wxS( "Based on KiCad " ) + GetBaseVersion();
 }
 
@@ -190,20 +171,13 @@ wxString GetBugTrackerUrl()
 {
     // The one place the bug tracker is named. Kictium's is this repository's issues; if the repository is renamed
     // (step 7 of docs/reckless/kictium-release.md), this line and GetSourceCodeUrl() are the ones that change.
-    if( IsKictiumBranding() )
-        return wxS( "https://github.com/reckless-technology/kictium/issues" );
-
-    return wxS( "https://go.kicad.org/bugs" );
+    return wxS( "https://github.com/reckless-technology/kictium/issues" );
 }
 
 
 wxString GetBugReportUrl( const wxString& aEscapedBody )
 {
-    if( IsKictiumBranding() )
-        return GetBugTrackerUrl() + wxS( "/new?body=" ) + aEscapedBody;
-
-    return wxS( "https://gitlab.com/kicad/code/kicad/-/issues/new?issuable_template=bare&issue[description]=" )
-           + aEscapedBody;
+    return GetBugTrackerUrl() + wxS( "/new?body=" ) + aEscapedBody;
 }
 
 

@@ -27,12 +27,8 @@ namespace KIPLATFORM
 {
     namespace SECRETS
     {
-#if defined( KICTIUM_BRANDING )
         // Kictium's own schema, so its secrets are neither read from nor written to KiCad's entries
         static const SecretSchema schema = { "com.recklesstechnology.kictium",
-#else
-        static const SecretSchema schema = { "org.kicad.kicad",
-#endif
                                              SECRET_SCHEMA_NONE,
                                              { { "service", SECRET_SCHEMA_ATTRIBUTE_STRING },
                                                { "key", SECRET_SCHEMA_ATTRIBUTE_STRING },

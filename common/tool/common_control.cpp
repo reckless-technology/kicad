@@ -51,7 +51,6 @@
 #include <widgets/kistatusbar.h>
 #include <i18n_utility.h>
 
-#define URL_GET_INVOLVED wxS( "https://go.kicad.org/contribute/" )
 #define URL_DONATE wxS( "https://go.kicad.org/app-donate" )
 #define URL_DOCUMENTATION wxS( "https://go.kicad.org/docs/" )
 
@@ -377,7 +376,7 @@ int COMMON_CONTROL::ListHotKeys( const TOOL_EVENT& aEvent [[maybe_unused]] )
 int COMMON_CONTROL::GetInvolved( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     // Kictium's contributors work in its own repository, KiCad's in KiCad's.
-    const wxString url = IsKictiumBranding() ? GetSourceCodeUrl() : wxString( URL_GET_INVOLVED );
+    const wxString url = GetSourceCodeUrl();
 
     if( !wxLaunchDefaultBrowser( url ) )
     {

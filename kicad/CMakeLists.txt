@@ -121,7 +121,7 @@ if( WIN32 )
 endif()
 
 if( APPLE )
-    # The application icon is Kictium's when KICTIUM_BRANDING is on (see the top-level CMakeLists.txt).
+    # The application icon is Kictium's (see the top-level CMakeLists.txt).
     set( KICAD_RESOURCES ${KICAD_ICNS_FILE_kicad} kicad_doc.icns )
     set_source_files_properties( "${KICAD_ICNS_FILE_kicad}" PROPERTIES
         MACOSX_PACKAGE_LOCATION Resources

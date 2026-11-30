@@ -308,8 +308,8 @@ public:
     static std::vector<wxFileName> GetPreviousVersionBasePaths();
 
     /**
-     * The directories of another program whose settings may be imported: with KICTIUM_BRANDING the installed
-     * KiCad's configuration directories, and otherwise none.  The program only reads them.
+     * The directories of another program whose settings may be imported: the installed
+     * KiCad's configuration directories.  The program only reads them.
      */
     static std::vector<wxFileName> GetKiCadImportBasePaths();
 

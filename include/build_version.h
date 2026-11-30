@@ -101,14 +101,7 @@ KICOMMON_API const std::tuple<int, int, int>& GetMajorMinorPatchTuple();
 KICOMMON_API bool IsNightlyVersion();
 
 /**
- * Check if this build is Kictium, that is, built with the CMake option KICTIUM_BRANDING.
- *
- * @return true if the programs call themselves Kictium
- */
-KICOMMON_API bool IsKictiumBranding();
-
-/**
- * Get the name of the product the user is running: "Kictium" in a build with KICTIUM_BRANDING, otherwise "KiCad".
+ * Get the name of the product the user is running: "Kictium".
  * This is the name that replaces the {product} token in a translated string (see SubstituteProductName()). It is not
  * the name of the file formats, libraries or interfaces, which stay KiCad's.
  *
@@ -121,14 +114,14 @@ KICOMMON_API wxString GetProductName();
  * of commits since it (cmake/KictiumVersion.cmake). It is kept apart from the KiCad base version, which every
  * file-format, settings and package-compatibility use still takes from GetMajorMinorVersion() and the like.
  *
- * @return the Kictium version, or an empty string if this is not a Kictium build
+ * @return the Kictium version
  */
 KICOMMON_API wxString GetKictiumVersion();
 
 /**
  * Get the Kictium major and minor version as major.minor, such as 1.0.
  *
- * @return the major.minor version, or an empty string if this is not a Kictium build
+ * @return the major.minor version
  */
 KICOMMON_API wxString GetKictiumMajorMinorVersion();
 
@@ -136,14 +129,14 @@ KICOMMON_API wxString GetKictiumMajorMinorVersion();
  * Get the Kictium version with the KiCad base version it is built from, such as
  * "Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)".
  *
- * @return the full Kictium version string, or an empty string if this is not a Kictium build
+ * @return the full Kictium version string
  */
 KICOMMON_API wxString GetKictiumVersionFull();
 
 /**
- * Get the major.minor version the user knows the product by: the Kictium one (1.0) in a Kictium build, and the KiCad
- * one (GetMajorMinorVersion(), for example 10.99) otherwise. Use it where a window or a message names the product
- * and its version. A file format, a settings directory or a package check must keep using GetMajorMinorVersion().
+ * Get the major.minor version the user knows the product by: the Kictium one (1.0). Use it where a window or a message
+ * names the product and its version. A file format, a settings directory or a package check must keep using
+ * GetMajorMinorVersion().
  *
  * @return the product's major.minor version
  */
@@ -151,7 +144,7 @@ KICOMMON_API wxString GetProductMajorMinorVersion();
 
 /**
  * Get the version string for the product the user is running, as About and bug reports show it: the full Kictium
- * version in a Kictium build, and GetBuildVersion() otherwise.
+ * version.
  *
  * @return the product's build version string
  */
@@ -159,8 +152,8 @@ KICOMMON_API wxString GetProductBuildVersion();
 
 /**
  * Get the version text an exported file carries for the program that wrote it, for a field that sits beside a
- * vendor or application field: the KiCad build version in a KiCad build, and "1.0.57 (based on KiCad
- * 10.99.0-7145-g61340fa14e)" in a Kictium one. The KiCad it is based on stays in the text, so a downstream tool that
+ * vendor or application field: "1.0.57 (based on KiCad
+ * 10.99.0-7145-g61340fa14e)". The KiCad it is based on stays in the text, so a downstream tool that
  * looks for "KiCad" still finds it (docs/reckless/kictium-release.md, decision 7).
  *
  * @return the version text for a file's generator field
@@ -168,8 +161,7 @@ KICOMMON_API wxString GetProductBuildVersion();
 KICOMMON_API wxString GetGeneratorVersion();
 
 /**
- * Get the product name for a field where a downstream tool may look for "KiCad": "KiCad" in a KiCad build and
- * "Kictium (based on KiCad)" in a Kictium one.
+ * Get the product name for a field where a downstream tool may look for "KiCad": "Kictium (based on KiCad)".
  *
  * @return the product name, with the KiCad it is based on
  */
@@ -177,7 +169,7 @@ KICOMMON_API wxString GetProductNameWithBase();
 
 /**
  * Get the whole generator text an exported file carries: GetProductName() and GetGeneratorVersion(), such as
- * "KiCad 10.99.0-7145-g61340fa14e" or "Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)".
+ * "Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)".
  *
  * @return the generator text for a file that has one free-form field
  */
@@ -187,7 +179,7 @@ KICOMMON_API wxString GetGeneratorText();
  * Get the sentence that credits KiCad, "Based on KiCad 10.99.0-7145-g61340fa14e", that a modified version must carry
  * (GNU GPL version 3, section 5).
  *
- * @return the notice, or an empty string if this is not a Kictium build
+ * @return the notice
  */
 KICOMMON_API wxString GetBasedOnKiCadNotice();
 
@@ -207,8 +199,8 @@ KICOMMON_API void SetOpenGLInfo( const char* aRenderer, const char* aVendor, con
 KICOMMON_API void SetOpenGLBackendInfo( wxString aBackend );
 
 /**
- * Get the address of the bug tracker: this repository's issues in a build with KICTIUM_BRANDING, otherwise KiCad's
- * own bug address. It is the only place the address is written, so a repository rename changes one line.
+ * Get the address of the bug tracker: this repository's issues. It is the only place the address is written, so a
+ * repository rename changes one line.
  *
  * @return the bug tracker address
  */
@@ -218,8 +210,7 @@ KICOMMON_API wxString GetBugTrackerUrl();
  * Get the address that opens a new bug report with its description filled in.
  *
  * @param aEscapedBody is the report text, already percent-escaped
- * @return a new-issue address on this repository's GitHub issues form (issues/new?body=) in a build with
- *         KICTIUM_BRANDING, otherwise KiCad's GitLab new-issue address
+ * @return a new-issue address on this repository's GitHub issues form (issues/new?body=).
  */
 KICOMMON_API wxString GetBugReportUrl( const wxString& aEscapedBody );
 

@@ -101,26 +101,11 @@ def _stop_process( process, timeout = 5.0 ):
         pass
 
 
-def is_branded( build_dir ):
-    """True when the build tree was configured with KICTIUM_BRANDING ON."""
-    try:
-        with open( os.path.join( build_dir, 'CMakeCache.txt' ), 'r' ) as handle:
-            match = re.search( r'^KICTIUM_BRANDING:BOOL=(\w+)', handle.read(), re.MULTILINE )
-    except OSError:
-        return False
-
-    return bool( match ) and match.group( 1 ).upper() in ( 'ON', 'TRUE', '1', 'YES' )
-
-
 def program_name( build_dir, stock_name ):
     """
     The file name of a program in this build tree, from its stock name (docs/reckless/kictium-release.md, decision 2):
-    kicad, kicad-cli, eeschema and the rest, or kictium, kictium-cli, kictium-eeschema and the rest when the build is a
-    Kictium one.
+    kicad, kicad-cli, eeschema and the rest, becomes kictium, kictium-cli, kictium-eeschema and the rest.
     """
-    if not is_branded( build_dir ):
-        return stock_name
-
     if stock_name == 'kicad':
         return 'kictium'
 

@@ -75,12 +75,8 @@ static DICTIONARY secretQuery( const wxString& aService, const wxString& aKey )
 {
     DICTIONARY query = newDictionary();
 
-#if defined( KICTIUM_BRANDING )
     // Kictium's own keychain entries, apart from KiCad's for the same service
     const wxString service = wxS( "Kictium:" ) + aService;
-#else
-    const wxString& service = aService;
-#endif
 
     CFDictionarySetValue( query, kSecClass, kSecClassGenericPassword );
     CFDictionarySetValue( query, kSecAttrService, wxCFStringRef( service ) );

@@ -30,11 +30,7 @@ namespace KIPLATFORM
         // Kictium's credentials are kept apart from KiCad's entries for the same service
         static wxString credentialPrefix()
         {
-#if defined( KICTIUM_BRANDING )
             return wxS( "Kictium:" );
-#else
-            return wxString();
-#endif
         }
 
 

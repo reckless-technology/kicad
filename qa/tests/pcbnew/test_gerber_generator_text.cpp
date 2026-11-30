@@ -63,10 +63,8 @@ BOOST_AUTO_TEST_CASE( GerberHeaderNamesTheGenerator )
     BOOST_CHECK_MESSAGE( buffer.find( "G04 Created by " + GetProductName().ToStdString() ) != std::string::npos,
                          buffer );
 
-#ifdef KICTIUM_BRANDING
     BOOST_CHECK_MESSAGE( buffer.find( "%TF.GenerationSoftware,Kictium,Pcbnew," ) != std::string::npos, buffer );
     BOOST_CHECK_MESSAGE( buffer.find( "(based on KiCad " ) != std::string::npos, buffer );
-#endif
     BOOST_CHECK_MESSAGE( buffer.find( "KiCad" ) != std::string::npos, buffer );
 }
 

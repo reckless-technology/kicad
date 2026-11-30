@@ -19,8 +19,7 @@
 
 /**
  * @file test_kictium_paths.cpp
- * The directories and names a build keeps its files in, with KICTIUM_BRANDING on and off, and the import of an
- * installed KiCad's settings.  With the option off the stock KiCad names are asserted.
+ * The directories and names a build keeps its files in, and the import of an installed KiCad's settings.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -50,24 +49,12 @@ namespace fs = std::filesystem;
 
 namespace
 {
-#ifdef KICTIUM_BRANDING
 const wxString EXPECTED_CONFIG_DIR = wxS( "kictium" );
-#else
-const wxString EXPECTED_CONFIG_DIR = wxS( "kicad" );
-#endif
 
-#if defined( KICTIUM_BRANDING )
 #if defined( __WXMAC__ ) || defined( __WXMSW__ )
 const wxString EXPECTED_PATH_STR = wxS( "Kictium" );
 #else
 const wxString EXPECTED_PATH_STR = wxS( "kictium" );
-#endif
-#else
-#if defined( __WXMAC__ ) || defined( __WXMSW__ )
-const wxString EXPECTED_PATH_STR = wxS( "KiCad" );
-#else
-const wxString EXPECTED_PATH_STR = wxS( "kicad" );
-#endif
 #endif
 
 
@@ -233,13 +220,8 @@ BOOST_AUTO_TEST_CASE( LocationOverrideOrder )
     wxString value;
     BOOST_REQUIRE( PATHS::GetLocationOverride( wxS( "KICAD_CONFIG_HOME" ), &value ) );
 
-#ifdef KICTIUM_BRANDING
     // Kictium's own variable first, so one program can be moved without the other
     BOOST_CHECK_EQUAL( value, wxString( wxS( "/kictium-config" ) ) );
-#else
-    // The stock build never reads a KICTIUM variable
-    BOOST_CHECK_EQUAL( value, wxString( wxS( "/kicad-config" ) ) );
-#endif
 
     SCOPED_ENV noKictium( wxS( "KICTIUM_CONFIG_HOME" ), std::nullopt );
     BOOST_REQUIRE( PATHS::GetLocationOverride( wxS( "KICAD_CONFIG_HOME" ), &value ) );
@@ -264,7 +246,6 @@ BOOST_AUTO_TEST_CASE( KiCadImportOffersOnlyWithTheOption )
 {
     std::vector<wxFileName> importBases = SETTINGS_MANAGER::GetKiCadImportBasePaths();
 
-#ifdef KICTIUM_BRANDING
     BOOST_REQUIRE( !importBases.empty() );
 
     // KiCad's own directory, at the platform root and not under ours
@@ -273,16 +254,6 @@ BOOST_AUTO_TEST_CASE( KiCadImportOffersOnlyWithTheOption )
     BOOST_CHECK( SETTINGS_MANAGER::IsKiCadSettingsPath(
             PATHS::CalculateKiCadSettingsPath( KIPLATFORM::ENV::GetUserConfigPath(), true ) ) );
     BOOST_CHECK( !SETTINGS_MANAGER::IsKiCadSettingsPath( PATHS::CalculateUserSettingsPath( true, false ) ) );
-#else
-    // Stock: the one place settings are looked for is its own, nothing of another program
-    BOOST_CHECK( importBases.empty() );
-    BOOST_CHECK( !SETTINGS_MANAGER::IsKiCadSettingsPath( PATHS::CalculateUserSettingsPath( true, false ) ) );
-
-    std::vector<wxFileName> ownBases = SETTINGS_MANAGER::GetPreviousVersionBasePaths();
-    BOOST_REQUIRE( !ownBases.empty() );
-    BOOST_CHECK_EQUAL( wxFileName::DirName( ownBases.front().GetFullPath() ).GetPath(),
-                       PATHS::CalculateUserSettingsPath( false ) );
-#endif
 }
 
 

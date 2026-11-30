@@ -175,7 +175,7 @@ set( KICAD_BUNDLE_ID "org.kicad.kicad"
     CACHE STRING "Bundle identifier for the containing KiCad application" )
 
 # A Kictium bundle has its own identifier, unless the cache value was changed from the default.
-if( KICTIUM_BRANDING AND KICAD_BUNDLE_ID STREQUAL "org.kicad.kicad" )
+if( KICAD_BUNDLE_ID STREQUAL "org.kicad.kicad" )
     set( KICAD_BUNDLE_ID "${KICAD_APP_ID}" )
 endif()
 
@@ -209,18 +209,12 @@ if( KICAD_HOUSE_FONTS )
     add_compile_definitions( KICAD_HOUSE_FONTS )
 endif()
 
-# Kictium: the name this fork is released under (docs/reckless/kictium-release.md). On, the default since 2026-11-29,
-# the programs call themselves Kictium and carry the Kictium version beside the KiCad base version. Off
-# (-DKICTIUM_BRANDING=OFF), a build is KiCad as it was: every string, version and file name a user sees is unchanged.
-# It is independent of KICAD_VERSION_EXTRA. C++ sees it as the definition KICTIUM_BRANDING, which exists only when the
-# option is on.
-option( KICTIUM_BRANDING
-    "Build as Kictium: the product name, the Kictium version and the notices that go with them"
-    ON )
+# Kictium: the name this fork is released under (docs/reckless/kictium-release.md). Every build is Kictium: the programs
+# call themselves Kictium and carry the Kictium version beside the KiCad base version. It is independent of
+# KICAD_VERSION_EXTRA.
 
 # The programs' macOS application icons, as "name|directory|Kictium icon". For each, KICAD_ICNS_FILE_<name> is the
-# file to bundle and KICAD_ICNS_NAME_<name> its name in the bundle (the Info.plist's CFBundleIconFile). Kictium has its
-# own files, so the KiCad ones still resolve when the option is off. The document icons are not among them.
+# file to bundle and KICAD_ICNS_NAME_<name> its name in the bundle (the Info.plist's CFBundleIconFile). The document icons are not among them.
 set( KICAD_APP_ICNS
     "kicad|kicad|kicad"
     "eeschema|eeschema|eeschema"
@@ -238,23 +232,14 @@ foreach( _ENTRY ${KICAD_APP_ICNS} )
     list( GET _ENTRY 1 _DIRECTORY )
     list( GET _ENTRY 2 _KICTIUM_ICON )
 
-    if( KICTIUM_BRANDING )
-        set( KICAD_ICNS_NAME_${_NAME} "kictium-${_KICTIUM_ICON}.icns" )
-        set( KICAD_ICNS_FILE_${_NAME} "${PROJECT_SOURCE_DIR}/resources/kictium/macos/kictium-${_KICTIUM_ICON}.icns" )
-    else()
-        set( KICAD_ICNS_NAME_${_NAME} "${_NAME}.icns" )
-        set( KICAD_ICNS_FILE_${_NAME} "${PROJECT_SOURCE_DIR}/${_DIRECTORY}/${_NAME}.icns" )
-    endif()
+    set( KICAD_ICNS_NAME_${_NAME} "kictium-${_KICTIUM_ICON}.icns" )
+    set( KICAD_ICNS_FILE_${_NAME} "${PROJECT_SOURCE_DIR}/resources/kictium/macos/kictium-${_KICTIUM_ICON}.icns" )
 endforeach()
 
-if( KICTIUM_BRANDING )
-    add_compile_definitions( KICTIUM_BRANDING )
-
-    # Say at configure time what the Kictium version is. The header that carries it is written at every build.
-    set( SRC_PATH ${PROJECT_SOURCE_DIR} )
-    include( ${KICAD_CMAKE_MODULE_PATH}/KictiumVersion.cmake )
-    unset( SRC_PATH )
-endif()
+# Say at configure time what the Kictium version is. The header that carries it is written at every build.
+set( SRC_PATH ${PROJECT_SOURCE_DIR} )
+include( ${KICAD_CMAKE_MODULE_PATH}/KictiumVersion.cmake )
+unset( SRC_PATH )
 
 # What programs, kiface modules and install directories are called (cmake/KictiumNames.cmake).
 include( ${KICAD_CMAKE_MODULE_PATH}/KictiumNames.cmake )
@@ -457,9 +442,8 @@ set( KICAD_CONFIG_DIR "kicad" CACHE STRING "Location of user specific KiCad conf
 mark_as_advanced( KICAD_CONFIG_DIR )
 
 # A Kictium build keeps its settings apart from an installed KiCad's: it uses the directory "kictium" unless the cache
-# value was changed from the default.  The cache entry itself is left alone, so turning the option off again gives the
-# stock "kicad" without a reconfigure by hand.
-if( KICTIUM_BRANDING AND KICAD_CONFIG_DIR STREQUAL "kicad" )
+# value was changed from the default.
+if( KICAD_CONFIG_DIR STREQUAL "kicad" )
     set( KICAD_CONFIG_DIR "kictium" )
 endif()
 
@@ -842,19 +826,14 @@ if( NOT APPLE )
 
         # A Kictium package keeps its shared libraries (kicommon, kigal, kiapi) in a directory of its own, so that they
         # are not the files of an installed KiCad, and its programs find them by a path from where they are installed.
-        if( KICTIUM_BRANDING )
-            set( KICAD_LIB ${CMAKE_INSTALL_LIBDIR}/${KICAD_INSTALL_NAME}
-                CACHE PATH "Location of KiCad shared objects" )
+        set( KICAD_LIB ${CMAKE_INSTALL_LIBDIR}/${KICAD_INSTALL_NAME}
+            CACHE PATH "Location of KiCad shared objects" )
 
-            set( CMAKE_INSTALL_RPATH
-                 "\$ORIGIN/../${CMAKE_INSTALL_LIBDIR}/${KICAD_INSTALL_NAME}"
-                 "\$ORIGIN"
-                 "\$ORIGIN/../.."
-                 "\$ORIGIN/../../.." )
-        else()
-            set( KICAD_LIB ${CMAKE_INSTALL_LIBDIR}
-                CACHE PATH "Location of KiCad shared objects" )
-        endif()
+        set( CMAKE_INSTALL_RPATH
+             "\$ORIGIN/../${CMAKE_INSTALL_LIBDIR}/${KICAD_INSTALL_NAME}"
+             "\$ORIGIN"
+             "\$ORIGIN/../.."
+             "\$ORIGIN/../../.." )
 
         set( KICAD_USER_PLUGIN ${CMAKE_INSTALL_LIBDIR}/${KICAD_INSTALL_NAME}/plugins
             CACHE PATH "Location of KiCad user-loaded plugins" )
@@ -1266,7 +1245,7 @@ enable_testing()
 list( APPEND CMAKE_CTEST_ARGUMENTS "--output-on-failure" )
 
 # Kictium: the version of the product comes out apart from KiCad's, and no user-facing string spells the product name.
-# Both need git and only the Python interpreter, so they run in every build, with the option on or off.
+# Both need git and only the Python interpreter, so they run in every build.
 add_test( NAME reckless_kictium_version
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_version.py
         --cmake ${CMAKE_COMMAND} --source ${PROJECT_SOURCE_DIR} )
@@ -1275,13 +1254,11 @@ add_test( NAME reckless_kictium_icons
         --source ${PROJECT_SOURCE_DIR} )
 add_test( NAME reckless_kictium_program_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_programs.py
-            --build-dir ${CMAKE_BINARY_DIR} --branding $<IF:$<BOOL:${KICTIUM_BRANDING}>,ON,OFF> )
-if( KICTIUM_BRANDING )
-    add_test( NAME reckless_kictium_notices
-        COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_notices.py
-            --notices ${CMAKE_BINARY_DIR}/kictium-notices --source ${PROJECT_SOURCE_DIR}
-            --cmake ${CMAKE_COMMAND} )
-endif()
+            --build-dir ${CMAKE_BINARY_DIR} )
+add_test( NAME reckless_kictium_notices
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_notices.py
+        --notices ${CMAKE_BINARY_DIR}/kictium-notices --source ${PROJECT_SOURCE_DIR}
+        --cmake ${CMAKE_COMMAND} )
 add_test( NAME reckless_product_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
 
@@ -1303,9 +1280,7 @@ add_subdirectory( thirdparty )
 
 # Kictium: the GPL source offer, the generated third-party license list and the library notice every package carries.
 # It reads what the finds above found, so it comes after them.
-if( KICTIUM_BRANDING )
-    include( ${KICAD_CMAKE_MODULE_PATH}/KictiumNotices.cmake )
-endif()
+include( ${KICAD_CMAKE_MODULE_PATH}/KictiumNotices.cmake )
 
 #  macOS: correct the link items of three vendored targets from here, so thirdparty/ stays as upstream ships it.
 #  Apple's ld warns "ignoring duplicate libraries" for a library named twice, and CMP0156 above removes repeated

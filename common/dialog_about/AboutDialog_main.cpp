@@ -1074,22 +1074,19 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
                 << wxT( "</p>" );
 
     // A modified version must say so, and where its source is (GNU GPL version 3, sections 5 and 6)
-    if( IsKictiumBranding() )
-    {
-        description << wxT( "<p>" )
-                    << wxString::Format( _( "Based on KiCad %s. This is a modified version, and the KiCad project "
-                                            "does not endorse it." ),
-                                         GetBaseVersion() )
-                    << wxT( "</p>" );
+    description << wxT( "<p>" )
+                << wxString::Format( _( "Based on KiCad %s. This is a modified version, and the KiCad project "
+                                        "does not endorse it." ),
+                                     GetBaseVersion() )
+                << wxT( "</p>" );
 
-        // Not a legal requirement: a courtesy
-        description << wxT( "<p>" )
-                    << _( "Kictium is derived from KiCad. Many thanks to the KiCad developers and community, whose "
-                          "work makes Kictium possible." )
-                    << wxT( "</p>" );
+    // Not a legal requirement: a courtesy
+    description << wxT( "<p>" )
+                << _( "Kictium is derived from KiCad. Many thanks to the KiCad developers and community, whose "
+                      "work makes Kictium possible." )
+                << wxT( "</p>" );
 
-        description << wxT( "<p>" ) << _( "Source code - " ) << HtmlHyperlink( GetSourceCodeUrl() ) << wxT( "</p>" );
-    }
+    description << wxT( "<p>" ) << _( "Source code - " ) << HtmlHyperlink( GetSourceCodeUrl() ) << wxT( "</p>" );
 
     description << wxT( "</p>" );
 
