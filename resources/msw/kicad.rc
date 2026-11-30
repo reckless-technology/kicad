@@ -4,11 +4,6 @@
 #include "resource.h"
 
 IDI_APP_KICAD_ICON ICON "../resources/kictium/windows/kictium-kicad.ico"
-#elif KICAD_IS_NIGHTLY
-IDI_APP_KICAD_ICON ICON "../resources/bitmaps_png/icons/icon_kicad_nightly.ico"
-#else
-IDI_APP_KICAD_ICON ICON "../resources/bitmaps_png/icons/icon_kicad.ico"
-#endif
 IDI_FILE_FOOTPRINT_ICON ICON "../resources/kictium/files/windows/kictium-file-footprint.ico"
 IDI_FILE_PCB_ICON ICON "../resources/kictium/files/windows/kictium-file-pcb.ico"
 IDI_FILE_PROJECT_ICON ICON "../resources/kictium/files/windows/kictium-file-project.ico"

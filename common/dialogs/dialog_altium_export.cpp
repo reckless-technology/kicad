@@ -22,6 +22,7 @@
 #include <eda_base_frame.h>
 #include <jobs/job_export_altium.h>
 #include <kiway.h>
+#include <kiway_player.h>
 #include <mail_type.h>
 #include <reporter.h>
 #include <wildcards_and_files_ext.h>
