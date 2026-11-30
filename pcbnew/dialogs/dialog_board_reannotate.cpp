@@ -25,6 +25,7 @@
 #include <cmath>
 #include <set>
 
+#include <wx/button.h>
 #include <wx/checkbox.h>
 #include <wx/dcmemory.h>
 #include <wx/radiobut.h>
