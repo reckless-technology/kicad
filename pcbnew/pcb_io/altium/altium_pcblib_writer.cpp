@@ -335,6 +335,46 @@ const char* mechanicalKind( PCB_LAYER_ID aLayer )
 }
 
 
+/// The layers of the layer table, as Altium numbers them: the 72 of a board, then the ten it keeps beside them
+constexpr int TABLE_LAYER_COUNT = 82;
+
+/// The name Altium gives layer \a aNumber of the table
+std::string defaultLayerName( int aNumber )
+{
+    static const char* const special[] = { "Drill Drawing",     "Multi-Layer", "Connections",    "Background",
+                                           "DRC Error Markers", "Selections",  "Visible Grid 1", "Visible Grid 2",
+                                           "Pad Holes",         "Via Holes" };
+
+    if( aNumber == 1 )
+        return "Top Layer";
+
+    if( aNumber < 32 )
+        return "Mid-Layer " + std::to_string( aNumber - 1 );
+
+    switch( aNumber )
+    {
+    case 32: return "Bottom Layer";
+    case 33: return "Top Overlay";
+    case 34: return "Bottom Overlay";
+    case 35: return "Top Paste";
+    case 36: return "Bottom Paste";
+    case 37: return "Top Solder";
+    case 38: return "Bottom Solder";
+    case 55: return "Drill Guide";
+    case 56: return "Keep-Out Layer";
+    default: break;
+    }
+
+    if( aNumber < 55 )
+        return "Internal Plane " + std::to_string( aNumber - 38 );
+
+    if( aNumber <= 72 )
+        return "Mechanical " + std::to_string( aNumber - 56 );
+
+    return special[aNumber - 73];
+}
+
+
 /// What a board says about one layer of its stackup, in the strings the layer table holds them
 struct STACK_LAYER
 {
@@ -418,7 +458,8 @@ public:
     }
 
     /// The layer table, one entry for each of the 72 layers Altium numbers
-    std::string LayerTable( int aCopperCount = 0, const std::map<int, STACK_LAYER>* aStack = nullptr ) const
+    std::string LayerTable( int aCopperCount = 0, const std::map<int, STACK_LAYER>* aStack = nullptr,
+                            bool aHasBodies = false ) const
     {
         // A board's copper layers are the top, the mid layers it has and the bottom, in that order
         std::map<int, int> next;
@@ -443,6 +484,10 @@ public:
         std::map<int, std::string> kinds;
         std::set<int>              enabled;
 
+        // The 3D bodies are on the first mechanical layer, whatever else is
+        if( aHasBodies )
+            enabled.insert( 1 );
+
         for( const auto& [layer, slot] : m_mechanical )
         {
             enabled.insert( slot );
@@ -453,37 +498,10 @@ public:
 
         std::string text;
 
-        for( int number = 1; number <= 72; number++ )
+        for( int number = 1; number <= TABLE_LAYER_COUNT; number++ )
         {
             std::string prefix = "|LAYER" + std::to_string( number );
-            std::string name;
-
-            if( number == 1 )
-                name = "Top Layer";
-            else if( number < 32 )
-                name = "Mid-Layer " + std::to_string( number - 1 );
-            else if( number == 32 )
-                name = "Bottom Layer";
-            else if( number == 33 )
-                name = "Top Overlay";
-            else if( number == 34 )
-                name = "Bottom Overlay";
-            else if( number == 35 )
-                name = "Top Paste";
-            else if( number == 36 )
-                name = "Bottom Paste";
-            else if( number == 37 )
-                name = "Top Solder";
-            else if( number == 38 )
-                name = "Bottom Solder";
-            else if( number < 55 )
-                name = "Internal Plane " + std::to_string( number - 38 );
-            else if( number == 55 )
-                name = "Drill Guide";
-            else if( number == 56 )
-                name = "Keep-Out Layer";
-            else
-                name = "Mechanical " + std::to_string( number - 56 );
+            std::string name = defaultLayerName( number );
 
             STACK_LAYER stack;
 
@@ -508,7 +526,7 @@ public:
             text += prefix + "PREV=" + std::to_string( previousLayer );
             text += prefix + "NEXT=" + std::to_string( nextLayer );
 
-            if( number >= ALTIUM_FIRST_MECHANICAL )
+            if( number >= ALTIUM_FIRST_MECHANICAL && number < ALTIUM_FIRST_MECHANICAL + MECHANICAL_SLOTS )
             {
                 int slot = number - ALTIUM_FIRST_MECHANICAL + 1;
 
@@ -527,6 +545,18 @@ public:
             text += prefix + "DIELCONST=" + stack.dielectricConstant;
             text += prefix + "DIELHEIGHT=" + stack.dielectricHeight;
             text += prefix + "DIELMATERIAL=" + stack.dielectricMaterial;
+        }
+
+        // The mechanical layers 17 to 32 a board keeps apart from the table above
+        for( int index = 0; index < 16; index++ )
+        {
+            const std::string prefixV7 = "|LAYERV7_" + std::to_string( index );
+
+            text += prefixV7 + "LAYERID=" + std::to_string( 0x01020000u + 17u + static_cast<unsigned>( index ) );
+            text += prefixV7 + "NAME=Mechanical " + std::to_string( 17 + index );
+            text += prefixV7 + "PREV=16973824" + prefixV7 + "NEXT=16973824" + prefixV7 + "MECHENABLED=FALSE";
+            text += prefixV7 + "COPTHICK=1.4mil" + prefixV7 + "DIELTYPE=0" + prefixV7 + "DIELCONST=4.800";
+            text += prefixV7 + "DIELHEIGHT=12.6mil" + prefixV7 + "DIELMATERIAL=FR-4";
         }
 
         return text;
@@ -2226,6 +2256,22 @@ std::string degreesText( double aDegrees )
 }
 
 
+/// A number as Altium writes a float field of a record: a sign or a space, 14 digits and a four digit exponent, as in
+/// " 9.00000000000000E+0001"
+std::string delphiExponent( double aValue )
+{
+    std::string  text = fmt::format( "{:.14E}", std::abs( aValue ) ); // 9.00000000000000E+01
+    const size_t exponentAt = text.find( 'E' );
+    const char   exponentSign = text[exponentAt + 1];
+    std::string  digits = text.substr( exponentAt + 2 );
+
+    while( digits.size() < 4 )
+        digits.insert( digits.begin(), '0' );
+
+    return std::string( aValue < 0 ? "-" : " " ) + text.substr( 0, exponentAt ) + "E" + exponentSign + digits;
+}
+
+
 /// A text property, in the encodings the reader looks for: Latin-1 as it is, anything else as UTF-8
 std::string textProperty( const std::string& aKey, const wxString& aValue )
 {
@@ -2277,8 +2323,6 @@ struct OUTLINE_VERTEX
 std::vector<OUTLINE_VERTEX> outlineVertices( const SHAPE_LINE_CHAIN& aChain )
 {
     std::vector<OUTLINE_VERTEX> vertices;
-    VECTOR2I                    lastArcEnd;
-    bool                        hasLastArcEnd = false;
 
     // Altium measures angles counter-clockwise on a page whose y axis points up
     auto angleOf = []( const VECTOR2I& aPoint, const VECTOR2I& aCenter )
@@ -2325,8 +2369,6 @@ std::vector<OUTLINE_VERTEX> outlineVertices( const SHAPE_LINE_CHAIN& aChain )
                 other.endAngle = vertex.startAngle;
                 vertices.push_back( other );
 
-                lastArcEnd = arc.GetP1();
-                hasLastArcEnd = true;
                 continue;
             }
 
@@ -2342,22 +2384,13 @@ std::vector<OUTLINE_VERTEX> outlineVertices( const SHAPE_LINE_CHAIN& aChain )
                 vertex.startAngle = toAngle;
                 vertex.endAngle = fromAngle;
             }
-
-            lastArcEnd = arc.GetP1();
-            hasLastArcEnd = true;
         }
         else
         {
+            // The point after an arc is kept even where it is only the end of the arc: Altium draws an arc from its
+            // vertex to the vertex after it, so an outline without that vertex draws the arc to wherever the next
+            // line ends
             vertex.position = aChain.CPoint( i );
-
-            // An arc's end is already where the next shape starts
-            if( hasLastArcEnd && vertex.position == lastArcEnd )
-            {
-                hasLastArcEnd = false;
-                continue;
-            }
-
-            hasLastArcEnd = false;
         }
 
         vertices.push_back( vertex );
@@ -2550,6 +2583,442 @@ std::string vertexProperties( const std::vector<OUTLINE_VERTEX>& aVertices )
 }
 
 
+/**
+ * The layer stack of a board as Altium Designer 21 keeps it in the record of the board: the master and board stacks
+ * and the layers of the stack in the order the board is built, then the cache of every other layer the editor can
+ * switch on (all of them with the identity Altium gives each), the same again in the older V8 naming, the layer
+ * sets the tabs under the board come from, and the toggles. Without them Altium knows a board by its copper layers
+ * only: it shows two tabs, and puts the other layers' primitives on no layer it can name.
+ */
+class LAYER_STACK_WRITER
+{
+public:
+    LAYER_STACK_WRITER( const LAYER_PLAN& aPlan, int aCopperCount, const std::map<int, STACK_LAYER>& aStack,
+                        const std::set<int>& aUsed, const std::string& aSeed, bool aHasBodies ) :
+            m_plan( aPlan ),
+            m_copperCount( aCopperCount ),
+            m_stack( aStack ),
+            m_used( aUsed ),
+            m_hasBodies( aHasBodies )
+    {
+        m_masterId = guidText( aSeed + "/master" );
+        m_stackId = guidText( aSeed + "/stack" );
+        m_seed = aSeed;
+        buildEntries();
+    }
+
+    /// The identity of the board's layer stack, which the board region names
+    const std::string& StackId() const { return m_stackId; }
+
+    /// V9 stack and cache, V8 stack, the stack's defaults and the table of the layers' own settings come after
+    std::string Stack() const
+    {
+        std::string text;
+        put( text, "V9_MASTERSTACK_STYLE", "0" );
+        put( text, "V9_MASTERSTACK_ID", m_masterId );
+        put( text, "V9_MASTERSTACK_NAME", "Master layer stack" );
+        put( text, "V9_MASTERSTACK_SHOWTOPDIELECTRIC", "FALSE" );
+        put( text, "V9_MASTERSTACK_SHOWBOTTOMDIELECTRIC", "FALSE" );
+        put( text, "V9_MASTERSTACK_ISFLEX", "FALSE" );
+        put( text, "V9_SUBSTACK0_ID", m_stackId );
+        put( text, "V9_SUBSTACK0_NAME", "Board Layer Stack" );
+        put( text, "V9_SUBSTACK0_SHOWTOPDIELECTRIC", "FALSE" );
+        put( text, "V9_SUBSTACK0_SHOWBOTTOMDIELECTRIC", "FALSE" );
+        put( text, "V9_SUBSTACK0_ISFLEX", "FALSE" );
+        put( text, "V9_SUBSTACK0_SERVICE", "FALSE" );
+        put( text, "V9_SUBSTACK0_USEDBYPRIMS", "FALSE" );
+        put( text, "V9_SUBSTACK0_TYPE", "1" );
+
+        for( size_t i = 0; i < m_stackEntries.size(); i++ )
+            entry( text, "V9_STACK_LAYER" + std::to_string( i ) + "_", m_stackEntries[i], true );
+
+        for( size_t i = 0; i < m_cacheEntries.size(); i++ )
+            entry( text, "V9_CACHE_LAYER" + std::to_string( i ) + "_", m_cacheEntries[i],
+                   m_cacheEntries[i].hasContext );
+
+        put( text, "LAYERMASTERSTACK_V8STYLE", "0" );
+        put( text, "LAYERMASTERSTACK_V8ID", m_masterId );
+        put( text, "LAYERMASTERSTACK_V8NAME", "Master layer stack" );
+        put( text, "LAYERMASTERSTACK_V8SHOWTOPDIELECTRIC", "FALSE" );
+        put( text, "LAYERMASTERSTACK_V8SHOWBOTTOMDIELECTRIC", "FALSE" );
+        put( text, "LAYERMASTERSTACK_V8ISFLEX", "FALSE" );
+        put( text, "LAYERSUBSTACK_V8_0ID", m_stackId );
+        put( text, "LAYERSUBSTACK_V8_0NAME", "Board Layer Stack" );
+        put( text, "LAYERSUBSTACK_V8_0SHOWTOPDIELECTRIC", "FALSE" );
+        put( text, "LAYERSUBSTACK_V8_0SHOWBOTTOMDIELECTRIC", "FALSE" );
+        put( text, "LAYERSUBSTACK_V8_0ISFLEX", "FALSE" );
+        put( text, "LAYERSUBSTACK_V8_0SERVICE", "FALSE" );
+        put( text, "LAYERSUBSTACK_V8_0USEDBYPRIMS", "FALSE" );
+        put( text, "LAYERSUBSTACK_V8_0TYPE", "1" );
+
+        for( size_t i = 0; i < m_olderEntries.size(); i++ )
+            entry( text, "LAYER_V8_" + std::to_string( i ), m_olderEntries[i], m_olderEntries[i].hasContext, false );
+
+        put( text, "TOPTYPE", "3" );
+        put( text, "TOPCONST", "3.500" );
+        put( text, "TOPHEIGHT", "0.4mil" );
+        put( text, "TOPMATERIAL", "Solder Resist" );
+        put( text, "BOTTOMTYPE", "3" );
+        put( text, "BOTTOMCONST", "3.500" );
+        put( text, "BOTTOMHEIGHT", "0.4mil" );
+        put( text, "BOTTOMMATERIAL", "Solder Resist" );
+        put( text, "LAYERSTACKSTYLE", "0" );
+        put( text, "SHOWTOPDIELECTRIC", "FALSE" );
+        put( text, "SHOWBOTTOMDIELECTRIC", "FALSE" );
+        return text;
+    }
+
+    /// The layer pairs, the toggles and the layer sets, which follow the table of layers
+    std::string Sets() const
+    {
+        std::string text;
+        put( text, "LAYERPAIR0LOW", "TOP" );
+        put( text, "LAYERPAIR0HIGH", "BOTTOM" );
+        put( text, "LAYERPAIR0DRILLGUIDE", "FALSE" );
+        put( text, "LAYERPAIR0DRILLDRAWING", "FALSE" );
+        put( text, "LAYERPAIR0SUBSTACK_0", m_stackId );
+
+        // One character a layer of the table: every layer on, except the mechanical layers no primitive is on
+        std::string toggles;
+
+        for( int number = 1; number <= TABLE_LAYER_COUNT; number++ )
+        {
+            const bool isMechanical =
+                    number >= ALTIUM_FIRST_MECHANICAL && number < ALTIUM_FIRST_MECHANICAL + MECHANICAL_SLOTS;
+            toggles += ( !isMechanical || isSlotEnabled( number - ALTIUM_FIRST_MECHANICAL + 1 ) ) ? '1' : '0';
+        }
+
+        put( text, "TOGGLELAYERS", toggles );
+
+        for( int i = 1; i <= 16; i++ )
+            put( text, "PLANE" + std::to_string( i ) + "NETNAME", "(No Net)" );
+
+        std::string signal = "MultiLayer,TopLayer";
+
+        for( int mid = 1; mid <= m_copperCount - 2; mid++ )
+            signal += ",MidLayer" + std::to_string( mid );
+
+        signal += ",BottomLayer";
+
+        std::string all = "MultiLayer,TopPaste,TopOverlay,TopSolder,TopLayer";
+
+        for( int mid = 1; mid <= m_copperCount - 2; mid++ )
+            all += ",MidLayer" + std::to_string( mid );
+
+        all += ",BottomLayer,BottomSolder,BottomOverlay,BottomPaste,DrillGuide,KeepOutLayer";
+
+        std::string mechanical;
+        std::string firstMechanical = "UNKNOWN";
+
+        for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
+        {
+            if( !isSlotEnabled( slot ) )
+                continue;
+
+            mechanical += ( mechanical.empty() ? "" : "," ) + std::string( "Mechanical" ) + std::to_string( slot );
+
+            if( firstMechanical == "UNKNOWN" )
+                firstMechanical = "MECHANICAL" + std::to_string( slot );
+        }
+
+        if( !mechanical.empty() )
+            all += "," + mechanical;
+
+        all += ",DrillDrawing";
+
+        const std::string nonSignal = "MultiLayer,TopPaste,TopOverlay,TopSolder,BottomSolder,BottomOverlay,BottomPaste,"
+                                      "DrillGuide,KeepOutLayer,DrillDrawing";
+
+        put( text, "SHOWDEFAULTSETS", "TRUE" );
+        put( text, "LAYERSETSCOUNT", "5" );
+
+        const struct
+        {
+            const char* name;
+            std::string layers;
+            std::string active;
+        } sets[] = { { "&All Layers", all, "TOP" },
+                     { "&Signal Layers", signal, "TOP" },
+                     { "&Plane Layers", std::string(), "UNKNOWN" },
+                     { "&NonSignal Layers", nonSignal, "MULTILAYER" },
+                     { "&Mechanical Layers", mechanical, firstMechanical } };
+
+        for( int i = 0; i < 5; i++ )
+        {
+            const std::string prefix = "LAYERSET" + std::to_string( i + 1 );
+            put( text, prefix + "NAME", sets[i].name );
+            put( text, prefix + "LAYERS", sets[i].layers );
+            put( text, prefix + "ACTIVELAYER.7", sets[i].active );
+            put( text, prefix + "ISCURRENT", "FALSE" );
+            put( text, prefix + "ISLOCKED", "TRUE" );
+            put( text, prefix + "FLIPBOARD", "FALSE" );
+        }
+
+        return text;
+    }
+
+private:
+    struct ENTRY
+    {
+        std::string                                      name;
+        uint32_t                                         layerId = 0;
+        std::string                                      id;
+        bool                                             isUsed = false;
+        bool                                             hasContext = false;
+        std::vector<std::pair<std::string, std::string>> extras;
+    };
+
+    static void put( std::string& aText, const std::string& aKey, const std::string& aValue )
+    {
+        aText += "|" + aKey + "=" + aValue;
+    }
+
+    bool isSlotEnabled( int aSlot ) const
+    {
+        if( aSlot == 1 && m_hasBodies )
+            return true;
+
+        for( const auto& [layer, slot] : m_plan.Mechanical() )
+        {
+            if( slot == aSlot )
+                return true;
+        }
+
+        return false;
+    }
+
+    /// One layer, as the key families of the stack hold it; \a aPrefix ends where the field name starts
+    void entry( std::string& aText, const std::string& aPrefix, const ENTRY& aEntry, bool aHasContext,
+                bool aIsV9Context = true ) const
+    {
+        if( aHasContext )
+        {
+            // The V9 families keep an underscore before the stack's identity, the V8 family has one after the index
+            const std::string contextPrefix = aIsV9Context ? aPrefix : aPrefix + "_";
+            put( aText, contextPrefix + m_stackId + "CONTEXT", "0" );
+            put( aText, contextPrefix + m_stackId + "USEDBYPRIMS", "FALSE" );
+        }
+
+        put( aText, aPrefix + "ID", aEntry.id );
+        put( aText, aPrefix + "NAME", aEntry.name );
+        put( aText, aPrefix + "LAYERID", std::to_string( aEntry.layerId ) );
+        put( aText, aPrefix + "USEDBYPRIMS", aEntry.isUsed ? "TRUE" : "FALSE" );
+
+        for( const auto& [key, value] : aEntry.extras )
+            put( aText, aPrefix + key, value );
+    }
+
+    ENTRY makeEntry( int aNumber, uint32_t aLayerId, const std::string& aName ) const
+    {
+        ENTRY layer;
+        layer.name = aName;
+        layer.layerId = aLayerId;
+        layer.id = guidText( m_seed + "/layer/" + aName );
+        layer.isUsed = m_used.count( aNumber ) > 0;
+        return layer;
+    }
+
+    std::string nameOf( int aNumber ) const
+    {
+        auto found = m_stack.find( aNumber );
+        return found != m_stack.end() && !found->second.name.empty() ? found->second.name : defaultLayerName( aNumber );
+    }
+
+    ENTRY solder( int aNumber ) const
+    {
+        ENTRY layer = makeEntry( aNumber, v7LayerId( aNumber ), nameOf( aNumber ) );
+        layer.hasContext = true;
+        layer.extras = { { "DIELTYPE", "3" },
+                         { "DIELCONST", "3.500" },
+                         { "DIELHEIGHT", "0.4mil" },
+                         { "DIELMATERIAL", "Solder Resist" },
+                         { "COVERLAY_EXPANSION", "0mil" } };
+        return layer;
+    }
+
+    ENTRY plain( int aNumber ) const
+    {
+        ENTRY layer = makeEntry( aNumber, v7LayerId( aNumber ), nameOf( aNumber ) );
+        layer.hasContext = true;
+        return layer;
+    }
+
+    ENTRY mechanical( int aSlot ) const
+    {
+        const int number = ALTIUM_FIRST_MECHANICAL + aSlot - 1;
+        ENTRY     layer = makeEntry( number, v7LayerId( number ), nameOf( number ) );
+        layer.isUsed = isSlotEnabled( aSlot );
+        layer.extras.emplace_back( "MECHENABLED", isSlotEnabled( aSlot ) ? "TRUE" : "FALSE" );
+
+        for( const auto& [pcbLayer, slot] : m_plan.Mechanical() )
+        {
+            if( slot == aSlot )
+            {
+                if( const char* kind = mechanicalKind( pcbLayer ) )
+                    layer.extras.emplace_back( "MECHKIND", kind );
+            }
+        }
+
+        return layer;
+    }
+
+    ENTRY farMechanical( int aNumber ) const // Mechanical 17 to 32
+    {
+        ENTRY layer = makeEntry( 0, 0x01020000u + static_cast<uint32_t>( aNumber ),
+                                 "Mechanical " + std::to_string( aNumber ) );
+        layer.extras.emplace_back( "MECHENABLED", "FALSE" );
+        return layer;
+    }
+
+    void buildEntries()
+    {
+        // The copper layers and what lies between them, as the board is built from its top
+        std::vector<int> copper;
+
+        for( int layer = 1; layer <= m_copperCount - 1; layer++ )
+            copper.push_back( layer );
+
+        copper.push_back( ALTIUM_BOTTOM );
+
+        auto copperEntry = [&]( int aNumber, int aPlacement )
+        {
+            ENTRY layer = plain( aNumber );
+            layer.extras = { { "COPTHICK",
+                               m_stack.count( aNumber ) ? m_stack.at( aNumber ).copperThickness : "1.4mil" },
+                             { "COMPONENTPLACEMENT", std::to_string( aPlacement ) } };
+            return layer;
+        };
+
+        m_stackEntries.push_back( plain( 35 ) );
+        m_stackEntries.push_back( plain( 33 ) );
+        m_stackEntries.push_back( solder( 37 ) );
+
+        for( size_t i = 0; i < copper.size(); i++ )
+        {
+            const bool isTop = i == 0;
+            const bool isBottom = i + 1 == copper.size();
+
+            m_stackEntries.push_back( copperEntry( copper[i], isTop ? 1 : isBottom ? 2 : 0 ) );
+
+            if( !isBottom )
+            {
+                const STACK_LAYER between = m_stack.count( copper[i] ) ? m_stack.at( copper[i] ) : STACK_LAYER();
+                const int         number = static_cast<int>( i ) + 1;
+
+                ENTRY dielectric = makeEntry( 0, 0x01040000u + static_cast<uint32_t>( number ),
+                                              "Dielectric " + std::to_string( number ) );
+                dielectric.hasContext = true;
+                dielectric.extras = { { "DIELTYPE", "0" },
+                                      { "DIELCONST", between.dielectricConstant },
+                                      { "DIELHEIGHT", between.dielectricHeight },
+                                      { "DIELMATERIAL", between.dielectricMaterial } };
+                m_stackEntries.push_back( dielectric );
+            }
+        }
+
+        m_stackEntries.push_back( solder( 38 ) );
+        m_stackEntries.push_back( plain( 34 ) );
+        m_stackEntries.push_back( plain( 36 ) );
+
+        // The layers beside the stack: the editor's own, then the ones a board may switch on
+        const struct
+        {
+            int         number;
+            uint32_t    layerId;
+            const char* name;
+            bool        isAlwaysUsed;
+        } specials[] = {
+            { 74, 0x0103000Fu, "Multi-Layer", true },        { 75, 0x01030010u, "Connections", false },
+            { 76, 0x01030011u, "Background", false },        { 77, 0x01030012u, "DRC Error Markers", true },
+            { 0, 0x0103001Au, "DRC Detail Markers", false }, { 78, 0x01030013u, "Selections", false },
+            { 79, 0x01030014u, "Visible Grid 1", false },    { 80, 0x01030015u, "Visible Grid 2", false },
+            { 81, 0x01030016u, "Pad Holes", false },         { 82, 0x01030017u, "Via Holes", false },
+            { 0, 0x01030018u, "Top Pad Master", false },     { 0, 0x01030019u, "Bottom Pad Master", false }
+        };
+
+        std::vector<ENTRY> specialEntries;
+
+        for( const auto& special : specials )
+        {
+            ENTRY layer = makeEntry( special.number, special.layerId, special.name );
+            layer.isUsed = special.isAlwaysUsed;
+            specialEntries.push_back( layer );
+        }
+
+        std::vector<ENTRY> midEntries; // the mid layers the board does not have
+
+        for( int mid = m_copperCount - 1; mid <= 30; mid++ )
+        {
+            ENTRY layer =
+                    makeEntry( 0, 0x01000001u + static_cast<uint32_t>( mid ), "Mid-Layer " + std::to_string( mid ) );
+            layer.extras = { { "COPTHICK", "1.4mil" }, { "COMPONENTPLACEMENT", "0" } };
+            midEntries.push_back( layer );
+        }
+
+        std::vector<ENTRY> planeEntries;
+
+        for( int plane = 1; plane <= 16; plane++ )
+        {
+            ENTRY layer = makeEntry( 0, 0x01010000u + static_cast<uint32_t>( plane ),
+                                     "Internal Plane " + std::to_string( plane ) );
+            layer.extras = { { "COPTHICK", "1.4mil" }, { "PULLBACKDISTANCE", "20mil" } };
+            planeEntries.push_back( layer );
+        }
+
+        ENTRY drillGuide = makeEntry( 55, v7LayerId( 55 ), "Drill Guide" );
+        ENTRY keepOut = makeEntry( 56, v7LayerId( 56 ), "Keep-Out Layer" );
+        keepOut.isUsed = true; // the board's own region is on it
+        ENTRY drillDrawing = makeEntry( 73, v7LayerId( 73 ), "Drill Drawing" );
+
+        std::vector<ENTRY> mechanicalEntries;
+
+        for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
+            mechanicalEntries.push_back( mechanical( slot ) );
+
+        std::vector<ENTRY> farEntries;
+
+        for( int number = 17; number <= 32; number++ )
+            farEntries.push_back( farMechanical( number ) );
+
+        m_cacheEntries = specialEntries;
+
+        for( const ENTRY& layer : m_stackEntries )
+            m_cacheEntries.push_back( layer );
+
+        m_cacheEntries.insert( m_cacheEntries.end(), midEntries.begin(), midEntries.end() );
+        m_cacheEntries.insert( m_cacheEntries.end(), planeEntries.begin(), planeEntries.end() );
+        m_cacheEntries.push_back( drillGuide );
+        m_cacheEntries.push_back( keepOut );
+        m_cacheEntries.insert( m_cacheEntries.end(), mechanicalEntries.begin(), mechanicalEntries.end() );
+        m_cacheEntries.push_back( drillDrawing );
+        m_cacheEntries.insert( m_cacheEntries.end(), farEntries.begin(), farEntries.end() );
+
+        m_olderEntries = m_stackEntries;
+        m_olderEntries.push_back( drillGuide );
+        m_olderEntries.push_back( keepOut );
+        m_olderEntries.insert( m_olderEntries.end(), mechanicalEntries.begin(), mechanicalEntries.end() );
+        m_olderEntries.push_back( drillDrawing );
+
+        for( int i : { 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 4 } )
+            m_olderEntries.push_back( specialEntries[i] );
+
+        m_olderEntries.insert( m_olderEntries.end(), farEntries.begin(), farEntries.end() );
+    }
+
+    const LAYER_PLAN&                m_plan;
+    int                              m_copperCount;
+    const std::map<int, STACK_LAYER> m_stack;
+    const std::set<int>              m_used;
+    const bool                       m_hasBodies;
+    std::string                      m_masterId;
+    std::string                      m_stackId;
+    std::string                      m_seed;
+    std::vector<ENTRY>               m_stackEntries;
+    std::vector<ENTRY>               m_cacheEntries;
+    std::vector<ENTRY>               m_olderEntries;
+};
+
+
 /// A name for a record of a kind Altium names with eight letters, the same every time for the same seed
 std::string uniqueIdText( const std::string& aSeed )
 {
@@ -2571,24 +3040,52 @@ class RULE_RECORDS
 public:
     /// \a aExtra holds the properties of the kind, each led by a bar
     void Add( const std::string& aKind, const std::string& aScope, const std::string& aExtra,
-              const std::string& aNetScope = "AnyNet" )
+              const std::string& aNetScope = "AnyNet", bool aIsEnabled = true )
     {
         const int         priority = ++m_priorities[aKind];
         const std::string name = aKind + ( priority > 1 ? "_" + std::to_string( priority - 1 ) : "" );
 
         std::string properties =
-                "|SELECTION=FALSE|LAYER=UNKNOWN|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
+                "|SELECTION=FALSE|LAYER=TOP|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
                 "|KEEPOUT=FALSE|UNIONINDEX=0|RULEKIND="
                 + aKind + "|NETSCOPE=" + aNetScope + "|LAYERKIND=SameLayer|SCOPE1EXPRESSION=" + aScope
-                + "|SCOPE2EXPRESSION=All|NAME=" + name + "|ENABLED=TRUE|PRIORITY=" + std::to_string( priority )
-                + "|COMMENT=|UNIQUEID=" + uniqueIdText( name + aScope ) + "|DEFINEDBYLOGICALDOCUMENT=FALSE" + aExtra;
+                + "|SCOPE2EXPRESSION=All|NAME=" + name + "|ENABLED=" + ( aIsEnabled ? "TRUE" : "FALSE" )
+                + "|PRIORITY=" + std::to_string( priority ) + "|COMMENT=|UNIQUEID=" + uniqueIdText( name + aScope )
+                + "|DEFINEDBYLOGICALDOCUMENT=FALSE" + aExtra;
 
-        m_bytes.U16( 0 ).Raw( propertyBlock( properties ) );
+        m_bytes.U16( kindNumber( aKind ) ).Raw( propertyBlock( properties ) );
         m_count++;
     }
 
     const std::vector<uint8_t>& Data() const { return m_bytes.Data(); }
     uint32_t                    Count() const { return m_count; }
+
+    /**
+     * The number each record starts with, which names its kind: Altium writes it before the property text and
+     * the kinds this writer emits have the numbers its own files give them. BoardOutlineClearance is in none of the
+     * files there are to read, so its number follows the last known one and is a guess.
+     */
+    static uint16_t kindNumber( const std::string& aKind )
+    {
+        static const std::map<std::string, uint16_t> numbers = { { "Clearance", 0 },
+                                                                 { "Width", 2 },
+                                                                 { "PlaneConnect", 6 },
+                                                                 { "RoutingVias", 11 },
+                                                                 { "PlaneClearance", 12 },
+                                                                 { "SolderMaskExpansion", 13 },
+                                                                 { "PasteMaskExpansion", 14 },
+                                                                 { "PolygonConnect", 20 },
+                                                                 { "ComponentClearance", 24 },
+                                                                 { "HoleSize", 42 },
+                                                                 { "HoleToHoleClearance", 52 },
+                                                                 { "SilkToSolderMaskClearance", 54 },
+                                                                 { "SilkToSilkClearance", 55 },
+                                                                 { "UnpouredPolygon", 62 },
+                                                                 { "BoardOutlineClearance", 63 } };
+
+        auto found = numbers.find( aKind );
+        return found == numbers.end() ? 0 : found->second;
+    }
 
 private:
     BYTES                      m_bytes;
@@ -2610,7 +3107,7 @@ struct CLASS_RECORD
 std::vector<uint8_t> classRecord( const CLASS_RECORD& aClass )
 {
     std::string properties =
-            "|SELECTION=FALSE|LAYER=UNKNOWN|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
+            "|SELECTION=FALSE|LAYER=MULTILAYER|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
             "|KEEPOUT=FALSE|UNIONINDEX=0"
             + textProperty( "NAME", aClass.name ) + "|KIND=" + std::to_string( aClass.kind )
             + ( aClass.isSuper ? "|SUPERCLASS=TRUE" : "|SUPERCLASS=FALSE" ) + "|UNIQUEID="
@@ -3125,9 +3622,20 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     SHAPE_POLY_SET              outlines;
     std::vector<OUTLINE_VERTEX> boardVertices;
 
+    BYTES    boardRegion;
+    uint32_t boardRegionCount = 0;
+
     if( aBoard.GetBoardPolygonOutlines( outlines, false, nullptr, true ) && outlines.OutlineCount() > 0 )
     {
         boardVertices = outlineVertices( outlines.COutline( 0 ) );
+
+        // Altium closes its outline with one more vertex, a point where the outline began
+        if( !boardVertices.empty() )
+        {
+            OUTLINE_VERTEX closing;
+            closing.position = boardVertices.front().position;
+            boardVertices.push_back( closing );
+        }
 
         if( outlines.OutlineCount() > 1 )
             m_losses[wxS( "board outline beyond the first" )] += outlines.OutlineCount() - 1;
@@ -3156,6 +3664,71 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     std::map<int, STACK_LAYER> stack = stackLayers( aBoard, plan, copperCount, copperNumbers );
 
+    // The layers something is on, which Altium lists as the layers of the board
+    std::set<int> usedAltium = { ALTIUM_TOP, ALTIUM_BOTTOM, ALTIUM_MULTI_LAYER };
+
+    {
+        auto markUsed = [&]( PCB_LAYER_ID aLayer )
+        {
+            if( const int altiumLayer = plan.Altium( aLayer ) )
+                usedAltium.insert( altiumLayer );
+        };
+
+        for( PCB_LAYER_ID layer : usedLayers )
+            markUsed( layer );
+
+        for( const PCB_TRACK* track : aBoard.Tracks() )
+        {
+            if( track->Type() != PCB_VIA_T )
+                markUsed( track->GetLayer() );
+        }
+
+        for( const ZONE* zone : aBoard.Zones() )
+        {
+            for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
+                markUsed( layer );
+        }
+    }
+
+    const std::string stackSeed = "stack" + std::to_string( netNames.size() ) + "/" + std::to_string( componentCount );
+    bool              hasBodies = false;
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        for( const FP_3DMODEL& model : footprint->Models() )
+            hasBodies |= !model.m_Filename.IsEmpty();
+    }
+
+    if( hasBodies )
+        usedAltium.insert( ALTIUM_FIRST_MECHANICAL );
+
+    LAYER_STACK_WRITER layerStack( plan, copperCount, stack, usedAltium, stackSeed, hasBodies );
+
+    // The region that is the board, in the stack's name: Altium takes the shape of the board from it
+    if( outlines.OutlineCount() > 0 )
+    {
+        const SHAPE_LINE_CHAIN& chain = outlines.COutline( 0 );
+
+        BYTES body;
+        commonHeader( body, 56, FLAGS_SAVED_UNLOCKED );
+        body.U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 );
+        body.Raw( propertyBlock( "V7_LAYER=MULTILAYER|NAME=Default Layer Stack Region|LAYER=KEEPOUT|KEEPOUT=TRUE"
+                                 "|ISBOARDCUTOUT=TRUE|KIND=0|SUBPOLYINDEX=-1|UNIONINDEX=0|ARCRESOLUTION=0.5mil"
+                                 "|ISSHAPEBASED=FALSE|CAVITYHEIGHT=0mil|OBJECTKIND=BoardRegion|BENDINGLINECOUNT=0"
+                                 "|LOCKED3D=FALSE|LAYERSTACKID="
+                                 + layerStack.StackId() ) );
+        body.U32( static_cast<uint32_t>( chain.PointCount() ) );
+
+        for( int i = 0; i < chain.PointCount(); i++ )
+        {
+            const VECTOR2I point = altiumPoint( chain.CPoint( i ) );
+            body.F64( point.x ).F64( point.y );
+        }
+
+        boardRegion.U8( RECORD_REGION ).Block( body.Data() );
+        boardRegionCount = 1;
+    }
+
     // Board6
     std::string board = "|SELECTION=FALSE|LAYER=UNKNOWN|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE"
                         "|UNIONINDEX=0|FILENAME=|KIND=Protel_Advanced_PCB|VERSION=5.01";
@@ -3178,11 +3751,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     const BOX2I edges = aBoard.GetBoardEdgesBoundingBox();
     board += "|SHEETX=" + milText( edges.GetX() ) + "|SHEETY=" + milText( -edges.GetBottom() );
     board += "|SHEETWIDTH=" + milText( edges.GetWidth() ) + "|SHEETHEIGHT=" + milText( edges.GetHeight() );
-    board += "|V9_MASTERSTACK_STYLE=0|V9_MASTERSTACK_NAME=Master layer stack"
-             "|V9_MASTERSTACK_SHOWTOPDIELECTRIC=FALSE|V9_MASTERSTACK_SHOWBOTTOMDIELECTRIC=FALSE"
-             "|V9_MASTERSTACK_ISFLEX=FALSE";
-    board += plan.LayerTable( copperCount, &stack );
-    board += "|LAYERSETSCOUNT=1";
+    board += layerStack.Stack();
+    board += plan.LayerTable( copperCount, &stack, hasBodies );
+    board += layerStack.Sets();
 
     board += vertexProperties( boardVertices );
 
@@ -3396,7 +3967,15 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                    "|ABSOLUTEVALUES=TRUE|MAXLIMIT=" + milText( NO_LIMIT ) + "|MINLIMIT="
                            + milText( settings.m_MinThroughDrill ) + "|MAXPERCENT=80.000|MINPERCENT=20.000" );
         rules.Add( "HoleToHoleClearance", "All",
-                   "|GAP=" + milText( settings.m_HoleToHoleMin ) + "|ALLOWSTACKEDMICROVIAS=FALSE" );
+                   "|GAP=" + milText( settings.m_HoleToHoleMin ) + "|ALLOWSTACKEDMICROVIAS=TRUE" );
+
+        // The checks the designs this was compared with switch off, which Altium switches on again when it fills in
+        // the rules a file lacks: KiCad has no counterpart of any of the three
+        rules.Add( "SilkToSilkClearance", "All", "|SILKTOSILKCLEARANCE=10mil", "AnyNet", false );
+        rules.Add( "SilkToSolderMaskClearance", "IsPad", "|MINSILKSCREENTOMASKGAP=10mil|CLEARANCETOEXPOSEDCOPPER=TRUE",
+                   "AnyNet", false );
+        rules.Add( "ComponentClearance", "All", "|GAP=10mil|COLLISIONCHECKMODE=3|VERTICALGAP=10mil|SHOWDISTANCES=FALSE",
+                   "DifferentNets", false );
         rules.Add( "BoardOutlineClearance", "All", clearanceProperties( settings.m_CopperEdgeClearance ),
                    "DifferentNets" );
         rules.Add( "SolderMaskExpansion", "All",
@@ -3541,28 +4120,62 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             const VECTOR2I bodyPosition( footprintPosition.x + pcbIUScale.mmToIU( offsetX ),
                                          footprintPosition.y - pcbIUScale.mmToIU( offsetY ) );
 
-            std::string properties = "|V7_LAYER=MECHANICAL1|NAME= |KIND=0|SUBPOLYINDEX=65535|UNIONINDEX=0"
-                                     "|ARCRESOLUTION=0.5mil|ISSHAPEBASED=FALSE|CAVITYHEIGHT=0mil|STANDOFFHEIGHT=0mil"
-                                     "|OVERALLHEIGHT=0mil|BODYCOLOR3D=8421504|BODYOPACITY3D="
-                                     + fmt::format( "{:.6f}", model.m_Opacity )
-                                     + "|BODYPROJECTION=" + ( isFlipped ? "1" : "0" ) + "|MODEL.CHECKSUM=0|MODEL.EMBED="
-                                     + ( isEmbedded ? "TRUE" : "FALSE" ) + textProperty( "MODEL.NAME", modelName );
+            // The record as Altium writes a 3D body that places a model: the property bag in Altium's order, then
+            // the outline of the body, a count and that many points of two doubles in internal units. A body with
+            // no outline list sends Altium's reader into an allocation of whatever follows (GPC_MALLOC).
+            const double modelRotationZ = orientation.AsDegrees() - model.m_Rotation.z;
 
-            if( isEmbedded )
-                properties += "|MODELID=" + modelId;
+            std::string identifier;
+            {
+                const std::string stem = std::string( modelName.BeforeLast( '.' ).utf8_str() );
 
-            properties += "|MODEL.MODELTYPE=1|MODEL.MODELSOURCE=Undefined";
+                for( size_t i = 0; i < stem.size(); i++ )
+                    identifier += ( i ? "," : "" ) + std::to_string( static_cast<unsigned char>( stem[i] ) );
+            }
+
+            std::string properties =
+                    "V7_LAYER=MECHANICAL1|NAME= |KIND=0|SUBPOLYINDEX=-1|UNIONINDEX=0|ARCRESOLUTION=0.5mil"
+                    "|ISSHAPEBASED=FALSE|CAVITYHEIGHT=0mil|STANDOFFHEIGHT=0mil|OVERALLHEIGHT="
+                    + milText( footprint->GetHeight() ) + "|BODYPROJECTION=" + ( isFlipped ? "1" : "0" )
+                    + "|ARCRESOLUTION=0.5mil|BODYCOLOR3D=8421504|BODYOPACITY3D="
+                    + fmt::format( "{:.3f}", model.m_Opacity ) + "|IDENTIFIER=" + identifier
+                    + "|TEXTURE=|TEXTURECENTERX=0mil|TEXTURECENTERY=0mil|TEXTURESIZEX=0mil|TEXTURESIZEY=0mil"
+                    + "|TEXTUREROTATION=" + delphiExponent( modelRotationZ ) + "|MODELID="
+                    + ( modelId.empty() ? guidText( "linked" + std::string( modelName.utf8_str() ) ) : modelId )
+                    + "|MODEL.CHECKSUM=0|MODEL.EMBED=" + ( isEmbedded ? "TRUE" : "FALSE" )
+                    + textProperty( "MODEL.NAME", modelName );
+
             properties += "|MODEL.2D.X=" + milText( bodyPosition.x ) + "|MODEL.2D.Y=" + milText( -bodyPosition.y );
-            properties += "|MODEL.2D.ROTATION=0.000000000";
+            properties += "|MODEL.2D.ROTATION=0.000";
             properties += "|MODEL.3D.ROTX=" + degreesText( -model.m_Rotation.x );
             properties += "|MODEL.3D.ROTY=" + degreesText( -model.m_Rotation.y );
-            properties += "|MODEL.3D.ROTZ=" + degreesText( orientation.AsDegrees() - model.m_Rotation.z );
+            properties += "|MODEL.3D.ROTZ=" + degreesText( modelRotationZ );
             properties += "|MODEL.3D.DZ=" + milText( pcbIUScale.mmToIU( model.m_Offset.z ) );
+            properties += "|MODEL.MODELTYPE=1|MODEL.MODELSOURCE=Undefined";
+
+            // The outline is where the footprint stands, as a rectangle in the order Altium draws one
+            BOX2I outline = footprint->GetBoundingBox( false );
+
+            if( !outline.GetWidth() || !outline.GetHeight() )
+                outline.Inflate( pcbIUScale.mmToIU( 0.5 ) );
+
+            const VECTOR2I outlineLow = altiumPoint( VECTOR2I( outline.GetLeft(), outline.GetBottom() ) );
+            const VECTOR2I outlineHigh = altiumPoint( VECTOR2I( outline.GetRight(), outline.GetTop() ) );
 
             BYTES body;
-            commonHeader( body, isFlipped ? ALTIUM_BOTTOM : ALTIUM_TOP, FLAGS_SAVED_UNLOCKED, 0xFFFF, index );
+            commonHeader( body, ALTIUM_FIRST_MECHANICAL, FLAGS_SAVED_UNLOCKED, 0xFFFF, index );
             body.U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 );
             body.Raw( propertyBlock( properties ) );
+            body.U32( 4 );
+
+            for( const auto& [x, y] : { std::pair<int, int>( outlineHigh.x, outlineLow.y ),
+                                        std::pair<int, int>( outlineHigh.x, outlineHigh.y ),
+                                        std::pair<int, int>( outlineLow.x, outlineHigh.y ),
+                                        std::pair<int, int>( outlineLow.x, outlineLow.y ) } )
+            {
+                body.F64( x ).F64( y );
+            }
+
             bodies.U8( 12 ).Block( body.Data() );
             bodyCount++;
         }
@@ -3612,9 +4225,12 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
             for( const wxString& name : netNames )
             {
-                nets.Raw( propertyBlock( "|SELECTION=FALSE|LAYER=UNKNOWN|LOCKED=FALSE|POLYGONOUTLINE=FALSE"
-                                         "|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0"
-                                         + textProperty( "NAME", name ) + "|VISIBLE=TRUE" ) );
+                nets.Raw( propertyBlock( "|SELECTION=FALSE|LAYER=TOP|LOCKED=FALSE|POLYGONOUTLINE=FALSE"
+                                         "|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0|PRIMITIVELOCK=FALSE"
+                                         + textProperty( "NAME", name )
+                                         + "|VISIBLE=TRUE|LOOPREMOVAL=TRUE|OVERRIDECOLORFORDRAW=FALSE|UNIQUEID="
+                                         + uniqueIdText( "net" + std::string( name.utf8_str() ) )
+                                         + "|JUMPERSVISIBLE=TRUE" ) );
             }
 
             addStream( "Nets6", static_cast<uint32_t>( netNames.size() ), nets.Data() );
@@ -3698,13 +4314,21 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
 
         // The streams a board has and this step does not fill, empty as Altium writes them when there is nothing
-        for( const char* name :
-             { "BoardRegions", "ShapeBasedComponentBodies6", "ModelsNoEmbed", "ExtendedPrimitiveInformation",
-               "Connections6", "Coordinates6", "EmbeddedBoards6", "Embeddeds6", "FromTos6", "DifferentialPairs6",
-               "SmartUnions", "UnionNames", "Textures", "PinPairsSection", "PadViaLibraryLinks", "WaivedViolations" } )
+        for( const char* name : { "ModelsNoEmbed", "ExtendedPrimitiveInformation", "Connections6", "Coordinates6",
+                                  "EmbeddedBoards6", "Embeddeds6", "FromTos6", "DifferentialPairs6", "SmartUnions",
+                                  "Textures", "PinPairsSection", "PadViaLibraryLinks", "WaivedViolations" } )
         {
             addStream( name, 0, std::vector<uint8_t>() );
         }
+
+        // Altium also keeps the 3D bodies as a shape based list with another vertex format; this writer leaves it
+        // empty, as the older files that have only ComponentBodies6 do
+        addStream( "ShapeBasedComponentBodies6", 0, std::vector<uint8_t>() );
+
+        // The list of union names has one record, empty, in every board; with no record at all Altium reports "Stream
+        // read error" in section UnionNames when it opens the file
+        addStream( "UnionNames", 1, BYTES().U32( 0 ).Data() );
+        addStream( "BoardRegions", boardRegionCount, boardRegion.Data() );
 
         for( const char* name : { "PadViaLibrary", "PadViaLibraryCache" } )
         {
