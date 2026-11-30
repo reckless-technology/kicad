@@ -42,10 +42,11 @@ ABOVE_REGION = ( 110, 590, 190, 50 )
 # R2's left pad, and a click two pixels from its center
 R2_PAD_CENTER = ( 137, 649 )
 R2_PAD_CLICK = ( 139, 650 )
-# R10 at the top of the board, carried to a place where the grid and the pads would pull it, and the snap panel
+# R10 at the top of the board, carried to a place where the grid and the pads would pull it, and the snap panel, which
+# opens with its corner at the pointer
 R10_POINT = ( 325, 262 )
 SNAP_POINT = ( 335, 300 )
-PANEL_REGION = ( 715, 250, 180, 500 )
+PANEL_REGION = ( 335, 295, 260, 530 )
 
 
 def carry( session, start, end, steps = 6 ):
