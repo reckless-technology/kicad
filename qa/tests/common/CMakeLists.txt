@@ -130,6 +130,7 @@ set( QA_COMMON_SRCS
     test_wx_data_view_hyperlink_renderer.cpp
     test_grid_helper.cpp
     test_priority_thread_pool_task.cpp
+    test_kictium_update_feed.cpp
     test_product_name.cpp
     test_kictium_paths.cpp
     test_snapping_options.cpp

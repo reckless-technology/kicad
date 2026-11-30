@@ -52,6 +52,13 @@
 /// \ingroup trace_env_vars
 
 /**
+ * Flag to enable update check debug tracing.
+ *
+ * Use "KICAD_UPDATE_CHECK" to enable.
+ */
+extern KICOMMON_API const wxChar* const traceUpdateCheck;
+
+/**
  * Flag to enable find debug tracing.
  *
  * Use "KICAD_FIND_ITEM" to enable.

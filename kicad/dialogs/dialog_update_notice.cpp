@@ -34,7 +34,7 @@ DIALOG_UPDATE_NOTICE::DIALOG_UPDATE_NOTICE( wxWindow* aWindow, const wxString& a
 {
     wxString msg = wxString::Format(
             _PRODUCT( "{product} %s is now available (you have %s). Would you like to download it now?" ), aNewVersion,
-            GetMajorMinorPatchVersion() );
+            IsKictiumBranding() ? GetKictiumVersion() : GetMajorMinorPatchVersion() );
     m_messageLine2->SetLabelText( msg );
 
     Fit();

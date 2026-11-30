@@ -48,6 +48,8 @@
 #include <thread_pool.h>
 
 #include <build_version.h>
+#include <kictium_update_feed.h>
+#include <trace_helpers.h>
 
 
 struct UPDATE_REQUEST
@@ -75,6 +77,40 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE( UPDATE_RESPONSE, version, release_date, deta
                                     downloads_url )
 
 #define UPDATE_QUERY_ENDPOINT wxS( "https://downloads.kicad.org/api/v1/update" )
+
+
+/**
+ * Read Kictium's own update feed.
+ *
+ * @return the HTTP status, or 0 if there was no answer (no network, a timeout, too large a file)
+ */
+static int fetchKictiumFeed( std::ostream* aOutput )
+{
+    KICAD_CURL_EASY curl;
+    curl.SetHeader( "Accept", "application/json" );
+    curl.SetOutputStream( aOutput );
+    curl.SetURL( GetKictiumUpdateFeedUrl().ToUTF8().data() );
+    curl.SetFollowRedirects( true );
+    curl.SetTransferCallback(
+            []( size_t dltotal, size_t dlnow, size_t, size_t )
+            {
+                // A feed is a few hundred bytes: anything large is not ours. Non zero return means abort.
+                return dltotal > 20480 || dlnow > 20480;
+            },
+            250000L );
+    curl.SetTimeout( 30L );
+
+    int code = curl.Perform();
+
+    if( code != CURLE_OK )
+    {
+        wxLogTrace( traceUpdateCheck, wxS( "The Kictium update feed could not be read: %s" ),
+                    wxString( curl.GetErrorText( code ) ) );
+        return 0;
+    }
+
+    return curl.GetResponseStatusCode();
+}
 
 
 UPDATE_MANAGER::UPDATE_MANAGER() : m_working( false )
@@ -177,6 +213,48 @@ void UPDATE_MANAGER::CheckForUpdate( wxWindow* aNoticeParent )
 
         std::stringstream update_json_stream;
         std::stringstream request_json_stream;
+
+        if( IsKictiumBranding() )
+        {
+            // Kictium reads its own feed and compares against its own version. A missing feed, no network or a
+            // malformed file says nothing to the user.
+            reporter->SetNumPhases( 1 );
+            reporter->Report( _( "Requesting update info" ) );
+
+            int         httpStatus = fetchKictiumFeed( &update_json_stream );
+            std::string runningVersion = GetKictiumVersion().ToStdString();
+
+            std::optional<KICTIUM_FEED_RELEASE> release =
+                    FindKictiumUpdate( httpStatus, update_json_stream.str(), runningVersion );
+
+            KICAD_SETTINGS* kictiumSettings = GetAppSettings<KICAD_SETTINGS>( "kicad" );
+
+            if( release && !Pgm().m_Quitting && release->version != kictiumSettings->m_lastReceivedUpdate )
+            {
+                aNoticeParent->CallAfter(
+                        [aNoticeParent, release]()
+                        {
+                            if( Pgm().m_Quitting )
+                                return;
+
+                            auto notice = new DIALOG_UPDATE_NOTICE( aNoticeParent, release->version, release->page,
+                                                                    release->page );
+
+                            if( notice->ShowModal() != wxID_RETRY )
+                            {
+                                if( KICAD_SETTINGS* cfg = GetAppSettings<KICAD_SETTINGS>( "kicad" ) )
+                                    cfg->m_lastReceivedUpdate = release->version;
+                            }
+                        } );
+            }
+
+            kictiumSettings->m_lastUpdateCheckTime = wxDateTime::Now().FormatISOCombined();
+
+            Pgm().GetBackgroundJobMonitor().Remove( m_updateBackgroundJob );
+            m_updateBackgroundJob = nullptr;
+            m_working = false;
+            return;
+        }
 
         wxString aUrl = UPDATE_QUERY_ENDPOINT;
         reporter->SetNumPhases( 1 );
