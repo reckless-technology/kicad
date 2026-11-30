@@ -67,7 +67,7 @@ jobs:
       # The UI suite's pictures draw the Adwaita icons (the harness sets that icon theme); without the package the
       # runner falls back to others, and dialog icons and expander arrows differ
       - name: Icon theme for the UI suite
-        run: sudo apt-get install -y --no-install-recommends adwaita-icon-theme
+        run: sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends adwaita-icon-theme
 
       - name: Python environment for qa_cli
         run: |
