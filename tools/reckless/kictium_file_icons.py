@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Draw the Kictium file-type icons: a document page with a folded corner, a small drawing of what the file holds and a
-blue badge carrying the file type's letters.
+"""Draw the Kictium file-type icons: a white document page with a folded corner, carrying the element hexagon badge of
+the program that opens the file, so a file matches its program.
 
-The artwork is original. It shares the Kictium palette with the program icons (tools/reckless/kictium_icons.py): gold
-hexagon, blue badge, white lettering and the orange dot. Each type is told apart by its letters and by the shape of its
-drawing, never by hue alone, because the owner is colorblind: every drawing is the same dark navy on the same pale page.
+The artwork is original. The hexagons are the program icons' own art (the sources are copied into
+resources/kictium/files/sources/ from the program icons' tree; once tools/reckless/kictium_icons.py and its variants
+are on this branch, point SOURCES at those instead). Types that share a program's mark also carry a small drawing of
+their contents on the page, so they still differ; the owner is colorblind, so nothing relies on hue.
 
 The committed output means a build never needs Inkscape; run this script only when the artwork or the list of types
 changes. Needs Inkscape 1.x and Pillow. Run from anywhere:
@@ -13,8 +14,8 @@ changes. Needs Inkscape 1.x and Pillow. Run from anywhere:
     python3 tools/reckless/kictium_file_icons.py --contact-sheet FILE # also the labeled contact sheet, written to FILE
 
 Output, under resources/kictium/files/:
-    svg/kictium-file-<id>.svg         the icon, for 32 px and above (letters as outlines, so no font is needed to render)
-    svg/kictium-file-<id>-small.svg   the simplified form for 16 px and 24 px: wider page, no drawing, larger letters
+    svg/kictium-file-<id>.svg         the icon, for 32 px and above
+    svg/kictium-file-<id>-small.svg   the simplified form for 16 px and 24 px: wider page, the program's small hexagon
     png/kictium-file-<id>-<size>.png  16, 32, 48 and 128 px
 """
 
@@ -37,20 +38,22 @@ INK = "#182766"
 ORANGE = "#FF8A1F"
 PAGE_LIGHT, PAGE_DARK = "#FFFFFF", "#E4E8F5"
 
-# id, letters, letters at 16 and 24 px (two, so they stay legible), description, extensions
+# id, program mark (the sources' file stem), description, extensions, whether a contents drawing is carried.
 FILE_TYPES = [
-    ("project", "PRJ", "PJ", "Project", ".kicad_pro, .pro"),
-    ("schematic", "SCH", "SC", "Schematic", ".kicad_sch, .sch"),
-    ("pcb", "PCB", "PB", "Printed circuit board", ".kicad_pcb"),
-    ("symbol", "SYM", "SY", "Symbol library", ".kicad_sym"),
-    ("footprint", "FPT", "FP", "Footprint", ".kicad_mod"),
-    ("drawing-sheet", "DWS", "WS", "Drawing sheet", ".kicad_wks"),
-    ("design-rules", "DRU", "DR", "Custom design rules", ".kicad_dru"),
-    ("project-settings", "PRL", "PL", "Project local settings", ".kicad_prl"),
-    ("gerber", "GBR", "GB", "Gerber", ".gbr and the .g* layer files"),
-    ("gerber-job", "GBJ", "GJ", "Gerber job", ".gbrjob"),
-    ("drill", "DRL", "DL", "Excellon drill", ".drl"),
+    ("project", "kt", "Project", ".kicad_pro, .pro", True),
+    ("schematic", "sc", "Schematic", ".kicad_sch, .sch", False),
+    ("pcb", "pc", "Printed circuit board", ".kicad_pcb", True),
+    ("symbol", "sy", "Symbol library", ".kicad_sym", False),
+    ("footprint", "fp", "Footprint", ".kicad_mod", False),
+    ("drawing-sheet", "ds", "Drawing sheet", ".kicad_wks", False),
+    ("design-rules", "pc", "Custom design rules (PCB editor's mark)", ".kicad_dru", True),
+    ("project-settings", "kt", "Project local settings (project manager's mark)", ".kicad_prl", True),
+    ("gerber", "gb", "Gerber", ".gbr and the .g* layer files", True),
+    ("gerber-job", "gb", "Gerber job", ".gbrjob", True),
+    ("drill", "gb", "Excellon drill", ".drl", True),
 ]
+MARK_NAMES = {"kt": "Kt", "sc": "Sc", "pc": "Pc", "sy": "Sy", "fp": "Fp", "ds": "Ds", "gb": "Gb"}
+SOURCES = OUTPUT / "sources"
 
 # Drawings, in a 64 x 44 box centered on (64, 46) of the 128 x 128 canvas. All ink, all the same weight.
 STROKE = f'fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"'
@@ -91,38 +94,41 @@ DRAWINGS = {
     f'<path d="M42 33 V43 M37 38 H47 M82 33 V43 M77 38 H87 M62 53 V63 M57 58 H67" {STROKE}/>',
 }
 
-DEFS = f"""<defs>
-    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{PAGE_LIGHT}"/><stop offset="1" stop-color="{PAGE_DARK}"/></linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{GOLD_LIGHT}"/><stop offset="1" stop-color="{GOLD_DARK}"/></linearGradient>
-    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{BLUE_LIGHT}"/><stop offset="1" stop-color="{BLUE_DARK}"/></linearGradient>
-  </defs>"""
+def hexagon(mark, is_small, x, y, height):
+    """The program's hexagon as a nested <svg> whose box is x, y, height tall (the art is 824 x 944)."""
+    text = (SOURCES / (f"{mark}-small.svg" if is_small else f"{mark}.svg")).read_text()
+    inner = text[text.index(">", text.index("<svg")) + 1 : text.rindex("</svg>")]
+    width = height * 824 / 944
+    return f'<svg x="{x}" y="{y}" width="{width:.2f}" height="{height}" viewBox="100 40 824 944">{inner}</svg>'
 
 
-def full_svg(identifier, letters, description):
-    # Page 20..108 wide, 6..122 tall, top-right corner folded; the badge band crosses the lower part of the page.
+def full_svg(identifier, mark, description, has_drawing):
+    drawing = ""
+    if has_drawing:
+        drawing = f'<g transform="translate(10 12) scale(0.6)">{DRAWINGS[identifier]}</g>'
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img">
   <title>Kictium file icon: {description}</title>
-  {DEFS}
-  <path d="M20 6 H80 L108 34 V122 H20 Z" fill="url(#page)" stroke="{BLUE_DARK}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M80 6 V34 H108 Z" fill="url(#gold)" stroke="{BLUE_DARK}" stroke-width="4" stroke-linejoin="round"/>
-  <g transform="translate(0 8)">{DRAWINGS[identifier]}</g>
-  <rect x="20" y="82" width="88" height="40" fill="url(#blue)" stroke="{BLUE_DARK}" stroke-width="4" stroke-linejoin="round"/>
-  <circle cx="98" cy="84" r="8" fill="{INK}"/><circle cx="98" cy="84" r="6" fill="{ORANGE}"/>
-  <text id="mark" x="60" y="115" text-anchor="middle" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="30" letter-spacing="1" fill="#FFFFFF">{letters}</text>
+  <defs><linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{GOLD_LIGHT}"/><stop offset="1" stop-color="{GOLD_DARK}"/></linearGradient></defs>
+  <path d="M20 6 H80 L108 34 V122 H20 Z" fill="#FFFFFF" stroke="{BLUE_DARK}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M80 6 V34 H108 Z" fill="url(#fold)" stroke="{BLUE_DARK}" stroke-width="4" stroke-linejoin="round"/>
+  {drawing}
+  {hexagon(mark, False, 46, 50, 72)}
 </svg>
 """
 
 
-def small_svg(letters, description):
-    # No drawing: a wider page, a thick outline, a tall badge and larger two-letter label, as the program icons' small form.
+def small_svg(identifier, mark, description, has_drawing):
+    # A wider page with a thick outline; the drawing is bolder and the hexagon is the program's small form.
+    drawing = ""
+    if has_drawing:
+        bold = DRAWINGS[identifier].replace('stroke-width="4"', 'stroke-width="9"').replace('stroke-width="3"', 'stroke-width="8"')
+        drawing = f'<g transform="translate(-2 10) scale(0.55)">{bold}</g>'
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img">
   <title>Kictium file icon, small sizes: {description}</title>
-  {DEFS}
   <path d="M8 4 H82 L120 42 V124 H8 Z" fill="#FFFFFF" stroke="{BLUE_DARK}" stroke-width="8" stroke-linejoin="round"/>
   <path d="M82 4 V42 H120 Z" fill="{GOLD_LIGHT}" stroke="{BLUE_DARK}" stroke-width="8" stroke-linejoin="round"/>
-  <rect x="8" y="58" width="112" height="66" fill="{BLUE_DARK}" stroke="{BLUE_DARK}" stroke-width="8" stroke-linejoin="round"/>
-  <circle cx="100" cy="30" r="10" fill="{ORANGE}"/>
-  <text id="mark" x="64" y="112" text-anchor="middle" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="64" fill="#FFFFFF">{letters}</text>
+  {drawing}
+  {hexagon(mark, True, 42, 32, 92)}
 </svg>
 """
 
@@ -171,8 +177,8 @@ def contact_sheet(destination):
         for size in SIZES:
             x += size + gap
     y = 56
-    for identifier, letters, _, description, extensions in FILE_TYPES:
-        draw.text((10, y + 40), f"{letters}  {description}", font=bold, fill=(0, 0, 0))
+    for identifier, mark, description, extensions, _ in FILE_TYPES:
+        draw.text((10, y + 40), f"{MARK_NAMES[mark]}  {description.split(" (")[0]}", font=bold, fill=(0, 0, 0))
         draw.text((10, y + 62), extensions, font=font, fill=(70, 70, 70))
         for origin, text_color in ((label_width, (90, 90, 90)), (dark_left, (170, 170, 170))):
             x = origin + gap // 2
@@ -198,11 +204,11 @@ def main():
     parser.add_argument("--contact-sheet", type=Path, help="also write the labeled contact sheet to this PNG file")
     arguments = parser.parse_args()
     (OUTPUT / "svg").mkdir(parents=True, exist_ok=True)
-    for identifier, letters, small_letters, description, _ in FILE_TYPES:
+    for identifier, mark, description, _, has_drawing in FILE_TYPES:
         full_path = OUTPUT / "svg" / f"kictium-file-{identifier}.svg"
         small_path = OUTPUT / "svg" / f"kictium-file-{identifier}-small.svg"
-        outline_text(full_svg(identifier, letters, description), full_path)
-        outline_text(small_svg(small_letters, description), small_path)
+        outline_text(full_svg(identifier, mark, description, has_drawing), full_path)
+        outline_text(small_svg(identifier, mark, description, has_drawing), small_path)
         for size in SIZES:
             render_png(small_path if size < SMALL_BELOW else full_path, size, OUTPUT / "png" / f"kictium-file-{identifier}-{size}.png")
     if arguments.contact_sheet:
