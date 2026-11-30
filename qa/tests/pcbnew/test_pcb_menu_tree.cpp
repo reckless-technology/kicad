@@ -65,7 +65,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "M M", "pcbnew.InteractiveMove.move", true },
         { "M S", "pcbnew.InteractiveMove.move", true },
         { "M D", "pcbnew.InteractiveRouter.Drag45Degree", true },
-        { "M C", "pcbnew.InteractiveEdit.FindMove", true },
+        { "M C", "pcbnew.InteractiveEdit.moveComponent", true },
         { "M B", "pcbnew.InteractiveRouter.BreakTrack", true },
         { "M X", "pcbnew.InteractiveEdit.moveExact", true },
         { "M I", "pcbnew.InteractiveEdit.flip", true },
@@ -86,9 +86,11 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "A V", "pcbnew.AlignAndDistribute.alignCenterY", true },
         { "A D", "pcbnew.AlignAndDistribute.distributeHorizontallyGaps", true },
         { "A S", "pcbnew.AlignAndDistribute.distributeVerticallyGaps", true },
-        { "J C", "common.Interactive.find", true },
-        { "J N", "common.Interactive.find", true },
-        { "J P", "common.Interactive.find", true },
+        { "J C", "pcbnew.Jump.component", true },
+        { "J N", "pcbnew.Jump.net", true },
+        { "J P", "pcbnew.Jump.pad", true },
+        { "J A", "pcbnew.Jump.absoluteOrigin", true },
+        { "J O", "pcbnew.Jump.currentOrigin", true },
         { "V I", "common.Control.zoomIn", true },
         { "V O", "common.Control.zoomOut", true },
         { "V F", "common.Control.zoomFitObjects", true },
@@ -240,7 +242,7 @@ BOOST_AUTO_TEST_CASE( TheNetsRootOpensTheConnectionsMenuAndTheKeyOnlyEntriesAreN
                 keyOnlyEntries += aNode.m_isKeyOnly ? 1 : 0;
             } );
 
-    BOOST_CHECK_GE( keyOnlyEntries, 12 );
+    BOOST_CHECK_GE( keyOnlyEntries, 10 ); // J N and J P are menu entries now, no longer key only
 }
 
 

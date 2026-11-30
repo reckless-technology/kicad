@@ -1287,6 +1287,18 @@ TOOL_ACTION PCB_ACTIONS::flipWhileMoving( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Change Side / Flip While Moving" ) )
         .ForwardTo( PCB_ACTIONS::flip ) );
 
+TOOL_ACTION PCB_ACTIONS::mirrorHWhileMoving( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.mirrorHWhileMoving" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Mirror Horizontally While Moving" ) )
+        .ForwardTo( PCB_ACTIONS::mirrorH ) );
+
+TOOL_ACTION PCB_ACTIONS::mirrorVWhileMoving( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.mirrorVWhileMoving" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Mirror Vertically While Moving" ) )
+        .ForwardTo( PCB_ACTIONS::mirrorV ) );
+
 TOOL_ACTION PCB_ACTIONS::propertiesWhileMoving( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveEdit.propertiesWhileMoving" )
         .Scope( AS_CONTEXT )
@@ -3225,6 +3237,44 @@ TOOL_ACTION PCB_ACTIONS::autoplaceSelectedComponents( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Selected Footprints" ) )
         .Tooltip( _( "Performs automatic placement of selected components" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::moveComponent( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.moveComponent" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Move Component" ) )
+        .Tooltip( _( "Click a footprint to pick it up at the point clicked and move it" ) )
+        .Icon( BITMAPS::move )
+        .Flags( AF_ACTIVATE ) );
+
+TOOL_ACTION PCB_ACTIONS::jumpToComponent( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Jump.component" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Jump to Component..." ) )
+        .Tooltip( _( "Move the cursor to the footprint with the designator typed, without zooming" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::jumpToNet( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Jump.net" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Jump to Net..." ) )
+        .Tooltip( _( "Move the cursor to a pad of the net with the name typed, without zooming" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::jumpToPad( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Jump.pad" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Jump to Pad..." ) )
+        .Tooltip( _( "Move the cursor to the pad typed as designator-pad, for example C31-1" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::jumpToAbsoluteOrigin( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Jump.absoluteOrigin" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Jump to Absolute Origin" ) )
+        .Tooltip( _( "Move the cursor to the absolute origin of the board, (0, 0)" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::jumpToCurrentOrigin( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Jump.currentOrigin" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Jump to Current Origin" ) )
+        .Tooltip( _( "Move the cursor to the current origin, the one set with Set Origin" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::autoplaceOffboardComponents( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Autoplacer.autoplaceOffboard" )

@@ -21,6 +21,7 @@
 
 #include <algorithm>
 
+#include <wx/tokenzr.h>
 #include <wx/translation.h>
 
 #include <base_screen.h>
@@ -168,6 +169,53 @@ wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits )
 }
 
 
+std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNITS aUnits )
+{
+    std::vector<wxString> lines;
+
+    if( aMove.objectCount <= 0 )
+    {
+        if( !aMove.prompt.IsEmpty() )
+            lines.push_back( aMove.prompt );
+
+        return lines;
+    }
+
+    lines.push_back( wxString::Format( _( "Moving %d Object(s)" ), aMove.objectCount ) );
+
+    lines.push_back( wxString::Format( _( "Offset dX %s  dY %s" ), formatDistance( aUnits, aMove.offset.x, false ),
+                                       formatDistance( aUnits, aMove.offset.y, true ) ) );
+
+    if( aMove.rotationDegrees || aMove.isOnBackSide )
+    {
+        wxString row;
+
+        if( aMove.rotationDegrees )
+            row = wxString::Format( _( "Rotation %.1f deg" ), *aMove.rotationDegrees );
+
+        if( aMove.isOnBackSide )
+        {
+            if( !row.IsEmpty() )
+                row += wxS( "  " );
+
+            row += wxString::Format( _( "Side %s" ), *aMove.isOnBackSide ? _( "Back" ) : _( "Front" ) );
+        }
+
+        lines.push_back( row );
+    }
+
+    if( !aMove.notice.IsEmpty() )
+    {
+        wxStringTokenizer rows( aMove.notice, wxS( "\n" ) );
+
+        while( rows.HasMoreTokens() )
+            lines.push_back( rows.GetNextToken() );
+    }
+
+    return lines;
+}
+
+
 std::vector<wxString> WrapAtCommas( const wxString& aLine, int aMaxCharacters )
 {
     std::vector<wxString> rows;
@@ -240,6 +288,12 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
         {
             lines.push_back( { row, false } );
         }
+    }
+
+    if( aState.move )
+    {
+        for( const wxString& row : BuildHeadsUpMoveLines( *aState.move, aState.units ) )
+            lines.push_back( { row, false } );
     }
 
     return lines;

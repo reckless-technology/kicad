@@ -318,6 +318,7 @@ class UiSession:
         'eeschema_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is
         'pcbnew_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is
         'pcbnew_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
+        'pcbnew_tool_message': ( -420, -24, 420, 24 ),  # the tool message at the right end of the status bar
     }
 
     def position( self, editor, name ):
@@ -620,6 +621,12 @@ class UiSession:
 
     def move( self, x, y ):
         self._run( [ 'xdotool', 'mousemove', '--sync', str( x ), str( y ) ] )
+
+    def pointer( self ):
+        """Where the pointer is, as ( x, y ) screen coordinates."""
+        text = self._run( [ 'xdotool', 'getmouselocation' ] ).stdout.decode()
+        match = re.search( r'x:(-?\d+) y:(-?\d+)', text )
+        return int( match.group( 1 ) ), int( match.group( 2 ) )
 
     def click( self, x, y, button = 1 ):
         """Click at a screen position. The window sits at the origin, so these are also window coordinates."""

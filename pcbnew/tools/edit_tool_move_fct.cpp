@@ -23,6 +23,8 @@
 #include <functional>
 #include <algorithm>
 #include <limits>
+#include <optional>
+#include <set>
 #include <kiplatform/ui.h>
 #include <board.h>
 #include <board_commit.h>
@@ -53,6 +55,10 @@
 #include <drc/drc_interactive_courtyard_clearance.h>
 #include <tools/creepage_overlay.h>
 #include <view/view_controls.h>
+#include <view/view.h>
+#include <render_settings.h>
+#include <pcb_painter.h>
+#include <widgets/pcb_heads_up_model.h>
 
 #include <connectivity/connectivity_data.h>
 #include <wx/richmsgdlg.h>
@@ -924,6 +930,11 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     const bool moveWithReference = aEvent.IsAction( &PCB_ACTIONS::moveWithReference );
     const bool moveIndividually = aEvent.IsAction( &PCB_ACTIONS::moveIndividually );
 
+    // Set by Move Component for the move it posts, and used up by it
+    const bool isComponentMove = m_isMovingComponent;
+    m_isMovingComponent = false;
+    m_moveNotice.clear();
+
     PCB_BASE_EDIT_FRAME*               editFrame = getEditFrame<PCB_BASE_EDIT_FRAME>();
     PCBNEW_SETTINGS*                   cfg = editFrame->GetPcbNewSettings();
     BOARD*                             board = editFrame->GetBoard();
@@ -1282,6 +1293,47 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     configureAngleSnap( angleSnapMode );
     displayConstraintsMessage( angleSnapMode );
 
+    // Everything but the part dims while a component moves. The net highlight is what dims the rest of the board
+    // (selected items are exempt), so it is borrowed with a net no item has and given back afterwards.
+    KIGFX::RENDER_SETTINGS* renderSettings = view()->GetPainter()->GetSettings();
+    const bool              wasHighlightEnabled = renderSettings->IsHighlightEnabled();
+    const std::set<int>     previousHighlightNets = renderSettings->GetHighlightNetCodes();
+
+    if( isComponentMove )
+    {
+        renderSettings->SetHighlight( true, std::numeric_limits<int>::min() );
+        view()->UpdateAllLayersColor();
+    }
+
+    // The move as the heads-up display shows it. The rotation and side are those of a single footprint, whose
+    // pick-up orientation is kept here.
+    FOOTPRINT*      headsUpFootprint = findSingleFp();
+    const EDA_ANGLE headsUpStartOrientation = headsUpFootprint ? headsUpFootprint->GetOrientation() : ANGLE_0;
+
+    auto updateMoveHeadsUp = [&]()
+    {
+        if( !m_dragging )
+            return;
+
+        HEADS_UP_MOVE move;
+
+        move.objectCount = static_cast<int>( moved_items.size() );
+
+        const VECTOR2I travel = m_cursor - originalPos;
+
+        move.offset = VECTOR2D( travel ); // the display applies the user origin's axes
+        move.notice = m_moveNotice;
+
+        if( headsUpFootprint )
+        {
+            move.rotationDegrees =
+                    ( headsUpFootprint->GetOrientation() - headsUpStartOrientation ).Normalize180().AsDegrees();
+            move.isOnBackSide = headsUpFootprint->IsFlipped();
+        }
+
+        editFrame->SetHeadsUpMove( move );
+    };
+
     // Prime the pump
     m_toolMgr->PostAction( ACTIONS::refreshPreview );
 
@@ -1627,7 +1679,8 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
                         grid.SetAuxAxes( true, dragOrigin );
 
-                        if( !editFrame->GetMoveWarpsCursor() )
+                        // A Move Component takes the part up where it was clicked, so it does not jump to the cursor
+                        if( !editFrame->GetMoveWarpsCursor() || isComponentMove )
                             m_cursor = originalCursorPos;
                         else
                             m_cursor = dragOrigin;
@@ -1796,7 +1849,26 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
             evt->SetPassEvent();
         }
 
+        updateMoveHeadsUp();
     } while( ( evt = Wait() ) ); // Assignment (instead of equality test) is intentional
+
+    editFrame->SetHeadsUpMove( std::nullopt );
+    m_moveNotice.clear();
+
+    if( isComponentMove )
+    {
+        if( wasHighlightEnabled )
+        {
+            std::set<int> previous = previousHighlightNets;
+            renderSettings->SetHighlight( previous, true );
+        }
+        else
+        {
+            renderSettings->SetHighlight( false );
+        }
+
+        view()->UpdateAllLayersColor();
+    }
 
     // A shutdown abandons the move rather than committing it
     if( !evt )

@@ -65,6 +65,13 @@ public:
     int GetAndPlace( const TOOL_EVENT& aEvent );
 
     /**
+     * Altium's Move Component: prompt "Moving Component", take a click on a footprint, pick that footprint up at the
+     * point clicked (it does not jump to the cursor) and move it. Everything else dims while it moves, a click places
+     * it, Esc puts it back and one undo reverts the move.
+     */
+    int MoveComponent( const TOOL_EVENT& aEvent );
+
+    /**
      * Main loop in which events are handled.
      */
     int Move( const TOOL_EVENT& aEvent );
@@ -101,6 +108,16 @@ public:
     int MirrorInteractive( const TOOL_EVENT& aEvent );
 
     static const std::vector<KICAD_T> MirrorableItems;
+
+    /// Whether X or Y (a mirror in place) acts on this kind of item. A footprint is not mirrored, it is flipped to the
+    /// other side with L.
+    static bool CanMirrorInPlace( KICAD_T aType );
+
+    /// The status message shown when X or Y is pressed while moving a footprint
+    static wxString FootprintMirrorRefusedMessage();
+
+    /// The same, in two short rows for the heads-up display
+    static wxString FootprintMirrorRefusedNotice();
 
     /**
      * Set the justification on any text items (or fields) in the current selection.
@@ -258,6 +275,8 @@ private:
     PCB_SELECTION_TOOL*   m_selectionTool;
     bool                  m_dragging;         // Indicates objects are currently being dragged
     bool                  m_inMoveWithReference; // True while doMoveSelection runs a Move with Reference
+    bool                  m_isMovingComponent;   // True for a Move Component: pick up at the click, dim the rest
+    wxString              m_moveNotice;          // What the heads-up display says of a key the move refused
     VECTOR2I              m_cursor;           // Last cursor position (so getModificationPoint()
                                               // can avoid changes of edit reference point).
     std::unique_ptr<STATUS_TEXT_POPUP> m_statusPopup;

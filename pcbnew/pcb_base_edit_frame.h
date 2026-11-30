@@ -288,6 +288,9 @@ public:
     /// The router's state for the display's routing line, or nothing when no route is being laid.
     void SetHeadsUpRoute( const std::optional<HEADS_UP_ROUTE>& aRoute );
 
+    /// The move in progress for the display's move lines, or nothing when none is.
+    void SetHeadsUpMove( const std::optional<HEADS_UP_MOVE>& aMove );
+
     /// The status bar's refresh, which every cursor move, layer change and tool event reaches; the display follows it.
     void UpdateStatusBar() override;
 
@@ -333,6 +336,7 @@ protected:
     PCB_LAYER_TAB_BAR*                   m_layerTabBar;
     std::unique_ptr<PCB_HEADS_UP>        m_headsUp;
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
+    std::optional<HEADS_UP_MOVE>         m_headsUpMove;
     VECTOR2D                             m_headsUpLookupPosition;
     PCB_LAYER_ID                         m_headsUpLookupLayer;
     bool                                 m_isHeadsUpLookupValid;
