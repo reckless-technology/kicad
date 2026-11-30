@@ -3412,6 +3412,27 @@ int SCH_EDITOR_CONTROL::Annotate( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int SCH_EDITOR_CONTROL::AnnotateQuietly( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    m_frame->AnnotateQuietly();
+    return 0;
+}
+
+
+int SCH_EDITOR_CONTROL::ResetAnnotation( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    m_frame->ResetDesignators( false );
+    return 0;
+}
+
+
+int SCH_EDITOR_CONTROL::ResetDuplicateAnnotation( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    m_frame->ResetDesignators( true );
+    return 0;
+}
+
+
 int SCH_EDITOR_CONTROL::IncrementAnnotations( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     DIALOG_INCREMENT_ANNOTATIONS_BASE dlg( m_frame );
@@ -4105,6 +4126,9 @@ void SCH_EDITOR_CONTROL::setTransitions()
     Go( &SCH_EDITOR_CONTROL::ImportFPAssignments,     SCH_ACTIONS::importFPAssignments.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ImportNonKicadSchematic, SCH_ACTIONS::importNonKicadSchematic.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::Annotate,                SCH_ACTIONS::annotate.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::AnnotateQuietly, SCH_ACTIONS::annotateQuietly.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ResetAnnotation, SCH_ACTIONS::resetAnnotation.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ResetDuplicateAnnotation, SCH_ACTIONS::resetDuplicateAnnotation.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::IncrementAnnotations,    SCH_ACTIONS::incrementAnnotations.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::EditSymbolFields,        SCH_ACTIONS::editSymbolFields.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::EditSymbolLibraryLinks,  SCH_ACTIONS::editSymbolLibraryLinks.MakeEvent() );

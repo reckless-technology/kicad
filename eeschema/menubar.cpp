@@ -339,6 +339,9 @@ void SCH_EDIT_FRAME::doReCreateMenuBar()
 
     toolsMenu->AppendSeparator();
     toolsMenu->Add( SCH_ACTIONS::annotate );
+    toolsMenu->Add( SCH_ACTIONS::annotateQuietly );
+    toolsMenu->Add( SCH_ACTIONS::resetAnnotation );
+    toolsMenu->Add( SCH_ACTIONS::resetDuplicateAnnotation );
     toolsMenu->Add( SCH_ACTIONS::incrementAnnotations );
 
     toolsMenu->AppendSeparator();

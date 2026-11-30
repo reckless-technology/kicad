@@ -46,8 +46,10 @@ void PANEL_EESCHEMA_ANNOTATION_OPTIONS::loadEEschemaSettings( SCHEMATIC_SETTINGS
     switch( aCfg->m_AnnotateSortOrder )
     {
     default:
-    case SORT_BY_X_POSITION: m_rbSortBy_X_Position->SetValue( true ); break;
-    case SORT_BY_Y_POSITION: m_rbSortBy_Y_Position->SetValue( true ); break;
+    case SORT_BY_X_POSITION:
+    case SORT_BY_X_POSITION_UP: m_rbSortBy_X_Position->SetValue( true ); break;
+    case SORT_BY_Y_POSITION:
+    case SORT_BY_Y_POSITION_UP: m_rbSortBy_Y_Position->SetValue( true ); break;
     }
 
     switch( aCfg->m_AnnotateMethod )
@@ -104,8 +106,14 @@ bool PANEL_EESCHEMA_ANNOTATION_OPTIONS::TransferDataFromWindow()
     {
         SCHEMATIC_SETTINGS& projSettings = schFrame->Schematic().Settings();
 
-        projSettings.m_AnnotateSortOrder = m_rbSortBy_Y_Position->GetValue() ?
-                ANNOTATE_ORDER_T::SORT_BY_Y_POSITION : ANNOTATE_ORDER_T::SORT_BY_X_POSITION;
+        // The Annotate dialog's upward orders stay upward when only the axis is changed here
+        const bool isUp = projSettings.m_AnnotateSortOrder == SORT_BY_X_POSITION_UP
+                          || projSettings.m_AnnotateSortOrder == SORT_BY_Y_POSITION_UP;
+
+        if( m_rbSortBy_Y_Position->GetValue() )
+            projSettings.m_AnnotateSortOrder = isUp ? SORT_BY_Y_POSITION_UP : SORT_BY_Y_POSITION;
+        else
+            projSettings.m_AnnotateSortOrder = isUp ? SORT_BY_X_POSITION_UP : SORT_BY_X_POSITION;
 
         if( m_rbSheetX100->GetValue() )
             projSettings.m_AnnotateMethod = ANNOTATE_ALGO_T::SHEET_NUMBER_X_100;

@@ -49,10 +49,16 @@ enum ANNOTATE_SCOPE_T
 /** Schematic annotation order options. */
 enum ANNOTATE_ORDER_T
 {
-    SORT_BY_X_POSITION, ///< Annotate by X position from left to right.
-    SORT_BY_Y_POSITION, ///< Annotate by Y position from top to bottom.
-    UNSORTED,           ///< Annotate by position of symbol in the schematic sheet
-                        ///< object list.
+    SORT_BY_X_POSITION,    ///< Annotate by X position from left to right, each column from top to bottom
+                           ///< (Altium's Down Then Across).
+    SORT_BY_Y_POSITION,    ///< Annotate by Y position from top to bottom, each row from left to right
+                           ///< (Altium's Across Then Down).
+    UNSORTED,              ///< Annotate by position of symbol in the schematic sheet
+                           ///< object list.
+    SORT_BY_X_POSITION_UP, ///< Annotate by X position from left to right, each column from bottom to top
+                           ///< (Altium's Up Then Across).
+    SORT_BY_Y_POSITION_UP, ///< Annotate by Y position from bottom to top, each row from left to right
+                           ///< (Altium's Across Then Up).
 };
 
 
@@ -573,6 +579,12 @@ public:
         sort( m_flatList.begin(), m_flatList.end(), sortByYPosition );
     }
 
+    /// Like SortByXCoordinate(), with each column from bottom to top.
+    void SortByXCoordinateUp() { sort( m_flatList.begin(), m_flatList.end(), sortByXPositionUp ); }
+
+    /// Like SortByYCoordinate(), with the rows from bottom to top.
+    void SortByYCoordinateUp() { sort( m_flatList.begin(), m_flatList.end(), sortByYPositionUp ); }
+
     /**
      * Sort the flat list by Time Stamp (sheet path + timestamp).
      *
@@ -699,6 +711,10 @@ private:
     static bool sortByXPosition( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 );
 
     static bool sortByYPosition( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 );
+
+    static bool sortByXPositionUp( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 );
+
+    static bool sortByYPositionUp( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 );
 
     static bool sortByTimeStamp( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 );
 

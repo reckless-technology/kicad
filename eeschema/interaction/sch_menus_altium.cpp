@@ -277,9 +277,13 @@ MENU_DEF SchAltiumMenuBar()
 
     M tools = M::Submenu(
             _( "&Tools" ),
-            { M::Submenu( _( "&Annotate" ),
-                          { M::Item( _( "&Annotate Schematics..." ), SCH_ACTIONS::annotate ),
-                            M::Item( _( "&Increment Annotations..." ), SCH_ACTIONS::incrementAnnotations ) } ),
+            { M::Submenu(
+                      _( "&Annotate" ),
+                      { M::Item( _( "&Annotate Schematics..." ), SCH_ACTIONS::annotate ),
+                        M::Item( _( "Annotate Schematics Q&uietly" ), SCH_ACTIONS::annotateQuietly ),
+                        M::Item( _( "&Reset Schematic Designators" ), SCH_ACTIONS::resetAnnotation ),
+                        M::Item( _( "Reset &Duplicate Schematic Designators" ), SCH_ACTIONS::resetDuplicateAnnotation ),
+                        M::Item( _( "&Increment Annotations..." ), SCH_ACTIONS::incrementAnnotations ) } ),
               M::Item( _( "Footprint Mana&ger..." ), SCH_ACTIONS::assignFootprints ),
               M::Item( _( "Symbol Fields Table (Pa&rameter Manager)..." ), SCH_ACTIONS::editSymbolFields ),
               M::Item( _( "Update From &Libraries..." ), SCH_ACTIONS::updateSymbols ),

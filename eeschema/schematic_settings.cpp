@@ -70,7 +70,7 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
         m_ShowDNPMarkers( true ),
         m_ConnectionGridSize( DEFAULT_CONNECTION_GRID_MILS * schIUScale.IU_PER_MILS ),
         m_AnnotateStartNum( 0 ),
-        m_AnnotateSortOrder( 0 ),
+        m_AnnotateSortOrder( 1 ),
         m_AnnotateMethod( 0 ),
         m_AnnotateReusedSheetSuffixes( false ),
         m_IncrementPastedSuffix( true ),
@@ -236,8 +236,8 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
     m_params.emplace_back( new PARAM<int>( "annotate_start_num",
             &m_AnnotateStartNum, 0 ) );
 
-    m_params.emplace_back( new PARAM<int>( "annotation.sort_order",
-            &m_AnnotateSortOrder, 0, 0, 1 ) );
+    m_params.emplace_back( new PARAM<int>( "annotation.sort_order", &m_AnnotateSortOrder, 1, 0,
+                                           4 ) ); // ANNOTATE_ORDER_T: across then down is Altium's default
 
     m_params.emplace_back( new PARAM<int>( "annotation.method",
             &m_AnnotateMethod, 0, 0, 2 ) );

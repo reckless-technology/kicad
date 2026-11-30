@@ -34,6 +34,7 @@
 #include <tools/sch_selection_tool.h>
 #include <tool/tool_manager.h>
 #include <dialog_erc.h>
+#include <sch_annotation_plan.h>
 
 void SCH_EDIT_FRAME::mapExistingAnnotation( std::map<wxString, wxString>& aMap )
 {
@@ -550,4 +551,40 @@ int SCH_EDIT_FRAME::CheckAnnotate( ANNOTATION_ERROR_HANDLER aErrorHandler, ANNOT
         return 0;
 
     return referenceList.CheckAnnotation( aErrorHandler );
+}
+
+
+int SCH_EDIT_FRAME::CommitAnnotationChanges( const std::vector<SCH_ANNOTATION_CHANGE>& aChanges,
+                                             ECO_CHANGE_ORDER* aOrder, const wxString& aUndoMessage )
+{
+    SCH_COMMIT commit( this );
+
+    int count = ApplyAnnotationChanges( Schematic(), aChanges, aOrder,
+                                        [&commit]( SCH_SYMBOL* aSymbol, SCH_SCREEN* aScreen )
+                                        {
+                                            commit.Modify( aSymbol, aScreen );
+                                        } );
+
+    if( count == 0 )
+        return 0;
+
+    // Everything that shows designators: the instances of every sheet and the sheet numbers
+    for( SCH_SHEET_PATH& sheet : Schematic().Hierarchy() )
+        sheet.UpdateAllScreenReferences();
+
+    SetSheetNumberAndCount();
+    commit.Push( aUndoMessage );
+
+    wxWindow* erc_dlg = wxWindow::FindWindowByName( DIALOG_ERC_WINDOW_NAME );
+
+    if( erc_dlg )
+        static_cast<DIALOG_ERC*>( erc_dlg )->UpdateAnnotationWarning();
+
+    SyncView();
+    GetCanvas()->Refresh();
+    OnModify();
+
+    // Must go after OnModify() so the connectivity graph has been updated
+    UpdateNetHighlightStatus();
+    return count;
 }

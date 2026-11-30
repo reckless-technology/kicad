@@ -189,6 +189,9 @@ public:
     /// A root of the Altium-style key sequences that only the schematic editor has (interaction-profile note, 5.3)
     static TOOL_ACTION sequenceZoom;
     static TOOL_ACTION annotate;
+    static TOOL_ACTION annotateQuietly;
+    static TOOL_ACTION resetAnnotation;
+    static TOOL_ACTION resetDuplicateAnnotation;
     static TOOL_ACTION incrementAnnotations;
     static TOOL_ACTION editSymbolFields;
     static TOOL_ACTION editSymbolLibraryLinks;

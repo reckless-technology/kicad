@@ -135,7 +135,6 @@ set( EESCHEMA_SCH_IO
 
 set( EESCHEMA_DLGS
     dialogs/dialog_annotate.cpp
-    dialogs/dialog_annotate_base.cpp
     dialogs/dialog_bom.cpp
     dialogs/dialog_bom_base.cpp
     dialogs/dialog_change_symbols.cpp
@@ -425,6 +424,7 @@ set( EESCHEMA_SRCS
     ${SYNC_SHEET_PIN_SRCS}
     ${EESCHEMA_DIFF_MERGE_SRCS}
     annotate.cpp
+    sch_annotation_plan.cpp
     autoplace_fields.cpp
     bom_plugins.cpp
     bus-wire-junction.cpp
