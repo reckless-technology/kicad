@@ -68,6 +68,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -1782,6 +1783,189 @@ BOOST_AUTO_TEST_CASE( PadClassRule )
 
         BOOST_CHECK( found );
     }
+}
+
+
+/// The outline is placed by its centerline, and the sheet and the saved view are the sheet's
+BOOST_AUTO_TEST_CASE( OutlineSheetAndSavedView )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    const std::vector<uint8_t> boardData = streamBytes( file, "Board6", "Data" );
+    const auto                 properties = propertiesAt( boardData, 4, u32At( boardData, 0 ) );
+
+    // The synthetic outline is 40 by 30 mm drawn with a line 0.1 mm wide: the lower left corner of its centerline is
+    // at 1000 mil, not at 1000 mil less half the width of the line
+    double lowestX = 1e9;
+    double lowestY = 1e9;
+    double highestX = -1e9;
+    double highestY = -1e9;
+
+    for( int i = 0; properties.count( "VX" + std::to_string( i ) ); i++ )
+    {
+        const double x = std::stod( properties.at( "VX" + std::to_string( i ) ) );
+        const double y = std::stod( properties.at( "VY" + std::to_string( i ) ) );
+        lowestX = std::min( lowestX, x );
+        lowestY = std::min( lowestY, y );
+        highestX = std::max( highestX, x );
+        highestY = std::max( highestY, y );
+    }
+
+    BOOST_CHECK_SMALL( lowestX - 1000.0, 0.001 );
+    BOOST_CHECK_SMALL( lowestY - 1000.0, 0.001 );
+    BOOST_CHECK_CLOSE( highestX - lowestX, 40.0 / 0.0254, 0.001 );
+    BOOST_CHECK_CLOSE( highestY - lowestY, 30.0 / 0.0254, 0.001 );
+
+    // The region that is the board has the same corner
+    {
+        const std::vector<uint8_t> regionData = streamBytes( file, "BoardRegions", "Data" );
+        const uint32_t             propertyLength = u32At( regionData, 5 + 18 );
+        const size_t               points = 5 + 22 + propertyLength;
+        const uint32_t             count = u32At( regionData, points );
+        double                     regionLowestX = 1e9;
+        double                     regionLowestY = 1e9;
+
+        for( uint32_t i = 0; i < count; i++ )
+        {
+            double x;
+            double y;
+            std::memcpy( &x, &regionData[points + 4 + 16 * i], 8 );
+            std::memcpy( &y, &regionData[points + 4 + 16 * i + 8], 8 );
+            regionLowestX = std::min( regionLowestX, x / 10000.0 );
+            regionLowestY = std::min( regionLowestY, y / 10000.0 );
+        }
+
+        BOOST_CHECK_SMALL( regionLowestX - 1000.0, 0.001 );
+        BOOST_CHECK_SMALL( regionLowestY - 1000.0, 0.001 );
+    }
+
+    // The sheet is not shown or movable, as in Altium's own boards, and the saved view is all of it
+    BOOST_CHECK_EQUAL( properties.at( "SHOWSHEET" ), "FALSE" );
+    BOOST_CHECK_EQUAL( properties.at( "LOCKSHEET" ), "TRUE" );
+
+    const double sheetLeft = std::stod( properties.at( "SHEETX" ) );
+    const double sheetLow = std::stod( properties.at( "SHEETY" ) );
+    const double sheetRight = sheetLeft + std::stod( properties.at( "SHEETWIDTH" ) );
+    const double sheetHigh = sheetLow + std::stod( properties.at( "SHEETHEIGHT" ) );
+
+    // The saved view is in tenths of a micro-inch
+    const double viewLeft = std::stod( properties.at( "VP.LX" ) ) / 10000.0;
+    const double viewRight = std::stod( properties.at( "VP.HX" ) ) / 10000.0;
+    const double viewLow = std::stod( properties.at( "VP.LY" ) ) / 10000.0;
+    const double viewHigh = std::stod( properties.at( "VP.HY" ) ) / 10000.0;
+
+    BOOST_CHECK_LE( viewLeft, sheetLeft + 0.001 );
+    BOOST_CHECK_LE( viewLow, sheetLow + 0.001 );
+    BOOST_CHECK_GE( viewRight, sheetRight - 0.001 );
+    BOOST_CHECK_GE( viewHigh, sheetHigh - 0.001 );
+
+    // ... in the proportions of the 626 by 573 pixel window it is saved for, and no larger than it has to be
+    BOOST_CHECK_CLOSE( ( viewRight - viewLeft ) / ( viewHigh - viewLow ), 626.0 / 573.0, 0.01 );
+    BOOST_CHECK( viewRight - viewLeft < 1.001 * ( sheetRight - sheetLeft )
+                 || viewHigh - viewLow < 1.001 * ( sheetHigh - sheetLow ) );
+}
+
+
+/// A fill that cuts the corner of the clearance around a pad by a tenth of a micron is drawn back to meet the rule
+BOOST_AUTO_TEST_CASE( PourMeetsItsClearanceAfterConversion )
+{
+    constexpr int PAD_RADIUS = 500000; // 0.5 mm
+    constexpr int CLEARANCE = 1000000; // 1.0 mm, a rule that is not a whole number of tenths of a micro-inch
+    constexpr int KNOCKOUT_POINTS = 360;
+
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+
+    NETINFO_ITEM* pourNet = addNet( *board, wxS( "POUR" ) );
+    NETINFO_ITEM* padNet = addNet( *board, wxS( "PAD" ) );
+
+    auto edge = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd )
+    {
+        PCB_SHAPE* shape = new PCB_SHAPE( board.get(), SHAPE_T::SEGMENT );
+        shape->SetLayer( Edge_Cuts );
+        shape->SetStart( aStart );
+        shape->SetEnd( aEnd );
+        shape->SetWidth( 100000 );
+        board->Add( shape );
+    };
+
+    edge( VECTOR2I( -10 * MM, -10 * MM ), VECTOR2I( 10 * MM, -10 * MM ) );
+    edge( VECTOR2I( 10 * MM, -10 * MM ), VECTOR2I( 10 * MM, 10 * MM ) );
+    edge( VECTOR2I( 10 * MM, 10 * MM ), VECTOR2I( -10 * MM, 10 * MM ) );
+    edge( VECTOR2I( -10 * MM, 10 * MM ), VECTOR2I( -10 * MM, -10 * MM ) );
+
+    FOOTPRINT* footprint = addFootprint( *board, wxS( "C1" ), wxS( "Round" ), VECTOR2I( 0, 0 ) );
+    addPad( *footprint, wxS( "1" ), VECTOR2I( 0, 0 ), PAD_ATTRIB::SMD, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 2 * PAD_RADIUS, 2 * PAD_RADIUS ), padNet );
+
+    ZONE* zone = new ZONE( board.get() );
+    zone->SetLayerSet( LSET( { F_Cu } ) );
+    zone->SetNet( pourNet );
+    zone->SetLocalClearance( CLEARANCE );
+    zone->Outline()->NewOutline();
+    zone->Outline()->Append( -9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, 9 * MM );
+    zone->Outline()->Append( -9 * MM, 9 * MM );
+
+    // The fill, with a knockout of the clearance made as KiCad's fill makes it: a polygon of the offset circle whose
+    // vertices lie on the circle, so that each edge falls inside it by the sagitta of the chord (57 nm here, and up to
+    // 104 nm in the boards this was measured on)
+    const double   knockoutRadius = PAD_RADIUS + CLEARANCE;
+    const double   sagitta = knockoutRadius * ( 1.0 - std::cos( M_PI / KNOCKOUT_POINTS ) );
+    SHAPE_POLY_SET fill;
+    fill.NewOutline();
+    fill.Append( -9 * MM, -9 * MM );
+    fill.Append( 9 * MM, -9 * MM );
+    fill.Append( 9 * MM, 9 * MM );
+    fill.Append( -9 * MM, 9 * MM );
+
+    const int hole = fill.NewHole();
+
+    for( int i = 0; i < KNOCKOUT_POINTS; i++ )
+    {
+        const double angle = 2.0 * M_PI * i / KNOCKOUT_POINTS;
+        fill.Append( KiROUND( knockoutRadius * std::cos( angle ) ), KiROUND( knockoutRadius * std::sin( angle ) ), 0,
+                     hole );
+    }
+
+    BOOST_CHECK_GT( sagitta, 50.0 );
+    BOOST_CHECK_LT( sagitta, 104.0 );
+
+    zone->SetFilledPolysList( F_Cu, fill );
+    zone->SetIsFilled( true );
+    zone->SetNeedRefill( false );
+    board->Add( zone );
+
+    // What the file says, read back as the board it is
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pour_clearance" ), nullptr, &back );
+
+    const FOOTPRINT* backFootprint = back->Footprints().front();
+    const VECTOR2I   center = backFootprint->Pads().front()->GetPosition();
+
+    const ZONE* backZone = nullptr;
+
+    for( const ZONE* candidate : back->Zones() )
+    {
+        if( !candidate->GetIsRuleArea() && candidate->HasFilledPolysForLayer( F_Cu ) )
+            backZone = candidate;
+    }
+
+    BOOST_REQUIRE( backZone );
+
+    // The gap is measured in what Altium measures it in, tenths of a micro-inch, so nothing here may be short of the
+    // rule by more than one of them (2.54 nm); before the copper was drawn back it was short by 57 nm
+    const double gap =
+            std::sqrt( static_cast<double>( backZone->GetFilledPolysList( F_Cu )->SquaredDistance( center ) ) )
+            - PAD_RADIUS;
+
+    BOOST_CHECK_GE( gap, CLEARANCE - 2.54 );
+    BOOST_CHECK_LT( gap, CLEARANCE + 500.0 ); // and the copper is not drawn back much further than it has to be
 }
 
 
