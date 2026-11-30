@@ -26,8 +26,11 @@
 #include <pcb_io/altium/altium_pcbdoc_writer.h>
 #include <pcb_io/altium/altium_pcblib_writer.h>
 
+#include <ki_exception.h>
+
 #include <wx/filename.h>
 
+#include <exception>
 #include <set>
 
 
@@ -57,15 +60,27 @@ ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirect
             footprints.push_back( footprint );
     }
 
+    // The board is a document of the project whatever happens to its library: the project lists it before the library
+    // is tried
     std::vector<wxString> documents = { boardFile.GetFullName() };
 
     if( !footprints.empty() )
     {
-        ALTIUM_PCBLIB_WRITER libraryWriter;
-        libraryWriter.Write( libraryFile.GetFullPath(), footprints );
-        report.AddFile( libraryFile.GetFullPath() );
-        report.AddLosses( libraryWriter.GetLosses(), wxS( "PcbLib" ) );
-        documents.push_back( libraryFile.GetFullName() );
+        try
+        {
+            ALTIUM_PCBLIB_WRITER libraryWriter;
+            libraryWriter.Write( libraryFile.GetFullPath(), footprints );
+            report.AddFile( libraryFile.GetFullPath() );
+            report.AddLosses( libraryWriter.GetLosses(), wxS( "PcbLib" ) );
+            documents.push_back( libraryFile.GetFullName() );
+        }
+        catch( const std::exception& )
+        {
+            // Counted as a loss of the library, so the summary says so; the file may be partly written
+            if( libraryFile.FileExists() )
+                wxRemoveFile( libraryFile.GetFullPath() );
+            report.m_losses[wxS( "PcbLib: the footprint library could not be written" )]++;
+        }
     }
 
     ALTIUM_PROJECT_FILE::AddDocuments( projectFile.GetFullPath(), documents );

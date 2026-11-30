@@ -1520,6 +1520,8 @@ void checkStreamStructure( const std::vector<uint8_t>& aBytes, BOARD& aBoard )
 
         const std::vector<uint8_t> data = streamBytes( file, "Rules6", "Data" );
         int                        seen = 0;
+        bool                       sawEdgeRule = false;
+        bool                       sawSliverRule = false;
 
         for( size_t at = 0; at < data.size(); )
         {
@@ -1537,15 +1539,50 @@ void checkStreamStructure( const std::vector<uint8_t>& aBytes, BOARD& aBoard )
             if( properties.at( "RULEKIND" ) == "SilkToSilkClearance" )
                 BOOST_CHECK_EQUAL( properties.at( "ENABLED" ), "FALSE" );
 
+            // The clearance to the edge is the clearance of copper: it names copper and not "All"
+            if( properties.at( "RULEKIND" ) == "BoardOutlineClearance" )
+            {
+                BOOST_CHECK( properties.at( "SCOPE1EXPRESSION" ).find( "IsPad" ) != std::string::npos );
+                BOOST_CHECK( properties.at( "SCOPE1EXPRESSION" ).find( "OnLayer(" ) != std::string::npos );
+                BOOST_CHECK_NE( properties.at( "SCOPE1EXPRESSION" ), "All" );
+                sawEdgeRule = true;
+            }
+
+            if( properties.at( "RULEKIND" ) == "MinimumSolderMaskSliver" )
+            {
+                BOOST_CHECK_EQUAL( number, 53u );
+                sawSliverRule = true;
+            }
+
             at += 6 + length;
         }
 
         BOOST_CHECK_GE( seen, 6 );
+        BOOST_CHECK( sawEdgeRule );
+        BOOST_CHECK( sawSliverRule );
     }
 
     // The board record: the outline, the layer stack and the layer sets the tabs come from
     const std::vector<uint8_t> boardData = streamBytes( file, "Board6", "Data" );
     const auto                 board = propertiesAt( boardData, 4, u32At( boardData, 0 ) );
+
+    // The board lies in the positive quadrant, as Altium's own boards do, with the sheet at its corner and the saved
+    // view over it
+    {
+        BOOST_CHECK_GE( std::stod( board.at( "SHEETX" ) ), 0.0 );
+        BOOST_CHECK_GE( std::stod( board.at( "SHEETY" ) ), 0.0 );
+        BOOST_CHECK_GE( std::stod( board.at( "SHEETWIDTH" ) ), 10000.0 );
+        BOOST_CHECK_GE( std::stod( board.at( "SHEETHEIGHT" ) ), 8000.0 );
+
+        for( int i = 0; board.count( "VX" + std::to_string( i ) ); i++ )
+        {
+            BOOST_CHECK_GE( std::stod( board.at( "VX" + std::to_string( i ) ) ), 999.0 );
+            BOOST_CHECK_GE( std::stod( board.at( "VY" + std::to_string( i ) ) ), 999.0 );
+        }
+
+        BOOST_CHECK_LT( std::stol( board.at( "VP.LX" ) ), std::stol( board.at( "VP.HX" ) ) );
+        BOOST_CHECK_LT( std::stol( board.at( "VP.LY" ) ), std::stol( board.at( "VP.HY" ) ) );
+    }
 
     {
         SHAPE_POLY_SET outlines;
@@ -1664,6 +1701,87 @@ BOOST_AUTO_TEST_CASE( StreamStructure )
     // Three bodies of the three models, each with the outline Altium's reader wants after the properties
     ALTIUM_PCB_COMPOUND_FILE file( bytes.data(), bytes.size() );
     BOOST_CHECK_EQUAL( u32At( streamBytes( file, "ComponentBodies6", "Header" ), 0 ), 3u );
+}
+
+
+/// A custom clearance rule between pads that lie against each other becomes a pad class and a rule that names it
+BOOST_AUTO_TEST_CASE( PadClassRule )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_padclass" ) );
+    board->SetFileName( path.GetFullPath() );
+
+    wxFileName rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+
+    {
+        FILE* file = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+        BOOST_REQUIRE( file );
+        const std::string text =
+                "(version 1)\n(rule \"Altium Clearance Clearance_2\"\n    (constraint clearance (min 0.0005mm))\n"
+                "    (condition \"((A.Reference == 'SP1' && A.Pad_Number == 'P1') || (A.Reference == 'SP1' && "
+                "A.Pad_Number == 'P2')) && ((B.Reference == 'SP1' && B.Pad_Number == 'P1') || (B.Reference == 'SP1' && "
+                "B.Pad_Number == 'P2'))\"))\n(rule \"Altium Width\"\n    (constraint track_width (min 0.5mm)))\n";
+        fwrite( text.data(), 1, text.size(), file );
+        fclose( file );
+    }
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    ALTIUM_PCB_COMPOUND_FILE file( bytes.data(), bytes.size() );
+
+    // The class: kind 3, with the pads as "designator-pad number"
+    {
+        const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Classes6", "Data" } );
+        BOOST_REQUIRE( entry );
+
+        ALTIUM_BINARY_PARSER reader( file, entry );
+        bool                 found = false;
+
+        while( reader.GetRemainingBytes() >= 4 )
+        {
+            ACLASS6 record( reader );
+
+            if( record.kind == ALTIUM_CLASS_KIND::PAD_CLASS )
+            {
+                found = true;
+                BOOST_CHECK( record.name == wxS( "Clearance_2 pads" ) );
+                BOOST_REQUIRE_EQUAL( record.names.size(), 2u );
+                BOOST_CHECK( record.names[0] == wxS( "SP1-P1" ) );
+                BOOST_CHECK( record.names[1] == wxS( "SP1-P2" ) );
+            }
+        }
+
+        BOOST_CHECK( found );
+    }
+
+    // The rule: a clearance of a thousandth of a micron, between members of that class, ahead of the others
+    {
+        const std::vector<uint8_t> data = streamBytes( file, "Rules6", "Data" );
+        bool                       found = false;
+
+        for( size_t at = 0; at < data.size(); )
+        {
+            const uint32_t length = u32At( data, at + 2 );
+            const auto     properties = propertiesAt( data, at + 6, length );
+
+            if( properties.at( "SCOPE1EXPRESSION" ) == "InPadClass('Clearance_2 pads')" )
+            {
+                found = true;
+                BOOST_CHECK_EQUAL( properties.at( "SCOPE2EXPRESSION" ), "InPadClass('Clearance_2 pads')" );
+                BOOST_CHECK_EQUAL( properties.at( "RULEKIND" ), "Clearance" );
+                BOOST_CHECK_EQUAL( properties.at( "PRIORITY" ), "1" );
+                BOOST_CHECK_LT( std::stod( properties.at( "GAP" ) ), 0.05 ); // mil
+            }
+
+            at += 6 + length;
+        }
+
+        BOOST_CHECK( found );
+    }
 }
 
 
