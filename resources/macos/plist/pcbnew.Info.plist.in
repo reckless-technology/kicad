@@ -6,7 +6,7 @@
     <array>
         <dict>
             <key>CFBundleTypeRole</key>         <string>Editor</string>
-            <key>CFBundleTypeIconFile</key>     <string>pcbnew_doc.icns</string>
+            <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_pcb@</string>
             <key>CFBundleTypeExtensions</key>
                 <array>
                     <string>kicad_pcb</string>
@@ -22,7 +22,7 @@
                 <array>
                     <string>kicad_mod</string>
                 </array>
-            <key>CFBundleTypeIconFile</key>     <string>fpedit_doc.icns</string>
+            <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_footprint@</string>
             <key>CFBundleTypeName</key>         <string>KiCad footprint</string>
             <key>LSHandlerRank</key>            <string>None</string>
         </dict>
@@ -32,6 +32,7 @@
                 <array>
                     <string>kicad_dru</string>
                 </array>
+            <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_design_rules@</string>
             <key>CFBundleTypeName</key>         <string>KiCad custom design rules</string>
             <key>LSHandlerRank</key>            <string>None</string>
         </dict>

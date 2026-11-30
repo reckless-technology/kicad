@@ -78,4 +78,16 @@
             <match type="string" offset="0" value="(page_layout"/>
         </magic>
     </mime-type>
+    <mime-type type="application/x-kicad-design-rules">
+        <sub-class-of type="text/plain"/>
+        <comment>KiCad Custom Design Rules</comment>
+        <generic-icon name="@KICAD_MIME_ICON_PREFIX@application-x-kicad-design-rules"/>
+        <glob pattern="*.kicad_dru" weight="50"/>
+    </mime-type>
+    <mime-type type="application/x-kicad-project-settings">
+        <sub-class-of type="text/plain"/>
+        <comment>KiCad Project Local Settings</comment>
+        <generic-icon name="@KICAD_MIME_ICON_PREFIX@application-x-kicad-project-settings"/>
+        <glob pattern="*.kicad_prl" weight="50"/>
+    </mime-type>
 </mime-info>

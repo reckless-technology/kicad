@@ -25,11 +25,32 @@
                         <string>lgr</string>
                         <string>ger</string>
                         <string>pho</string>
+                    </array>
+
+                <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_gerber@</string>
+                <key>CFBundleTypeName</key>         <string>gerbview document</string>
+                <key>LSHandlerRank</key>            <string>Default</string>
+                <key>CFBundleTypeRole</key>         <string>Viewer</string>
+            </dict>
+            <dict>
+                <key>CFBundleTypeExtensions</key>
+                    <array>
+                        <string>gbrjob</string>
+                    </array>
+
+                <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_gerber_job@</string>
+                <key>CFBundleTypeName</key>         <string>Gerber job file</string>
+                <key>LSHandlerRank</key>            <string>Default</string>
+                <key>CFBundleTypeRole</key>         <string>Viewer</string>
+            </dict>
+            <dict>
+                <key>CFBundleTypeExtensions</key>
+                    <array>
                         <string>drl</string>
                     </array>
 
-                <key>CFBundleTypeIconFile</key>     <string>gerbview_doc.icns</string>
-                <key>CFBundleTypeName</key>         <string>gerbview document</string>
+                <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_drill@</string>
+                <key>CFBundleTypeName</key>         <string>Excellon drill file</string>
                 <key>LSHandlerRank</key>            <string>Default</string>
                 <key>CFBundleTypeRole</key>         <string>Viewer</string>
             </dict>

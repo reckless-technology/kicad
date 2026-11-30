@@ -2,9 +2,8 @@
 """Draw the Kictium file-type icons: a white document page with a folded corner, carrying the element hexagon badge of
 the program that opens the file, so a file matches its program.
 
-The artwork is original. The hexagons are the program icons' own art (the sources are copied into
-resources/kictium/files/sources/ from the program icons' tree; once tools/reckless/kictium_icons.py and its variants
-are on this branch, point SOURCES at those instead). Types that share a program's mark also carry a small drawing of
+The artwork is original. The hexagons are the program icons' own art, read from resources/kictium/ (the master and
+small form for the project manager, variants/ for the editors; made by tools/reckless/kictium_icons.py). Types that share a program's mark also carry a small drawing of
 their contents on the page, so they still differ; the owner is colorblind, so nothing relies on hue.
 
 The committed output means a build never needs Inkscape; run this script only when the artwork or the list of types
@@ -18,10 +17,13 @@ Output, under resources/kictium/files/:
     svg/kictium-file-<id>-small.svg   the simplified form for 24 px: wider page, the program's small hexagon
     svg/kictium-file-<id>-16.svg      the 16 px form: the program's small hexagon alone, no page (owner, 2026-11-29)
     png/kictium-file-<id>-<size>.png  16, 32, 48 and 128 px
+    windows/kictium-file-<id>.ico     16, 24, 32, 48, 64 and 256 px, for the resource files and file associations
+    macos/kictium-file-<id>.icns      16 to 1024 px, for CFBundleDocumentTypes
 """
 
 import argparse
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -31,6 +33,8 @@ REPO = Path(__file__).resolve().parents[2]
 OUTPUT = REPO / "resources" / "kictium" / "files"
 SIZES = [16, 32, 48, 128]
 SMALL_BELOW = 32
+ICO_SIZES = [16, 24, 32, 48, 64, 256]
+ICNS_ENTRIES = [("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024)]
 
 # Palette shared with the program icons.
 GOLD_LIGHT, GOLD_DARK = "#F3D27A", "#B8892B"
@@ -54,7 +58,18 @@ FILE_TYPES = [
     ("drill", "gb", "Excellon drill", ".drl", True),
 ]
 MARK_NAMES = {"kt": "Kt", "sc": "Sc", "pc": "Pc", "sy": "Sy", "fp": "Fp", "ds": "Ds", "gb": "Gb"}
-SOURCES = OUTPUT / "sources"
+KICTIUM = REPO / "resources" / "kictium"
+# The program mark -> its full and its small art, in resources/kictium/.
+SOURCES = {
+    "kt": (KICTIUM / "kictium-svg11.svg", KICTIUM / "kictium-small.svg"),
+    "sc": (KICTIUM / "variants" / "kictium-eeschema.svg", KICTIUM / "variants" / "kictium-eeschema-small.svg"),
+    "sy": (KICTIUM / "variants" / "kictium-libedit.svg", KICTIUM / "variants" / "kictium-libedit-small.svg"),
+    "pc": (KICTIUM / "variants" / "kictium-pcbnew.svg", KICTIUM / "variants" / "kictium-pcbnew-small.svg"),
+    "fp": (KICTIUM / "variants" / "kictium-modedit.svg", KICTIUM / "variants" / "kictium-modedit-small.svg"),
+    "ds": (KICTIUM / "variants" / "kictium-pagelayout_editor.svg",
+           KICTIUM / "variants" / "kictium-pagelayout_editor-small.svg"),
+    "gb": (KICTIUM / "variants" / "kictium-gerbview.svg", KICTIUM / "variants" / "kictium-gerbview-small.svg"),
+}
 
 # Drawings, in a 64 x 44 box centered on (64, 46) of the 128 x 128 canvas. All ink, all the same weight.
 STROKE = f'fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"'
@@ -97,7 +112,7 @@ DRAWINGS = {
 
 def hexagon(mark, is_small, x, y, height):
     """The program's hexagon as a nested <svg> whose box is x, y, height tall (the art is 824 x 944)."""
-    text = (SOURCES / (f"{mark}-small.svg" if is_small else f"{mark}.svg")).read_text()
+    text = SOURCES[mark][1 if is_small else 0].read_text()
     inner = text[text.index(">", text.index("<svg")) + 1 : text.rindex("</svg>")]
     width = height * 824 / 944
     return f'<svg x="{x}" y="{y}" width="{width:.2f}" height="{height}" viewBox="100 40 824 944">{inner}</svg>'
@@ -166,6 +181,44 @@ def render_png(svg_path, size, destination):
     run_inkscape(["--export-type=png", "-w", str(size), "-h", str(size), "-o", str(destination), str(svg_path)])
 
 
+def write_ico(output, pngs_by_size):
+    """A Windows .ico made of PNG-encoded images."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    sizes = sorted(pngs_by_size)
+    directory, body = b"", b""
+    offset = 6 + 16 * len(sizes)
+    for size in sizes:
+        data = pngs_by_size[size]
+        directory += struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(data), offset + len(body))
+        body += data
+    output.write_bytes(struct.pack("<HHH", 0, 1, len(sizes)) + directory + body)
+
+
+def write_icns(output, pngs_by_type):
+    """A macOS .icns made of PNG-encoded entries."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    body = b"".join(code.encode() + struct.pack(">I", 8 + len(data)) + data for code, data in pngs_by_type)
+    output.write_bytes(b"icns" + struct.pack(">I", 8 + len(body)) + body)
+
+
+def source_for_size(identifier, size):
+    """The form drawn for a size: the program's hexagon alone below 24, the small form below 32, else the full form."""
+    prefix = OUTPUT / "svg" / f"kictium-file-{identifier}"
+    return Path(f"{prefix}-16.svg" if size < 24 else f"{prefix}-small.svg" if size < SMALL_BELOW else f"{prefix}.svg")
+
+
+def write_platform_icons(identifier):
+    """The .ico and .icns for a file type, from renders made in a scratch folder (only 16 to 128 px are committed)."""
+    with tempfile.TemporaryDirectory() as folder:
+        renders = {}
+        for size in sorted(set(ICO_SIZES) | {size for _, size in ICNS_ENTRIES}):
+            path = Path(folder) / f"{size}.png"
+            render_png(source_for_size(identifier, size), size, path)
+            renders[size] = path.read_bytes()
+        write_ico(OUTPUT / "windows" / f"kictium-file-{identifier}.ico", {size: renders[size] for size in ICO_SIZES})
+        write_icns(OUTPUT / "macos" / f"kictium-file-{identifier}.icns", [(code, renders[size]) for code, size in ICNS_ENTRIES])
+
+
 def contact_sheet(destination):
     from PIL import Image, ImageDraw, ImageFont
 
@@ -222,7 +275,8 @@ def main():
         hexagon_only_path = OUTPUT / "svg" / f"kictium-file-{identifier}-16.svg"
         outline_text(hexagon_only_svg(mark, description), hexagon_only_path)
         for size in SIZES:
-            render_png(hexagon_only_path if size < 24 else small_path if size < SMALL_BELOW else full_path, size, OUTPUT / "png" / f"kictium-file-{identifier}-{size}.png")
+            render_png(source_for_size(identifier, size), size, OUTPUT / "png" / f"kictium-file-{identifier}-{size}.png")
+        write_platform_icons(identifier)
     if arguments.contact_sheet:
         arguments.contact_sheet.parent.mkdir(parents=True, exist_ok=True)
         contact_sheet(arguments.contact_sheet)

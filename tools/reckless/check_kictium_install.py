@@ -8,11 +8,16 @@ one from a build with it OFF.  Then:
   0. the package carries the source offer, the third-party license list and the library notice;
   1. the two file sets share no path (relative to the prefix, so the same holds when both go into one /usr), and
      nothing the Kictium prefix holds is a stock KiCad program, kiface, share directory or icon name;
-  2. with --run, the Kictium install works from where it was installed: kictium-cli reports its version and exports
+  2. every Kictium file type has its icon: each MIME type the package declares has a generic-icon, the icon is installed
+     as a PNG at 16, 32, 48 and 128 px and as a scalable SVG in the hicolor theme, and none of KiCad's own MIME icons
+     (other sizes) is left beside them;
+  3. with --run, the Kictium install works from where it was installed: kictium-cli reports its version and exports
      from a schematic and a board (which loads the eeschema and pcbnew kiface modules by their own names), every
      program starts under a private Xvfb with a scratch home and has its kiface mapped, and each is stopped by its pid.
 
-Usage: check_kictium_install.py --kictium-prefix <dir> --kicad-prefix <dir> [--run] [--list <file>]
+Usage: check_kictium_install.py --kictium-prefix <dir> [--kicad-prefix <dir>] [--run] [--list <file>]
+
+Without --kicad-prefix, check 1 (the two packages share no path) is skipped.
 """
 
 import argparse
@@ -91,6 +96,73 @@ def check_kictium_names( kictium_files ):
 
         if path.startswith( 'share/doc/kicad' ):
             failures.append( '%s is in KiCad\'s documentation directory' % path )
+
+    return failures
+
+
+# the MIME types a Kictium package declares an icon for, and the sizes each icon is installed at
+FILE_TYPE_MIME_TYPES = (
+    'application/x-kicad-project', 'application/x-kicad-schematic', 'application/x-kicad-pcb',
+    'application/x-kicad-symbol', 'application/x-kicad-footprint', 'application/x-kicad-worksheet',
+    'application/x-kicad-design-rules', 'application/x-kicad-project-settings', 'application/x-gerber',
+    'application/x-gerber-job', 'application/x-excellon' )
+FILE_ICON_SIZES = ( 16, 32, 48, 128 )
+
+
+def declared_mime_icons( prefix, kictium_files ):
+    """The generic-icon name of every MIME type in the installed MIME packages: {type: icon name}."""
+    declared = {}
+
+    for path in sorted( kictium_files ):
+        if not re.fullmatch( r'share/mime/packages/[^/]+\.xml', path ):
+            continue
+
+        with open( os.path.join( prefix, path ), encoding = 'utf-8' ) as handle:
+            text = handle.read()
+
+        for mime_type in re.finditer( r'<mime-type type="([^"]+)">(.*?)</mime-type>', text, re.S ):
+            icon = re.search( r'<generic-icon name="([^"]+)"', mime_type.group( 2 ) )
+
+            if icon:
+                declared[mime_type.group( 1 )] = icon.group( 1 )
+
+    return declared
+
+
+def check_file_icons( prefix, kictium_files ):
+    failures = []
+    declared = declared_mime_icons( prefix, kictium_files )
+
+    for mime_type in FILE_TYPE_MIME_TYPES:
+        name = declared.get( mime_type )
+
+        if name is None:
+            failures.append( 'the MIME type %s declares no generic-icon' % mime_type )
+            continue
+
+        wanted = [ 'share/icons/hicolor/%dx%d/mimetypes/%s.png' % ( size, size, name ) for size in FILE_ICON_SIZES ]
+        wanted.append( 'share/icons/hicolor/scalable/mimetypes/%s.svg' % name )
+
+        for path in wanted:
+            if path not in kictium_files:
+                failures.append( '%s (the icon of %s) is not installed' % ( path, mime_type ) )
+            elif os.path.getsize( os.path.join( prefix, path ) ) == 0:
+                failures.append( '%s is empty' % path )
+
+    icon_names = set( declared.values() )
+
+    for path in sorted( kictium_files ):
+        match = re.fullmatch( r'share/icons/hicolor/([^/]+)/mimetypes/(.+)\.(png|svg)', path )
+
+        if not match:
+            continue
+
+        size, name = match.group( 1 ), match.group( 2 )
+
+        if name not in icon_names:
+            failures.append( '%s is an icon no installed MIME type names' % path )
+        elif size != 'scalable' and int( size.split( 'x' )[0] ) not in FILE_ICON_SIZES:
+            failures.append( '%s is at a size Kictium does not draw (a KiCad icon left over)' % path )
 
     return failures
 
@@ -250,13 +322,13 @@ def check_run( prefix, work ):
 def main():
     parser = argparse.ArgumentParser( description = __doc__ )
     parser.add_argument( '--kictium-prefix', required = True )
-    parser.add_argument( '--kicad-prefix', required = True )
+    parser.add_argument( '--kicad-prefix', help = 'a KiCad install, for the no-shared-path check' )
     parser.add_argument( '--run', action = 'store_true' )
     parser.add_argument( '--list', help = 'write the two file lists beside this name (.kictium, .kicad)' )
     arguments = parser.parse_args()
 
     kictium_files = list_files( arguments.kictium_prefix )
-    kicad_files = list_files( arguments.kicad_prefix )
+    kicad_files = list_files( arguments.kicad_prefix ) if arguments.kicad_prefix else set()
 
     if arguments.list:
         for suffix, files in ( ( '.kictium', kictium_files ), ( '.kicad', kicad_files ) ):
@@ -266,8 +338,9 @@ def main():
     count = lambda files: sum( 1 for path in files if not path.endswith( '/' ) )
     print( 'the Kictium package has %d files, the KiCad package %d' % ( count( kictium_files ), count( kicad_files ) ) )
 
-    failures = check_disjoint( kictium_files, kicad_files ) + check_kictium_names( kictium_files ) \
-        + check_notices( arguments.kictium_prefix, kictium_files )
+    failures = ( check_disjoint( kictium_files, kicad_files ) if arguments.kicad_prefix else [] ) \
+        + check_kictium_names( kictium_files ) + check_notices( arguments.kictium_prefix, kictium_files ) \
+        + check_file_icons( arguments.kictium_prefix, kictium_files )
     print( 'files in common: %d' % len( [ p for p in kictium_files & kicad_files if not p.endswith( '/' ) ] ) )
 
     if arguments.run and not failures:

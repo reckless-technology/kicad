@@ -220,7 +220,7 @@ option( KICTIUM_BRANDING
 
 # The programs' macOS application icons, as "name|directory|Kictium icon". For each, KICAD_ICNS_FILE_<name> is the
 # file to bundle and KICAD_ICNS_NAME_<name> its name in the bundle (the Info.plist's CFBundleIconFile). Kictium has its
-# own files, so the KiCad ones still resolve when the option is off. The document icons are not among them.
+# own files, so the KiCad ones still resolve when the option is off. The document icons follow.
 set( KICAD_APP_ICNS
     "kicad|kicad|kicad"
     "eeschema|eeschema|eeschema"
@@ -244,6 +244,40 @@ foreach( _ENTRY ${KICAD_APP_ICNS} )
     else()
         set( KICAD_ICNS_NAME_${_NAME} "${_NAME}.icns" )
         set( KICAD_ICNS_FILE_${_NAME} "${PROJECT_SOURCE_DIR}/${_DIRECTORY}/${_NAME}.icns" )
+    endif()
+endforeach()
+
+# The macOS document icons, as "type|stock file|Kictium file-type icon", the stock file relative to the source tree. For
+# each, KICAD_DOC_ICNS_FILE_<type> is the file to bundle and KICAD_DOC_ICNS_NAME_<type> its name in the bundle (the
+# Info.plists' CFBundleTypeIconFile). KiCad drew no icon for four of the types, so with the option off they borrow the
+# one of the program that opens them.
+set( KICAD_DOC_ICNS
+    "project|kicad/kicad_doc.icns|project"
+    "schematic|eeschema/eeschema_doc.icns|schematic"
+    "pcb|pcbnew/pcbnew_doc.icns|pcb"
+    "symbol|eeschema/libedit_doc.icns|symbol"
+    "footprint|pcbnew/fpedit_doc.icns|footprint"
+    "drawing_sheet|pagelayout_editor/pagelayout_editor_doc.icns|drawing-sheet"
+    "design_rules|pcbnew/pcbnew_doc.icns|design-rules"
+    "project_settings|kicad/kicad_doc.icns|project-settings"
+    "gerber|gerbview/gerbview_doc.icns|gerber"
+    "gerber_job|gerbview/gerbview_doc.icns|gerber-job"
+    "drill|gerbview/gerbview_doc.icns|drill"
+    )
+
+foreach( _ENTRY ${KICAD_DOC_ICNS} )
+    string( REPLACE "|" ";" _ENTRY ${_ENTRY} )
+    list( GET _ENTRY 0 _TYPE )
+    list( GET _ENTRY 1 _STOCK_FILE )
+    list( GET _ENTRY 2 _KICTIUM_TYPE )
+
+    if( KICTIUM_BRANDING )
+        set( KICAD_DOC_ICNS_NAME_${_TYPE} "kictium-file-${_KICTIUM_TYPE}.icns" )
+        set( KICAD_DOC_ICNS_FILE_${_TYPE}
+             "${PROJECT_SOURCE_DIR}/resources/kictium/files/macos/kictium-file-${_KICTIUM_TYPE}.icns" )
+    else()
+        get_filename_component( KICAD_DOC_ICNS_NAME_${_TYPE} ${_STOCK_FILE} NAME )
+        set( KICAD_DOC_ICNS_FILE_${_TYPE} "${PROJECT_SOURCE_DIR}/${_STOCK_FILE}" )
     endif()
 endforeach()
 

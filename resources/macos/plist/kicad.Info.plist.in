@@ -6,7 +6,7 @@
         <array>
             <dict>
                 <key>CFBundleTypeRole</key>             <string>Editor</string>
-                <key>CFBundleTypeIconFile</key>         <string>kicad_doc.icns</string>
+                <key>CFBundleTypeIconFile</key>         <string>@KICAD_DOC_ICNS_NAME_project@</string>
                 <key>CFBundleTypeExtensions</key>       <array>
                                                             <string>pro</string>
                                                             <string>kicad_pro</string>
@@ -18,8 +18,9 @@
                 <key>CFBundleTypeRole</key>         <string>None</string>
                 <key>CFBundleTypeExtensions</key>
                     <array>
-                        <string>kicad_mod</string>
+                        <string>kicad_prl</string>
                     </array>
+                <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_project_settings@</string>
                 <key>CFBundleTypeName</key>         <string>KiCad project local settings</string>
                 <key>LSHandlerRank</key>            <string>None</string>
             </dict>
