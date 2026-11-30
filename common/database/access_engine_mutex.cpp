@@ -37,7 +37,8 @@ std::unique_lock<std::timed_mutex> LockAccessEngine( std::chrono::steady_clock::
     // ThreadSanitizer (it defines _GLIBCXX_USE_PTHREAD_MUTEX_CLOCKLOCK as 0, which one #ifdef treats as defined)
     std::unique_lock<std::timed_mutex> lock( AccessEngineMutex(), std::defer_lock );
 
-    lock.try_lock_for( aDeadline - std::chrono::steady_clock::now() );
+    // the caller asks the lock whether it owns the mutex, so the result is not needed here
+    static_cast<void>( lock.try_lock_for( aDeadline - std::chrono::steady_clock::now() ) );
     return lock;
 }
 
