@@ -33,6 +33,7 @@
 
 #include <api/api_server.h>
 #include <build_version.h>
+#include <executable_names.h>
 #include <common.h>
 #include <env_vars.h>
 #include <file_history.h>
@@ -143,9 +144,8 @@ bool PGM_KICAD::OnPgmInit()
 
     if( mergetoolMode && parser.GetParamCount() != 4 )
     {
-        wxFprintf( stderr,
-                   wxT( "kicad --mergetool expects four positional arguments: "
-                        "ANCESTOR OURS THEIRS MERGED\n" ) );
+        wxFprintf( stderr, wxT( KICAD_MANAGER_PROGRAM " --mergetool expects four positional arguments: "
+                                                      "ANCESTOR OURS THEIRS MERGED\n" ) );
         return false;
     }
 

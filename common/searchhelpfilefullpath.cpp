@@ -83,7 +83,7 @@ wxString SearchHelpFileFullPath( const wxString& aBaseName )
             docPaths.AddPaths( path.GetPath() );
 
             // add <base>/doc/kicad/help/<locale>/
-            path.InsertDir( path.GetDirCount() - 2, wxS( "kicad" ) );
+            path.InsertDir( path.GetDirCount() - 2, KICAD_INSTALL_DIR_NAME );
             docPaths.AddPaths( path.GetPath() );
         }
 

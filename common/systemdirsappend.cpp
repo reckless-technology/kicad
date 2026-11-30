@@ -149,8 +149,8 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
         aSearchStack->AddPaths( fn.GetPath() );
 
 #ifndef __WXMAC__
-        fn.AppendDir( wxT( "kicad" ) );
-        aSearchStack->AddPaths( fn.GetPath() );     // add maybe[i]/kicad
+        fn.AppendDir( KICAD_INSTALL_DIR_NAME );
+        aSearchStack->AddPaths( fn.GetPath() ); // add maybe[i]/kicad (or kictium)
 
         fn.AppendDir( wxT( "share" ) );
         aSearchStack->AddPaths( fn.GetPath() );     // add maybe[i]/kicad/share
@@ -161,7 +161,7 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
         fn.AppendDir( wxT( "share" ) );
         aSearchStack->AddPaths( fn.GetPath() );     // add maybe[i]/share
 
-        fn.AppendDir( wxT( "kicad" ) );
+        fn.AppendDir( KICAD_INSTALL_DIR_NAME );
         aSearchStack->AddPaths( fn.GetPath() );     // add maybe[i]/share/kicad
 #endif
     }

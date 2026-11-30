@@ -41,6 +41,7 @@
 #include <settings/color_settings.h>
 #include <interaction_profile.h>
 #include <pgm_base.h>
+#include <executable_names.h>
 #include <pcb_edit_frame.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <api/api_handler_common.h>
@@ -595,7 +596,7 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     wxString strK2S = Pgm().GetExecutablePath();
 
 #ifdef __WXMAC__
-    if( strK2S.Find( wxT( "pcbnew.app" ) ) != wxNOT_FOUND )
+    if( strK2S.Find( wxT( KICAD_PROGRAM_PREFIX "pcbnew.app" ) ) != wxNOT_FOUND )
     {
         // On macOS, we have standalone applications inside the main bundle, so we handle that here:
         strK2S += wxT( "../../" );

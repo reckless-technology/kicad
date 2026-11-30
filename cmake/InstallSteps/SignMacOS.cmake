@@ -13,10 +13,15 @@ function( sign_kicad_bundle target signing_id use_secure_timestamp use_hardened_
     # https://developer.apple.com/library/archive/technotes/tn2206/_index.html#//apple_ref/doc/uid/DTS40007919-CH1-TNTAG201
 
     # collect a list of things to sign, in order
-    set( sign_list "${target}/Contents/Applications/eeschema.app/Contents/MacOS/eeschema"
-            "${target}/Contents/Applications/eeschema.app"
-            "${target}/Contents/Applications/gerbview.app/Contents/MacOS/gerbview"
-            "${target}/Contents/Applications/gerbview.app"  "${target}/Contents/Applications/pcbnew.app/Contents/MacOS/pcbnew" "${target}/Contents/Applications/pcbnew.app" "${target}/Contents/Applications/pcb_calculator.app/Contents/MacOS/pcb_calculator" "${target}/Contents/Applications/pcb_calculator.app" "${target}/Contents/Applications/pl_editor.app/Contents/MacOS/pl_editor" "${target}/Contents/Applications/pl_editor.app")
+    # The editors are bundles of their own inside the main one, each signed after the program inside it. They are found
+    # by looking, because their names are the product's: kicad's (eeschema.app) or Kictium's (kictium-eeschema.app).
+    set( sign_list )
+    file( GLOB application_bundles "${target}/Contents/Applications/*.app" )
+
+    foreach( application_bundle ${application_bundles} )
+        get_filename_component( application_name "${application_bundle}" NAME_WLE )
+        list( APPEND sign_list "${application_bundle}/Contents/MacOS/${application_name}" "${application_bundle}" )
+    endforeach()
 
     # add all the dylibs from contents/frameworks
     file( GLOB framework_dylibs "${target}/Contents/Frameworks/*.dylib" )
@@ -29,8 +34,20 @@ function( sign_kicad_bundle target signing_id use_secure_timestamp use_hardened_
 
     # add all the files in Contents/MacOS/
     # But we've gotta sign kicad-cli before signing kicad, at least on x86_64
-    set( kicad_bins "${target}/Contents/MacOS/kicad-cli"
-            "${target}/Contents/MacOS/kicad")
+    # (the command-line program is the one whose name ends in -cli: kicad-cli or kictium-cli)
+    file( GLOB main_programs "${target}/Contents/MacOS/*" )
+    set( kicad_bins )
+    set( kicad_manager_bins )
+
+    foreach( main_program ${main_programs} )
+        if( main_program MATCHES "-cli$" )
+            list( APPEND kicad_bins "${main_program}" )
+        elseif( NOT main_program MATCHES "crashpad_handler" )
+            list( APPEND kicad_manager_bins "${main_program}" )
+        endif()
+    endforeach()
+
+    list( APPEND kicad_bins ${kicad_manager_bins} )
 
     if( use_sentry )
         set( sign_list ${sign_list} "${target}/Contents/MacOS/crashpad_handler" )
@@ -96,8 +113,20 @@ function( sign_kicad_bundle target signing_id use_secure_timestamp use_hardened_
         endif()
     endforeach()
 
-    set( preview_extension "${target}/Contents/PlugIns/KiCadModelPreview.appex" )
-    set( thumbnail_extension "${target}/Contents/PlugIns/KiCadModelThumbnail.appex" )
+    # The extensions are named for the product (KiCadModelPreview.appex, KictiumModelPreview.appex)
+    set( preview_extension "${target}/Contents/PlugIns/ModelPreview.appex" )
+    set( thumbnail_extension "${target}/Contents/PlugIns/ModelThumbnail.appex" )
+    file( GLOB found_extensions "${target}/Contents/PlugIns/*ModelPreview.appex" )
+
+    if( found_extensions )
+        list( GET found_extensions 0 preview_extension )
+    endif()
+
+    file( GLOB found_extensions "${target}/Contents/PlugIns/*ModelThumbnail.appex" )
+
+    if( found_extensions )
+        list( GET found_extensions 0 thumbnail_extension )
+    endif()
 
     foreach( extension "${preview_extension}" "${thumbnail_extension}" )
         if( "${extension}" STREQUAL "${preview_extension}" )

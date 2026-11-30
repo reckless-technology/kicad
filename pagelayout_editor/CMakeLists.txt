@@ -63,8 +63,8 @@ if( APPLE )
         MACOSX_PACKAGE_LOCATION Resources
         )
     set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_pagelayout_editor} )
-    set( MACOSX_BUNDLE_GUI_IDENTIFIER org.kicad.kicad )
-    set( MACOSX_BUNDLE_NAME pl_editor )
+    set( MACOSX_BUNDLE_GUI_IDENTIFIER ${KICAD_BUNDLE_ID} )
+    set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_PL_EDITOR} )
 endif()
 
 # a very small program launcher for pl_editor_kiface
@@ -72,6 +72,9 @@ add_executable( pl_editor WIN32 MACOSX_BUNDLE
     ${CMAKE_SOURCE_DIR}/common/single_top.cpp
     ${PL_EDITOR_RESOURCES}
     )
+
+# The program is installed under the product's name (here pl_editor or kictium-pl_editor)
+set_target_properties( pl_editor PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PL_EDITOR} )
 
 set_source_files_properties( ${CMAKE_SOURCE_DIR}/common/single_top.cpp PROPERTIES
     COMPILE_DEFINITIONS "TOP_FRAME=FRAME_PL_EDITOR;PGM_DATA_FILE_EXT=\"kicad_wks\";BUILD_KIWAY_DLL"
@@ -153,13 +156,15 @@ if( APPLE )
         set( KICAD_BIN \"${KICAD_BIN}\" )
         set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR}\" )
         set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+        set( KICAD_PROGRAM_PL_EDITOR \"${KICAD_PROGRAM_PL_EDITOR}\" )
+        set( KICAD_KIFACE_PREFIX \"${KICAD_KIFACE_PREFIX}\" )
     " )
 
     install( CODE [[
         include( ${KICAD_CMAKE_MODULE_PATH}/InstallSteps/InstallMacOS.cmake )
 
         # Install any dependencies (this will generally duplicate kicad.app but we can't be sure)
-        install_runtime_deps( "${KICAD_BIN}/pl_editor.app/Contents/MacOS/pl_editor"
+        install_runtime_deps( "${KICAD_BIN}/${KICAD_PROGRAM_PL_EDITOR}.app/Contents/MacOS/${KICAD_PROGRAM_PL_EDITOR}"
             ""
             ""
             )

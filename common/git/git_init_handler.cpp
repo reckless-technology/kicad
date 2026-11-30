@@ -22,6 +22,7 @@
 #include <git/kicad_git_common.h>
 #include <git/kicad_git_memory.h>
 #include <git/kigit_ignore.h>
+#include <executable_names.h>
 #include <git/project_git_utils.h>
 #include <paths.h>
 #include <trace_helpers.h>
@@ -141,7 +142,7 @@ static void ensureProjectGitattributes( const wxFileName& aAttrFile )
 // and per-user PATH overrides).
 static wxString resolveKicadCliPath()
 {
-    return PATHS::ResolveSiblingExecutable( wxT( "kicad-cli" ) );
+    return PATHS::ResolveSiblingExecutable( KICAD_CLI_EXE );
 }
 
 

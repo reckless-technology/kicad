@@ -24,18 +24,41 @@
 
 // clang-format off
 #ifdef __WINDOWS__
-const wxString CVPCB_EXE           ( wxS( "cvpcb.exe" ) );
-const wxString PCBNEW_EXE          ( wxS( "pcbnew.exe" ) );
-const wxString EESCHEMA_EXE        ( wxS( "eeschema.exe" ) );
-const wxString GERBVIEW_EXE        ( wxS( "gerbview.exe" ) );
-const wxString PCB_CALCULATOR_EXE  ( wxS( "pcb_calculator.exe" ) );
-const wxString PL_EDITOR_EXE       ( wxS( "pl_editor.exe" ) );
+const wxString KICAD_EXE           ( wxS( KICAD_MANAGER_PROGRAM ".exe" ) );
+const wxString KICAD_CLI_EXE       ( wxS( KICAD_CLI_PROGRAM ".exe" ) );
+const wxString CVPCB_EXE           ( wxS( KICAD_PROGRAM_PREFIX "cvpcb.exe" ) );
+const wxString PCBNEW_EXE          ( wxS( KICAD_PROGRAM_PREFIX "pcbnew.exe" ) );
+const wxString EESCHEMA_EXE        ( wxS( KICAD_PROGRAM_PREFIX "eeschema.exe" ) );
+const wxString GERBVIEW_EXE        ( wxS( KICAD_PROGRAM_PREFIX "gerbview.exe" ) );
+const wxString PCB_CALCULATOR_EXE  ( wxS( KICAD_PROGRAM_PREFIX "pcb_calculator.exe" ) );
+const wxString PL_EDITOR_EXE       ( wxS( KICAD_PROGRAM_PREFIX "pl_editor.exe" ) );
 #else
-const wxString CVPCB_EXE           ( wxS( "cvpcb" ) );
-const wxString PCBNEW_EXE          ( wxS( "pcbnew" ) );
-const wxString EESCHEMA_EXE        ( wxS( "eeschema" ) );
-const wxString GERBVIEW_EXE        ( wxS( "gerbview" ) );
-const wxString PCB_CALCULATOR_EXE  ( wxS( "pcb_calculator" ) );
-const wxString PL_EDITOR_EXE       ( wxS( "pl_editor" ) );
+const wxString KICAD_EXE           ( wxS( KICAD_MANAGER_PROGRAM ) );
+const wxString KICAD_CLI_EXE       ( wxS( KICAD_CLI_PROGRAM ) );
+const wxString CVPCB_EXE           ( wxS( KICAD_PROGRAM_PREFIX "cvpcb" ) );
+const wxString PCBNEW_EXE          ( wxS( KICAD_PROGRAM_PREFIX "pcbnew" ) );
+const wxString EESCHEMA_EXE        ( wxS( KICAD_PROGRAM_PREFIX "eeschema" ) );
+const wxString GERBVIEW_EXE        ( wxS( KICAD_PROGRAM_PREFIX "gerbview" ) );
+const wxString PCB_CALCULATOR_EXE  ( wxS( KICAD_PROGRAM_PREFIX "pcb_calculator" ) );
+const wxString PL_EDITOR_EXE       ( wxS( KICAD_PROGRAM_PREFIX "pl_editor" ) );
 #endif
 // clang-format on
+
+
+wxString GetStockProgramName( const wxString& aProgramName )
+{
+    wxString name = aProgramName.Lower();
+
+#if defined( KICTIUM_BRANDING )
+    if( name == wxS( KICAD_MANAGER_PROGRAM ) )
+        return wxS( "kicad" );
+
+    if( name == wxS( KICAD_CLI_PROGRAM ) )
+        return wxS( "kicad-cli" );
+
+    if( name.StartsWith( wxS( KICAD_PROGRAM_PREFIX ) ) )
+        return name.Mid( wxString( wxS( KICAD_PROGRAM_PREFIX ) ).length() );
+#endif
+
+    return name;
+}

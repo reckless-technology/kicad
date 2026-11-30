@@ -25,6 +25,7 @@
 
 #include <cli/exit_codes.h>
 #include <diff_merge/diff_doc_kind.h>
+#include <executable_names.h>
 #include <kiface_base.h>
 #include <kiway.h>
 #include <paths.h>
@@ -131,15 +132,19 @@ int CLI::MERGETOOL_COMMAND::doPerform( KIWAY& /* aKiway */ )
     }
 
     // The conflict-resolution dialog needs a GUI, which kicad-cli doesn't
-    // provide. Re-exec the main `kicad` binary in --mergetool mode so the
+    // provide. Re-exec the main project manager binary (kicad, or kictium) in --mergetool mode so the
     // user gets the interactive dialog. This is the documented Phase 8
     // contract for `git mergetool`.
-    const wxString kicadBinPath = PATHS::ResolveSiblingExecutable( wxT( "kicad" ) );
+    const wxString kicadBinPath = PATHS::ResolveSiblingExecutable( KICAD_EXE );
 
     if( kicadBinPath.IsEmpty() )
     {
+#if defined( KICTIUM_BRANDING )
+        wxFprintf( stderr, wxS( "Cannot find the main %s binary alongside %s.\n" ), KICAD_EXE, KICAD_CLI_EXE );
+#else
         wxFprintf( stderr,
                    _( "Cannot find the main kicad binary alongside kicad-cli.\n" ) );
+#endif
         return 4;   // contract code 4 — initialization failure
     }
 

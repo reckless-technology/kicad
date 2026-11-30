@@ -34,3 +34,21 @@ if( KICAD_BUILD_FLATPAK )
     set( KICAD_MIME_FILE_PREFIX "${KICAD_APP_PREFIX}" )
     set( KICAD_MIME_ICON_PREFIX "${KICAD_APP_PREFIX}." )
 endif()
+
+# A Kictium package has one identifier, com.recklesstechnology.kictium, which is its AppStream and desktop entry id (the
+# manager), the prefix of the editors' launcher ids, and the prefix of the icons and MIME icons, in the form Flatpak
+# gives them. Nothing of it is a name an installed KiCad package installs. There is no second "provides" identifier:
+# software centers are to treat Kictium and KiCad as two applications. The MIME package files are named for the product
+# ("kictium-kicad.xml"), and declare the same types as KiCad's, which stay KiCad's (docs/reckless/kictium-release.md,
+# 2.4).
+if( KICTIUM_BRANDING )
+    set( KICAD_REVERSE_DOMAIN "com.recklesstechnology" )
+    set( KICAD_APP_NAME "${KICAD_APP_ID}" )
+    set( KICAD_PROVIDES_APP_ID "" )
+    set( KICAD_APP_PREFIX "${KICAD_APP_ID}" )
+    set( KICAD_ICON_PREFIX "${KICAD_APP_ID}" )
+    set( KICAD_DESKTOP_FILE_ICON_PREFIX "${KICAD_APP_PREFIX}." )
+    set( KICAD_DESKTOP_FILE_ICON_KICAD "${KICAD_APP_NAME}" )
+    set( KICAD_MIME_FILE_PREFIX "${KICAD_INSTALL_NAME}" )
+    set( KICAD_MIME_ICON_PREFIX "${KICAD_APP_PREFIX}." )
+endif()

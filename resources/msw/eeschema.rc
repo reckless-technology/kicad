@@ -8,8 +8,8 @@ IDI_APP_EESCHEMA_ICON ICON "../resources/bitmaps_png/icons/icon_eeschema.ico"
 IDI_FILE_SCHEMATIC_ICON ICON "../resources/bitmaps_png/icons/fileicon_schematic.ico"
 IDI_FILE_SYMBOL_ICON ICON "../resources/bitmaps_png/icons/fileicon_symbol.ico"
 
-#define RC_VER_FILE_DESCRIPTION "KiCad Schematic Editor " KICAD_WIN32_RC_PRODVER_STR
-#define RC_VER_INTERNALNAME "eeschema"
-#define RC_VER_ORIGINALFILENAME "eeschema.exe"
+#define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " Schematic Editor " KICAD_WIN32_RC_PRODVER_STR
+#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "eeschema"
+#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "eeschema.exe"
 
 #include "kiwin32.rc"

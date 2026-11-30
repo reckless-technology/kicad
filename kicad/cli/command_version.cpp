@@ -22,6 +22,7 @@
 #include <cli/exit_codes.h>
 #include <wx/crt.h>
 #include <build_version.h>
+#include <executable_names.h>
 
 #include <string_utils.h>
 #include <build_version.h>
@@ -88,7 +89,7 @@ int CLI::VERSION_COMMAND::doPerform( KIWAY& aKiway [[maybe_unused]] )
     }
     else if( format == wxS( "about" ) )
     {
-        wxString msg_version = GetVersionInfoData( wxS( "kicad-cli" ) );
+        wxString msg_version = GetVersionInfoData( wxS( KICAD_CLI_PROGRAM ) );
         wxPrintf( "%s\n", msg_version );
     }
     else

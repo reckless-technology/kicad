@@ -715,8 +715,8 @@ if( APPLE )
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources
         )
     set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_pcbnew} )
-    set( MACOSX_BUNDLE_GUI_IDENTIFIER org.kicad.kicad )
-    set( MACOSX_BUNDLE_NAME pcbnew )
+    set( MACOSX_BUNDLE_GUI_IDENTIFIER ${KICAD_BUNDLE_ID} )
+    set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_PCBNEW} )
 endif()
 
 
@@ -743,6 +743,9 @@ add_executable( pcbnew WIN32 MACOSX_BUNDLE
     ${CMAKE_SOURCE_DIR}/common/single_top.cpp
     ${PCBNEW_RESOURCES}
     )
+
+# The program is installed under the product's name (here pcbnew or kictium-pcbnew)
+set_target_properties( pcbnew PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PCBNEW} )
 
 set_source_files_properties( ${CMAKE_SOURCE_DIR}/common/single_top.cpp PROPERTIES
     COMPILE_DEFINITIONS "TOP_FRAME=FRAME_PCB_EDITOR;PGM_DATA_FILE_EXT=\"kicad_pcb\";BUILD_KIWAY_DLL"
@@ -816,10 +819,10 @@ set_target_properties( pcbnew_kiface PROPERTIES
 if ( KICAD_BUILD_TESTS )
     if ( UNIX )
 	add_custom_command(TARGET pcbnew_kiface POST_BUILD
-	 COMMAND ln -sf _pcbnew.kiface lib_pcbnew_kiface.so )
+	 COMMAND ln -sf $<TARGET_FILE_NAME:pcbnew_kiface> lib_pcbnew_kiface.so )
     else()
 	add_custom_command(TARGET pcbnew_kiface POST_BUILD
-	 COMMAND copy _pcbnew.kiface lib_pcbnew_kiface.dll )
+	 COMMAND copy $<TARGET_FILE_NAME:pcbnew_kiface> lib_pcbnew_kiface.dll )
     endif()
 
 
@@ -903,6 +906,8 @@ if( APPLE )
         set( KICAD_BIN \"${KICAD_BIN}\" )
         set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR}\" )
         set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+        set( KICAD_PROGRAM_PCBNEW \"${KICAD_PROGRAM_PCBNEW}\" )
+        set( KICAD_KIFACE_PREFIX \"${KICAD_KIFACE_PREFIX}\" )
         set( OSX_BUNDLE_BUILD_KIFACE_DIR \"${OSX_BUNDLE_BUILD_KIFACE_DIR}\" )
     " )
 
@@ -910,8 +915,8 @@ if( APPLE )
         include( ${KICAD_CMAKE_MODULE_PATH}/InstallSteps/InstallMacOS.cmake )
 
 #Install any dependencies
-        install_runtime_deps( "${KICAD_BIN}/pcbnew.app/Contents/MacOS/pcbnew"
-            "${OSX_BUNDLE_BUILD_KIFACE_DIR}/_pcbnew.kiface"
+        install_runtime_deps( "${KICAD_BIN}/${KICAD_PROGRAM_PCBNEW}.app/Contents/MacOS/${KICAD_PROGRAM_PCBNEW}"
+            "${OSX_BUNDLE_BUILD_KIFACE_DIR}/${KICAD_KIFACE_PREFIX}pcbnew.kiface"
             ""
             )
     ]] )

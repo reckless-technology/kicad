@@ -28,6 +28,16 @@ set( SRC_PATH ${PROJECT_SOURCE_DIR} )
 include( ${KICAD_CMAKE_MODULE_PATH}/KiCadVersion.cmake )
 include( ${KICAD_CMAKE_MODULE_PATH}/KiCadFullVersion.cmake )
 
+# The two version keys of a bundle take the product's version: Kictium's own when the build is a Kictium one
+# (KICTIUM_VERSION is worked out at the top level), KiCad's otherwise.
+if( KICTIUM_BRANDING )
+    set( KICAD_PRODUCT_VERSION "${KICTIUM_VERSION}" )
+    set( KICAD_PRODUCT_VERSION_FULL "${KICTIUM_VERSION}" )
+else()
+    set( KICAD_PRODUCT_VERSION "${KICAD_VERSION}" )
+    set( KICAD_PRODUCT_VERSION_FULL "${KICAD_VERSION_FULL}" )
+endif()
+
 
 # Configure each plist file from the respurces directory and store it in the build directory
 configure_file( ${PROJECT_SOURCE_DIR}/resources/macos/plist/eeschema.Info.plist.in

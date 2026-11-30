@@ -32,6 +32,7 @@
 #include <common.h>
 #include <paths.h>
 #include <wx_filename.h>
+#include <executable_names.h>
 #include "3d_plugin_manager.h"
 #include "plugins/3d/3d_plugin.h"
 #include "3d_cache/sg/scenegraph.h"
@@ -157,7 +158,7 @@ void S3D_PLUGIN_MANAGER::loadPlugins( void )
     	// Plugin will be at <build_dir>/kicad/KiCad.app/Contents/PlugIns/3d
     	fn.Assign( wxStandardPaths::Get().GetExecutablePath() );
 
-        if( fn.GetName() == wxT( "kicad" ) )
+        if( fn.GetName() == KICAD_EXE )
         {
             fn.AppendDir( wxT( ".." ) ); // Contents
         }
@@ -168,7 +169,7 @@ void S3D_PLUGIN_MANAGER::loadPlugins( void )
             fn.AppendDir( wxT( ".." ) ); // pcbnew
             fn.AppendDir( wxT( ".." ) ); // Build root
             fn.AppendDir( wxT( "kicad" ) );
-            fn.AppendDir( wxT( "KiCad.app" ) );
+            fn.AppendDir( wxString( KICAD_BUNDLE_NAME_STR ) + wxT( ".app" ) );
             fn.AppendDir( wxT( "Contents" ) );
         }
 

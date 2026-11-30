@@ -16,7 +16,7 @@
 ; along with this program; if not, you may find one here:
 ; http://www.gnu.org/licenses/old-licenses/gpl-3.0.html
 
-LIBRARY "kicad_3d_model_previewer"
+LIBRARY "@KICAD_INSTALL_NAME@_3d_model_previewer"
 EXPORTS
     DllCanUnloadNow    PRIVATE
     DllGetClassObject  PRIVATE

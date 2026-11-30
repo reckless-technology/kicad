@@ -35,6 +35,7 @@
 #include <kiplatform/io.h>
 #include <confirm.h>
 #include <core/arraydim.h>
+#include <executable_names.h>
 #include <gestfich.h>
 #include <string_utils.h>
 #include <launch_ext.h>
@@ -93,10 +94,15 @@ wxString FindKicadFile( const wxString& shortname )
         }
 #endif
         buildDir.RemoveLastDir();
+
+        // The program's directory in the build tree is named for the stock program (pcbnew), whatever the program is
+        // called in this build (kictium-pcbnew)
+        const wxString stockName = GetStockProgramName( shortname );
+
 #ifndef __WXMSW__
-        buildDir.AppendDir( shortname );
+        buildDir.AppendDir( stockName );
 #else
-        buildDir.AppendDir( shortname.BeforeLast( '.' ) );
+        buildDir.AppendDir( stockName.BeforeLast( '.' ) );
 #endif
 
         if( buildDir.GetDirs().Last() == "pl_editor" )
@@ -135,11 +141,11 @@ wxString FindKicadFile( const wxString& shortname )
     const static wxChar* possibilities[] = {
 #if defined( __WXMAC__ )
         // all internal paths are relative to main bundle kicad.app
-        wxT( "Contents/Applications/pcbnew.app/Contents/MacOS/" ),
-        wxT( "Contents/Applications/eeschema.app/Contents/MacOS/" ),
-        wxT( "Contents/Applications/gerbview.app/Contents/MacOS/" ),
-        wxT( "Contents/Applications/pcb_calculator.app/Contents/MacOS/" ),
-        wxT( "Contents/Applications/pl_editor.app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "pcbnew.app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "eeschema.app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "gerbview.app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "pcb_calculator.app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "pl_editor.app/Contents/MacOS/" ),
 #else
         wxT( "/usr/bin/" ),
         wxT( "/usr/local/bin/" ),

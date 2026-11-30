@@ -78,6 +78,7 @@ if( UNIX )
         NAME qa_diff_merge_mergetool_e2e
         COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/mergetool_e2e.sh
                 $<TARGET_FILE:kicad-cli>
+                $<TARGET_FILE:kicad>
     )
 
     set_tests_properties( qa_diff_merge_mergetool_e2e PROPERTIES
@@ -93,6 +94,7 @@ if( UNIX )
         COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/mergetool_workflow_e2e.sh
                 $<TARGET_FILE:kicad-cli>
                 ${CMAKE_SOURCE_DIR}/qa/data
+                $<TARGET_FILE:kicad>
     )
 
     set_tests_properties( qa_diff_merge_mergetool_workflow_e2e PROPERTIES

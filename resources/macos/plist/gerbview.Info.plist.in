@@ -36,20 +36,20 @@
         </array>
 
     <key>CFBundleDevelopmentRegion</key>            <string>English</string>
-    <key>CFBundleExecutable</key>                   <string>gerbview</string>
+    <key>CFBundleExecutable</key>                   <string>@KICAD_PROGRAM_GERBVIEW@</string>
     <key>CFBundleGetInfoString</key>                <string></string>
     <key>CFBundleIconFile</key>                     <string>@KICAD_ICNS_NAME_gerbview@</string>
-    <key>CFBundleIdentifier</key>                   <string>org.kicad.gerbview</string>
+    <key>CFBundleIdentifier</key>                   <string>@KICAD_BUNDLE_ID_BASE@.gerbview</string>
     <key>CFBundleInfoDictionaryVersion</key>        <string>6.0</string>
-    <key>CFBundleLongVersionString</key>            <string>@KICAD_VERSION_FULL@</string>
-    <key>CFBundleName</key>                         <string>Gerber Viewer</string>
+    <key>CFBundleLongVersionString</key>            <string>@KICAD_PRODUCT_VERSION_FULL@</string>
+    <key>CFBundleName</key>                         <string>@KICAD_BUNDLE_TITLE_PREFIX@Gerber Viewer</string>
     <key>CFBundlePackageType</key>                  <string>APPL</string>
-    <key>CFBundleShortVersionString</key>           <string>@KICAD_VERSION@</string>
+    <key>CFBundleShortVersionString</key>           <string>@KICAD_PRODUCT_VERSION@</string>
     <key>CFBundleSignature</key>                    <string>????</string>
-    <key>CFBundleVersion</key>                      <string>@KICAD_VERSION_FULL@</string>
+    <key>CFBundleVersion</key>                      <string>@KICAD_PRODUCT_VERSION_FULL@</string>
     <key>CSResourcesFileMapped</key>                <true/>
     <key>LSRequiresCarbon</key>                     <true/>
-    <key>NSHumanReadableCopyright</key>             <string>Copyright The KiCad Developers</string>
+    <key>NSHumanReadableCopyright</key>             <string>@KICAD_COPYRIGHT@</string>
     <key>NSHighResolutionCapable</key>              <true/>
     @KICAD_MACOS_ACCENT_COLOR_ENTRY@
 </dict>
