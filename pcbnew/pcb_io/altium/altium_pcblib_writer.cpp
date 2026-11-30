@@ -96,6 +96,10 @@ constexpr int RECORD_REGION = 11;
 /// Not a record of the file: the poured copper of a polygon, which a board keeps in the stream Regions6
 constexpr int RECORD_POURED_REGION = 0x100 + RECORD_REGION;
 
+/// How far the poured copper is drawn back from KiCad's fill, in nanometers: twice the worst shortfall measured against
+/// the rules of the boards this was compared with (0.104 micron)
+constexpr int POUR_RETREAT = 200;
+
 constexpr int ALTIUM_TOP = 1;
 constexpr int ALTIUM_BOTTOM = 32;
 constexpr int ALTIUM_MULTI_LAYER = 74;
@@ -3396,7 +3400,16 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     // Altium's boards lie in the positive quadrant, with the lower left corner of the outline a thousand mil from the
     // origin as in the boards of Altium's own writing; KiCad's page puts a board at a positive y going down, which is
     // a negative y in Altium. The reader moves a board to the middle of its page whatever it is written at.
-    const BOX2I boardEdges = aBoard.GetBoardEdgesBoundingBox();
+    // The box of the outline is the box of its centerline: the board's edge box adds half the width of the outline's
+    // line on every side, which put every board a thousand mil and half a line from the origin instead of a thousand
+    BOX2I boardEdges = aBoard.GetBoardEdgesBoundingBox();
+
+    {
+        SHAPE_POLY_SET centerline;
+
+        if( aBoard.GetBoardPolygonOutlines( centerline, false, nullptr, true ) && centerline.OutlineCount() > 0 )
+            boardEdges = centerline.BBox();
+    }
 
     struct SHIFT_GUARD
     {
@@ -3737,6 +3750,12 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                     SHAPE_POLY_SET fill = *zone->GetFilledPolysList( layer );
                     fill.Unfracture();
 
+                    // KiCad's fill is a polyline through the offset of each pad: where a straight edge cuts a corner
+                    // of the offset circle it falls inside the clearance by up to a tenth of a micron, and Altium
+                    // checks a pour against its rule to a thousandth of a mil. The copper is drawn back that far
+                    // and a little more, so that it meets the rule as written and not just KiCad's own
+                    fill.Deflate( POUR_RETREAT, CORNER_STRATEGY::CHAMFER_ALL_CORNERS, ARC_HIGH_DEF );
+
                     if( outlines.OutlineCount() > 1 )
                     {
                         SHAPE_POLY_SET here( outline );
@@ -3887,7 +3906,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     board += "|ORIGINX=" + milText( shiftedX( origin.x ) ) + "|ORIGINY=" + milText( -shiftedY( origin.y ) );
 
     // The sheet is the 10 by 8 inch sheet of the boards of Altium's writing, at the corner of the outline, or larger
-    // where the board does not fit; the saved view shows the board with a tenth around it
+    // where the board does not fit; the saved view shows the sheet
     {
         const int left = shiftedX( boardEdges.GetLeft() );
         const int low = -shiftedY( boardEdges.GetBottom() );
@@ -3899,20 +3918,24 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         board += "|SHEETX=" + milText( left ) + "|SHEETY=" + milText( low );
         board += "|SHEETWIDTH=" + milText( width ) + "|SHEETHEIGHT=" + milText( height );
 
+        // The sheet is not drawn and cannot be moved, as in every board of Altium's writing; a board that says
+        // nothing about it leaves Altium to take the sheet for the extent of the document
+        board += "|SHOWSHEET=FALSE|LOCKSHEET=TRUE";
+
         // The window, in the units of a tenth of a micro-inch, for the 626 by 573 pixel view the files of Altium's
-        // writing keep
-        const double margin = 0.1;
+        // writing keep. It shows the whole sheet, as the view Fit Document returns to: the board is nearly always a
+        // part of the sheet, and Fit Board finds it from the outline without the saved view
         const double viewAspect = 626.0 / 573.0;
-        double       halfWidth = boardEdges.GetWidth() * ( 0.5 + margin );
-        double       halfHeight = boardEdges.GetHeight() * ( 0.5 + margin );
+        double       halfWidth = width / 2.0;
+        double       halfHeight = height / 2.0;
 
         if( halfWidth / viewAspect > halfHeight )
             halfHeight = halfWidth / viewAspect;
         else
             halfWidth = halfHeight * viewAspect;
 
-        const double centerX = toAltiumDouble( left + boardEdges.GetWidth() / 2.0 );
-        const double centerY = toAltiumDouble( low + boardEdges.GetHeight() / 2.0 );
+        const double centerX = toAltiumDouble( left + width / 2.0 );
+        const double centerY = toAltiumDouble( low + height / 2.0 );
 
         board += "|CURRENT2D3DVIEWSTATE=2D|VP.LX="
                  + std::to_string( std::lround( centerX - toAltiumDouble( halfWidth ) ) )
