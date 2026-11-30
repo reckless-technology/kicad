@@ -79,7 +79,7 @@ def run_and_capture( command: list[str], cwd: Optional[Path] = None ) -> Tuple[ 
     env = {}
     env.update(os.environ)
 
-    if 'KICAD_CONFIG_HOME' not in env:
+    if 'KICAD_CONFIG_HOME' not in env and 'KICTIUM_CONFIG_HOME' not in env:
         if 'QA_DATA_ROOT' in env:
             base_path = Path( env.get('QA_DATA_ROOT') )
         else:
@@ -104,6 +104,10 @@ def run_and_capture( command: list[str], cwd: Optional[Path] = None ) -> Tuple[ 
             env[f'KICAD{ver}_FOOTPRINT_DIR'] = str(base_path / 'libraries')
         else:
             logger.warning("Unexpected cwd '%s', tests will likely fail", Path.cwd())
+
+            if 'KICAD_QA_SCRATCH_HOME' in env:
+                # Never fall back to the real user settings folder
+                env['KICAD_CONFIG_HOME'] = str(Path(env['KICAD_QA_SCRATCH_HOME']) / 'config')
 
     proc = subprocess.Popen( command,
         stdout = subprocess.PIPE,

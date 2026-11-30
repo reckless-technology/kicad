@@ -193,6 +193,10 @@ private:
  * temp dir functions as in wxFileName and std::filesystem, even if
  * not properly scoped in a #SCOPED_TEMP_DIR.
  *
+ * It also points the cache, documents, data and state locations (KICAD_CACHE_HOME, KICAD_DOCUMENTS_HOME and the
+ * XDG ones) into the directory, unless the caller already set them (KICTIUM_ names count), so no suite writes
+ * the real user folders.  The configuration home is set by #SetMockConfigDir.
+ *
  * The directory is kept whenever any temporary directory created by
  * #SCOPED_TEMP_DIR is kept.
  */

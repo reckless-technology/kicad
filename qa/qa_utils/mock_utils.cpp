@@ -27,7 +27,7 @@
 
 void KI_TEST::SetMockConfigDir()
 {
-    if( !wxGetEnv( wxT( "KICAD_CONFIG_HOME" ), nullptr ) )
+    if( !wxGetEnv( wxT( "KICAD_CONFIG_HOME" ), nullptr ) && !wxGetEnv( wxT( "KICTIUM_CONFIG_HOME" ), nullptr ) )
     {
         wxString path( GetTestDataRootDir() );
         path += wxT( "/config/" );

@@ -18,9 +18,43 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 
-import pytest
+import atexit
 import os
+import shutil
+import tempfile
 from pathlib import Path
+
+import pytest
+
+
+def _isolate_user_locations() -> Path:
+    """Point every user location kicad-cli can write at a temporary directory, so no test touches the real user
+    settings, cache or documents. A variable the caller already set (the KICTIUM_ name counts as the KICAD_ one)
+    is kept. The configuration home is chosen per command by utils.run_and_capture, which falls back to the
+    "config" folder here. Runs when pytest loads this file, so every child process inherits it."""
+
+    root = Path( tempfile.mkdtemp( prefix="kicad_qa_cli_" ) )
+    atexit.register( shutil.rmtree, root, ignore_errors=True )
+
+    for kicad_name, xdg_name, folder in ( ( 'KICAD_CACHE_HOME', 'XDG_CACHE_HOME', 'cache' ),
+                                          ( 'KICAD_DOCUMENTS_HOME', None, 'documents' ),
+                                          ( None, 'XDG_DATA_HOME', 'data' ),
+                                          ( None, 'XDG_STATE_HOME', 'state' ),
+                                          ( None, 'XDG_CONFIG_HOME', 'xdg-config' ) ):
+        ( root / folder ).mkdir()
+
+        if kicad_name and kicad_name not in os.environ and kicad_name.replace( 'KICAD_', 'KICTIUM_' ) not in os.environ:
+            os.environ[kicad_name] = str( root / folder )
+
+        if xdg_name and xdg_name not in os.environ:
+            os.environ[xdg_name] = str( root / folder )
+
+    ( root / 'config' ).mkdir()
+    os.environ['KICAD_QA_SCRATCH_HOME'] = str( root )
+    return root
+
+
+_isolate_user_locations()
 
 def pytest_report_header(config):
     """Print key environment vars."""

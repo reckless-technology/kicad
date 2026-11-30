@@ -333,6 +333,51 @@ SCOPED_TEMP_PROJECT::~SCOPED_TEMP_PROJECT()
 }
 
 
+namespace
+{
+/**
+ * Point every location a settings manager or a library table can write under the user's account at a subdirectory of
+ * the process temporary directory, so a suite never touches the real settings, cache or documents.  The configuration
+ * home is left to #SetMockConfigDir, which uses the committed QA settings.  A variable the caller already set (a
+ * test harness, or CTest) is kept, and the Kictium name counts as the KiCad one: either one set is enough.
+ */
+void redirectUserLocations( const SCOPED_TEMP_DIR& aRoot )
+{
+    struct REDIRECT
+    {
+        const wxChar* m_kicadName; ///< Set together with its KICTIUM_ twin when neither is set
+        const wxChar* m_xdgName;   ///< The XDG variable of the same kind, or null
+        const wxChar* m_subdirectory;
+    };
+
+    static const REDIRECT redirects[] = {
+        { wxT( "KICAD_CACHE_HOME" ), wxT( "XDG_CACHE_HOME" ), wxT( "cache" ) },
+        { wxT( "KICAD_DOCUMENTS_HOME" ), nullptr, wxT( "documents" ) },
+        { nullptr, wxT( "XDG_DATA_HOME" ), wxT( "data" ) },
+        { nullptr, wxT( "XDG_STATE_HOME" ), wxT( "state" ) },
+        { nullptr, wxT( "XDG_CONFIG_HOME" ), wxT( "xdg-config" ) },
+    };
+
+    for( const REDIRECT& redirect : redirects )
+    {
+        const wxString path = aRoot.ChildPathStr( redirect.m_subdirectory );
+        wxFileName::Mkdir( path, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
+
+        if( redirect.m_kicadName )
+        {
+            const wxString kictiumName = wxString( wxT( "KICTIUM_" ) ) + ( redirect.m_kicadName + 6 );
+
+            if( !wxGetEnv( redirect.m_kicadName, nullptr ) && !wxGetEnv( kictiumName, nullptr ) )
+                wxSetEnv( redirect.m_kicadName, path );
+        }
+
+        if( redirect.m_xdgName && !wxGetEnv( redirect.m_xdgName, nullptr ) )
+            wxSetEnv( redirect.m_xdgName, path );
+    }
+}
+} // namespace
+
+
 SCOPED_PROCESS_TEMP_DIR::SCOPED_PROCESS_TEMP_DIR( const wxString& aPrefix ) :
         m_dir( aPrefix )
 {
@@ -341,6 +386,8 @@ SCOPED_PROCESS_TEMP_DIR::SCOPED_PROCESS_TEMP_DIR( const wxString& aPrefix ) :
     wxSetEnv( wxT( "TMPDIR" ), envValue ); // This is the POSIX one
     wxSetEnv( wxT( "TEMP" ), envValue );
     wxSetEnv( wxT( "TMP" ), envValue );
+
+    redirectUserLocations( m_dir );
 }
 
 
