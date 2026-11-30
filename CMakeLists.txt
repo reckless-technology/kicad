@@ -1276,6 +1276,11 @@ add_test( NAME reckless_kictium_icons
 add_test( NAME reckless_kictium_program_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_programs.py
             --build-dir ${CMAKE_BINARY_DIR} --branding $<IF:$<BOOL:${KICTIUM_BRANDING}>,ON,OFF> )
+if( KICTIUM_BRANDING )
+    add_test( NAME reckless_kictium_notices
+        COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_notices.py
+            --notices ${CMAKE_BINARY_DIR}/kictium-notices --source ${PROJECT_SOURCE_DIR} )
+endif()
 add_test( NAME reckless_product_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
 
@@ -1294,6 +1299,12 @@ endif()
 add_subdirectory( api )
 add_subdirectory( resources )
 add_subdirectory( thirdparty )
+
+# Kictium: the GPL source offer, the generated third-party license list and the library notice every package carries.
+# It reads what the finds above found, so it comes after them.
+if( KICTIUM_BRANDING )
+    include( ${KICAD_CMAKE_MODULE_PATH}/KictiumNotices.cmake )
+endif()
 
 #  macOS: correct the link items of three vendored targets from here, so thirdparty/ stays as upstream ships it.
 #  Apple's ld warns "ignoring duplicate libraries" for a library named twice, and CMP0156 above removes repeated

@@ -1,0 +1,303 @@
+#
+#  This program source code file is part of Kictium, a modified version of KiCad.
+#
+#  Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#
+#  This program is free software; you can redistribute it and/or
+#  modify it under the terms of the GNU General Public License
+#  as published by the Free Software Foundation; either version 3
+#  of the License, or (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+
+# The notices every Kictium package carries (docs/reckless/kictium-release.md, section 6; GPLv3 sections 4 to 6):
+#
+#   SOURCE-OFFER.txt         the written offer of the Corresponding Source, from resources/reckless/SOURCE-OFFER.txt.in
+#   THIRD-PARTY-LICENSES.txt generated here, at configure time, from what the configure found, never hand-kept
+#   LIBRARIES-NOTICE.txt     the CC-BY-SA 4.0 credit and exception for KiCad's stock libraries
+#   NOTICE, LICENSE*         the tree's own, verbatim
+#
+# Where they go: Linux and Windows install them in ${KICAD_DOCS} (share/doc/kictium on Linux), the library notice also
+# beside the stock libraries; macOS puts them in the application's Resources and on the disk image's root.  The
+# installer's license page (Windows) and the disk image (macOS) are made by packaging that this tree does not hold, so
+# this file hands them one finished text, KICTIUM_INSTALLER_LICENSE_FILE, and sets CPACK_RESOURCE_FILE_LICENSE to it.
+#
+# Input (set by the top-level CMakeLists.txt after every find_package): KICTIUM_VERSION.
+# Output: the files under ${CMAKE_BINARY_DIR}/kictium-notices, their install rules, KICTIUM_NOTICES_DIRECTORY and
+#         KICTIUM_INSTALLER_LICENSE_FILE.
+
+set( KICTIUM_SOURCE_URL "https://github.com/reckless-technology/kictium" )
+set( KICTIUM_NOTICES_DIRECTORY ${CMAKE_BINARY_DIR}/kictium-notices )
+
+# A release tag is vMAJOR.MINOR.BUILD (section 5.4); a build with no tag in reach still names the tag of its version.
+set( KICTIUM_TAG "v${KICTIUM_VERSION}" )
+
+configure_file( ${PROJECT_SOURCE_DIR}/resources/reckless/SOURCE-OFFER.txt.in
+                ${KICTIUM_NOTICES_DIRECTORY}/SOURCE-OFFER.txt @ONLY )
+configure_file( ${PROJECT_SOURCE_DIR}/resources/reckless/LIBRARIES-NOTICE.txt
+                ${KICTIUM_NOTICES_DIRECTORY}/LIBRARIES-NOTICE.txt COPYONLY )
+
+# -- the third-party list ------------------------------------------------------------------------------------------
+
+set( _kictium_report "" )
+
+# One component: its name, the version this build found (empty when the build does not report one), its license, and
+# where the license text is.  The text is a file of this tree's top level when it is one of those (every package
+# installs them), and otherwise the package that provides the library.
+function( kictium_report_component aName aVersion aLicense aTextFile )
+    if( NOT "${aVersion}" STREQUAL "" )
+        set( version " ${aVersion}" )
+    else()
+        set( version "" )
+    endif()
+
+    if( NOT "${aTextFile}" STREQUAL "" )
+        set( text "${aTextFile}, installed beside this list" )
+    elseif( WIN32 AND KICTIUM_VCPKG_SHARE_DIRECTORY )
+        set( text "the port's copyright file under vcpkg/, installed beside this list" )
+    elseif( APPLE )
+        set( text "the library's own license file, in the package it comes from (Homebrew or vcpkg)" )
+    else()
+        set( text "the copyright file of the package that provides it (/usr/share/doc/<package>/copyright on Debian)" )
+    endif()
+
+    set( _kictium_report "${_kictium_report}${aName}${version}\n    License: ${aLicense}\n    License text: ${text}\n\n"
+        PARENT_SCOPE )
+endfunction()
+
+function( kictium_first_defined aResultName )
+    foreach( name ${ARGN} )
+        if( DEFINED ${name} AND NOT "${${name}}" STREQUAL "" )
+            set( ${aResultName} "${${name}}" PARENT_SCOPE )
+            return()
+        endif()
+    endforeach()
+
+    set( ${aResultName} "" PARENT_SCOPE )
+endfunction()
+
+kictium_first_defined( _wx_version wxWidgets_VERSION_STRING wxWidgets_VERSION wxWidgets_REQ_VERSION )
+kictium_first_defined( _boost_version Boost_VERSION_STRING Boost_VERSION )
+kictium_first_defined( _occ_version OCC_VERSION_STRING OCC_VERSION OCE_VERSION )
+kictium_first_defined( _python_version PYTHON_VERSION_STRING PYTHONINTERP_VERSION_STRING PYTHON_VERSION )
+kictium_first_defined( _ngspice_version NGSPICE_BUILD_VERSION )
+kictium_first_defined( _libgit2_version LIBGIT2_VERSION libgit2_VERSION )
+kictium_first_defined( _curl_version CURL_VERSION_STRING CURL_VERSION )
+kictium_first_defined( _protobuf_version Protobuf_VERSION PROTOBUF_VERSION )
+kictium_first_defined( _nng_version nng_VERSION NNG_VERSION )
+kictium_first_defined( _cairo_version CAIRO_VERSION )
+kictium_first_defined( _pixman_version PIXMAN_VERSION )
+kictium_first_defined( _freetype_version FREETYPE_VERSION_STRING )
+kictium_first_defined( _harfbuzz_version HarfBuzz_VERSION )
+kictium_first_defined( _sqlite_version SQLite3_VERSION )
+kictium_first_defined( _zlib_version ZLIB_VERSION_STRING ZLIB_VERSION )
+kictium_first_defined( _zstd_version ZSTD_VERSION )
+kictium_first_defined( _glm_version GLM_VERSION )
+
+kictium_report_component( "wxWidgets" "${_wx_version}"
+    "wxWindows Library Licence 3.1 (LGPL-2 or later with an exception)" "" )
+kictium_report_component( "OpenCascade Technology" "${_occ_version}" "LGPL-2.1 with the OCCT exception" "" )
+kictium_report_component( "Boost" "${_boost_version}" "Boost Software License 1.0" "LICENSE.BOOSTv1_0" )
+kictium_report_component( "Python" "${_python_version}" "Python Software Foundation License 2.0" "" )
+kictium_report_component( "ngspice" "${_ngspice_version}"
+    "BSD-3-Clause (the library, with parts under other free licenses)" "" )
+kictium_report_component( "nng" "${_nng_version}" "MIT" "LICENSE.MIT" )
+kictium_report_component( "libgit2" "${_libgit2_version}" "GPL-2.0 with the linking exception" "" )
+kictium_report_component( "libcurl" "${_curl_version}" "curl license (MIT-style)" "" )
+kictium_report_component( "Protocol Buffers" "${_protobuf_version}" "BSD-3-Clause" "LICENSE.3-CLAUSE-BSD" )
+kictium_report_component( "Cairo" "${_cairo_version}" "LGPL-2.1 or MPL-1.1" "" )
+kictium_report_component( "Pixman" "${_pixman_version}" "MIT" "LICENSE.MIT" )
+kictium_report_component( "FreeType" "${_freetype_version}" "FreeType License or GPL-2.0" "" )
+kictium_report_component( "HarfBuzz" "${_harfbuzz_version}" "MIT (the Old MIT license)" "LICENSE.MIT" )
+kictium_report_component( "Fontconfig" "" "MIT-style" "" )
+kictium_report_component( "SQLite" "${_sqlite_version}" "public domain" "" )
+kictium_report_component( "zlib" "${_zlib_version}" "zlib license" "" )
+kictium_report_component( "Zstandard" "${_zstd_version}" "BSD-3-Clause or GPL-2.0" "" )
+kictium_report_component( "GLM" "${_glm_version}" "MIT (Happy Bunny or MIT)" "LICENSE.MIT" )
+
+# vcpkg (Windows): every port the build installed has its license text in share/<port>/copyright.
+set( KICTIUM_VCPKG_SHARE_DIRECTORY "" )
+
+if( WIN32 )
+    foreach( _prefix ${VCPKG_INSTALLED_DIR} ${CMAKE_PREFIX_PATH} )
+        foreach( _triplet ${VCPKG_TARGET_TRIPLET} "" )
+            if( IS_DIRECTORY "${_prefix}/${_triplet}/share" )
+                set( KICTIUM_VCPKG_SHARE_DIRECTORY "${_prefix}/${_triplet}/share" )
+                break()
+            endif()
+        endforeach()
+
+        if( KICTIUM_VCPKG_SHARE_DIRECTORY )
+            break()
+        endif()
+    endforeach()
+endif()
+
+set( _kictium_vcpkg_report "" )
+set( _kictium_vcpkg_files "" )
+
+if( KICTIUM_VCPKG_SHARE_DIRECTORY )
+    file( GLOB _kictium_copyright_files "${KICTIUM_VCPKG_SHARE_DIRECTORY}/*/copyright" )
+    list( SORT _kictium_copyright_files )
+
+    foreach( _file ${_kictium_copyright_files} )
+        get_filename_component( _port_directory ${_file} DIRECTORY )
+        get_filename_component( _port ${_port_directory} NAME )
+        set( _kictium_vcpkg_report "${_kictium_vcpkg_report}${_port}\n    License text: vcpkg/${_port}/copyright\n\n" )
+        list( APPEND _kictium_vcpkg_files ${_file} )
+    endforeach()
+endif()
+
+# The licenses of the code in thirdparty/, found from the files themselves.
+file( GLOB_RECURSE _kictium_thirdparty_files RELATIVE ${PROJECT_SOURCE_DIR}
+      ${PROJECT_SOURCE_DIR}/thirdparty/*LICENSE* ${PROJECT_SOURCE_DIR}/thirdparty/*COPYING*
+      ${PROJECT_SOURCE_DIR}/thirdparty/*COPYRIGHT* )
+list( SORT _kictium_thirdparty_files )
+list( FILTER _kictium_thirdparty_files EXCLUDE REGEX "\\.(cmake|txt\\.in|c|h|cpp|py)$" )
+
+function( kictium_license_name aFile aResultName )
+    file( READ ${aFile} text LIMIT 6000 )
+    string( TOLOWER "${text}" text )
+    set( name "see the file" )
+
+    if( text MATCHES "gnu lesser general public" )
+        set( name "LGPL" )
+    elseif( text MATCHES "gnu general public license" AND text MATCHES "version 3" )
+        set( name "GPL-3.0" )
+    elseif( text MATCHES "gnu general public license" )
+        set( name "GPL-2.0" )
+    elseif( text MATCHES "mozilla public license" )
+        set( name "MPL-2.0" )
+    elseif( text MATCHES "boost software license" )
+        set( name "BSL-1.0" )
+    elseif( text MATCHES "apache license" )
+        set( name "Apache-2.0" )
+    elseif( text MATCHES "creative commons" OR text MATCHES "cc0" )
+        set( name "Creative Commons" )
+    elseif( text MATCHES "permission to use, copy, modify, and/or distribute" )
+        set( name "ISC" )
+    elseif( text MATCHES "permission is hereby granted, free of charge" )
+        set( name "MIT" )
+    elseif( text MATCHES "redistribution and use in source and binary forms" )
+        set( name "BSD" )
+    elseif( text MATCHES "zlib" )
+        set( name "zlib" )
+    endif()
+
+    set( ${aResultName} "${name}" PARENT_SCOPE )
+endfunction()
+
+set( _kictium_thirdparty_report "" )
+set( _kictium_thirdparty_count 0 )
+
+foreach( _relative ${_kictium_thirdparty_files} )
+    kictium_license_name( ${PROJECT_SOURCE_DIR}/${_relative} _license_name )
+    get_filename_component( _directory ${_relative} DIRECTORY )
+    get_filename_component( _file_name ${_relative} NAME )
+    string( REGEX REPLACE "^thirdparty/" "" _component ${_directory} )
+    string( REGEX REPLACE "^thirdparty/" "" _installed "${_relative}" )
+    string( APPEND _kictium_thirdparty_report "${_component}\n    License: ${_license_name}\n"
+            "    License text: third-party/${_installed}, installed beside this list\n\n" )
+    math( EXPR _kictium_thirdparty_count "${_kictium_thirdparty_count} + 1" )
+endforeach()
+
+string( CONCAT _kictium_header
+    "Kictium ${KICTIUM_VERSION}: third-party components and their licenses\n\n"
+    "Kictium as a whole is under the GNU General Public License, version 3 or later (LICENSE.GPLv3), and is a\n"
+    "modified version of KiCad. This list is generated by the build from what it found, on ${CMAKE_SYSTEM_NAME}.\n"
+    "Where a version is shown, it is the one this build found. The texts of the licenses of the top level of the\n"
+    "source tree are installed beside this file as LICENSE*; LICENSE.README says which part is under which.\n\n"
+    "Libraries this program is built with\n"
+    "------------------------------------\n\n" )
+
+string( CONCAT _kictium_bundled
+    "Code of the source tree under thirdparty/ (${_kictium_thirdparty_count} license files)\n"
+    "-----------------------------------------------------------------------------------\n\n"
+    "These are compiled in where the feature they belong to is enabled in the build.\n\n" )
+
+file( WRITE ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
+      "${_kictium_header}${_kictium_report}" )
+
+if( _kictium_vcpkg_report )
+    file( APPEND ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
+          "Ports installed by vcpkg\n------------------------\n\n${_kictium_vcpkg_report}" )
+endif()
+
+file( APPEND ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
+      "${_kictium_bundled}${_kictium_thirdparty_report}" )
+
+# -- what each platform shows --------------------------------------------------------------------------------------
+
+# The installer license page and the disk image's first screen: the offer, then NOTICE, in one text.
+file( READ ${KICTIUM_NOTICES_DIRECTORY}/SOURCE-OFFER.txt _offer_text )
+file( READ ${PROJECT_SOURCE_DIR}/NOTICE _notice_text )
+file( WRITE ${KICTIUM_NOTICES_DIRECTORY}/INSTALLER-LICENSE.txt
+      "${_offer_text}\n----------------------------------------------------------------------\n\n${_notice_text}" )
+set( KICTIUM_INSTALLER_LICENSE_FILE ${KICTIUM_NOTICES_DIRECTORY}/INSTALLER-LICENSE.txt )
+set( CPACK_RESOURCE_FILE_LICENSE ${KICTIUM_INSTALLER_LICENSE_FILE} )
+
+file( GLOB _kictium_license_files ${PROJECT_SOURCE_DIR}/LICENSE* )
+set( _kictium_notice_files
+    ${KICTIUM_NOTICES_DIRECTORY}/SOURCE-OFFER.txt ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
+    ${KICTIUM_NOTICES_DIRECTORY}/LIBRARIES-NOTICE.txt ${PROJECT_SOURCE_DIR}/NOTICE ${_kictium_license_files} )
+
+if( APPLE )
+    set( _kictium_notices_destination ${OSX_BUNDLE_INSTALL_DIR}/Contents/Resources/notices )
+else()
+    set( _kictium_notices_destination ${KICAD_DOCS} )
+endif()
+
+install( FILES ${_kictium_notice_files} DESTINATION ${_kictium_notices_destination} COMPONENT resources )
+
+foreach( _relative ${_kictium_thirdparty_files} )
+    get_filename_component( _directory ${_relative} DIRECTORY )
+    string( REGEX REPLACE "^thirdparty/?" "" _directory "${_directory}" )
+    install( FILES ${PROJECT_SOURCE_DIR}/${_relative}
+             DESTINATION ${_kictium_notices_destination}/third-party/${_directory} COMPONENT resources )
+endforeach()
+
+foreach( _file ${_kictium_vcpkg_files} )
+    get_filename_component( _port_directory ${_file} DIRECTORY )
+    get_filename_component( _port ${_port_directory} NAME )
+    install( FILES ${_file} DESTINATION ${_kictium_notices_destination}/vcpkg/${_port} COMPONENT resources )
+endforeach()
+
+# The library notice goes where the stock libraries are installed, too.
+if( DEFINED KICAD_LIBRARY_DATA )
+    set( _kictium_library_destination ${KICAD_LIBRARY_DATA} )
+else()
+    set( _kictium_library_destination ${KICAD_DATA} )
+endif()
+
+install( FILES ${KICTIUM_NOTICES_DIRECTORY}/LIBRARIES-NOTICE.txt ${PROJECT_SOURCE_DIR}/LICENSE.CC-BY-SA-4.0
+         DESTINATION ${_kictium_library_destination} COMPONENT resources )
+
+if( APPLE )
+    # The disk image's root holds the offer, so it is read before the application is opened.  Unverified on macOS.
+    install( FILES ${KICTIUM_NOTICES_DIRECTORY}/SOURCE-OFFER.txt ${PROJECT_SOURCE_DIR}/NOTICE
+             DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT resources )
+
+    # The frameworks and libraries the bundle carries are known only once they are copied in, so their names are
+    # appended to the list then, from the bundle itself.
+    install( CODE "
+        file( GLOB _bundled \"${OSX_BUNDLE_INSTALL_DIR}/Contents/Frameworks/*.dylib\"
+                            \"${OSX_BUNDLE_INSTALL_DIR}/Contents/Frameworks/*.framework\" )
+        set( _lines \"Libraries and frameworks bundled in this application\\n\\n\" )
+
+        foreach( _item \${_bundled} )
+            get_filename_component( _item_name \${_item} NAME )
+            set( _lines \"\${_lines}\${_item_name}\\n\" )
+        endforeach()
+
+        file( APPEND \"${_kictium_notices_destination}/THIRD-PARTY-LICENSES.txt\" \"\\n\${_lines}\" )
+    " COMPONENT resources )
+endif()
+
+message( STATUS "Kictium notices: ${KICTIUM_NOTICES_DIRECTORY}, installed to ${_kictium_notices_destination}" )

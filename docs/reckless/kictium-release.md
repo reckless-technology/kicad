@@ -624,3 +624,21 @@ directory with checksums of that directory before and after, and the variable re
 (`ctest -L ui`, `ui_kictium_isolation`): `kicad-cli version`, and pcbnew started and quit, under strace in a scratch home
 and XDG directories with no `KICAD_*_HOME`, then the file listing; every path touched under the scratch tree is checked
 against the program's own directories.
+
+### 9.6 As built (GPL notices, #228)
+
+Three files are in every package, from one place each. **`SOURCE-OFFER.txt`** is the written offer under GPLv3
+section 6(d), made from `resources/reckless/SOURCE-OFFER.txt.in` with the version's tag (`vX.Y.Z`): the tag's source
+archive and tree on `github.com/reckless-technology/kictium`, offered from the place the program is downloaded.
+**`THIRD-PARTY-LICENSES.txt`** is written by `cmake/KictiumNotices.cmake` at configure time, from the versions the
+configure found (wxWidgets, OpenCascade, Boost, Python, ngspice, nng, libgit2, curl, Protobuf and the rest) and from
+the license files found under `thirdparty/`, each classified from its own text and installed under `third-party/`;
+on Windows it adds every vcpkg port's `share/<port>/copyright`, and on macOS the install appends the bundle's
+frameworks. **`LIBRARIES-NOTICE.txt`** is the CC-BY-SA 4.0 credit to the KiCad library team with the exception for
+designs. Linux installs them with `NOTICE` and the `LICENSE*` files in `share/doc/kictium/`, and the library notice and
+`LICENSE.CC-BY-SA-4.0` beside the stock libraries (`share/kictium/`); macOS installs them into the bundle's
+`Contents/Resources/notices` and the offer and `NOTICE` at the root of the disk image; both the Windows installer's
+license page and the macOS image read `KICTIUM_INSTALLER_LICENSE_FILE` (also `CPACK_RESOURCE_FILE_LICENSE`), the offer
+followed by `NOTICE`. The Help > About "Source code" link (`GetSourceCodeUrl()`) gives the same repository.
+`reckless_kictium_notices` checks the generated files, and `check_kictium_install.py` that an install holds them.
+Not verified: the macOS and Windows hooks (no installer or disk-image packaging is in this tree).

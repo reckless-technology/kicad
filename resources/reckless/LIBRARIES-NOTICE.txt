@@ -1,0 +1,21 @@
+KiCad's stock libraries: license and credit
+
+The symbol, footprint and 3D-model libraries installed with Kictium are the stock libraries of the KiCad project,
+made and maintained by the KiCad library team and its contributors (https://kicad.github.io/ and
+https://gitlab.com/kicad/libraries). Kictium did not make them and does not claim them. They are distributed here
+unmodified.
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA 4.0), with the following exception
+from the KiCad library team:
+
+    To the extent that the creation of electronic designs that use "Licensed Material" can be considered to be
+    "Adapted Material", then the copyright holder waives article 3 of the license with respect to these designs
+    and any generated files which use data provided as part of the "Licensed Material".
+
+You may therefore use the libraries in your own designs, and license and sell those designs as you choose. If you
+distribute the libraries themselves, or a modified version of them, you must keep this credit, give the license
+(https://creativecommons.org/licenses/by-sa/4.0/), say what you changed, and share your version under the same
+license. The full text of the license is in LICENSE.CC-BY-SA-4.0, installed with this file and with the program's
+documentation, and the exact wording of the exception is in the license file of each library repository.
+
+KiCad is a registered mark of the KiCad project. The KiCad project does not endorse Kictium.
