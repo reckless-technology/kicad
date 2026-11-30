@@ -216,6 +216,23 @@ void PCB_SELECTION_TOOL::Reset( RESET_REASON )
 }
 
 
+EDA_ITEM* PCB_SELECTION_TOOL::resolveMemoryItem( const KIID& )
+{
+    return nullptr;
+}
+
+
+const void* PCB_SELECTION_TOOL::memoryDocument()
+{
+    return nullptr;
+}
+
+
+void PCB_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* )
+{
+}
+
+
 int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& )
 {
     return 0;
