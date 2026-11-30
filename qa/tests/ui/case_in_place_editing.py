@@ -49,7 +49,7 @@ def save_and_read( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema', 'altium' )
+    session.start_editor( 'eeschema' )
     original = field_values( session.project_path )
     session.check( original[ORIGINAL_VALUE] >= 1, 'found no "%s" value in the demo schematic' % ORIGINAL_VALUE )
     edited_value = ORIGINAL_VALUE + SUFFIX

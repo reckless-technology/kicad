@@ -196,16 +196,15 @@ public:
     void CommonSettingsChanged( int aFlags ) override;
 
     /**
-     * Apply the Altium-style profile's mouse preset the first time the profile is in effect, and say so in the info
-     * bar. The preset is recorded as applied in a stored setting, so it is never applied again and never overrides
-     * what the user changes later (interaction-profile note, 5.6). Does nothing in the stock profile.
+     * Apply the Altium-style mouse preset once, and say so in the info bar when it changed an existing
+     * configuration's settings. The preset is recorded as applied in a stored setting, so it is never applied again and never overrides
+     * what the user changes later (interaction-profile note, 5.6).
      */
     void ApplyMousePresetOnce();
 
     /**
-     * Make the Altium-style profile's color theme (Kictium Transparent 2D) this editor's theme the first time the profile is in
-     * effect. It is recorded as applied in the editor's stored settings, so it is never applied again and never
-     * overrides a theme the user picks later (interaction-profile note, 5.7). Does nothing in the stock profile.
+     * Make the Altium-style color theme (Kictium Transparent 2D) this editor's theme once. It is recorded as applied in the editor's stored settings, so it is never applied again and never
+     * overrides a theme the user picks later (interaction-profile note, 5.7).
      *
      * @param aReloadColors reload the colors of this frame at once; false where a settings reload is about to follow.
      * @return true when the theme was set by this call.

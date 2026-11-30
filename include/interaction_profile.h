@@ -109,24 +109,20 @@ struct PROFILE_HOTKEY_LAYER
 class INTERACTION_PROFILE
 {
 public:
-    /// The profile in force: `input.interaction_profile` of the common settings, KICAD when there are none yet.
-    static INTERACTION_PROFILE_ID Active();
+    /// The profile in force: always the Altium-style one, Kictium's only (#208). Callers still pass it on while the
+    /// stock branches are removed editor by editor.
+    static constexpr INTERACTION_PROFILE_ID Active() { return INTERACTION_PROFILE_ID::ALTIUM; }
 
     /**
-     * Select a profile in the common settings. Nothing is saved or announced: the caller saves the settings and
-     * sends KIWAY::CommonSettingsChanged( HOTKEYS_CHANGED | INTERACTION_PROFILE_CHANGED ) so every open frame
-     * re-applies it.
-     */
-    static void SetActive( INTERACTION_PROFILE_ID aProfile );
-
-    /**
-     * Apply the Altium-style profile's mouse preset (interaction-profile note, 5.6) to \a aSettings the first time the
-     * profile is in effect, and never again: the wheel scrolls vertically, Shift+wheel horizontally, Ctrl+wheel zooms
+     * Apply the Altium-style mouse preset (interaction-profile note, 5.6) to \a aSettings once, and never again: the wheel scrolls vertically, Shift+wheel horizontally, Ctrl+wheel zooms
      * (KiCad's trackpad defaults), right-drag pans and middle-drag zooms. What the user changes afterwards is theirs.
      *
      * The caller says so to the user and saves the settings.
      *
-     * @return true when the preset was applied by this call; false in the stock profile, and when it was applied before.
+     * A new configuration starts with the preset's values, so it is marked applied with nothing changed.
+     *
+     * @return true when the preset changed a setting of an existing configuration, which the user is told; false when
+     *         it was applied before, and when it changed nothing.
      */
     static bool ApplyMousePresetOnce( COMMON_SETTINGS& aSettings );
 
@@ -333,17 +329,11 @@ public:
     static bool IsSlowSecondClick( int aMillisecondsSinceLastClick, int aDoubleClickMilliseconds, double aMotionPixels,
                                    double aDragThresholdPixels, CLICK_SELECTION_STATE aSelectionState );
 
-    /// The profile's name as shown in Preferences.
-    static wxString DisplayName( INTERACTION_PROFILE_ID aProfile );
+    /// The user's hotkey file without its directory: `user.altium.hotkeys`, the one user file of the one profile.
+    static wxString UserHotKeyFileName();
 
-    /// Every profile, in the order the selector lists them.
-    static std::vector<INTERACTION_PROFILE_ID> AllProfiles();
-
-    /// The user's hotkey file without its directory: `user.hotkeys` for KICAD, `user.altium.hotkeys` for ALTIUM.
-    static wxString UserHotKeyFileName( INTERACTION_PROFILE_ID aProfile );
-
-    /// The user's hotkey file for a profile, in \a aDirectory or, when that is empty, the user settings directory.
-    static wxString UserHotKeyFilePath( INTERACTION_PROFILE_ID aProfile, const wxString& aDirectory = wxEmptyString );
+    /// The user's hotkey file, in \a aDirectory or, when that is empty, the user settings directory.
+    static wxString UserHotKeyFilePath( const wxString& aDirectory = wxEmptyString );
 
     /// The profile's embedded hotkey table, in the `user.hotkeys` format. Empty for KICAD.
     static std::string HotKeyTableText( INTERACTION_PROFILE_ID aProfile );

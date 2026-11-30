@@ -165,13 +165,8 @@ void TOOLS_HOLDER::CommonSettingsChanged( int aFlags )
 {
     if( GetToolManager() )
     {
-        // A change of interaction profile re-resolves the hotkeys: the profile layer is part of them
-        GetToolManager()->GetActionManager()->UpdateHotKeys( aFlags
-                                                             & ( HOTKEYS_CHANGED | INTERACTION_PROFILE_CHANGED ) );
+        GetToolManager()->GetActionManager()->UpdateHotKeys( aFlags & HOTKEYS_CHANGED );
     }
-
-    if( aFlags & INTERACTION_PROFILE_CHANGED )
-        InteractionProfileChanged();
 
     COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
 

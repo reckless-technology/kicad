@@ -110,22 +110,15 @@ void ParseHotKeyConfig( const wxString& aText, std::map<std::string, std::pair<i
 /**
  * Read a hotkey config file into a list of actions.
  *
- * If \a aFileName is empty it will read in the active interaction profile's user hotkeys file.
+ * If \a aFileName is empty it will read in the user hotkeys file.
  */
 void ReadHotKeyConfigIntoActions( const wxString& aFileName, std::vector<TOOL_ACTION*>& aActions,
                                   const std::string& aEditorScope = std::string() );
 
 /**
- * Set a list of actions to a profile's hotkeys: its defaults, then its user file (or \a aFileName when given).
- */
-void ReadHotKeyConfigIntoActions( INTERACTION_PROFILE_ID aProfile, const wxString& aFileName,
-                                  std::vector<TOOL_ACTION*>& aActions,
-                                  const std::string&         aEditorScope = std::string() );
-
-/**
  * Update the hotkeys config file with the hotkeys from the given actions map.
  *
- * If \a aFileName is empty it will write the active interaction profile's user hotkeys file.
+ * If \a aFileName is empty it will write the user hotkeys file.
  */
 int WriteHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const wxString& aFileName = wxEmptyString );
 

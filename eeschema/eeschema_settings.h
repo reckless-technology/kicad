@@ -186,10 +186,9 @@ public:
         bool esc_clears_net_highlight;
         bool allow_unconstrained_pin_swaps;
 
-        /// Edit the text of a field, label or text in place, over the canvas, on F2 or a slow second click: -1
-        /// follows the interaction profile (on in the Altium-style one, off in stock), 0 is off and 1 is on. Read it
-        /// through IsInPlaceEditingEnabled().
-        int in_place_editing = -1;
+        /// Edit the text of a field, label or text in place, over the canvas, on F2 or a slow second click: 1 is
+        /// on, 0 is off (-1, from older files, is on). Read it through IsInPlaceEditingEnabled().
+        int in_place_editing = 1;
     };
 
     struct SELECTION
@@ -311,7 +310,7 @@ public:
 
     virtual bool MigrateFromLegacy( wxConfigBase* aLegacyConfig ) override;
 
-    /// Whether text is edited in place on the canvas now: `input.in_place_editing` and the interaction profile.
+    /// Whether text is edited in place on the canvas now: `input.in_place_editing`.
     bool IsInPlaceEditingEnabled() const;
 
     static std::vector<BOM_PLUGIN_SETTINGS> DefaultBomPlugins();

@@ -234,13 +234,13 @@ public:
 
         bool                 m_ForceShowFieldsWhenFPSelected;
 
-        /// Refresh an open 3D viewer as the board is edited. The older switch, still read and written, for the stock
-        /// profile; see m_Live3DRefreshMode.
+        /// Refresh an open 3D viewer as the board is edited. The older switch, still read and written; see
+        /// m_Live3DRefreshMode.
         bool                 m_Live3DRefresh;
 
-        /// The same, as -1 follows the interaction profile (on in the Altium-style one, m_Live3DRefresh in stock),
-        /// 0 is off and 1 is on. Read it through IsLive3DRefreshOn().
-        int m_Live3DRefreshMode = -1;
+        /// The same, as 1 is on (the default) and 0 is off; -1, from older files, is on as well. Read it through
+        /// IsLive3DRefreshOn().
+        int m_Live3DRefreshMode = 1;
 
         bool m_ShowConstraints; ///< Keep the geometric-constraint overlay shown.
     };

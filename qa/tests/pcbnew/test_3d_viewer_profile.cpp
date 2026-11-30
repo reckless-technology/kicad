@@ -289,17 +289,18 @@ BOOST_AUTO_TEST_CASE( TheIsometricViewForeshortensAllThreeAxesEqually )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheLiveRefreshSettingStartsFollowingTheProfile )
+BOOST_AUTO_TEST_CASE( TheLiveRefreshSettingStartsOn )
 {
     PCBNEW_SETTINGS settings;
 
-    // An int that follows the profile and not a bool whose default would have to
-    BOOST_CHECK_EQUAL( settings.m_Display.m_Live3DRefreshMode, -1 );
+    // On by default, whatever the older switch says
+    BOOST_CHECK_EQUAL( settings.m_Display.m_Live3DRefreshMode, 1 );
+    BOOST_CHECK( settings.IsLive3DRefreshOn() );
 
-    // It is stored under its own key, beside the older switch, which is still written for the stock profile
+    // It is stored under its own key, beside the older switch
     settings.Store();
 
-    BOOST_CHECK_EQUAL( settings.Internals()->Get<int>( "pcb_display.live_3d_refresh_mode" ), -1 );
+    BOOST_CHECK_EQUAL( settings.Internals()->Get<int>( "pcb_display.live_3d_refresh_mode" ), 1 );
     BOOST_CHECK_EQUAL( settings.Internals()->Get<bool>( "pcb_display.live_3d_refresh" ), false );
 
     settings.m_Display.m_Live3DRefreshMode = 0;

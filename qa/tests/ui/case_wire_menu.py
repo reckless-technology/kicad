@@ -31,7 +31,7 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema', 'altium' )
+    session.start_editor( 'eeschema' )
     before = { window[0] for window in session.mapped_windows() }
 
     # a point on the long vertical wire that leaves the VPP_ON net, at the fixed zoom

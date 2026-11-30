@@ -69,14 +69,6 @@ public:
 
     void Init( std::vector<TOOL_ACTION*> aActionsList, bool aIncludeReadOnlyCmds );
 
-    /**
-     * Make a profile the one the store edits: every hotkey becomes the profile's default, then what \a aUserKeys
-     * (that profile's user hotkey file) says. Only the store changes, not the actions.
-     */
-    void SetProfile( INTERACTION_PROFILE_ID aProfile, const PROFILE_HOTKEY_MAP& aUserKeys );
-
-    INTERACTION_PROFILE_ID GetProfile() const { return m_profile; }
-
     /// The editor the keys are for when the store is opened from one (as "eeschema."), else empty: see
     /// INTERACTION_PROFILE::ApplyHotKeyLayer().
     void               SetEditorScope( const std::string& aEditorScope ) { m_editorScope = aEditorScope; }
@@ -97,16 +89,9 @@ public:
     void SaveAllHotkeys();
 
     /**
-     * Reset every hotkey in the store to the default values of the store's profile (the active one unless
-     * SetProfile() chose another).
+     * Reset every hotkey in the store to the Altium-style defaults.
      */
     void ResetAllHotkeysToDefault();
-
-    /**
-     * Reset every hotkey in the store to the default values of a profile: the compiled defaults under the
-     * profile's table, and make it the store's profile. Conflict checks then run on this resolved set.
-     */
-    void ResetAllHotkeysToDefault( INTERACTION_PROFILE_ID aProfile );
 
     /**
      * Resets every hotkey to the original values.
@@ -126,7 +111,6 @@ public:
 private:
     std::vector<TOOL_MANAGER*>  m_toolManagers;
     std::vector<HOTKEY_SECTION> m_hk_sections;
-    INTERACTION_PROFILE_ID      m_profile = INTERACTION_PROFILE_ID::STOCK;
     std::string                 m_editorScope;
 };
 

@@ -3,7 +3,7 @@
 A small suite that starts the real editors (pcbnew, eeschema) from the build tree in a private Xvfb display, drives them
 with `xdotool`, and checks what they show: state where it can be read without pixels (the window title, a saved file,
 the settings), and screenshots compared with stored references where it cannot. It is written for the Altium-style
-interaction profile (`docs/reckless/interaction-profile.md`), so that a regression in it shows up in the next pull
+behavior Kictium has (`docs/reckless/interaction-profile.md`), so that a regression in it shows up in the next pull
 request instead of in a hand check. It runs in `ctest` on Linux.
 
 ```sh
@@ -29,12 +29,12 @@ with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a ma
   sit where their settings put them.
 - **Software OpenGL** (`LIBGL_ALWAYS_SOFTWARE`, llvmpipe, Mesa's GLX even where a vendor driver is installed).
 - **A scratch home.** `HOME`, the XDG directories, `KICAD_CONFIG_HOME`, `KICAD_DOCUMENTS_HOME` and
-  `KICAD_CACHE_HOME` are all in a temporary directory that is deleted afterwards. A fixed `kicad_common.json` sets the
-  profile (`altium`, or `stock` for a comparison case) and turns the first-run questions off, empty global library
+  `KICAD_CACHE_HOME` are all in a temporary directory that is deleted afterwards. A fixed `kicad_common.json` turns the
+  first-run questions off, empty global library
   tables stop the first-run wizard, and the editor's own settings file fixes the window at 1600x1000 at the origin.
   Fixed locale and language (`C.UTF-8`, English) and a fixed GTK theme (Adwaita).
 - **A copy of a demo project**, never the original: `demos/pic_programmer`. The fixed view comes from zoom-to-fit
-  (the toolbar button, since the key for it differs between profiles) after the "older version" bar is closed, so a
+  (the toolbar button, since Home pans to the cursor) after the "older version" bar is closed, so a
   click at a fixed position lands on the same object every time.
 - **Waits on conditions.** The editor's window by title and size, the screen being the same over three captures
   half a second apart, a window appearing or going away, a title changing (`*` for modified). There is no bare sleep.
@@ -64,7 +64,7 @@ a masked region. Update them with `KICAD_UI_UPDATE_REFERENCES=1`.
 
 | Test | What it checks |
 |---|---|
-| `ui_startup_{pcbnew,eeschema}_{altium,stock}` | The editor starts with the profile in `kicad_common.json`, the title names the project, and the menu bar and the toolbars (top, left, right) match their references, and under the Altium-style profile the panels (and the schematic hierarchy) too. |
+| `ui_startup_{pcbnew,eeschema}` | The editor starts, the title names the project, and the menu bar, the toolbars (top, left, right) and the panels (and the schematic hierarchy) match their references. |
 | `ui_key_sequence_route` | In pcbnew a fast `P` `T` starts Route Single Track (status bar and message panel match the reference), and two presses of Esc end the route and then the tool. |
 | `ui_positional_reannotate` | In pcbnew a fast `T` `N` opens Positional Re-Annotate (the title carries the units), the dialog is captured with its five processing orders, scope and options, and Esc closes it. |
 | `ui_3d_viewer_keys` | `3` opens the 3D viewer, a Shift+right-button drag changes the 3D picture, `2` hides the viewer and shows the editor, and `3` shows the same orbited picture again. |
@@ -104,8 +104,7 @@ session.wait_title( r'^\*' )                     # state, where it can be read
 
 Then register it in `CMakeLists.txt` with `kicad_add_ui_test( name script.py [arguments] )` and make its references
 with `KICAD_UI_UPDATE_REFERENCES=1`. A case that is meant to guard a behavior should be shown to fail with the behavior
-broken (a scratch copy of `common/interaction/altium.hotkeys` with a binding changed, or the profile flipped to
-`stock`), and never commit that.
+broken (a scratch copy of `common/interaction/altium.hotkeys` with a binding changed), and never commit that.
 
 ## Cases to add when each of these lands
 

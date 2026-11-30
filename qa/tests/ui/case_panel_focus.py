@@ -28,7 +28,7 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     box = session.region( 'pcbnew_search_box' )
     units = session.region( 'pcbnew_units' )
 

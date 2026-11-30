@@ -37,18 +37,16 @@
 
 BOOST_AUTO_TEST_SUITE( InteractionProfileActions )
 
-BOOST_AUTO_TEST_CASE( EveryActionInEachProfileTableIsRegistered )
+BOOST_AUTO_TEST_CASE( EveryActionInTheHotkeyTableIsRegistered )
 {
     std::vector<TOOL_ACTION*> registered( ACTION_MANAGER::GetActionList().begin(),
                                           ACTION_MANAGER::GetActionList().end() );
 
-    for( INTERACTION_PROFILE_ID profile : INTERACTION_PROFILE::AllProfiles() )
     {
-        PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( profile );
+        PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE::Active() );
 
-        // A profile other than KiCad's must bring a table, or this test passes on nothing.
-        if( layer.m_isActive )
-            BOOST_CHECK_MESSAGE( !layer.m_bindings.empty(), "an active profile's hotkey table is empty" );
+        // The profile must bring a table, or this test passes on nothing.
+        BOOST_CHECK_MESSAGE( !layer.m_bindings.empty(), "the hotkey table is empty" );
 
         std::vector<std::string> unregistered =
                 INTERACTION_PROFILE::UnregisteredActionNames( layer, registered, { INTERACTION_PROFILE_QA_PREFIXES } );
@@ -277,21 +275,5 @@ BOOST_AUTO_TEST_CASE( TabIsPropertiesInTheLoopsAndNoLongerNextItemOrSkip )
     }
 }
 
-
-BOOST_AUTO_TEST_CASE( TheKiCadProfileResolvesEveryLinkedActionToItsCompiledDefault )
-{
-    BOOST_REQUIRE( !ACTION_MANAGER::GetActionList().empty() );
-
-    PROFILE_HOTKEY_LAYER kicadLayer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::STOCK );
-
-    for( const TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
-    {
-        std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), kicadLayer,
-                                                                  PROFILE_HOTKEY_MAP() );
-
-        BOOST_CHECK_MESSAGE( keys == std::make_pair( action->GetDefaultHotKey(), action->GetDefaultHotKeyAlt() ),
-                             action->GetName() << " is not its compiled default under the KiCad profile" );
-    }
-}
 
 BOOST_AUTO_TEST_SUITE_END()

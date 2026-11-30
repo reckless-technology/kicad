@@ -499,8 +499,8 @@ EESCHEMA_SETTINGS::EESCHEMA_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "input.esc_clears_net_highlight",
             &m_Input.esc_clears_net_highlight, true ) );
 
-    // -1 follows the profile (on in the Altium-style one, off in stock), 0 is off, 1 is on
-    m_params.emplace_back( new PARAM<int>( "input.in_place_editing", &m_Input.in_place_editing, -1, -1, 1 ) );
+    // 1 is on (the default), 0 is off; -1, from older files, is on as well
+    m_params.emplace_back( new PARAM<int>( "input.in_place_editing", &m_Input.in_place_editing, 1, -1, 1 ) );
 
     m_params.emplace_back( new PARAM<int>( "selection.thickness",
             &m_Selection.selection_thickness, 3 ) );

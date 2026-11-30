@@ -378,15 +378,6 @@ void EDA_DRAW_FRAME::CommonSettingsChanged( int aFlags )
 {
     EDA_BASE_FRAME::CommonSettingsChanged( aFlags );
 
-    // Choosing the Altium-style profile for the first time brings its mouse preset and its colors
-    if( aFlags & INTERACTION_PROFILE_CHANGED )
-    {
-        ApplyMousePresetOnce();
-
-        // The colors are reloaded by the editor's own part of this settings change, which follows
-        ApplyColorThemeOnce( false );
-    }
-
     COMMON_SETTINGS*      settings = Pgm().GetCommonSettings();
     KIGFX::VIEW_CONTROLS* viewControls = GetCanvas()->GetViewControls();
 

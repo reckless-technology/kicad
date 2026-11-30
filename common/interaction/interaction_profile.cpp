@@ -23,7 +23,6 @@
 
 #include <hotkeys_basic.h>
 #include <paths.h>
-#include <pgm_base.h>
 #include <settings/app_settings.h>
 #include <settings/color_settings.h>
 #include <settings/common_settings.h>
@@ -39,23 +38,6 @@
 static const char s_altiumHotKeyTable[] =
 #include "altium_hotkeys.h"
         ;
-
-
-INTERACTION_PROFILE_ID INTERACTION_PROFILE::Active()
-{
-    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
-
-    return settings ? settings->m_Input.interaction_profile : INTERACTION_PROFILE_ID::STOCK;
-}
-
-
-void INTERACTION_PROFILE::SetActive( INTERACTION_PROFILE_ID aProfile )
-{
-    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
-
-    if( settings )
-        settings->m_Input.interaction_profile = aProfile;
-}
 
 
 bool INTERACTION_PROFILE::DoesRightClickCancel( int aSetting, INTERACTION_PROFILE_ID aProfile )
@@ -231,8 +213,10 @@ bool INTERACTION_PROFILE::ApplyMousePresetOnce( COMMON_SETTINGS& aSettings )
 {
     COMMON_SETTINGS::INPUT& input = aSettings.m_Input;
 
-    if( input.interaction_profile != INTERACTION_PROFILE_ID::ALTIUM || input.altium_mouse_preset_applied )
+    if( input.altium_mouse_preset_applied )
         return false;
+
+    const COMMON_SETTINGS::INPUT before = input;
 
     // KiCad's "trackpad defaults" mapping of the wheel
     input.touchpad_mode = TOUCHPAD_MODE::SCROLL_GESTURES;
@@ -247,7 +231,14 @@ bool INTERACTION_PROFILE::ApplyMousePresetOnce( COMMON_SETTINGS& aSettings )
     input.drag_middle = MOUSE_DRAG_ACTION::ZOOM;
 
     input.altium_mouse_preset_applied = true;
-    return true;
+
+    // A new configuration already starts with the preset's values: it is marked, and there is nothing to tell
+    return input.touchpad_mode != before.touchpad_mode || input.scroll_modifier_zoom != before.scroll_modifier_zoom
+           || input.scroll_modifier_pan_h != before.scroll_modifier_pan_h
+           || input.scroll_modifier_pan_v != before.scroll_modifier_pan_v
+           || input.reverse_scroll_zoom != before.reverse_scroll_zoom
+           || input.reverse_scroll_pan_h != before.reverse_scroll_pan_h || input.horizontal_pan != before.horizontal_pan
+           || input.drag_right != before.drag_right || input.drag_middle != before.drag_middle;
 }
 
 
@@ -305,36 +296,16 @@ double INTERACTION_PROFILE::SteppedDimmingFactor( double aDimmingFactor, int aSt
 }
 
 
-wxString INTERACTION_PROFILE::DisplayName( INTERACTION_PROFILE_ID aProfile )
-{
-    switch( aProfile )
-    {
-    case INTERACTION_PROFILE_ID::ALTIUM: return _( "Altium-style" );
-    case INTERACTION_PROFILE_ID::STOCK:
-    default: return _( "KiCad" );
-    }
-}
-
-
-std::vector<INTERACTION_PROFILE_ID> INTERACTION_PROFILE::AllProfiles()
-{
-    return { INTERACTION_PROFILE_ID::STOCK, INTERACTION_PROFILE_ID::ALTIUM };
-}
-
-
-wxString INTERACTION_PROFILE::UserHotKeyFileName( INTERACTION_PROFILE_ID aProfile )
+wxString INTERACTION_PROFILE::UserHotKeyFileName()
 {
     // Built as text: wxFileName::SetExt() would replace the "altium" of user.altium as an extension
-    wxString stem = aProfile == INTERACTION_PROFILE_ID::ALTIUM ? wxS( "user.altium" ) : wxS( "user" );
-
-    return stem + wxS( "." ) + wxString( FILEEXT::HotkeyFileExtension );
+    return wxString( wxS( "user.altium." ) ) + wxString( FILEEXT::HotkeyFileExtension );
 }
 
 
-wxString INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE_ID aProfile, const wxString& aDirectory )
+wxString INTERACTION_PROFILE::UserHotKeyFilePath( const wxString& aDirectory )
 {
-    wxFileName fileName( aDirectory.IsEmpty() ? PATHS::GetUserSettingsPath() : aDirectory,
-                         UserHotKeyFileName( aProfile ) );
+    wxFileName fileName( aDirectory.IsEmpty() ? PATHS::GetUserSettingsPath() : aDirectory, UserHotKeyFileName() );
 
     return fileName.GetFullPath();
 }

@@ -35,7 +35,7 @@ DIALOG_TITLE = r'^Positional Re-Annotate \('
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
 
     session.key( 't', 'n' )
     dialog = harness.wait_for( lambda: session.search_windows( DIALOG_TITLE ), 15, 'the Positional Re-Annotate dialog' )

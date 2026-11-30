@@ -133,25 +133,9 @@ wxString readWholeFile( const wxString& aPath )
 
 BOOST_AUTO_TEST_SUITE( InteractionProfile )
 
-BOOST_AUTO_TEST_CASE( SettingDefaultsAndRoundTrip )
+BOOST_AUTO_TEST_CASE( TheProfileIsAlwaysTheAltiumStyleOne )
 {
-    COMMON_SETTINGS settings;
-
-    // A parameter missing from the file loads its default, so an existing configuration needs no migration.
-    settings.Load();
-
-#ifdef KICAD_HOUSE_INTERACTION
-    BOOST_CHECK( settings.m_Input.interaction_profile == INTERACTION_PROFILE_ID::ALTIUM );
-#else
-    BOOST_CHECK( settings.m_Input.interaction_profile == INTERACTION_PROFILE_ID::STOCK );
-#endif
-
-    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
-    settings.Store();
-
-    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
-    settings.Load();
-    BOOST_CHECK( settings.m_Input.interaction_profile == INTERACTION_PROFILE_ID::ALTIUM );
+    BOOST_CHECK( INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM );
 }
 
 
@@ -190,9 +174,6 @@ BOOST_AUTO_TEST_CASE( TableKeysTakeTheMacSpelling )
 
 BOOST_AUTO_TEST_CASE( EmbeddedTables )
 {
-    BOOST_CHECK( INTERACTION_PROFILE::HotKeyTableText( INTERACTION_PROFILE_ID::STOCK ).empty() );
-    BOOST_CHECK( !INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::STOCK ).m_isActive );
-
     PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
 
     BOOST_CHECK( altium.m_isActive );
@@ -201,45 +182,14 @@ BOOST_AUTO_TEST_CASE( EmbeddedTables )
 }
 
 
-BOOST_AUTO_TEST_CASE( SelectingTheProfileChangesTheBindingsAndBack )
+BOOST_AUTO_TEST_CASE( TheTableBindsTheAltiumStyleKeys )
 {
     PROFILE_TEST_ACTIONS actions;
 
-    // KiCad: the compiled defaults
-    BOOST_CHECK( resolve( actions.toggleUnits, INTERACTION_PROFILE_ID::STOCK ) == KEYS( MD_CTRL + 'U', 0 ) );
-    BOOST_CHECK( resolve( actions.zoomCenter, INTERACTION_PROFILE_ID::STOCK ) == KEYS( WXK_F4, 0 ) );
-    BOOST_CHECK( resolve( actions.highContrastModeCycle, INTERACTION_PROFILE_ID::STOCK ) == KEYS( 'H', 0 ) );
-
-    // Altium-style: the table's
     BOOST_CHECK( resolve( actions.toggleUnits, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( 'Q', 0 ) );
     BOOST_CHECK( resolve( actions.zoomCenter, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( WXK_HOME, 0 ) );
     BOOST_CHECK( resolve( actions.highContrastModeCycle, INTERACTION_PROFILE_ID::ALTIUM )
                  == KEYS( MD_SHIFT + 'S', 0 ) );
-
-    // And KiCad again restores them
-    BOOST_CHECK( resolve( actions.toggleUnits, INTERACTION_PROFILE_ID::STOCK ) == KEYS( MD_CTRL + 'U', 0 ) );
-    BOOST_CHECK( resolve( actions.zoomCenter, INTERACTION_PROFILE_ID::STOCK ) == KEYS( WXK_F4, 0 ) );
-    BOOST_CHECK( resolve( actions.highContrastModeCycle, INTERACTION_PROFILE_ID::STOCK ) == KEYS( 'H', 0 ) );
-}
-
-
-BOOST_AUTO_TEST_CASE( KiCadProfileIsExactlyTheCompiledDefaults )
-{
-    PROFILE_TEST_ACTIONS      actions;
-    std::vector<TOOL_ACTION*> everyAction = actions.List();
-
-    // The whole set the program has linked in as well as the test actions
-    for( TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
-        everyAction.push_back( action );
-
-    BOOST_REQUIRE( everyAction.size() > actions.List().size() );
-
-    for( const TOOL_ACTION* action : everyAction )
-    {
-        BOOST_CHECK_MESSAGE( resolve( *action, INTERACTION_PROFILE_ID::STOCK )
-                                     == KEYS( action->GetDefaultHotKey(), action->GetDefaultHotKeyAlt() ),
-                             action->GetName() << " changed under the KiCad profile" );
-    }
 }
 
 
@@ -248,7 +198,6 @@ BOOST_AUTO_TEST_CASE( AKeyTheProfileTakesDropsOutOfTheCompiledDefaults )
     PROFILE_TEST_ACTIONS actions;
 
     // Q was CustomTrackViaSize's; the profile binds it to toggleUnits and gives CustomTrackViaSize Tab (step 4)
-    BOOST_CHECK( resolve( actions.customTrackViaSize, INTERACTION_PROFILE_ID::STOCK ) == KEYS( 'Q', 0 ) );
     BOOST_CHECK( resolve( actions.customTrackViaSize, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( WXK_TAB, 0 ) );
 
     // Shift+S likewise
@@ -278,46 +227,40 @@ BOOST_AUTO_TEST_CASE( TheUserFileWinsOverTheProfile )
 }
 
 
-BOOST_AUTO_TEST_CASE( EachProfileHasItsOwnUserFile )
+BOOST_AUTO_TEST_CASE( TheOneUserFileHoldsTheUsersKeysOverTheDefaults )
 {
     TEMP_DIRECTORY directory;
 
-    wxString kicadFile = INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE_ID::STOCK, directory.m_path );
-    wxString altiumFile = INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE_ID::ALTIUM, directory.m_path );
+    wxString altiumFile = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
 
-    BOOST_CHECK_EQUAL( wxFileName( kicadFile ).GetFullName(), "user.hotkeys" );
     BOOST_CHECK_EQUAL( wxFileName( altiumFile ).GetFullName(), "user.altium.hotkeys" );
+    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::UserHotKeyFileName(), "user.altium.hotkeys" );
 
     PROFILE_TEST_ACTIONS      actions;
     std::vector<TOOL_ACTION*> list = actions.List();
 
-    // The user customizes the KiCad profile
-    actions.untouched.SetHotKey( 'K', 0 );
-    WriteHotKeyConfig( list, kicadFile );
-    wxString kicadContent = readWholeFile( kicadFile );
+    // The user's overrides are written to it and read back from it
+    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
 
-    // Then the Altium-style one
+    // (the editor starts every action from the table's defaults)
+    for( TOOL_ACTION* action : list )
+    {
+        KEYS defaults = ResolveProfileDefaultKeys( *action, layer, LEGACY_HOTKEY_MAPS() );
+        action->SetHotKey( defaults.first, defaults.second );
+    }
+
     actions.untouched.SetHotKey( 'A', 'B' );
-    WriteHotKeyConfig( list, altiumFile );
+    WriteProfileHotKeyConfig( list, layer, LEGACY_HOTKEY_MAPS(), altiumFile );
 
-    // Writing the second left the first alone, and each reads back its own keys
-    BOOST_CHECK_EQUAL( readWholeFile( kicadFile ), kicadContent );
-
-    PROFILE_HOTKEY_MAP kicadKeys;
     PROFILE_HOTKEY_MAP altiumKeys;
-    ReadHotKeyConfig( kicadFile, kicadKeys );
     ReadHotKeyConfig( altiumFile, altiumKeys );
-
-    BOOST_CHECK( kicadKeys["common.test.untouched"] == KEYS( 'K', 0 ) );
     BOOST_CHECK( altiumKeys["common.test.untouched"] == KEYS( 'A', 'B' ) );
 
-    // Loading a profile's keys into actions reads that profile's file over the profile's defaults
-    ReadHotKeyConfigIntoActions( INTERACTION_PROFILE_ID::STOCK, kicadFile, list );
-    BOOST_CHECK_EQUAL( actions.untouched.GetHotKey(), 'K' );
-    BOOST_CHECK_EQUAL( actions.toggleUnits.GetHotKey(), MD_CTRL + 'U' );
-
-    ReadHotKeyConfigIntoActions( INTERACTION_PROFILE_ID::ALTIUM, altiumFile, list );
+    // Loading the file into actions reads it over the profile's defaults: the override wins, the rest is the table's
+    ReadHotKeyConfigIntoActions( altiumFile, list );
     BOOST_CHECK_EQUAL( actions.untouched.GetHotKey(), 'A' );
+    BOOST_CHECK_EQUAL( actions.untouched.GetHotKeyAlt(), 'B' );
+    BOOST_CHECK_EQUAL( actions.toggleUnits.GetHotKey(), 'Q' );
 }
 
 
@@ -335,7 +278,7 @@ void setToProfileDefaults( PROFILE_TEST_ACTIONS& aActions, const PROFILE_HOTKEY_
 BOOST_AUTO_TEST_CASE( AProfileFileHoldsOnlyWhatTheUserChanged )
 {
     TEMP_DIRECTORY directory;
-    wxString       file = INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE_ID::ALTIUM, directory.m_path );
+    wxString             file = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
     PROFILE_TEST_ACTIONS actions;
     PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
 
@@ -360,7 +303,7 @@ BOOST_AUTO_TEST_CASE( AProfileFileHoldsOnlyWhatTheUserChanged )
 BOOST_AUTO_TEST_CASE( ADeliberatelyUnboundActionIsWrittenWithEmptyKeys )
 {
     TEMP_DIRECTORY directory;
-    wxString       file = INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE_ID::ALTIUM, directory.m_path );
+    wxString             file = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
     PROFILE_TEST_ACTIONS actions;
     PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
 
@@ -381,7 +324,7 @@ BOOST_AUTO_TEST_CASE( ADeliberatelyUnboundActionIsWrittenWithEmptyKeys )
 BOOST_AUTO_TEST_CASE( AnActionSetBackToTheProfileDefaultDropsOutOfTheFile )
 {
     TEMP_DIRECTORY directory;
-    wxString       file = INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE_ID::ALTIUM, directory.m_path );
+    wxString             file = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
     PROFILE_TEST_ACTIONS actions;
     PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
 
@@ -409,7 +352,7 @@ BOOST_AUTO_TEST_CASE( AnActionSetBackToTheProfileDefaultDropsOutOfTheFile )
 BOOST_AUTO_TEST_CASE( ChangingTheTableAfterASaveReachesWhatTheUserNeverTouched )
 {
     TEMP_DIRECTORY directory;
-    wxString       file = INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE_ID::ALTIUM, directory.m_path );
+    wxString             file = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
     PROFILE_TEST_ACTIONS actions;
 
     // A first version of the profile's table, and a save in which the user changed one action only
@@ -459,28 +402,16 @@ BOOST_AUTO_TEST_CASE( ResetGivesTheProfilesDefaults )
         return KEYS( -1, -1 );
     };
 
-    store.ResetAllHotkeysToDefault( INTERACTION_PROFILE_ID::ALTIUM );
-    BOOST_CHECK( store.GetProfile() == INTERACTION_PROFILE_ID::ALTIUM );
+    store.ResetAllHotkeysToDefault();
     BOOST_CHECK( keysOf( actions.toggleUnits ) == KEYS( 'Q', 0 ) );
     BOOST_CHECK( keysOf( actions.customTrackViaSize ) == KEYS( WXK_TAB, 0 ) );
     BOOST_CHECK( keysOf( actions.untouched ) == KEYS( 'K', 'B' ) );
 
-    // The no-argument reset is the store's profile's
+    // A key edited in the store goes back to the default
     store.GetSections()[0].m_HotKeys[0].m_EditKeycode = 'J';
     store.ResetAllHotkeysToDefault();
     BOOST_CHECK( keysOf( actions.toggleUnits ) == KEYS( 'Q', 0 ) );
     BOOST_CHECK( keysOf( actions.zoomCenter ) == KEYS( WXK_HOME, 0 ) );
-
-    store.ResetAllHotkeysToDefault( INTERACTION_PROFILE_ID::STOCK );
-    BOOST_CHECK( keysOf( actions.toggleUnits ) == KEYS( MD_CTRL + 'U', 0 ) );
-    BOOST_CHECK( keysOf( actions.customTrackViaSize ) == KEYS( 'Q', 0 ) );
-
-    // Switching the store to a profile applies that profile's user keys over its defaults
-    PROFILE_HOTKEY_MAP userKeys;
-    userKeys["common.test.untouched"] = KEYS( 'K', 0 );
-    store.SetProfile( INTERACTION_PROFILE_ID::ALTIUM, userKeys );
-    BOOST_CHECK( keysOf( actions.untouched ) == KEYS( 'K', 0 ) );
-    BOOST_CHECK( keysOf( actions.toggleUnits ) == KEYS( 'Q', 0 ) );
 }
 
 
@@ -492,13 +423,8 @@ BOOST_AUTO_TEST_CASE( ConflictChecksRunOnTheResolvedSet )
     store.Init( actions.List(), false );
     HOTKEY* conflict = nullptr;
 
-    // In the KiCad set, H is highContrastModeCycle's, so another common action cannot take it; Q is the router's own
-    store.ResetAllHotkeysToDefault( INTERACTION_PROFILE_ID::STOCK );
-    BOOST_CHECK( store.CheckKeyConflicts( &actions.untouched, 'H', &conflict ) );
-    BOOST_CHECK( !store.CheckKeyConflicts( &actions.customTrackViaSize, 'Q', &conflict ) );
-
-    // In the Altium-style set H is free, and Q is toggleUnits', which the router's action can no longer take
-    store.ResetAllHotkeysToDefault( INTERACTION_PROFILE_ID::ALTIUM );
+    // H is free, and Q is toggleUnits', which the router's action can no longer take
+    store.ResetAllHotkeysToDefault();
     BOOST_CHECK( !store.CheckKeyConflicts( &actions.untouched, 'H', &conflict ) );
     BOOST_CHECK( store.CheckKeyConflicts( &actions.customTrackViaSize, 'Q', &conflict ) );
     BOOST_CHECK( conflict && conflict->m_Actions[0] == &actions.toggleUnits );
@@ -672,27 +598,23 @@ BOOST_AUTO_TEST_CASE( TheKeySequenceHintDelayHasADefaultARangeAndOldFilesLoadThe
     BOOST_CHECK_EQUAL( loadWith( "\"key_sequence_hint_delay_ms\": 750," ), 750 );
 }
 
-BOOST_AUTO_TEST_CASE( TheRightClickSettingFollowsTheProfileUnlessSetExplicitly )
+BOOST_AUTO_TEST_CASE( TheRightClickSettingIsOnUnlessSetExplicitly )
 {
     COMMON_SETTINGS settings;
 
     settings.ResetToDefaults();
 
-    // A configuration with no such key follows its profile, whatever profile the build starts new ones in
-    BOOST_CHECK_EQUAL( settings.m_Input.right_click_cancels, -1 );
+    // A configuration with no such key cancels the command on a right-click, as does -1 from an older file
+    BOOST_CHECK_EQUAL( settings.m_Input.right_click_cancels, 1 );
 
-    const INTERACTION_PROFILE_ID stock = INTERACTION_PROFILE_ID::STOCK;
     const INTERACTION_PROFILE_ID altium = INTERACTION_PROFILE_ID::ALTIUM;
 
-    BOOST_CHECK( !INTERACTION_PROFILE::DoesRightClickCancel( settings.m_Input.right_click_cancels, stock ) );
     BOOST_CHECK( INTERACTION_PROFILE::DoesRightClickCancel( settings.m_Input.right_click_cancels, altium ) );
+    BOOST_CHECK( INTERACTION_PROFILE::DoesRightClickCancel( -1, INTERACTION_PROFILE::Active() ) );
 
-    // An explicit 0 or 1 wins in either profile
-    for( INTERACTION_PROFILE_ID profile : { stock, altium } )
-    {
-        BOOST_CHECK( !INTERACTION_PROFILE::DoesRightClickCancel( 0, profile ) );
-        BOOST_CHECK( INTERACTION_PROFILE::DoesRightClickCancel( 1, profile ) );
-    }
+    // An explicit 0 or 1 wins
+    BOOST_CHECK( !INTERACTION_PROFILE::DoesRightClickCancel( 0, altium ) );
+    BOOST_CHECK( INTERACTION_PROFILE::DoesRightClickCancel( 1, altium ) );
 
     // Round trip, and a file from before the setting has no key
     for( int value : { 0, 1, -1 } )
@@ -722,7 +644,7 @@ BOOST_AUTO_TEST_CASE( ShiftCtrlClickAddsANetToTheHighlightOnlyInTheAltiumProfile
 }
 
 
-BOOST_AUTO_TEST_CASE( TheMousePresetAppliesOnceAndNeverOverridesLaterEdits )
+BOOST_AUTO_TEST_CASE( AnExistingConfigurationGetsTheMousePresetOnceAndNeverAgain )
 {
     COMMON_SETTINGS settings;
 
@@ -730,7 +652,7 @@ BOOST_AUTO_TEST_CASE( TheMousePresetAppliesOnceAndNeverOverridesLaterEdits )
 
     COMMON_SETTINGS::INPUT& input = settings.m_Input;
 
-    // KiCad's own mouse defaults, which the preset changes
+    // An existing configuration that has not had the preset, with KiCad's own mouse settings
     input.touchpad_mode = TOUCHPAD_MODE::NATIVE_GESTURES;
     input.scroll_modifier_zoom = 0;
     input.scroll_modifier_pan_h = WXK_CONTROL;
@@ -740,15 +662,8 @@ BOOST_AUTO_TEST_CASE( TheMousePresetAppliesOnceAndNeverOverridesLaterEdits )
     input.drag_right = MOUSE_DRAG_ACTION::NONE;
     input.altium_mouse_preset_applied = false;
 
-    // The stock profile gets no preset, and does not use up the one the Altium-style profile is owed
-    input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
-    BOOST_CHECK( !INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
-    BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, 0 );
-    BOOST_CHECK( !input.altium_mouse_preset_applied );
-
-    // The first time the Altium-style profile is in effect: the wheel scrolls, Shift+wheel scrolls sideways,
-    // Ctrl+wheel zooms, right-drag pans and middle-drag zooms
-    input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
+    // The wheel scrolls, Shift+wheel scrolls sideways, Ctrl+wheel zooms, right-drag pans and middle-drag zooms, and
+    // the user is told, which is what a true result means
     BOOST_CHECK( INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
     BOOST_CHECK( input.touchpad_mode == TOUCHPAD_MODE::SCROLL_GESTURES );
     BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, (int) WXK_CONTROL );
@@ -766,33 +681,57 @@ BOOST_AUTO_TEST_CASE( TheMousePresetAppliesOnceAndNeverOverridesLaterEdits )
     BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, 0 );
     BOOST_CHECK( input.drag_middle == MOUSE_DRAG_ACTION::PAN );
 
-    // ... across a restart, and across a switch to stock KiCad and back
+    // ... across a restart
     settings.Store();
     input.altium_mouse_preset_applied = false;
     settings.Load();
     BOOST_CHECK( input.altium_mouse_preset_applied );
-
-    input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
-    input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
     BOOST_CHECK( !INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
     BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, 0 );
 }
 
 
-BOOST_AUTO_TEST_CASE( AConfigurationThatStartsInTheAltiumProfileIsOwedTheMousePreset )
+BOOST_AUTO_TEST_CASE( AFreshConfigurationStartsWithTheMousePresetAndSaysNothing )
 {
     COMMON_SETTINGS settings;
 
     settings.ResetToDefaults();
 
-    // A new configuration has not had the preset, whatever profile it starts in
-    BOOST_CHECK( !settings.m_Input.altium_mouse_preset_applied );
+    COMMON_SETTINGS::INPUT& input = settings.m_Input;
 
-#ifdef KICAD_HOUSE_INTERACTION
-    BOOST_CHECK( INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
-#else
+    // The defaults are the preset's values, so the preset changes nothing and there is nothing to tell the user
+    BOOST_CHECK( input.touchpad_mode == TOUCHPAD_MODE::SCROLL_GESTURES );
+    BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, (int) WXK_CONTROL );
+    BOOST_CHECK_EQUAL( input.scroll_modifier_pan_h, (int) WXK_SHIFT );
+    BOOST_CHECK_EQUAL( input.scroll_modifier_pan_v, 0 );
+    BOOST_CHECK( input.horizontal_pan );
+    BOOST_CHECK( input.drag_right == MOUSE_DRAG_ACTION::PAN );
+    BOOST_CHECK( input.drag_middle == MOUSE_DRAG_ACTION::ZOOM );
+
+    BOOST_CHECK( !input.altium_mouse_preset_applied );
     BOOST_CHECK( !INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
-#endif
+    BOOST_CHECK( input.altium_mouse_preset_applied );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnExistingConfigurationThatHadThePresetIsLeftAlone )
+{
+    COMMON_SETTINGS settings;
+
+    settings.ResetToDefaults();
+
+    COMMON_SETTINGS::INPUT& input = settings.m_Input;
+
+    // The user took the preset once and then chose their own wheel and buttons
+    input.altium_mouse_preset_applied = true;
+    input.touchpad_mode = TOUCHPAD_MODE::NATIVE_GESTURES;
+    input.scroll_modifier_zoom = 0;
+    input.drag_middle = MOUSE_DRAG_ACTION::NONE;
+
+    BOOST_CHECK( !INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
+    BOOST_CHECK( input.touchpad_mode == TOUCHPAD_MODE::NATIVE_GESTURES );
+    BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, 0 );
+    BOOST_CHECK( input.drag_middle == MOUSE_DRAG_ACTION::NONE );
 }
 
 

@@ -39,7 +39,7 @@ def placed_symbols( path ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema', 'altium' )
+    session.start_editor( 'eeschema' )
     original = placed_symbols( session.project_path )
     session.check( original, 'found no placed symbols in the demo schematic' )
 

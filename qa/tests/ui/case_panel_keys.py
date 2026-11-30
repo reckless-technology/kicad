@@ -27,7 +27,7 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     panels = session.region( 'pcbnew_right_panels' )
     session.check_picture( 'all_shown', panels )
 

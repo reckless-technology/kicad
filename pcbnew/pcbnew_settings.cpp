@@ -79,7 +79,7 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
         m_FieldEditorPanel(),
         m_TrackDragAction( TRACK_DRAG_ACTION::DRAG ),
         m_ArcEditMode( ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS ),
-        m_CtrlClickHighlight( false ),
+        m_CtrlClickHighlight( true ),
         m_AltiumMousePresetApplied( false ),
         m_AngleSnapMode( LEADER_MODE::DIRECT ),
         m_FlipDirection( FLIP_DIRECTION::TOP_BOTTOM ),
@@ -221,8 +221,7 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
             reinterpret_cast<int*>( &m_ArcEditMode ),
             static_cast<int>( ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS ) ) );
 
-    m_params.emplace_back( new PARAM<bool>( "editing.ctrl_click_highlight",
-            &m_CtrlClickHighlight, false ) );
+    m_params.emplace_back( new PARAM<bool>( "editing.ctrl_click_highlight", &m_CtrlClickHighlight, true ) );
 
     m_params.emplace_back(
             new PARAM<bool>( "editing.altium_mouse_preset_applied", &m_AltiumMousePresetApplied, false ) );
@@ -336,7 +335,7 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
             &m_Display.m_Live3DRefresh, false ) );
 
     m_params.emplace_back(
-            new PARAM<int>( "pcb_display.live_3d_refresh_mode", &m_Display.m_Live3DRefreshMode, -1, -1, 1 ) );
+            new PARAM<int>( "pcb_display.live_3d_refresh_mode", &m_Display.m_Live3DRefreshMode, 1, -1, 1 ) );
 
     m_params.emplace_back( new PARAM<bool>( "pcb_display.show_page_borders",
             &m_ShowPageLimits, true ) );

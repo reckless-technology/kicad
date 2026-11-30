@@ -30,7 +30,7 @@ LAYER_BOX_REGION = ( 706, 66, 190, 36 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     tab_bar_region = session.region( 'pcbnew_tab_bar' )
     hud_region = session.region( 'pcbnew_hud' )
     session.check_picture( 'tabs', tab_bar_region )

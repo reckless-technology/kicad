@@ -242,8 +242,6 @@ class UiSession:
 
         return match.group( 1 )
 
-    PROFILES = { 'stock': 0, 'altium': 1 }
-
     # The one table of screen positions the cases depend on. It assumes the Altium-style layout of the 1600x1000 window
     # (docs/reckless/interaction-profile.md): the Properties panel docked on the right edge (and the Appearance panel
     # beside it in pcbnew, the Schematic Hierarchy on the left in eeschema), the toolbars along the top, and the
@@ -256,7 +254,6 @@ class UiSession:
     POSITIONS = {
         'pcbnew': {
             'infobar_close': ( -590, 116 ),    # the red button at the right end of the bar
-            'infobar_close_stock': ( 1315, 116 ),   # the same under the stock layout, with no panel on the right
             'zoom_fit': ( 481, 45 ),           # the main toolbar's zoom-to-fit button
             'canvas_center': ( 800, 500 ),     # a point over the canvas, clear of the panels
             'front_copper_tab': ( 130, 923 ),   # the F.Cu tab (top_layer on the demo board), first in the tab bar
@@ -268,7 +265,6 @@ class UiSession:
         },
         'eeschema': {
             'infobar_close': ( -351, 77 ),
-            'infobar_close_stock': ( 1556, 77 ),
             'zoom_fit': ( 553, 45 ),
             'canvas_center': ( 800, 500 ),
             'wire_point': ( 450, 360 ),        # on the long vertical wire at the left end of the VPP_ON net, zoomed to fit
@@ -304,10 +300,10 @@ class UiSession:
         window_width, window_height = self.window_size( self.window_id )
         return ( x + window_width if x < 0 else x ), ( y + window_height if y < 0 else y ), width, height
 
-    def write_settings( self, profile, extra_common = None, extra_editor = None, editor = None ):
+    def write_settings( self, extra_common = None, extra_editor = None, editor = None ):
         """
         Write the fixed kicad_common.json (and the editor's own settings file with a fixed window), so that every run
-        starts from the same state: the first-run questions are off, the profile is the one asked for, the window is
+        starts from the same state: the first-run questions are off, the window is
         full screen size at the origin.
         """
         version_directory = os.path.join( self.config_home, self._version_directory() )
@@ -323,7 +319,6 @@ class UiSession:
                 'update_check_prompt': True,
                 'zone_fill_warning': True,
             },
-            'input': { 'interaction_profile': self.PROFILES[profile] },
             'system': { 'language': 'English', 'local_history_debounce': 0 },
             'auto_backup': { 'enabled': False },
             'session': { 'remember_open_files': False },
@@ -370,7 +365,7 @@ class UiSession:
 
     # -- launching ------------------------------------------------------------------------------------------------
 
-    def launch( self, editor, profile, extra_common = None, extra_editor = None, project_file = None ):
+    def launch( self, editor, extra_common = None, extra_editor = None, project_file = None ):
         """Write the configuration, copy the demo, start the editor on its demo file and wait for its window."""
         program, title_pattern, demo_file = self.EDITORS[editor]
         executable = os.path.join( self.build_dir, editor, program )
@@ -379,7 +374,7 @@ class UiSession:
             raise Skip( editor + ' is not built in ' + self.build_dir )
 
         self.editor_name = editor
-        self.write_settings( profile, extra_common, extra_editor, editor )
+        self.write_settings( extra_common, extra_editor, editor )
         self.project_directory = self.copy_demo()
         self.project_path = os.path.join( self.project_directory, project_file or demo_file )
 
@@ -392,16 +387,15 @@ class UiSession:
         self.wait_idle()
         return self.window_id
 
-    def start_editor( self, editor, profile, **kwargs ):
+    def start_editor( self, editor, **kwargs ):
         """
         Launch an editor and bring it to a known state: the old-format bar closed, the pointer over the canvas, and the
         drawing zoomed to fit (so a click at a fixed position lands on the same thing in every run).
         """
-        self.launch( editor, profile, **kwargs )
-        self.click( *self.position( editor, 'infobar_close' if profile == 'altium' else 'infobar_close_stock' ) )
+        self.launch( editor, **kwargs )
+        self.click( *self.position( editor, 'infobar_close' ) )
         self.wait_idle()
-        # Zoom to fit with the toolbar's own button: the key for it differs between the profiles (Home pans to the
-        # cursor under the Altium-style profile)
+        # Zoom to fit with the toolbar's own button: the key for it is not stock KiCad's (Home pans to the cursor)
         self.click( *self.position( editor, 'zoom_fit' ) )
         self.move( *self.position( editor, 'canvas_center' ) )
         self.wait_idle()

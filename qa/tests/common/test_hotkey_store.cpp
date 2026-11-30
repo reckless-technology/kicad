@@ -26,33 +26,24 @@
 #include <interaction_profile.h>
 
 /**
- * These tests check KiCad's own hotkey rules, so they run in the stock profile whatever a new configuration starts in.
- * In the Altium-style profile a compiled default whose key the profile takes is unbound (its table binds `A` in every
- * editor); test_interaction_profile.cpp tests that, in AKeyTheProfileTakesDropsOutOfTheCompiledDefaults and
- * ResetGivesTheProfilesDefaults.
+ * The test actions use keys the Altium-style table does not bind, so that their defaults are their compiled ones;
+ * test_interaction_profile.cpp tests a key the table takes (AKeyTheProfileTakesDropsOutOfTheCompiledDefaults and
+ * ResetGivesTheProfilesDefaults).
  */
-struct STOCK_PROFILE_FIXTURE
-{
-    STOCK_PROFILE_FIXTURE() :
-            m_previousProfile( INTERACTION_PROFILE::Active() )
-    {
-        INTERACTION_PROFILE::SetActive( INTERACTION_PROFILE_ID::STOCK );
-    }
-
-    ~STOCK_PROFILE_FIXTURE() { INTERACTION_PROFILE::SetActive( m_previousProfile ); }
-
-    INTERACTION_PROFILE_ID m_previousProfile;
-};
-
-
-BOOST_FIXTURE_TEST_SUITE( HotkeyStore, STOCK_PROFILE_FIXTURE )
+BOOST_AUTO_TEST_SUITE( HotkeyStore )
 
 BOOST_AUTO_TEST_CASE( PersistenceAndDefaults )
 {
-    TOOL_ACTION action1( TOOL_ACTION_ARGS().Name( "common.test1" ).FriendlyName( "Test1" )
-                         .Scope( AS_GLOBAL ).DefaultHotkey( 'A' ) );
-    TOOL_ACTION action2( TOOL_ACTION_ARGS().Name( "common.test2" ).FriendlyName( "Test2" )
-                         .Scope( AS_GLOBAL ).DefaultHotkey( 'B' ) );
+    TOOL_ACTION action1( TOOL_ACTION_ARGS()
+                                 .Name( "common.test1" )
+                                 .FriendlyName( "Test1" )
+                                 .Scope( AS_GLOBAL )
+                                 .DefaultHotkey( WXK_F13 ) );
+    TOOL_ACTION action2( TOOL_ACTION_ARGS()
+                                 .Name( "common.test2" )
+                                 .FriendlyName( "Test2" )
+                                 .Scope( AS_GLOBAL )
+                                 .DefaultHotkey( WXK_F14 ) );
 
     HOTKEY_STORE store;
     store.Init( { &action1, &action2 }, false );
@@ -71,10 +62,16 @@ BOOST_AUTO_TEST_CASE( PersistenceAndDefaults )
 
 BOOST_AUTO_TEST_CASE( DuplicateRegistration )
 {
-    TOOL_ACTION action1( TOOL_ACTION_ARGS().Name( "common.test1" ).FriendlyName( "Test1" )
-                         .Scope( AS_GLOBAL ).DefaultHotkey( 'A' ) );
-    TOOL_ACTION action2( TOOL_ACTION_ARGS().Name( "common.test2" ).FriendlyName( "Test2" )
-                         .Scope( AS_GLOBAL ).DefaultHotkey( 'B' ) );
+    TOOL_ACTION action1( TOOL_ACTION_ARGS()
+                                 .Name( "common.test1" )
+                                 .FriendlyName( "Test1" )
+                                 .Scope( AS_GLOBAL )
+                                 .DefaultHotkey( WXK_F13 ) );
+    TOOL_ACTION action2( TOOL_ACTION_ARGS()
+                                 .Name( "common.test2" )
+                                 .FriendlyName( "Test2" )
+                                 .Scope( AS_GLOBAL )
+                                 .DefaultHotkey( WXK_F14 ) );
 
     HOTKEY_STORE store;
     store.Init( { &action1, &action2 }, false );

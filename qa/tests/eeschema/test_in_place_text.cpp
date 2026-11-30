@@ -391,18 +391,14 @@ BOOST_AUTO_TEST_CASE( TheActionIsRegisteredAndBoundToF2OnlyUnderTheAltiumProfile
     BOOST_CHECK_EQUAL( SCH_ACTIONS::editTextInPlace.GetName(), "eeschema.InteractiveEdit.editTextInPlace" );
     BOOST_CHECK( std::find( registered.begin(), registered.end(), &SCH_ACTIONS::editTextInPlace ) != registered.end() );
 
-    // No key of its own in stock, and F2 stays what it was there
+    // No compiled key of its own; the profile table gives it F2
     BOOST_CHECK_EQUAL( SCH_ACTIONS::editTextInPlace.GetHotKey(), 0 );
     BOOST_CHECK_EQUAL( SCH_ACTIONS::editTextInPlace.GetHotKeyAlt(), 0 );
-    BOOST_CHECK_EQUAL( keyUnder( INTERACTION_PROFILE_ID::STOCK, SCH_ACTIONS::editTextInPlace ), 0 );
 
     BOOST_CHECK_EQUAL( keyUnder( INTERACTION_PROFILE_ID::ALTIUM, SCH_ACTIONS::editTextInPlace ),
                        static_cast<int>( WXK_F2 ) );
 
-    // F2 is Zoom Out in stock KiCad, where it is not on a Mac; the profile moves that to PgDn and so frees the key
-#if !defined( __WXMAC__ )
-    BOOST_CHECK_EQUAL( keyUnder( INTERACTION_PROFILE_ID::STOCK, ACTIONS::zoomOut ), static_cast<int>( WXK_F2 ) );
-#endif
+    // F2 was Zoom Out; the profile moves that to PgDn and so frees the key
     BOOST_CHECK_EQUAL( keyUnder( INTERACTION_PROFILE_ID::ALTIUM, ACTIONS::zoomOut ), static_cast<int>( WXK_PAGEDOWN ) );
 
     // Nothing else is on F2 under the profile
@@ -418,20 +414,16 @@ BOOST_AUTO_TEST_CASE( TheActionIsRegisteredAndBoundToF2OnlyUnderTheAltiumProfile
 }
 
 
-BOOST_AUTO_TEST_CASE( TheSettingIsAnIntThatFollowsTheProfileUntilTheUserChangesIt )
+BOOST_AUTO_TEST_CASE( TheSettingIsOnUntilTheUserChangesIt )
 {
     EESCHEMA_SETTINGS settings;
 
-    // Untouched, it follows the profile: -1, not a bool whose default would have to be one profile's
-    BOOST_CHECK_EQUAL( settings.m_Input.in_place_editing, -1 );
+    // Untouched, it is on; so is the -1 older files hold
+    BOOST_CHECK_EQUAL( settings.m_Input.in_place_editing, 1 );
+    BOOST_CHECK( settings.IsInPlaceEditingEnabled() );
 
     settings.m_Input.in_place_editing = -1;
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::IsInPlaceEditingEnabled( settings.m_Input.in_place_editing,
-                                                                     INTERACTION_PROFILE_ID::ALTIUM ),
-                       true );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::IsInPlaceEditingEnabled( settings.m_Input.in_place_editing,
-                                                                     INTERACTION_PROFILE_ID::STOCK ),
-                       false );
+    BOOST_CHECK( settings.IsInPlaceEditingEnabled() );
 
     // It is stored under its own key, as a number
     settings.Store();

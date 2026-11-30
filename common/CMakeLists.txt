@@ -523,10 +523,6 @@ if( KICAD_HOUSE_THEME )
     target_compile_definitions( kicommon PRIVATE KICAD_HOUSE_THEME )
 endif()
 
-if( KICAD_HOUSE_INTERACTION )
-    target_compile_definitions( kicommon PRIVATE KICAD_HOUSE_INTERACTION )
-endif()
-
 if( KICAD_USE_PCH )
     target_precompile_headers( kicommon
         PRIVATE

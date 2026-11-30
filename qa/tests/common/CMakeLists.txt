@@ -334,14 +334,9 @@ if( KICAD_HOUSE_FONTS )
         "QA_HOUSE_FONTS_DIR=(\"${CMAKE_SOURCE_DIR}/resources/fonts/house\")" )
 endif()
 
-# The profile test expects the Altium-style profile as the default exactly when the build makes it one, and the action
-# test checks the names this executable links
+# The action test checks the names this executable links
 set_property( SOURCE test_interaction_profile_actions.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     "INTERACTION_PROFILE_QA_PREFIXES=\"common.\"" )
-
-if( KICAD_HOUSE_INTERACTION )
-    set_property( SOURCE test_interaction_profile.cpp APPEND PROPERTY COMPILE_DEFINITIONS KICAD_HOUSE_INTERACTION )
-endif()
 
 if( KICAD_HOUSE_THEME )
     set_property( SOURCE test_house_icon_theme.cpp APPEND PROPERTY COMPILE_DEFINITIONS KICAD_HOUSE_THEME )
