@@ -22,6 +22,9 @@
 
 #include <wx/checkbox.h>
 #include <wx/dialog.h>
+#include <algorithm>
+
+#include <wx/display.h>
 #include <wx/event.h>
 #include <wx/gdicmn.h>
 #include <wx/sizer.h>
@@ -34,22 +37,22 @@ const std::vector<SNAP_TOGGLE>& SnapToggles()
     static const wxString tracks = wxEmptyString;
 
     static const std::vector<SNAP_TOGGLE> toggles = {
-        { SNAP_TOGGLE_ID::GRIDS, _( "Grids" ), true, tracks },
-        { SNAP_TOGGLE_ID::GUIDES, _( "Guides" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::AXES, _( "Axes" ), false, _( "Axis alignment is not built yet" ) },
-        { SNAP_TOGGLE_ID::TRACK_VERTICES, _( "Track Vertices" ), true, tracks },
-        { SNAP_TOGGLE_ID::TRACK_LINES, _( "Track Lines" ), true, tracks },
-        { SNAP_TOGGLE_ID::ARC_CENTERS, _( "Arc Centers" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::INTERSECTIONS, _( "Intersections" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::PAD_CENTERS, _( "Pad Centers" ), true, tracks },
-        { SNAP_TOGGLE_ID::PAD_VERTICES, _( "Pad Vertices" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::PAD_EDGES, _( "Pad Edges" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::VIA_CENTERS, _( "Via Centers" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::TEXTS, _( "Texts" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::REGIONS, _( "Regions" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::BOARD_SHAPE, _( "Board Shape" ), true, tracks },
-        { SNAP_TOGGLE_ID::FOOTPRINT_ORIGINS, _( "Footprint Origins" ), false, noEquivalent },
-        { SNAP_TOGGLE_ID::BODY_SNAP_POINTS_3D, _( "3D Body Snap Points" ), false, noEquivalent },
+        { SNAP_TOGGLE_ID::GRIDS, _( "Grids" ), true, true, tracks },
+        { SNAP_TOGGLE_ID::GUIDES, _( "Guides" ), false, false, noEquivalent },
+        { SNAP_TOGGLE_ID::AXES, _( "Axes" ), false, false, _( "Axis alignment is not built yet" ) },
+        { SNAP_TOGGLE_ID::TRACK_VERTICES, _( "Track Vertices" ), true, true, tracks },
+        { SNAP_TOGGLE_ID::TRACK_LINES, _( "Track Lines" ), false, true, tracks },
+        { SNAP_TOGGLE_ID::ARC_CENTERS, _( "Arc Centers" ), true, false, noEquivalent },
+        { SNAP_TOGGLE_ID::INTERSECTIONS, _( "Intersections" ), true, false, noEquivalent },
+        { SNAP_TOGGLE_ID::PAD_CENTERS, _( "Pad Centers" ), true, true, tracks },
+        { SNAP_TOGGLE_ID::PAD_VERTICES, _( "Pad Vertices" ), false, false, noEquivalent },
+        { SNAP_TOGGLE_ID::PAD_EDGES, _( "Pad Edges" ), false, false, noEquivalent },
+        { SNAP_TOGGLE_ID::VIA_CENTERS, _( "Via Centers" ), true, false, noEquivalent },
+        { SNAP_TOGGLE_ID::TEXTS, _( "Texts" ), false, false, noEquivalent },
+        { SNAP_TOGGLE_ID::REGIONS, _( "Regions" ), true, false, noEquivalent },
+        { SNAP_TOGGLE_ID::BOARD_SHAPE, _( "Board Shape" ), false, true, tracks },
+        { SNAP_TOGGLE_ID::FOOTPRINT_ORIGINS, _( "Footprint Origins" ), false, false, noEquivalent },
+        { SNAP_TOGGLE_ID::BODY_SNAP_POINTS_3D, _( "3D Body Snap Points" ), false, false, noEquivalent },
     };
 
     return toggles;
@@ -97,8 +100,7 @@ class SNAP_TOGGLE_PANEL : public wxDialog
 {
 public:
     SNAP_TOGGLE_PANEL( wxWindow* aParent, SNAP_TOGGLE_SETTINGS& aSettings ) :
-            wxDialog( aParent, wxID_ANY, _( "Snapping" ), wxGetMousePosition(), wxDefaultSize,
-                      wxCAPTION | wxSTAY_ON_TOP ),
+            wxDialog( aParent, wxID_ANY, _( "Snapping" ), wxDefaultPosition, wxDefaultSize, wxCAPTION | wxSTAY_ON_TOP ),
             m_settings( aSettings )
     {
         wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
@@ -107,7 +109,7 @@ public:
         {
             wxCheckBox* box = new wxCheckBox( this, wxID_ANY, toggle.m_label );
             box->SetName( toggle.m_label );
-            box->SetValue( IsSnapToggleOn( toggle.m_id, m_settings ) );
+            box->SetValue( toggle.m_isSupported ? IsSnapToggleOn( toggle.m_id, m_settings ) : toggle.m_isOnByDefault );
 
             if( !toggle.m_isSupported )
             {
@@ -129,6 +131,16 @@ public:
         }
 
         SetSizerAndFit( sizer );
+
+        // At the pointer, pulled back inside the display it is on
+        wxPoint      position = wxGetMousePosition();
+        const int    display = wxDisplay::GetFromPoint( position );
+        const wxRect area = wxDisplay( display == wxNOT_FOUND ? 0 : display ).GetClientArea();
+        const wxSize size = GetSize();
+
+        position.x = std::max( area.GetLeft(), std::min( position.x, area.GetRight() - size.x + 1 ) );
+        position.y = std::max( area.GetTop(), std::min( position.y, area.GetBottom() - size.y + 1 ) );
+        Move( position );
 
         // Esc closes it, whichever control has the focus
         Bind( wxEVT_CHAR_HOOK,

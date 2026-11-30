@@ -60,6 +60,7 @@ struct SNAP_TOGGLE
 {
     SNAP_TOGGLE_ID m_id;
     wxString       m_label;
+    bool           m_isOnByDefault;     ///< Altium's default, which a toggle KiCad has no setting for shows
     bool           m_isSupported;       ///< KiCad has a setting this one switches
     wxString       m_unsupportedReason; ///< what the disabled entry's tooltip says, when it is not supported
 };

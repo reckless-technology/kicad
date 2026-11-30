@@ -194,8 +194,7 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "editing.show_courtyard_collisions",
             &m_ShowCourtyardCollisions, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "editing.magnetic_graphics",
-            &m_MagneticItems.graphics, true ) );
+    m_params.emplace_back( new PARAM<bool>( "editing.magnetic_graphics", &m_MagneticItems.graphics, false ) );
 
     m_params.emplace_back( new PARAM<int>( "editing.magnetic_pads",
             reinterpret_cast<int*>( &m_MagneticItems.pads ),

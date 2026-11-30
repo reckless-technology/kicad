@@ -20,6 +20,8 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <set>
+
 #include <board.h>
 #include <footprint.h>
 #include <interaction_profile.h>
@@ -464,6 +466,30 @@ BOOST_AUTO_TEST_CASE( SnapTogglesAreAltiumsInOrderWithTheUnsupportedOnesDisabled
     }
 
     BOOST_CHECK_EQUAL( supported, 5 );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheTogglesStartAsAltiumsDo )
+{
+    const std::set<SNAP_TOGGLE_ID> on = { SNAP_TOGGLE_ID::GRIDS,       SNAP_TOGGLE_ID::TRACK_VERTICES,
+                                          SNAP_TOGGLE_ID::ARC_CENTERS, SNAP_TOGGLE_ID::INTERSECTIONS,
+                                          SNAP_TOGGLE_ID::PAD_CENTERS, SNAP_TOGGLE_ID::VIA_CENTERS,
+                                          SNAP_TOGGLE_ID::REGIONS };
+
+    for( const SNAP_TOGGLE& toggle : SnapToggles() )
+        BOOST_CHECK_MESSAGE( toggle.m_isOnByDefault == ( on.count( toggle.m_id ) > 0 ), toggle.m_label );
+
+    // The ones wired to KiCad's snapping start on or off with its settings, which are Altium's but for Track Lines
+    // (the one Tracks setting that Track Vertices has) and Board Shape (magnetic graphics, off)
+    SNAP_TOGGLE_SETTINGS settings;
+    settings.m_magnetic.pads = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
+    settings.m_magnetic.tracks = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
+    settings.m_magnetic.graphics = false;
+
+    BOOST_CHECK( IsSnapToggleOn( SNAP_TOGGLE_ID::GRIDS, settings ) );
+    BOOST_CHECK( IsSnapToggleOn( SNAP_TOGGLE_ID::PAD_CENTERS, settings ) );
+    BOOST_CHECK( IsSnapToggleOn( SNAP_TOGGLE_ID::TRACK_VERTICES, settings ) );
+    BOOST_CHECK( !IsSnapToggleOn( SNAP_TOGGLE_ID::BOARD_SHAPE, settings ) );
 }
 
 
