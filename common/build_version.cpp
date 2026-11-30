@@ -161,7 +161,7 @@ wxString GetBasedOnKiCadNotice()
 
 wxString GetSourceCodeUrl()
 {
-    return wxS( "https://github.com/reckless-technology/kicad" );
+    return wxS( "https://github.com/reckless-technology/kictium" );
 }
 
 
@@ -170,7 +170,7 @@ wxString GetBugTrackerUrl()
     // The one place the bug tracker is named. Kictium's is this repository's issues; if the repository is renamed
     // (step 7 of docs/reckless/kictium-release.md), this line and GetSourceCodeUrl() are the ones that change.
     if( IsKictiumBranding() )
-        return wxS( "https://github.com/reckless-technology/kicad/issues" );
+        return wxS( "https://github.com/reckless-technology/kictium/issues" );
 
     return wxS( "https://go.kicad.org/bugs" );
 }

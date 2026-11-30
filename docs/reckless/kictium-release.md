@@ -10,7 +10,7 @@ Kictium is the name this fork will be released under: a variant of KiCad for eng
 interaction profile, the Altium importer fixes and the house look in `RECKLESS.md` and `docs/reckless/`), distributed
 under the GNU GPL version 3 or later as a derived work of KiCad. The owner decided on 2026-11-28 that the fork will be
 released as Kictium; the name is public. It is not being released yet, and nothing is renamed, tagged or released until
-the owner says so. The repository stays `reckless-technology/kicad` until release.
+the owner says so. The repository was renamed from `reckless-technology/kicad` to `reckless-technology/kictium` on 2026-11-29; GitHub redirects the old name.
 
 ## 2. Inventory
 
@@ -486,7 +486,7 @@ Issue #194. With the option on, the Help menu has no donate item (`EDA_BASE_FRAM
 About box's Donate button is hidden (`DIALOG_ABOUT`; hidden, not destroyed, because the generated base class
 disconnects it in its destructor). Report Bug (the About box button and Help > Report Bug, one action),
 and the About box's "Bug tracker" link, go through `GetBugTrackerUrl()` and `GetBugReportUrl()` in `build_version.cpp`,
-the one place the address is written: `https://github.com/reckless-technology/kicad/issues`, and the prefilled report is
+the one place the address is written: `https://github.com/reckless-technology/kictium/issues`, and the prefilled report is
 `.../issues/new?body=<escaped text>`. The text is `GetVersionInfoData()`, whose Version line is the full Kictium string
 and so carries the KiCad base version too. "KiCad on the web" stays as credit, and the About box's description thanks KiCad in a paragraph after the "Based on
 KiCad" notice ("Kictium is derived from KiCad. Many thanks to the KiCad developers and community, whose work makes

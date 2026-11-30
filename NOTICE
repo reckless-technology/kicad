@@ -16,7 +16,7 @@ which license applies to which part of the tree. Copyright notices in the source
 authors in AUTHORS.txt, are kept as they were.
 
 Source code: the complete corresponding source of this program, and of every release of it, is public at
-https://github.com/reckless-technology/kicad. A release is the commit its tag names, and the tag is given on the
+https://github.com/reckless-technology/kictium. A release is the commit its tag names, and the tag is given on the
 release's page.
 
 Names: "KiCad" is the name of the KiCad project. Where this program is called Kictium it is this modified version, and
