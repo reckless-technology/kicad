@@ -140,6 +140,8 @@ pcbnew.InteractiveEdit.flipWhileMoving	L
 pcbnew.InteractiveEdit.mirrorHWhileMoving	X
 pcbnew.InteractiveEdit.mirrorVWhileMoving	Y
 pcbnew.InteractiveEdit.propertiesWhileMoving	Tab
+pcbnew.InteractiveEdit.cycleNetLineModeWhileMoving	N
+pcbnew.InteractiveEdit.swapMoveAnchorWhileMoving	Shift+Tab
 pcbnew.InteractiveDrawing.rotateCcwWhilePlacing	Space
 pcbnew.InteractiveDrawing.rotateCwWhilePlacing	Shift+Space
 pcbnew.InteractiveDrawing.flipWhilePlacing	L

@@ -772,8 +772,22 @@ have it.
 - **The move lines** of the heads-up display (`HEADS_UP_MOVE`, `BuildHeadsUpMoveLines`): "Moving 1 Object(s)", the
   offset from the pick-up point, and for a single footprint its rotation since the pick-up and its side (Top or Bottom, Altium's words). The push,
   re-route and net-line fields of Altium's line come with the parts that build them and are not shown as placeholders.
-- **Not in part 1:** `N`, `R`, `Shift+R`, `Shift+Tab` and the `Ctrl` and `Shift` alignment guides while moving, and the
-  live DRC count.
+- **Not in part 1:** `R`, `Shift+R` and the `Ctrl` and `Shift` alignment guides while moving, and the live DRC count.
+
+**As built (part 2 of #205, net line modes and the anchor).**
+
+- **`N` while moving** is the context action `pcbnew.InteractiveEdit.cycleNetLineModeWhileMoving`; being a context
+  action it beats the `N` sequence root while a move runs. It cycles `NET_LINE_CONNECT_MODE` (`tools/pcb_move_modes.h`):
+  Pad To Pad (the default, a line from each moving pad to the nearest pad of its net that stays), Breaks (one line
+  per net, the shortest connection between the part and the rest of it: KiCad's own dynamic ratsnest) and Hidden. The
+  mode lasts for the session (`PCB_BASE_EDIT_FRAME::GetNetLineConnectMode`), is read by
+  `BOARD_INSPECTION_TOOL::calculateSelectionRatsnest` on every update and redrawn at once through
+  `PCB_ACTIONS::redrawLocalRatsnest`, which keeps the move's connectivity data. The display's move lines say
+  "Net Line Connect Mode: Pad To Pad (Press N to change mode)", Altium's wording. Moving only tracks or vias
+  has no pad to draw from, so Pad To Pad shows what Breaks does.
+- **`Shift+Tab` while moving several footprints** is `pcbnew.InteractiveEdit.swapMoveAnchorWhileMoving`: it takes the
+  next footprint of the selection, in selection order, wrapping round, starting from the one nearest the cursor, and
+  shifts the whole selection so that footprint is on the cursor. With fewer than two footprints it beeps.
 
 ### 5.8 Routing
 

@@ -225,6 +225,9 @@ public:
      */
     void HideLocalRatsnest();
 
+    /// Replace the local ratsnest with these lines, as the Pad To Pad net lines of a move do.
+    void SetLocalRatsnest( std::vector<RN_DYNAMIC_LINE> aLines ) { m_dynamicRatsnest = std::move( aLines ); }
+
     /**
      * Calculate the temporary (usually selection-based) ratsnest for the set of \a aItems.
      */

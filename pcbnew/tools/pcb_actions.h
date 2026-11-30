@@ -188,6 +188,8 @@ public:
     static TOOL_ACTION mirrorHWhileMoving;
     static TOOL_ACTION mirrorVWhileMoving;
     static TOOL_ACTION propertiesWhileMoving;
+    static TOOL_ACTION cycleNetLineModeWhileMoving;
+    static TOOL_ACTION swapMoveAnchorWhileMoving;
     static TOOL_ACTION rotateCcwWhilePlacing;
     static TOOL_ACTION rotateCwWhilePlacing;
     static TOOL_ACTION flipWhilePlacing;
@@ -713,6 +715,9 @@ public:
     static TOOL_ACTION localRatsnestTool;
     static TOOL_ACTION hideLocalRatsnest;
     static TOOL_ACTION updateLocalRatsnest;
+
+    /// Draw the local ratsnest of the selection again where it is, in the mode now set (no move)
+    static TOOL_ACTION redrawLocalRatsnest;
 
     /// Find an item
     static TOOL_ACTION find;

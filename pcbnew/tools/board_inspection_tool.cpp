@@ -40,6 +40,11 @@
 #include <tools/pcb_picker_tool.h>
 #include <tools/edit_tool.h>
 #include <tools/drc_tool.h>
+#include <map>
+#include <unordered_set>
+
+#include <pcb_base_edit_frame.h>
+#include <tools/pcb_move_modes.h>
 #include <pcb_painter.h>
 #include <connectivity/connectivity_data.h>
 #include <drc/drc_engine.h>
@@ -3185,6 +3190,22 @@ int BOARD_INSPECTION_TOOL::UpdateLocalRatsnest( const TOOL_EVENT& aEvent )
 }
 
 
+int BOARD_INSPECTION_TOOL::RedrawLocalRatsnest( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    PCB_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+
+    // The data a move is carrying along is kept: a rebuild would take the parts' present places for where they began
+    if( m_dynamicData && !selectionTool->GetSelection().Empty() )
+    {
+        calculateSelectionRatsnest( VECTOR2I() );
+        canvas()->RedrawRatsnest();
+        canvas()->Refresh();
+    }
+
+    return 0;
+}
+
+
 int BOARD_INSPECTION_TOOL::HideLocalRatsnest( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     getModel<BOARD>()->GetConnectivity()->ClearLocalRatsnest();
@@ -3260,6 +3281,58 @@ void BOARD_INSPECTION_TOOL::calculateSelectionRatsnest( const VECTOR2I& aDelta )
         m_dynamicData->Move( aDelta );
     }
 
+    PCB_BASE_EDIT_FRAME*  editFrame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( frame() );
+    NET_LINE_CONNECT_MODE mode = editFrame ? editFrame->GetNetLineConnectMode() : NET_LINE_CONNECT_MODE::BREAKS;
+
+    if( mode == NET_LINE_CONNECT_MODE::HIDDEN )
+    {
+        connectivity->HideLocalRatsnest();
+        return;
+    }
+
+    if( mode == NET_LINE_CONNECT_MODE::PAD_TO_PAD )
+    {
+        std::unordered_set<const BOARD_ITEM*> movingItems( items.begin(), items.end() );
+        std::vector<MOVING_PAD_POINT>         movingPads;
+
+        for( BOARD_ITEM* item : items )
+        {
+            if( item->Type() == PCB_PAD_T )
+            {
+                PAD* pad = static_cast<PAD*>( item );
+                movingPads.push_back( { pad->GetNetCode(), pad->GetPosition() } );
+            }
+        }
+
+        // Without a pad on the cursor (tracks, vias) there is no pad to draw from, so the nearest break is shown
+        if( !movingPads.empty() )
+        {
+            std::map<int, std::vector<VECTOR2I>> stayingPads;
+
+            for( const MOVING_PAD_POINT& movingPad : movingPads )
+            {
+                if( movingPad.m_netCode <= 0 || stayingPads.count( movingPad.m_netCode ) )
+                    continue;
+
+                std::vector<VECTOR2I>& positions = stayingPads[movingPad.m_netCode];
+
+                for( BOARD_CONNECTED_ITEM* netItem : connectivity->GetNetItems( movingPad.m_netCode, { PCB_PAD_T } ) )
+                {
+                    if( !movingItems.count( netItem ) && !netItem->IsMoving() )
+                        positions.push_back( netItem->GetPosition() );
+                }
+            }
+
+            std::vector<RN_DYNAMIC_LINE> lines;
+
+            for( const NET_LINE& line : PadToPadLines( movingPads, stayingPads ) )
+                lines.push_back( { line.m_netCode, line.m_from, line.m_to } );
+
+            connectivity->SetLocalRatsnest( std::move( lines ) );
+            return;
+        }
+    }
+
     connectivity->ComputeLocalRatsnest( items, m_dynamicData );
 }
 
@@ -3320,6 +3393,7 @@ void BOARD_INSPECTION_TOOL::setTransitions()
     Go( &BOARD_INSPECTION_TOOL::LocalRatsnestTool,   PCB_ACTIONS::localRatsnestTool.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::HideLocalRatsnest,   PCB_ACTIONS::hideLocalRatsnest.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::UpdateLocalRatsnest, PCB_ACTIONS::updateLocalRatsnest.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::RedrawLocalRatsnest, PCB_ACTIONS::redrawLocalRatsnest.MakeEvent() );
 
     Go( &BOARD_INSPECTION_TOOL::ShowBoardStatistics, PCB_ACTIONS::boardStatistics.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::InspectClearance,    PCB_ACTIONS::inspectClearance.MakeEvent() );

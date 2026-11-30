@@ -30,6 +30,7 @@
 #include <interaction_profile.h>
 #include <layer_ids.h>
 #include <math/vector2d.h>
+#include <tools/pcb_move_modes.h>
 
 class BASE_SCREEN;
 
@@ -129,7 +130,8 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
 
 /**
  * A move in progress, as the display's move lines show it. Only what a move has today: the count, the offset, the
- * rotation and the side. The push, re-route and net-line fields come with the features they report.
+ * rotation and the side, and how the net lines are shown. The push and re-route fields come with the features they
+ * report.
  */
 struct HEADS_UP_MOVE
 {
@@ -138,6 +140,7 @@ struct HEADS_UP_MOVE
     VECTOR2D offset; ///< from where they were picked up, internal units (the frame applies the user origin's axes)
     std::optional<double> rotationDegrees; ///< since the pick-up, counterclockwise; set for a single footprint
     std::optional<bool>   isOnBackSide;    ///< where the footprint is now; set for a single footprint
+    std::optional<NET_LINE_CONNECT_MODE> netLineMode; ///< how the net lines are shown ("N" cycles it)
     wxString              notice;          ///< a refused key's reason, one row per line of text, until the move ends
 
     bool operator==( const HEADS_UP_MOVE& aOther ) const = default;

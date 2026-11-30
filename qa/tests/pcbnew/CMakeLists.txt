@@ -194,6 +194,7 @@ set( QA_PCBNEW_SRCS
     test_pcb_stack_draw_order.cpp
     test_heads_up_model.cpp
     test_pcb_jump_targets.cpp
+    test_pcb_move_modes.cpp
     test_pcb_menu_tree.cpp
     test_pcb_toolbar_altium.cpp
     test_altium_views.cpp
