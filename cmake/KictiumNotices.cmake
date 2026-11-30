@@ -36,8 +36,8 @@
 set( KICTIUM_SOURCE_URL "https://github.com/reckless-technology/kictium" )
 set( KICTIUM_NOTICES_DIRECTORY ${CMAKE_BINARY_DIR}/kictium-notices )
 
-# A release tag is vMAJOR.MINOR.BUILD (section 5.4); a build with no tag in reach still names the tag of its version.
-set( KICTIUM_TAG "v${KICTIUM_VERSION}" )
+set( SRC_PATH ${PROJECT_SOURCE_DIR} )
+include( ${KICAD_CMAKE_MODULE_PATH}/KictiumSourceReference.cmake )
 
 configure_file( ${PROJECT_SOURCE_DIR}/resources/reckless/SOURCE-OFFER.txt.in
                 ${KICTIUM_NOTICES_DIRECTORY}/SOURCE-OFFER.txt @ONLY )

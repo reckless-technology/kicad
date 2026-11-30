@@ -20,6 +20,7 @@ Usage: test_kictium_notices.py --notices <build>/kictium-notices --source <sourc
 import argparse
 import os
 import re
+import subprocess
 import sys
 
 REQUIRED_COMPONENTS = ( 'wxWidgets', 'Boost', 'OpenCascade' )
@@ -64,10 +65,47 @@ def check_third_party( text, source ):
     return failures
 
 
+def source_reference( cmake, source, **fakes ):
+    """The four lines cmake/KictiumSourceReference.cmake prints, with the git answers faked."""
+    command = [ cmake, '-DSRC_PATH=' + source, '-DKICTIUM_SOURCE_URL=https://example.test/repo' ]
+    command += [ '-D%s=%s' % ( name, value ) for name, value in fakes.items() ]
+    command += [ '-P', os.path.join( source, 'cmake', 'KictiumSourceReference.cmake' ) ]
+    result = subprocess.run( command, stdout = subprocess.PIPE, stderr = subprocess.STDOUT, text = True )
+    return result.stdout.strip().splitlines()
+
+
+def check_source_reference( cmake, source ):
+    failures = []
+    commit = 'a' * 40
+    cases = (
+        # on a release tag: the tag
+        ( { 'KICTIUM_FAKE_EXACT_TAG': 'v1.0.3', 'KICTIUM_FAKE_COMMIT': commit },
+          [ 'tag v1.0.3', 'https://example.test/repo/tree/v1.0.3',
+            'https://example.test/repo/archive/refs/tags/v1.0.3.tar.gz',
+            'https://example.test/repo/releases/tag/v1.0.3' ] ),
+        # after a mark, on no release tag (describe says v0.1-5-g...): the exact commit
+        ( { 'KICTIUM_FAKE_EXACT_TAG': '', 'KICTIUM_FAKE_COMMIT': commit },
+          [ 'commit ' + commit, 'https://example.test/repo/tree/' + commit,
+            'https://example.test/repo/archive/%s.tar.gz' % commit, 'https://example.test/repo/releases' ] ),
+    )
+
+    for fakes, expected in cases:
+        found = source_reference( cmake, source, **fakes )
+
+        if found != expected:
+            failures.append( 'source reference for %s is %s, not %s' % ( fakes, found, expected ) )
+
+        if any( 'untagged' in line for line in found ):
+            failures.append( '"untagged" is in a source URL: %s' % found )
+
+    return failures
+
+
 def main():
     parser = argparse.ArgumentParser( description = __doc__ )
     parser.add_argument( '--notices', required = True )
     parser.add_argument( '--source', required = True )
+    parser.add_argument( '--cmake', default = 'cmake' )
     arguments = parser.parse_args()
     failures = []
 
@@ -82,11 +120,18 @@ def main():
         if '@' in offer:
             failures.append( 'SOURCE-OFFER.txt has an unreplaced @variable@' )
 
-        if not re.search( r'https://github\.com/reckless-technology/kictium/archive/refs/tags/v\d+\.\d+\.\d+', offer ):
-            failures.append( 'SOURCE-OFFER.txt does not give the source archive of a tag' )
+        archive = r'https://github\.com/reckless-technology/kictium/archive/(refs/tags/v\d+\.\d+\.\d+|[0-9a-f]{40})'
+
+        if not re.search( archive, offer ) and 'releases' not in offer:
+            failures.append( 'SOURCE-OFFER.txt does not give the source archive of a tag or a commit' )
+
+        if re.search( r'https://\S*untagged', offer, re.IGNORECASE ):
+            failures.append( 'SOURCE-OFFER.txt has "untagged" in a URL' )
 
         if 'section 6' not in offer:
             failures.append( 'SOURCE-OFFER.txt does not say it is the GPLv3 section 6 offer' )
+
+    failures += check_source_reference( arguments.cmake, arguments.source )
 
     for phrase in ( 'CC-BY-SA 4.0', 'KiCad library team', 'waives article 3' ):
         if libraries and phrase not in libraries:

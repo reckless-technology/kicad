@@ -11,14 +11,13 @@ The complete Corresponding Source of this version of Kictium, with the scripts t
 installation and the files that name the exact third-party versions needed to rebuild it, is offered to you from
 the place you got this program, at no charge:
 
-    Source archive of the tag:  @KICTIUM_SOURCE_URL@/archive/refs/tags/@KICTIUM_TAG@.tar.gz
-    Repository at that tag:     @KICTIUM_SOURCE_URL@/tree/@KICTIUM_TAG@
-    The release and its page:   @KICTIUM_SOURCE_URL@/releases/tag/@KICTIUM_TAG@
+    Source archive:           @KICTIUM_SOURCE_ARCHIVE_URL@
+    Repository at that point: @KICTIUM_SOURCE_TREE_URL@
+    Releases:                 @KICTIUM_SOURCE_RELEASE_URL@
 
-The release page also attaches a source archive of the tag. The tag names the exact commit this program was built
-from. The source stays available there for at least three years after the last release of this program. If the
-repository is renamed or moved, the old addresses are kept working by redirect, and the new address is given on the
-release page.
+This program was built from @KICTIUM_SOURCE_REFERENCE@, which names the exact source it was built from. The source
+stays available there for at least three years after the last release of this program. If the repository is renamed
+or moved, the old addresses are kept working by redirect, and the new address is given on the release page.
 
 THIRD-PARTY COMPONENTS
 

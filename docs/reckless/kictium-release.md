@@ -628,8 +628,9 @@ against the program's own directories.
 ### 9.6 As built (GPL notices, #228)
 
 Three files are in every package, from one place each. **`SOURCE-OFFER.txt`** is the written offer under GPLv3
-section 6(d), made from `resources/reckless/SOURCE-OFFER.txt.in` with the version's tag (`vX.Y.Z`): the tag's source
-archive and tree on `github.com/reckless-technology/kictium`, offered from the place the program is downloaded.
+section 6(d), made from `resources/reckless/SOURCE-OFFER.txt.in` by `cmake/KictiumSourceReference.cmake`: a build exactly on a
+release tag (`vX.Y.Z`) names that tag, any other build names its full commit, with the source archive and tree on
+`github.com/reckless-technology/kictium`; no URL carries the build's version, for no tag of it exists.
 **`THIRD-PARTY-LICENSES.txt`** is written by `cmake/KictiumNotices.cmake` at configure time, from the versions the
 configure found (wxWidgets, OpenCascade, Boost, Python, ngspice, nng, libgit2, curl, Protobuf and the rest) and from
 the license files found under `thirdparty/`, each classified from its own text and installed under `third-party/`;
