@@ -36,8 +36,13 @@ class BOARD;
  * What is written: the board record with its layer stack (copper layer count, names, copper thickness and the
  * dielectric between each pair of layers) and its outline, the nets, the components (designator, footprint name,
  * position, rotation, side, locked) with the pads, graphics and text they own, and the free tracks, arcs, vias,
- * graphics and text. Copper pours and their fills, design rules, net and component classes, 3D models, dimensions
- * and unions are not written; they are counted as losses.
+ * graphics and text; the copper pours (a polygon on each layer of a zone, with its net, order and hatching, and the
+ * poured copper as regions on it) and keep-outs; the net classes and the component classes; the design rules the
+ * reader turns back into the board's minimums, net classes, masks and zone connection (clearance, width, routing vias,
+ * hole size, hole to hole, board outline clearance, solder and paste mask expansion, polygon connect, plane
+ * clearance); the 3D models, embedded or linked, with their placement; and aligned, radial and center dimensions.
+ * Unions, orthogonal and leader dimensions, microvias (written as blind vias), text boxes, tables, groups, teardrop
+ * zones and the other settings of a zone are not written; they are counted as losses.
  *
  * Primitives are written with the record writers of ALTIUM_PCBLIB_WRITER.
  */
