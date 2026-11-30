@@ -40,6 +40,7 @@ class PCBNEW_SETTINGS;
 class TOOL_MANAGER;
 
 #include <board_commit.h>
+#include <eco/eco_change_order.h>
 
 /**
  * Update the #BOARD with a new netlist.
@@ -112,6 +113,13 @@ public:
     void SetApplyDesignBlockLayouts( bool aEnabled ) { m_applyDesignBlockLayouts = aEnabled; }
 
     void SetOverrideLocks( bool aOverride ) { m_overrideLocks = aOverride; }
+
+    /**
+     * List each change in aChangeOrder and make only the ones it enables (see ECO_CHANGE_ORDER::Propose()).
+     *
+     * The updater does not own it, and none means every change is made.
+     */
+    void SetChangeOrder( ECO_CHANGE_ORDER* aChangeOrder ) { m_changeOrder = aChangeOrder; }
 
     void SetDeleteUnusedFootprints( bool aEnabled ) { m_deleteUnusedFootprints = aEnabled; }
 
@@ -192,6 +200,17 @@ private:
 
     bool testConnectivity( NETLIST& aNetlist, std::map<COMPONENT*, FOOTPRINT*>& aFootprintMap );
 
+    /**
+     * Tell the change order about a change about to be made, and ask whether to make it.
+     *
+     * @return true when there is no change order, or it says the change is enabled.
+     */
+    bool proposeChange( ECO_KIND aKind, ECO_ACTION aAction, const wxString& aObject, bool aIsIn,
+                        std::vector<std::pair<wxString, wxString>> aLogParameters );
+
+    /// Something the update cannot do by itself: it is listed in the change order as unmatched.
+    void listUnmatched( const wxString& aObject, const wxString& aMessage );
+
     PCB_EDIT_FRAME*  m_frame;
     PCBNEW_SETTINGS* m_settings;
     BOARD_COMMIT     m_commit;
@@ -206,6 +225,8 @@ private:
     std::vector<PCB_GROUP*>            m_addedGroups;
     std::map<wxString, NETINFO_ITEM*>  m_addedNets;
     std::set<wxString>                 m_schematicNetNames;
+    std::set<wxString>                 m_blockedNets; ///< nets whose Add Net row is disabled
+    ECO_CHANGE_ORDER*                  m_changeOrder = nullptr;
 
     bool m_deleteUnusedFootprints = false;
     bool m_isDryRun = false;

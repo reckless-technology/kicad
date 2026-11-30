@@ -244,6 +244,8 @@ set( KICOMMON_SRCS
     dialogs/eda_list_dialog.cpp
     dialogs/eda_list_dialog_base.cpp
     dialogs/dialog_fields_table_base.cpp
+    dialogs/dialog_change_order.cpp
+    eco/eco_change_order.cpp
     dialogs/dialog_rc_job.cpp
     dialogs/dialog_rc_job_base.cpp
     dialogs/dialog_restore_local_history.cpp

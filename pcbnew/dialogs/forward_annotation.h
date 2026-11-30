@@ -1,12 +1,11 @@
 /*
  * This program source code file is part of KiCad, a free EDA CAD application.
  *
- * Copyright (C) 2019 Alexander Shuklin <Jasuramme@gmail.com>
  * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
+ * as published by the Free Software Foundation; either version 3
  * of the License, or (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -20,25 +19,14 @@
 
 #pragma once
 
-#include <backannotate.h>
-#include <dialog_update_from_pcb_base.h>
+class NETLIST;
+class PCB_EDIT_FRAME;
 
-class SCH_EDIT_FRAME;
-
-
-class DIALOG_UPDATE_FROM_PCB : public DIALOG_UPDATE_FROM_PCB_BASE
-{
-public:
-    DIALOG_UPDATE_FROM_PCB( SCH_EDIT_FRAME* aParent );
-    ~DIALOG_UPDATE_FROM_PCB() = default;
-
-private:
-    void updateData();
-
-    bool TransferDataToWindow() override;
-    void OnOptionChanged( wxCommandEvent& event ) override;
-    void OnUpdateClick( wxCommandEvent& event ) override;
-
-private:
-    SCH_EDIT_FRAME*     m_frame;
-};
+/**
+ * Forward annotation (schematic to board), Altium's Design > Update PCB Document: build the change order the netlist
+ * makes on the board and show it in the Engineering Change Order dialog, where it is validated and executed.
+ *
+ * The unmatched components and nets are rows of the order (Altium shows match dialogs for them, which needs a way to
+ * pair a footprint with a symbol by hand that the netlist updater does not have).
+ */
+void ShowForwardChangeOrder( PCB_EDIT_FRAME* aFrame, NETLIST& aNetlist );

@@ -1050,6 +1050,33 @@ and snap are settings of the frame, so showing them needs a second property sour
 and write the frame's grid list, units and snap) and a rule for when it replaces the empty page; that is a piece of
 work for its own ticket.
 
+### 5.12 Engineering change orders
+
+Both directions of annotation end in one dialog, Altium's Engineering Change Order, built on `ECO_CHANGE_ORDER`
+(`include/eco/eco_change_order.h`), a list of changes that the updaters fill and honor:
+
+- **The list.** The updater (`BOARD_NETLIST_UPDATER` for the schematic to the PCB, `BACK_ANNOTATE` for the PCB to the
+  schematic) is run as a dry run with the change order attached and calls `Propose()` for each change it would make:
+  a designator, a value, a footprint, an attribute, a field, a net name, a component or a pin added or removed.
+  Run for real, in apply mode, `Propose()` answers with the row's Enable state, so the updater makes exactly the
+  enabled rows. A row is identified by its kind, object and document.
+- **The dialog** (`DIALOG_CHANGE_ORDER`): columns Enable, Action, Affected Object, In/To, Affected Document, Check,
+  Done and Message; rows grouped by kind with the count in the header ("Change Component Designators (259)").
+  Validate Changes rebuilds the list from the documents as they are and fills Check; Execute Changes applies the
+  enabled rows, fills Done and disables itself; Report Changes saves a plain text report; Only Show Errors filters the
+  rows. The right-click menu holds Enable All, Disable All, Enable Selected, Disable Selected, Enable or Disable All of
+  Same Kind, Invert Selection, Expand All, Collapse All, Cross Probe and Create Report.
+- **Unmatched objects.** Altium opens match dialogs for unmatched components and nets, which need a manual pairing the
+  updaters do not have. The unmatched footprints and symbols are listed as rows of the group "Unmatched Objects",
+  which cannot be enabled.
+- **Back annotation** asks first ("N differences, an automatic change order can resolve M. Continue?" with Yes, No and
+  Cancel).
+- **The log.** Each execution appends a line per change to `<project> SCH ECO <date> <time>.LOG` (back annotation) or
+  `<project> PCB ECO <date> <time>.LOG` (forward annotation) in the project folder, in the form
+  `Change Component Designator: OldDesignator=C1 NewDesignator=C29`.
+- **What the rows do not cover.** Groups, component classes, variants, unit metadata, zone reconnections, unit and pin
+  swaps and the removal of nets nothing uses are made with the other changes and are not rows of their own.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in
@@ -1102,7 +1129,7 @@ differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's
 | `Z` … | Zoom popup: `W` window, `I`, `O`, `E` selected, `L` last, `A` all, `S` sheet | as the `V` rows | = |
 | `C` `C` | Project > Compile | `InspectionTool.runERC` | = |
 | `C` `O` | Project Options | `EditorControl.schematicSetup` | = |
-| `D` `U` | Update PCB Document | `common.Control.updatePcbFromSchematic` | = |
+| `D` `U` | Update PCB Document: forward annotation, shown as an Engineering Change Order (5.12) | `common.Control.updatePcbFromSchematic` | = |
 | `D` `B` | Browse Library | Symbol Library Browser | = |
 | `D` `N` | Netlist | `EditorControl.exportNetlist` | = |
 | `T` `A` `A` | Annotate Schematics | `EditorControl.annotate` | = |
@@ -1207,7 +1234,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `D` `K` | Layer Stack Manager | `boardSetup` (Board Stackup page) | = |
 | `D` `C` | Classes | `boardSetup` (Net Classes page) | = |
 | `D` `I` | Import Changes from schematic | `common.Control.updatePcbFromSchematic` | = |
-| `D` `U` | Update Schematic | Update Schematic from PCB | = |
+| `D` `U` | Update Schematics: back annotation, a count of the differences and then an Engineering Change Order (5.12) | Update Schematic from PCB | = |
 | `D` `T` | Manage Layer Sets | layer presets (Appearance panel) | = |
 | `D` `N` | Netlist | `Control.showNetInspector` | = |
 | `T` `D` | Design Rule Check | `DRCTool.runDRC` | = |
