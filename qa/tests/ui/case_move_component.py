@@ -56,7 +56,7 @@ def pick_up_and_carry( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     before = session.capture( 'before', PART_REGION )
     hud_idle = session.capture( 'hud_idle', HUD_REGION )
 

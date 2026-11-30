@@ -35,7 +35,7 @@ PROPERTIES_REGION = ( 1300, 66, 300, 60 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     start = session.pointer()
     board_before = session.capture( 'board_before', BOARD_REGION )
     zoom_before = session.capture( 'zoom_before', ZOOM_REGION )

@@ -98,7 +98,7 @@ Copy a small one (`case_heads_up_display.py`). A case is a script that calls `ha
 `case( session, arguments )` uses a `UiSession`:
 
 ```python
-session.start_editor( 'pcbnew', 'altium' )       # launches, closes the format bar, zooms to fit
+session.start_editor( 'pcbnew' )                 # launches, closes the format bar, zooms to fit
 session.key( 'p', 't' )                          # xdotool key, 25 ms apart
 session.click( x, y, button = 3 )                # screen coordinates (the window is at the origin)
 session.drag( x0, y0, x1, y1, button = 3, modifier = 'shift' )
