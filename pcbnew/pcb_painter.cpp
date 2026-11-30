@@ -739,6 +739,15 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
             color.a *= m_outsideGroupOpacity;
     }
 
+    // Mask: dim everything a selection memory recall did not name, and the items it names with their footprint
+    if( m_isItemMaskActive && !selected && aItem->Type() != PCB_MARKER_T && !m_maskedItems.contains( aItem->m_Uuid ) )
+    {
+        const FOOTPRINT* footprint = aItem->GetParentFootprint();
+
+        if( !footprint || !m_maskedItems.contains( footprint->m_Uuid ) )
+            color.a *= ITEM_MASK_OPACITY;
+    }
+
     // Apply per-type opacity overrides
     if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_ARC_T )
         color.a *= m_trackOpacity;

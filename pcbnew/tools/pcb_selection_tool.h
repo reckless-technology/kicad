@@ -386,6 +386,10 @@ public:
     SELECTION_MODE GetSelectionMode() const { return m_selectionMode; }
 
 protected:
+    EDA_ITEM*   resolveMemoryItem( const KIID& aId ) override;
+    const void* memoryDocument() override;
+    void        maskMemoryItems( const EDA_ITEMS* aItems ) override;
+
     KIGFX::PCB_VIEW* view() const
     {
         return static_cast<KIGFX::PCB_VIEW*>( getView() );

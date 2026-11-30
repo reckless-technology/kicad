@@ -509,7 +509,7 @@ WX_MENUBAR* PCB_EDIT_FRAME::createInteractionProfileMenuBar( TOOL_INTERACTIVE* a
         }
         else if( aSlot == PCB_MENU_SLOT::EXIT )
         {
-            aParent.AddQuitOrClose( &Kiface(), _( "PCB Editor" ) );
+            aParent.AddQuitOrClose( &Kiface(), _( "PCB Editor" ), false );
         }
         else if( aSlot == PCB_MENU_SLOT::PLUGINS )
         {

@@ -23,6 +23,8 @@
 #include <gal/color4d.h>
 #include <render_settings.h>
 #include <transform.h>
+#include <unordered_set>
+#include <kiid.h>
 
 
 using KIGFX::COLOR4D;
@@ -91,6 +93,10 @@ public:
     bool   m_ShowDisabled;
     bool   m_ShowGraphicsDisabled;
     bool   m_ShowConnectionPoints;
+
+    /// Selection memory Mask: while true, everything not in m_MaskedItems is drawn dimmed.
+    bool                     m_IsItemMaskActive = false;
+    std::unordered_set<KIID> m_MaskedItems;
 
     bool   m_OverrideItemColors;
 

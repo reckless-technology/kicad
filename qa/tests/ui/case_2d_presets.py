@@ -101,7 +101,7 @@ def case( session, arguments ):
     close_menus( session )
 
     # Closing the editor writes the project's local settings
-    session.key( 'ctrl+q' )
+    session.key( 'ctrl+shift+q' )
     harness.wait_for( lambda: session.editor.poll() is not None, 30, 'the editor to close' )
     session.check( opacities( session ) == STANDARD_OPACITIES,
                    'Standard 2D should store opacity 1.0 everywhere, the .kicad_prl has %s' % opacities( session ) )

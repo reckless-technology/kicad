@@ -251,7 +251,7 @@ def case( session, arguments ):
     session.click( *session.position( 'pcbnew', 'infobar_close' ) )
     session.wait_idle()
     session.move( *session.position( 'pcbnew', 'canvas_center' ) )
-    session.key( 'ctrl+q' )
+    session.key( 'ctrl+shift+q' )
     try:
         harness.wait_for( lambda: session.editor.poll() is not None, 90, 'pcbnew to quit' )
     except harness.CaseFailure:

@@ -510,6 +510,24 @@ COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDr
         color = color.Mix( sheetColour, 0.5f );
     }
 
+    if( m_schSettings.m_IsItemMaskActive && !aItem->IsSelected() && !aDrawingShadows )
+    {
+        // An item is in the mask by itself or through the symbol, sheet or label it belongs to
+        bool isMasked = true;
+
+        for( const EDA_ITEM* item = aItem; item && isMasked; item = item->GetParent() )
+        {
+            if( m_schSettings.m_MaskedItems.contains( item->m_Uuid ) )
+                isMasked = false;
+        }
+
+        if( isMasked )
+        {
+            COLOR4D sheetColour = m_schSettings.GetLayerColor( LAYER_SCHEMATIC_BACKGROUND );
+            color = color.Mix( sheetColour, 0.15f );
+        }
+    }
+
     if( aItem->GetForcedTransparency() > 0.0 )
         color = color.WithAlpha( color.a * ( 1.0 - aItem->GetForcedTransparency() ) );
 

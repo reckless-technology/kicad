@@ -24,9 +24,11 @@
 #include <math/vector2d.h>
 #include <tool/tool_interactive.h>
 #include <eda_item.h>
+#include <selection_memory.h>
 
 class COLLECTOR;
 class KIID;
+class wxWindow;
 
 
 enum class SELECTION_MODE
@@ -89,6 +91,42 @@ public:
      */
     void StopDisambiguation() { m_disambiguateTimer.Stop(); }
 
+    /// The selection memories of the document this tool works on (Altium's Ctrl+1 to Ctrl+8).
+    SELECTION_MEMORY& GetMemory() { return m_memory; }
+
+    /// Handles every selection memory action: store, add, recall, add to selection and apply.
+    int SelectionMemoryCommand( const TOOL_EVENT& aEvent );
+
+    /// Show the Selection Memory panel, or bring it to the front if it is open.
+    int ShowSelectionMemoryPanel( const TOOL_EVENT& aEvent );
+
+    /// Put the selection in a memory, or add it to what the memory holds.
+    void StoreMemory( int aSlot, bool aIsAdding );
+
+    /**
+     * Take a memory's items that still exist and select them, zoom to them or mask the rest as the options say.
+     *
+     * @param aOptions is what to do with them.
+     * @param aIsKeepingSelection is true to leave the current selection in place whatever the options say.
+     * @return the number of items found.
+     */
+    int RecallMemory( int aSlot, const SELECTION_MEMORY::RECALL_OPTIONS& aOptions, bool aIsKeepingSelection = false );
+
+    /// Empty a memory, if it is not locked.
+    void ClearMemory( int aSlot );
+
+    /// How many items of a memory still exist in the document.
+    int CountMemoryItems( int aSlot );
+
+    /// The text the panel shows for a memory.
+    wxString MemoryStatusText( int aSlot );
+
+    /// Stop dimming what a recall masked.
+    void ClearMemoryMask() { maskMemoryItems( nullptr ); }
+
+    /// Forget every memory: the document changed or closed.
+    void ResetMemory();
+
     virtual void EnterGroup() {}
     virtual void ExitGroup( bool aSelectGroup [[maybe_unused]] = false ) {}
 
@@ -97,6 +135,36 @@ protected:
      * Return a reference to the selection.
      */
     virtual SELECTION& selection() = 0;
+
+    /**
+     * The item with this identifier if it exists in the document the tool works on, anywhere in it. An editor that
+     * has no selection memories finds nothing.
+     */
+    virtual EDA_ITEM* resolveMemoryItem( const KIID& aId )
+    {
+        (void) aId;
+        return nullptr;
+    }
+
+    /**
+     * The item with this identifier if it exists and can be selected now. The schematic editor sees one sheet at a
+     * time, so an item of another sheet exists but cannot be selected.
+     */
+    virtual EDA_ITEM* resolveSelectableMemoryItem( const KIID& aId ) { return resolveMemoryItem( aId ); }
+
+    /// Any pointer that differs from one document to the next: the memories belong to the document.
+    virtual const void* memoryDocument() { return nullptr; }
+
+    /**
+     * Dim everything but these items (nullptr: stop dimming). Does nothing where the editor cannot.
+     */
+    virtual void maskMemoryItems( const EDA_ITEMS* aItems ) { (void) aItems; }
+
+    /// Reset the memories if the document is not the one they were made in.
+    void syncMemoryDocument();
+
+    /// Register the selection memory actions; the editors' setTransitions() call it.
+    void setSelectionMemoryTransitions();
 
     /**
      * Start the process to show our disambiguation menu once the user has kept the mouse down
@@ -185,4 +253,7 @@ protected:
     wxTimer         m_disambiguateTimer; ///< Timer to show the disambiguate menu.
 
     VECTOR2I        m_originalCursor;    ///< Location of original cursor when starting click.
+
+    SELECTION_MEMORY m_memory;                ///< The eight selection memories.
+    wxWindow*        m_memoryPanel = nullptr; ///< The Selection Memory panel while it is open.
 };

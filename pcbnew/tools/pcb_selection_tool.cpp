@@ -435,6 +435,49 @@ void PCB_SELECTION_TOOL::Reset( RESET_REASON aReason )
 }
 
 
+EDA_ITEM* PCB_SELECTION_TOOL::resolveMemoryItem( const KIID& aId )
+{
+    BOARD* board = m_frame ? m_frame->GetBoard() : nullptr;
+
+    return board ? board->ResolveItem( aId, true ) : nullptr;
+}
+
+
+const void* PCB_SELECTION_TOOL::memoryDocument()
+{
+    return m_frame ? m_frame->GetBoard() : nullptr;
+}
+
+
+void PCB_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* aItems )
+{
+    KIGFX::PCB_PAINTER*         painter = static_cast<KIGFX::PCB_PAINTER*>( view()->GetPainter() );
+    KIGFX::PCB_RENDER_SETTINGS* settings = painter->GetSettings();
+    bool                        isChanged = true;
+
+    if( aItems )
+    {
+        std::unordered_set<KIID> masked;
+
+        for( EDA_ITEM* item : *aItems )
+            masked.insert( item->m_Uuid );
+
+        settings->SetItemMask( std::move( masked ) );
+    }
+    else
+    {
+        isChanged = settings->ClearItemMask();
+    }
+
+    if( isChanged )
+    {
+        view()->UpdateAllLayersColor();
+        view()->MarkTargetDirty( KIGFX::TARGET_NONCACHED );
+        m_frame->GetCanvas()->Refresh();
+    }
+}
+
+
 void PCB_SELECTION_TOOL::OnIdle( wxIdleEvent& aEvent [[maybe_unused]] )
 {
     if( m_frame->IsActive() && m_frame->IsEnabled() && m_frame->ToolStackIsEmpty() && !m_inSelectMultiple )
@@ -5716,6 +5759,8 @@ int PCB_SELECTION_TOOL::SelectTable( const TOOL_EVENT& aEvent [[maybe_unused]] )
 void PCB_SELECTION_TOOL::setTransitions()
 {
     Go( &PCB_SELECTION_TOOL::UpdateMenu,            ACTIONS::updateMenu.MakeEvent() );
+
+    setSelectionMemoryTransitions();
 
     Go( &PCB_SELECTION_TOOL::Main,                  ACTIONS::selectionActivate.MakeEvent() );
     Go( &PCB_SELECTION_TOOL::CursorSelection,       ACTIONS::selectionCursor.MakeEvent() );
