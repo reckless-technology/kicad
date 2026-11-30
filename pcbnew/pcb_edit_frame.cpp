@@ -2938,12 +2938,15 @@ bool PCB_EDIT_FRAME::applyEditorMousePresetOnce()
 {
     PCBNEW_SETTINGS* cfg = GetPcbNewSettings();
 
-    if( !cfg || INTERACTION_PROFILE::Active() != INTERACTION_PROFILE_ID::ALTIUM || cfg->m_AltiumMousePresetApplied )
+    if( !cfg || cfg->m_AltiumMousePresetApplied )
         return false;
+
+    // A new configuration already starts with the preset's value: it is marked, and there is nothing to tell
+    const bool isChanged = !cfg->m_CtrlClickHighlight;
 
     cfg->m_CtrlClickHighlight = true;
     cfg->m_AltiumMousePresetApplied = true;
-    return true;
+    return isChanged;
 }
 
 
@@ -2951,13 +2954,6 @@ void PCB_EDIT_FRAME::CommonSettingsChanged( int aFlags )
 {
     PCB_BASE_EDIT_FRAME::CommonSettingsChanged( aFlags );
     m_appearancePanel->CommonSettingsChanged( aFlags );
-
-    // A bar that follows the profile appears or goes with it
-    if( aFlags & INTERACTION_PROFILE_CHANGED )
-    {
-        ApplyLayerTabBarSetting();
-        ApplyHeadsUpSetting();
-    }
 
     PrepareLayerIndicator();
 

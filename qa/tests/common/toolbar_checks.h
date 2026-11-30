@@ -118,22 +118,19 @@ inline std::vector<std::string> ActionNames( const TOOLBAR_CONFIGURATION& aConfi
 }
 
 
-/// Every action of \a aStock is in \a aProfile, and every action of \a aProfile is registered and has an icon
-inline void CheckProfileToolbar( const TOOLBAR_CONFIGURATION& aStock, const TOOLBAR_CONFIGURATION& aProfile )
+/// Every action of \a aProfile is registered and has an icon, and none is there twice
+inline void CheckToolbarActions( const TOOLBAR_CONFIGURATION& aProfile )
 {
     std::vector<std::string> profileNames = ActionNames( aProfile );
     std::set<std::string>    profileSet( profileNames.begin(), profileNames.end() );
 
-    for( const std::string& name : ActionNames( aStock ) )
-        BOOST_CHECK_MESSAGE( profileSet.count( name ), "the profile's toolbar lost the stock action " << name );
-
-    BOOST_CHECK_MESSAGE( profileSet.size() == profileNames.size(), "an action is in the profile's toolbar twice" );
+    BOOST_CHECK_MESSAGE( profileSet.size() == profileNames.size(), "an action is in the toolbar twice" );
 
     for( const std::string& name : profileNames )
     {
         const TOOL_ACTION* action = FindRegistered( name );
 
-        BOOST_REQUIRE_MESSAGE( action, "the profile's toolbar names an action nothing registers: " << name );
+        BOOST_REQUIRE_MESSAGE( action, "the toolbar names an action nothing registers: " << name );
         BOOST_CHECK_MESSAGE( action->GetIcon() != BITMAPS::INVALID_BITMAP,
                              name << " has no icon, and a toolbar button needs one" );
     }

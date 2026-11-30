@@ -67,7 +67,7 @@ def case( session, arguments ):
 
         session.copy_demo = copy_demo_with_hidden_value
 
-    session.start_editor( 'eeschema', 'altium' )
+    session.start_editor( 'eeschema' )
     original = editing.field_values( session.project_path )
 
     # Select the symbol by its body

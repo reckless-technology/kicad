@@ -395,9 +395,9 @@ void ReadHotKeyConfig( const wxString& aFileName, std::map<std::string, std::pai
 {
     wxString fileName = aFileName;
 
-    // The default file is the active interaction profile's: user.hotkeys for the KiCad profile
+    // The default file is the one user hotkey file
     if( fileName.IsEmpty() )
-        fileName = INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE::Active() );
+        fileName = INTERACTION_PROFILE::UserHotKeyFilePath();
 
     if( !wxFile::Exists( fileName ) )
         return;
@@ -416,20 +416,13 @@ void ReadHotKeyConfig( const wxString& aFileName, std::map<std::string, std::pai
 void ReadHotKeyConfigIntoActions( const wxString& aFileName, std::vector<TOOL_ACTION*>& aActions,
                                   const std::string& aEditorScope )
 {
-    ReadHotKeyConfigIntoActions( INTERACTION_PROFILE::Active(), aFileName, aActions, aEditorScope );
-}
-
-
-void ReadHotKeyConfigIntoActions( INTERACTION_PROFILE_ID aProfile, const wxString& aFileName,
-                                  std::vector<TOOL_ACTION*>& aActions, const std::string& aEditorScope )
-{
     std::map<std::string, std::pair<int, int>> hotkeys;
 
-    // Read the existing config (all hotkeys): the file named, or the profile's own user file
-    ReadHotKeyConfig( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath( aProfile ) : aFileName, hotkeys );
+    // Read the existing config (all hotkeys): the file named, or the user file
+    ReadHotKeyConfig( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath() : aFileName, hotkeys );
 
-    // A profile other than KiCad's starts every action from the profile's defaults, not the compiled ones
-    PROFILE_HOTKEY_LAYER profileLayer = INTERACTION_PROFILE::BuildHotKeyLayer( aProfile );
+    // Every action starts from the profile's defaults, not the compiled ones
+    PROFILE_HOTKEY_LAYER profileLayer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE::Active() );
     LEGACY_HOTKEY_MAPS   legacyMaps;
 
     if( profileLayer.m_isActive )
@@ -492,8 +485,7 @@ int WriteProfileHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const P
         return WriteHotKeyConfig( aActions, aFileName );
 
     std::map<std::string, std::pair<int, int>> hotkeys;
-    wxFileName fn( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE::Active() )
-                                       : aFileName );
+    wxFileName fn( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath() : aFileName );
 
     ReadHotKeyConfig( fn.GetFullPath(), hotkeys );
 
@@ -528,8 +520,7 @@ int WriteProfileHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const P
 int WriteHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const wxString& aFileName )
 {
     std::map<std::string, std::pair<int, int>> hotkeys;
-    wxFileName fn( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath( INTERACTION_PROFILE::Active() )
-                                       : aFileName );
+    wxFileName fn( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath() : aFileName );
 
     // Read the existing config (all hotkeys)
     ReadHotKeyConfig( fn.GetFullPath(), hotkeys );

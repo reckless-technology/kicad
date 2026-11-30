@@ -1,7 +1,12 @@
 # Interaction profile: Altium-style menus, keys and views on KiCad's functions
 
-Status: design note, nothing implemented. Written 2026-11-26 against `reckless/main` at `8bc6620158`.
-Audience: the agent (or person) who implements it. Read `RECKLESS.md` first; every rule there applies.
+Status: written 2026-11-26 against `reckless/main` at `8bc6620158` as a design note. **Since 2026-11-29 (#208)
+Kictium is Altium-style only: there is no profile switch.** Step 1 of #208 removed the setting, its Preferences
+control, the `KICAD_HOUSE_INTERACTION` option and the profile-changed notification, so `INTERACTION_PROFILE::Active()`
+is always the Altium-style one, the settings that followed the profile are plain defaults, and the Altium mouse preset
+is the default of a new configuration. The sections below still say "the profile" and describe the stock (`kicad`)
+side where the code keeps it; read those as history until the later steps of #208 delete the stock branches editor by
+editor, and read section 5.1 as it stands now. Audience: the agent (or person) who implements it. Read `RECKLESS.md` first; every rule there applies.
 
 ## 1. Goal
 
@@ -29,7 +34,7 @@ Priorities follow how often the user does a thing, most frequent first:
 - No copy of Altium's artwork, icons, splash, help text or dialog designs. We reproduce functional conventions only:
   where a command sits in a menu tree, which key reaches it, what a key does inside a command. Icons stay KiCad's.
   Don't paste Altium resource files, screenshots or documentation text into this repository.
-- No change to stock behavior. With the profile off, the build behaves exactly as upstream KiCad does.
+- (Withdrawn 2026-11-29, #208.) There is no stock mode to keep unchanged: Kictium behaves Altium-style everywhere.
 - Features with no KiCad function behind them (ActiveRoute, rooms, xSignals, unions, snippets, harnesses, device
   sheets, variants UI, the Situs autorouter) are left out of the menus, not shown disabled.
 
@@ -266,14 +271,25 @@ but skips Altium's extruded bodies.
 
 Six pieces. The first three carry most of the muscle memory and should land first.
 
-### 5.1 The profile switch
+### 5.1 There is no profile switch (#208)
 
-One new global setting, `input.interaction_profile` in `COMMON_SETTINGS`, an enum with two values to start:
-`kicad` (stock) and `altium` (this note), shown in Preferences as "KiCad" and "Altium-style". Everything below is conditional on it at run time; with `kicad` no code
-path changes. A build option `KICAD_HOUSE_INTERACTION` (ON with the other house options) only makes `altium` the
-value a new configuration starts with, exactly as `KICAD_HOUSE_THEME` does for the color theme. A selector goes at
-the top of Preferences > Hotkeys ("Interaction profile"), and changing it rebuilds menus, toolbars and hotkeys in
-every open frame (the path a language change takes: `ShowChangedLanguage` / `CommonSettingsChanged`).
+The design had one global setting, `input.interaction_profile` in `COMMON_SETTINGS`, with two values (`kicad` and
+`altium`), a selector at the top of Preferences > Hotkeys, a `KICAD_HOUSE_INTERACTION` build option that chose the
+default, and a `CommonSettingsChanged( ... | INTERACTION_PROFILE_CHANGED )` path that rebuilt every open frame. All of
+that is gone (step 1 of #208). What remains:
+
+- `INTERACTION_PROFILE::Active()` returns `ALTIUM` always. Callers still pass the profile on to the pure decision
+  functions; those parameters and the stock branches behind them go editor by editor in the later steps.
+- Settings that had a value of -1 meaning "follow the profile" (`input.right_click_cancels`, `input.in_place_editing`,
+  `pcb_display.live_3d_refresh_mode`, `board.auto_track_width_mode`,
+  `project_defaults.board_opacity.profile_look`) default to 1, the Altium-style value. A file that stores 0 or 1 keeps
+  it, and a stored -1 reads as on.
+- The Altium mouse preset (section 5.6) is the default of a new configuration: the input settings' defaults are the
+  preset's values, so a fresh configuration is marked as having had it, with no info bar. An existing configuration
+  whose `input.altium_mouse_preset_applied` is false gets the preset once at startup, with its info bar, and the flag
+  is then set. The PCB editor's `Ctrl`+click highlight is part of it and follows the same rule.
+- One user hotkey file, `user.altium.hotkeys`, holds the user's overrides over the table. A `user.hotkeys` left by the
+  retired KiCad profile is not read and not deleted.
 
 Put the new code in its own files so a rebase onto upstream touches as little as possible:
 
@@ -289,8 +305,7 @@ pcbnew/interaction/pcb_menus_altium.cpp          the PCB trees
 
 Each hook into an upstream file is a short guarded call into these. The active profile is read from the common
 settings through `Pgm()`; the static `common` library is linked into every module, so a static there would be one copy
-for each. Change is announced with `CommonSettingsChanged( HOTKEYS_CHANGED | INTERACTION_PROFILE_CHANGED )`, and
-`TOOLS_HOLDER::InteractionProfileChanged()` is where step 2 rebuilds menus.
+for each. (Historical: a profile change was once announced with `INTERACTION_PROFILE_CHANGED`; that flag no longer exists.)
 
 The owner chose the name "Altium-style" (section 9). This note says "the profile".
 

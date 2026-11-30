@@ -66,7 +66,7 @@ def close_menus( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     BOARD_REGION = session.region( 'pcbnew_board_pours' )
 
     # Compare nothing until the track is see-through: that is the preset's opacities having reached the canvas

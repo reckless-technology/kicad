@@ -63,21 +63,6 @@ std::vector<VIEW_ACTION> viewActions()
 }
 
 
-/// Sets the interaction profile for a test and puts the one that was there back
-struct PROFILE_SCOPE
-{
-    explicit PROFILE_SCOPE( INTERACTION_PROFILE_ID aProfile ) :
-            m_previous( INTERACTION_PROFILE::Active() )
-    {
-        INTERACTION_PROFILE::SetActive( aProfile );
-    }
-
-    ~PROFILE_SCOPE() { INTERACTION_PROFILE::SetActive( m_previous ); }
-
-    INTERACTION_PROFILE_ID m_previous;
-};
-
-
 /// What a profile makes of an action's compiled default keys in the PCB editor
 int keyUnder( INTERACTION_PROFILE_ID aProfile, const VIEW_ACTION& aEntry )
 {
@@ -114,9 +99,6 @@ BOOST_AUTO_TEST_CASE( TheViewActionsAreBoundInTheAltiumProfileAndNotInStock )
         BOOST_CHECK_MESSAGE( keyUnder( INTERACTION_PROFILE_ID::ALTIUM, entry ) == entry.m_altiumKey,
                              entry.m_name << " is not on its Altium-style key" );
 
-        // The stock profile is untouched: an action of this step has no compiled key, so none is bound
-        BOOST_CHECK_MESSAGE( keyUnder( INTERACTION_PROFILE_ID::STOCK, entry ) == 0,
-                             entry.m_name << " is bound in the stock profile" );
         BOOST_CHECK_EQUAL( entry.m_action->GetHotKey(), 0 );
     }
 }
@@ -256,22 +238,6 @@ BOOST_FIXTURE_TEST_CASE( ThroughHolePadsAndViasStayVisibleInTheSingleLayerModesU
         for( PCB_LAYER_ID active : { F_Cu, F_SilkS } )
         {
             {
-                // Stock: the inactive layers are dimmed or hidden, through-hole parts with them
-                PROFILE_SCOPE        stock( INTERACTION_PROFILE_ID::STOCK );
-                const KIGFX::COLOR4D plainPad = PlainColor( throughPad, padLayer );
-                const KIGFX::COLOR4D plainVia = PlainColor( throughVia, viaLayer );
-
-                Prepare( mode, active );
-                BOOST_CHECK_MESSAGE( m_settings.GetColor( throughPad, padLayer ) != plainPad,
-                                     "stock does not dim a through-hole pad, mode " << (int) mode );
-                BOOST_CHECK( !m_settings.IsThroughHoleKept( throughPad ) );
-
-                if( active == F_SilkS )
-                    BOOST_CHECK( m_settings.GetColor( throughVia, viaLayer ) != plainVia );
-            }
-
-            {
-                PROFILE_SCOPE        altium( INTERACTION_PROFILE_ID::ALTIUM );
                 const KIGFX::COLOR4D plainPad = PlainColor( throughPad, padLayer );
                 const KIGFX::COLOR4D plainVia = PlainColor( throughVia, viaLayer );
 
@@ -291,7 +257,7 @@ BOOST_FIXTURE_TEST_CASE( ThroughHolePadsAndViasStayVisibleInTheSingleLayerModesU
 }
 
 
-BOOST_FIXTURE_TEST_CASE( NetHighlightKeepsSixTenthsUnderTheProfileWhateverTheMaskLevelAndAHalfInStock, VIEW_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetHighlightKeepsSixTenthsWhateverTheMaskLevel, VIEW_FIXTURE )
 {
     std::bitset<MAX_LAYERS_FOR_VIEW> faded;
     faded.set( F_Cu );
@@ -309,15 +275,6 @@ BOOST_FIXTURE_TEST_CASE( NetHighlightKeepsSixTenthsUnderTheProfileWhateverTheMas
     };
 
     {
-        PROFILE_SCOPE stock( INTERACTION_PROFILE_ID::STOCK );
-        m_settings.LoadColors( &m_colors );
-        m_settings.SetHighContrastDimming( 0.7 );
-
-        BOOST_CHECK_CLOSE( keepOfAFadedLayer(), 0.5, 0.001 );
-    }
-
-    {
-        PROFILE_SCOPE altium( INTERACTION_PROFILE_ID::ALTIUM );
         m_settings.LoadColors( &m_colors );
         m_settings.SetHighContrastDimming( 0.7 );
 

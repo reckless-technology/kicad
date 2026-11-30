@@ -295,43 +295,25 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "input.zoom_speed_auto",
             &m_Input.zoom_speed_auto, true ) );
 
-#ifdef __WXMSW__
-    constexpr TOUCHPAD_MODE defaultTouchpadMode = TOUCHPAD_MODE::NATIVE_GESTURES;
-#else
-    constexpr TOUCHPAD_MODE defaultTouchpadMode = TOUCHPAD_MODE::SCROLL_GESTURES;
-#endif
-
-    m_params.emplace_back( new PARAM_ENUM<TOUCHPAD_MODE>( "input.touchpad_mode",
-            &m_Input.touchpad_mode, defaultTouchpadMode, TOUCHPAD_MODE::NATIVE_GESTURES,
-            TOUCHPAD_MODE::SCROLL_GESTURES ) );
-
-#ifdef KICAD_HOUSE_INTERACTION
-    constexpr INTERACTION_PROFILE_ID defaultInteractionProfile = INTERACTION_PROFILE_ID::ALTIUM;
-#else
-    constexpr INTERACTION_PROFILE_ID defaultInteractionProfile = INTERACTION_PROFILE_ID::STOCK;
-#endif
-
-    m_params.emplace_back( new PARAM_ENUM<INTERACTION_PROFILE_ID>(
-            "input.interaction_profile", &m_Input.interaction_profile, defaultInteractionProfile,
-            INTERACTION_PROFILE_ID::STOCK, INTERACTION_PROFILE_ID::ALTIUM ) );
+    // The defaults of the input settings are the Altium-style mouse preset (INTERACTION_PROFILE::ApplyMousePresetOnce)
+    m_params.emplace_back( new PARAM_ENUM<TOUCHPAD_MODE>(
+            "input.touchpad_mode", &m_Input.touchpad_mode, TOUCHPAD_MODE::SCROLL_GESTURES,
+            TOUCHPAD_MODE::NATIVE_GESTURES, TOUCHPAD_MODE::SCROLL_GESTURES ) );
 
     m_params.emplace_back(
             new PARAM<int>( "input.key_sequence_hint_delay_ms", &m_Input.key_sequence_hint_delay_ms, 300, 0, 5000 ) );
 
-    // -1 follows the profile (on in the Altium-style profile, off in stock), 0 is off, 1 is on
-    m_params.emplace_back( new PARAM<int>( "input.right_click_cancels", &m_Input.right_click_cancels, -1, -1, 1 ) );
+    // 0 is off, 1 is on; -1, which older files hold for "follow the profile", is on as well
+    m_params.emplace_back( new PARAM<int>( "input.right_click_cancels", &m_Input.right_click_cancels, 1, -1, 1 ) );
 
     m_params.emplace_back(
             new PARAM<bool>( "input.altium_mouse_preset_applied", &m_Input.altium_mouse_preset_applied, false ) );
 
-    m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_zoom",
-            &m_Input.scroll_modifier_zoom, 0 ) );
+    m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_zoom", &m_Input.scroll_modifier_zoom, WXK_CONTROL ) );
 
-    m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_pan_h",
-            &m_Input.scroll_modifier_pan_h, WXK_CONTROL ) );
+    m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_pan_h", &m_Input.scroll_modifier_pan_h, WXK_SHIFT ) );
 
-    m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_pan_v",
-            &m_Input.scroll_modifier_pan_v, WXK_SHIFT ) );
+    m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_pan_v", &m_Input.scroll_modifier_pan_v, 0 ) );
 
     m_params.emplace_back( new PARAM<int>( "input.motion_pan_modifier",
             &m_Input.motion_pan_modifier, 0 ) );
@@ -346,9 +328,9 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
             &m_Input.drag_left, MOUSE_DRAG_ACTION::DRAG_SELECTED, MOUSE_DRAG_ACTION::DRAG_ANY,
             MOUSE_DRAG_ACTION::SELECT ) );
 
-    m_params.emplace_back( new PARAM_ENUM<MOUSE_DRAG_ACTION>( "input.mouse_middle",
-            &m_Input.drag_middle, MOUSE_DRAG_ACTION::PAN, MOUSE_DRAG_ACTION::SELECT,
-            MOUSE_DRAG_ACTION::NONE ) );
+    m_params.emplace_back( new PARAM_ENUM<MOUSE_DRAG_ACTION>( "input.mouse_middle", &m_Input.drag_middle,
+                                                              MOUSE_DRAG_ACTION::ZOOM, MOUSE_DRAG_ACTION::SELECT,
+                                                              MOUSE_DRAG_ACTION::NONE ) );
 
     m_params.emplace_back( new PARAM_ENUM<MOUSE_DRAG_ACTION>( "input.mouse_right",
             &m_Input.drag_right, MOUSE_DRAG_ACTION::PAN, MOUSE_DRAG_ACTION::SELECT,
@@ -452,7 +434,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
 
     // -1 follows the profile (the transparent 2D look in the Altium-style profile, none in stock), 0 is off, 1 is on
     m_params.emplace_back(
-            new PARAM<int>( "project_defaults.board_opacity.profile_look", &m_BoardOpacityProfileLook, -1, -1, 1 ) );
+            new PARAM<int>( "project_defaults.board_opacity.profile_look", &m_BoardOpacityProfileLook, 1, -1, 1 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.tracks",
                                               &m_BoardOpacityDefaults.m_TrackOpacity,
@@ -1254,10 +1236,7 @@ BOARD_OPACITY_DEFAULTS COMMON_SETTINGS::TransparentTwoDOpacities()
 
 bool COMMON_SETTINGS::DoesProjectOpenTransparent() const
 {
-    if( m_BoardOpacityProfileLook == 0 )
-        return false;
-
-    return m_BoardOpacityProfileLook > 0 || m_Input.interaction_profile == INTERACTION_PROFILE_ID::ALTIUM;
+    return m_BoardOpacityProfileLook != 0;
 }
 
 

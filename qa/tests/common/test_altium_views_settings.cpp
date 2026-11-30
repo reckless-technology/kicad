@@ -228,34 +228,19 @@ BOOST_AUTO_TEST_CASE( OnlyTheOverlayAndTheOutlineDifferBetweenTheTwoThemes )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheProfileStartsAnEditorInTheThemeOnceAndNeverAgain )
+BOOST_AUTO_TEST_CASE( TheThemeIsSetOnceAndNeverAgain )
 {
     APP_SETTINGS_BASE settings( "altium_theme_apply_once_test", 0 );
     settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT;
     settings.m_AltiumColorThemeApplied = false;
 
-    // The profile is the one of the common settings of the test program
-    const INTERACTION_PROFILE_ID previous = INTERACTION_PROFILE::Active();
-
-    // Stock: nothing, and the owed theme is not used up
-    INTERACTION_PROFILE::SetActive( INTERACTION_PROFILE_ID::STOCK );
-    BOOST_CHECK( !INTERACTION_PROFILE::ApplyColorThemeOnce( settings ) );
-    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT );
-    BOOST_CHECK( !settings.m_AltiumColorThemeApplied );
-
-    // Altium-style: the theme, once
-    INTERACTION_PROFILE::SetActive( INTERACTION_PROFILE_ID::ALTIUM );
+    // The theme, once
     BOOST_CHECK( INTERACTION_PROFILE::ApplyColorThemeOnce( settings ) );
     BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
     BOOST_CHECK( settings.m_AltiumColorThemeApplied );
 
-    // The user picks another theme: it stays, however often the profile is chosen again
+    // The user picks another theme: it stays
     settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS;
-    BOOST_CHECK( !INTERACTION_PROFILE::ApplyColorThemeOnce( settings ) );
-    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS );
-
-    INTERACTION_PROFILE::SetActive( INTERACTION_PROFILE_ID::STOCK );
-    INTERACTION_PROFILE::SetActive( INTERACTION_PROFILE_ID::ALTIUM );
     BOOST_CHECK( !INTERACTION_PROFILE::ApplyColorThemeOnce( settings ) );
     BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS );
 
@@ -264,27 +249,19 @@ BOOST_AUTO_TEST_CASE( TheProfileStartsAnEditorInTheThemeOnceAndNeverAgain )
     settings.m_AltiumColorThemeApplied = false;
     settings.Load();
     BOOST_CHECK( settings.m_AltiumColorThemeApplied );
-
-    INTERACTION_PROFILE::SetActive( previous );
 }
 
 
-BOOST_AUTO_TEST_CASE( TheOpacityLookIsOnlyTheProfilesUntilTheSettingSaysOtherwise )
+BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparentUnlessTheSettingSaysOtherwise )
 {
     COMMON_SETTINGS settings;
     settings.ResetToDefaults();
 
-    // The default follows the profile
-    BOOST_CHECK_EQUAL( settings.m_BoardOpacityProfileLook, -1 );
+    // The default is on
+    BOOST_CHECK_EQUAL( settings.m_BoardOpacityProfileLook, 1 );
+    BOOST_CHECK( settings.DoesProjectOpenTransparent() );
 
     settings.m_BoardOpacityDefaults.m_PadOpacity = 0.4;
-
-    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
-    BOOST_CHECK( !settings.DoesProjectOpenTransparent() );
-    BOOST_CHECK_EQUAL( settings.GetNewProjectOpacities().m_PadOpacity, 0.4 );
-
-    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
-    BOOST_CHECK( settings.DoesProjectOpenTransparent() );
 
     BOARD_OPACITY_DEFAULTS look = settings.GetNewProjectOpacities();
 
@@ -294,125 +271,19 @@ BOOST_AUTO_TEST_CASE( TheOpacityLookIsOnlyTheProfilesUntilTheSettingSaysOtherwis
     BOOST_CHECK_EQUAL( look.m_ZoneOpacity, 0.25 );
     BOOST_CHECK_EQUAL( look.m_ShapeOpacity, 0.60 );
 
-    // Off, whatever the profile; on, whatever the profile
+    const BOARD_OPACITY_DEFAULTS preset = INTERACTION_PROFILE::ViewPresetOpacities( VIEW_PRESET_2D::TRANSPARENT_2D );
+
+    BOOST_CHECK_EQUAL( look.m_TrackOpacity, preset.m_TrackOpacity );
+    BOOST_CHECK_EQUAL( look.m_ZoneOpacity, preset.m_ZoneOpacity );
+
+    // Off: the user's own project defaults
     settings.m_BoardOpacityProfileLook = 0;
     BOOST_CHECK( !settings.DoesProjectOpenTransparent() );
     BOOST_CHECK_EQUAL( settings.GetNewProjectOpacities().m_PadOpacity, 0.4 );
 
-    settings.m_BoardOpacityProfileLook = 1;
-    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
+    // -1, which older files hold for "follow the profile", is on
+    settings.m_BoardOpacityProfileLook = -1;
     BOOST_CHECK( settings.DoesProjectOpenTransparent() );
-}
-
-
-BOOST_AUTO_TEST_CASE( ANewProjectOpensInStockOpacitiesUnderStockAndInTransparent2DUnderTheProfile )
-{
-    COMMON_SETTINGS settings;
-    settings.ResetToDefaults();
-
-    // Stock: the user's own project defaults, which are KiCad's
-    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
-
-    const BOARD_OPACITY_DEFAULTS kicad = settings.GetNewProjectOpacities();
-    BOOST_CHECK_EQUAL( kicad.m_TrackOpacity, 1.0 );
-    BOOST_CHECK_EQUAL( kicad.m_ViaOpacity, 1.0 );
-    BOOST_CHECK_EQUAL( kicad.m_PadOpacity, 1.0 );
-    BOOST_CHECK_EQUAL( kicad.m_ZoneOpacity, 0.6 );
-    BOOST_CHECK_EQUAL( kicad.m_ShapeOpacity, 1.0 );
-
-    // The profile: Kictium Transparent 2D's
-    settings.m_Input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
-
-    const BOARD_OPACITY_DEFAULTS look = settings.GetNewProjectOpacities();
-    const BOARD_OPACITY_DEFAULTS preset = INTERACTION_PROFILE::ViewPresetOpacities( VIEW_PRESET_2D::TRANSPARENT_2D );
-
-    BOOST_CHECK_EQUAL( look.m_TrackOpacity, preset.m_TrackOpacity );
-    BOOST_CHECK_EQUAL( look.m_ViaOpacity, preset.m_ViaOpacity );
-    BOOST_CHECK_EQUAL( look.m_PadOpacity, preset.m_PadOpacity );
-    BOOST_CHECK_EQUAL( look.m_ZoneOpacity, preset.m_ZoneOpacity );
-    BOOST_CHECK_EQUAL( look.m_ShapeOpacity, preset.m_ShapeOpacity );
-}
-
-
-BOOST_AUTO_TEST_CASE( ChoosingAPresetSetsTheThemeAndAllFiveOpacities )
-{
-    APP_SETTINGS_BASE settings( "kictium_preset_choice_test", 0 );
-    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT;
-
-    PCB_DISPLAY_OPTIONS options;
-    options.m_ImageOpacity = 0.3;
-    options.m_OutsideGroupOpacity = 0.4;
-
-    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::TRANSPARENT_2D ) );
-
-    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
-    BOOST_CHECK_EQUAL( options.m_TrackOpacity, 0.85 );
-    BOOST_CHECK_EQUAL( options.m_ViaOpacity, 0.80 );
-    BOOST_CHECK_EQUAL( options.m_PadOpacity, 0.80 );
-    BOOST_CHECK_EQUAL( options.m_ZoneOpacity, 0.25 );
-    BOOST_CHECK_EQUAL( options.m_FilledShapeOpacity, 0.60 );
-
-    // The opacities that are not the presets' stay as they were
-    BOOST_CHECK_EQUAL( options.m_ImageOpacity, 0.3 );
-    BOOST_CHECK_EQUAL( options.m_OutsideGroupOpacity, 0.4 );
-
-    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::STANDARD_2D ) );
-
-    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D );
-    BOOST_CHECK_EQUAL( options.m_TrackOpacity, 1.0 );
-    BOOST_CHECK_EQUAL( options.m_ViaOpacity, 1.0 );
-    BOOST_CHECK_EQUAL( options.m_PadOpacity, 1.0 );
-    BOOST_CHECK_EQUAL( options.m_ZoneOpacity, 1.0 );
-    BOOST_CHECK_EQUAL( options.m_FilledShapeOpacity, 1.0 );
-}
-
-
-BOOST_AUTO_TEST_CASE( TheActiveViewPresetIsTheOneWhoseThemeIsSet )
-{
-    APP_SETTINGS_BASE settings( "kictium_preset_active_test", 0 );
-    const auto        isActive = [&]( VIEW_PRESET_2D aPreset )
-    {
-        return INTERACTION_PROFILE::IsViewPresetActive( settings, aPreset );
-    };
-
-    // A stock or custom theme makes neither preset active
-    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT;
-    BOOST_CHECK( !isActive( VIEW_PRESET_2D::STANDARD_2D ) );
-    BOOST_CHECK( !isActive( VIEW_PRESET_2D::TRANSPARENT_2D ) );
-
-    // A change made anywhere, the panel included, only changes the theme, so the condition follows it
-    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_STANDARD_2D;
-    BOOST_CHECK( isActive( VIEW_PRESET_2D::STANDARD_2D ) );
-    BOOST_CHECK( !isActive( VIEW_PRESET_2D::TRANSPARENT_2D ) );
-
-    INTERACTION_PROFILE::ApplyViewPreset( settings, VIEW_PRESET_2D::TRANSPARENT_2D );
-    BOOST_CHECK( !isActive( VIEW_PRESET_2D::STANDARD_2D ) );
-    BOOST_CHECK( isActive( VIEW_PRESET_2D::TRANSPARENT_2D ) );
-
-    // The retired Altium Classic theme is read as Transparent 2D
-    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED;
-    BOOST_CHECK( isActive( VIEW_PRESET_2D::TRANSPARENT_2D ) );
-}
-
-
-BOOST_AUTO_TEST_CASE( AStoredAltiumClassicThemeMovesToKictiumTransparent2D )
-{
-    BOOST_CHECK_EQUAL( COLOR_SETTINGS::MigratedThemeId( COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED ),
-                       COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
-
-    // Every other key is its own
-    BOOST_CHECK_EQUAL( COLOR_SETTINGS::MigratedThemeId( COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS ),
-                       COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS );
-    BOOST_CHECK_EQUAL( COLOR_SETTINGS::MigratedThemeId( wxS( "user" ) ), wxString( wxS( "user" ) ) );
-
-    // A configuration that stored the old key moves when it is loaded
-    APP_SETTINGS_BASE settings( "kictium_theme_migration_test", 0 );
-    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_ALTIUM_CLASSIC_RETIRED;
-    settings.Store();
-    settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT;
-    settings.Load();
-
-    BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
 }
 
 

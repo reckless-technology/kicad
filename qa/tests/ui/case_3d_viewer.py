@@ -41,7 +41,7 @@ def show_viewer( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     session.check( not session.search_windows( '3D Viewer' ), 'the 3D Viewer is open before 3 was pressed' )
 
     viewer = show_viewer( session )

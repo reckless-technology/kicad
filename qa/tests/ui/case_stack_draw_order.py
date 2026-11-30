@@ -28,7 +28,7 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     board_region = session.region( 'pcbnew_board_pours' )
 
     # (a) from above, F.Cu active: the front layers over the back ones

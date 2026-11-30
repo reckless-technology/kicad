@@ -233,7 +233,7 @@ def case( session, arguments ):
                    'kicad-cli did not make its settings directory %s/%s' % ( run.own, version ) )
 
     # 2. pcbnew started and quit
-    session.write_settings( 'stock', editor = 'pcbnew' )
+    session.write_settings( editor = 'pcbnew' )
     session.check( session.settings_directory == os.path.join( run.config, run.own, version ),
                    'the settings were written to %s' % session.settings_directory )
 
@@ -256,7 +256,7 @@ def case( session, arguments ):
     session.wait_idle()
 
     # close the old-format bar and put the pointer on the canvas, as the other cases do, so the key goes to the editor
-    session.click( *session.position( 'pcbnew', 'infobar_close_stock' ) )
+    session.click( *session.position( 'pcbnew', 'infobar_close' ) )
     session.wait_idle()
     session.move( *session.position( 'pcbnew', 'canvas_center' ) )
     session.key( 'ctrl+q' )

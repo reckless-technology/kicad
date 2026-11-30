@@ -125,17 +125,14 @@ public:
 
         TOUCHPAD_MODE touchpad_mode;
 
-        /// Which way of reaching KiCad's functions is in force: stock KiCad or the Altium-style profile
-        INTERACTION_PROFILE_ID interaction_profile;
-
         /// How long a half-typed key sequence waits before its menu is shown, in milliseconds. 0 shows it at once.
         int key_sequence_hint_delay_ms;
 
-        /// A right-click without a drag cancels the running command instead of opening its context menu: -1 follows
-        /// the interaction profile (on in the Altium-style one), 0 is off, 1 is on
+        /// A right-click without a drag cancels the running command instead of opening its context menu: 0 is off,
+        /// 1 is on (-1, from older files, is on)
         int right_click_cancels;
 
-        /// The Altium-style profile's mouse preset has been applied once, and is never applied again
+        /// The Altium-style mouse preset has been applied once, and is never applied again
         bool altium_mouse_preset_applied;
 
         int scroll_modifier_zoom;
@@ -313,9 +310,9 @@ public:
     GIT                 m_Git;
     API                 m_Api;
 
-    /// A new project opens with the interaction profile's own board opacities (the Altium-style profile's transparent
-    /// 2D look) in place of m_BoardOpacityDefaults: -1 follows the profile, 0 is off, 1 is on
-    int m_BoardOpacityProfileLook = -1;
+    /// A new project opens with the Altium-style transparent 2D look's board opacities in place of
+    /// m_BoardOpacityDefaults: 1 is on (the default), 0 is off; -1, from older files, is on as well
+    int m_BoardOpacityProfileLook = 1;
 
     /// The opacities of the Altium-style profile's Kictium Transparent 2D look (design note, 5.7).
     static BOARD_OPACITY_DEFAULTS TransparentTwoDOpacities();
@@ -324,8 +321,7 @@ public:
     static BOARD_OPACITY_DEFAULTS StandardTwoDOpacities();
 
     /**
-     * Whether a new project opens with the profile's opacities, from m_BoardOpacityProfileLook and the profile in
-     * force.
+     * Whether a new project opens with the transparent 2D look's opacities, from m_BoardOpacityProfileLook.
      */
     bool DoesProjectOpenTransparent() const;
 

@@ -33,7 +33,7 @@ STATUS_REGION = ( 0, 938, 1600, 62 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', 'altium' )
+    session.start_editor( 'pcbnew' )
     idle = session.capture( 'idle', STATUS_REGION )
 
     session.key( 'p', 't' )

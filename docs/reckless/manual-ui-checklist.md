@@ -5,7 +5,7 @@ platform. It covers **only what the automated tests cannot reach**: the feel of 
 operating system's own key handling, high-DPI placement, first-run flows and packaging. The scripted checks are not
 repeated here; they belong to the automated UI smoke suite (#195) and to the unit tests.
 
-Issue: #196, part of #133 (the interaction profile) and #173 (the Kictium release). The behavior being checked is
+Issue: #196, part of #133 (the Altium-style behavior) and #173 (the Kictium release). The behavior being checked is
 specified in [`interaction-profile.md`](interaction-profile.md) and [`kictium-release.md`](kictium-release.md).
 
 ## Before you start
@@ -14,8 +14,8 @@ specified in [`interaction-profile.md`](interaction-profile.md) and [`kictium-re
   whose input, menu, window or packaging code changed since the last pass.
 - **Fresh configuration.** Start from a scratch user configuration, or move the real one aside, so the first-run items
   see a first run. Never delete the real one.
-- **The profile.** Items are for the Altium-style interaction profile (Preferences > Hotkeys > Interaction profile)
-  unless a section says otherwise. A fresh configuration of a house build starts in it.
+- **Altium-style only.** Kictium has one way of working, the Altium-style one (#208): there is no profile to choose, and
+  nothing to switch back to. A fresh configuration starts in it.
 - **Demo files:** `demos/pic_programmer` (2 copper layers) and `demos/video` (4 copper layers, thousands of tracks,
   for anything about speed). Use a copy, not the checkout, and do not save over the originals.
 - **Kictium items** (marked *Kictium*) apply to the Kictium packages. Skip them on a build without the product
@@ -51,13 +51,13 @@ Build: <package name and version, commit>   Tester: <name>   Date: <YYYY-MM-DD>
      anything until you choose it.
 1.4. *Kictium.* Choose a KiCad directory and import → the settings arrive (a changed grid or color you set in KiCad is
      present) and KiCad's directory is unchanged (check modification times).
-1.5. Open Preferences > Hotkeys → the Interaction profile selector reads Altium-style on a house build, and
-     switching it to KiCad and back changes menus and keys at once, with no restart.
-1.6. Choose the profile for the first time (switch to KiCad, then Altium-style, on a fresh configuration) → an info
-     bar says the mouse preset was applied. Preferences > Mouse and Touchpad shows wheel scroll, `Ctrl`+wheel zoom,
-     middle-drag zoom.
-1.7. Restart the application → the profile, the layout and the view preset are kept, and the mouse preset is not
-     announced again.
+1.5. Open Preferences > Hotkeys → there is no interaction profile selector; the list shows the Altium-style keys, and
+     the Mouse and Touchpad page already shows wheel scroll, `Ctrl`+wheel zoom and middle-drag zoom, with no info bar
+     on the first start.
+1.6. With a configuration from before the preset existed (`input.altium_mouse_preset_applied` false in
+     `kicad_common.json`, KiCad's own wheel settings), start the application → an info bar says the mouse preset was
+     applied once, and Preferences > Mouse and Touchpad shows the preset's values.
+1.7. Restart the application → the layout and the view preset are kept, and the mouse preset is not announced again.
 
 ## 2. Mouse and trackpad feel
 
@@ -219,8 +219,7 @@ second display with a different scale, repeat 9.1 to 9.3 on each.
       the stock toolbar had is still reachable.
 
 *By design (do not report):* the stock editors' bare letters are given up to the sequences; Properties with nothing
-selected is not built; the schematic's `Ctrl`+`Space` flip of a dragged wire corner is not built; differential-pair keys
-are not built.
+selected is not built; differential-pair keys are not built.
 
 ## 11. Packaging and installing beside KiCad (*Kictium*)
 

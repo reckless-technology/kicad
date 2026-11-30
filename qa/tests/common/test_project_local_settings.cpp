@@ -214,6 +214,8 @@ BOOST_AUTO_TEST_CASE( FirstPrlWriterKeepsUserOpacityDefaults )
         SETTINGS_MANAGER settingsManager;
         BOARD_OPACITY_DEFAULTS& userDefaults = settingsManager.GetCommonSettings()->m_BoardOpacityDefaults;
 
+        // The user turned the transparent 2D look off, so their own defaults apply
+        settingsManager.GetCommonSettings()->m_BoardOpacityProfileLook = 0;
         userDefaults.m_TrackOpacity = 0.25;
         userDefaults.m_OutsideGroupOpacity = 0.5;
         writeAndLoadProject( "new_project", prlContent, settingsManager );
@@ -240,7 +242,7 @@ BOOST_AUTO_TEST_CASE( FirstPrlWriterKeepsUserOpacityDefaults )
  * A project with no stored opacities opens with the Altium-style profile's transparent 2D look (design note, 5.7), and
  * one that stores them keeps them.
  */
-BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparentUnderTheAltiumStyleProfile )
+BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparent )
 {
     // As the schematic editor writes it before the board is ever opened
     const std::string newPrl = R"({
@@ -249,7 +251,6 @@ BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparentUnderTheAltiumStyleProfile )
     })";
 
     SETTINGS_MANAGER settingsManager;
-    settingsManager.GetCommonSettings()->m_Input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
     settingsManager.GetCommonSettings()->m_BoardOpacityProfileLook = -1;
     writeAndLoadProject( "new_project", newPrl, settingsManager );
 
@@ -263,30 +264,7 @@ BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparentUnderTheAltiumStyleProfile )
 }
 
 
-BOOST_AUTO_TEST_CASE( ANewProjectKeepsTheStockOpacitiesInTheStockProfile )
-{
-    const std::string newPrl = R"({
-        "meta": { "filename": "stock_project.kicad_prl", "version": 7 },
-        "project": { "files": [] }
-    })";
-
-    SETTINGS_MANAGER settingsManager;
-    settingsManager.GetCommonSettings()->m_Input.interaction_profile = INTERACTION_PROFILE_ID::STOCK;
-    settingsManager.GetCommonSettings()->m_BoardOpacityProfileLook = -1;
-    writeAndLoadProject( "stock_project", newPrl, settingsManager );
-
-    PROJECT_LOCAL_SETTINGS&      settings = settingsManager.Prj().GetLocalSettings();
-    const BOARD_OPACITY_DEFAULTS stock;
-
-    BOOST_CHECK_EQUAL( settings.m_PadOpacity, stock.m_PadOpacity );
-    BOOST_CHECK_EQUAL( settings.m_ViaOpacity, stock.m_ViaOpacity );
-    BOOST_CHECK_EQUAL( settings.m_TrackOpacity, stock.m_TrackOpacity );
-    BOOST_CHECK_EQUAL( settings.m_ZoneOpacity, stock.m_ZoneOpacity );
-    BOOST_CHECK_EQUAL( settings.m_ShapeOpacity, stock.m_ShapeOpacity );
-}
-
-
-BOOST_AUTO_TEST_CASE( AProjectThatStoresItsOpacitiesKeepsThemUnderTheAltiumStyleProfile )
+BOOST_AUTO_TEST_CASE( AProjectThatStoresItsOpacitiesKeepsThem )
 {
     const std::string storedPrl = R"({
         "board": {
@@ -304,7 +282,6 @@ BOOST_AUTO_TEST_CASE( AProjectThatStoresItsOpacitiesKeepsThemUnderTheAltiumStyle
     })";
 
     SETTINGS_MANAGER settingsManager;
-    settingsManager.GetCommonSettings()->m_Input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
     settingsManager.GetCommonSettings()->m_BoardOpacityProfileLook = -1;
     writeAndLoadProject( "stored_project", storedPrl, settingsManager );
 
@@ -328,7 +305,6 @@ BOOST_AUTO_TEST_CASE( TheProfileLookCanBeTurnedOffAndThenTheUsersOwnDefaultsAppl
     SETTINGS_MANAGER settingsManager;
     COMMON_SETTINGS* common = settingsManager.GetCommonSettings();
 
-    common->m_Input.interaction_profile = INTERACTION_PROFILE_ID::ALTIUM;
     common->m_BoardOpacityProfileLook = 0;
     common->m_BoardOpacityDefaults.m_PadOpacity = 0.4;
     writeAndLoadProject( "off_project", newPrl, settingsManager );
@@ -338,11 +314,10 @@ BOOST_AUTO_TEST_CASE( TheProfileLookCanBeTurnedOffAndThenTheUsersOwnDefaultsAppl
 
 
 /**
- * "Use starting track width" follows the interaction profile unless it was chosen (note 5.8, step 5): an int that is -1
- * until then, beside the older switch the stock profile reads, so that a project saved before the setting existed
- * keeps what its owner chose in the stock profile.
+ * "Use starting track width" is on unless it was chosen otherwise (note 5.8, step 5): an int that is 1 until then, beside
+ * the older switch, which a project saved before the setting existed may still say off.
  */
-BOOST_AUTO_TEST_CASE( UseStartingTrackWidthFollowsTheProfileUntilItIsChosen )
+BOOST_AUTO_TEST_CASE( UseStartingTrackWidthIsOnUntilItIsChosenOtherwise )
 {
     // A project that switched it off, from before the setting
     std::string prlContent = R"({
@@ -355,12 +330,10 @@ BOOST_AUTO_TEST_CASE( UseStartingTrackWidthFollowsTheProfileUntilItIsChosen )
 
     PROJECT_LOCAL_SETTINGS& localSettings = settingsManager.Prj().GetLocalSettings();
 
-    BOOST_CHECK_EQUAL( localSettings.m_AutoTrackWidthMode, -1 );
+    BOOST_CHECK_EQUAL( localSettings.m_AutoTrackWidthMode, 1 );
     BOOST_CHECK( !localSettings.m_AutoTrackWidth );
 
-    // The stock profile keeps the switch; the Altium-style profile starts with it on
-    BOOST_CHECK( !INTERACTION_PROFILE::IsAutoTrackWidthOn(
-            localSettings.m_AutoTrackWidthMode, localSettings.m_AutoTrackWidth, INTERACTION_PROFILE_ID::STOCK ) );
+    // The older switch no longer decides: the Altium-style way starts with it on
     BOOST_CHECK( INTERACTION_PROFILE::IsAutoTrackWidthOn(
             localSettings.m_AutoTrackWidthMode, localSettings.m_AutoTrackWidth, INTERACTION_PROFILE_ID::ALTIUM ) );
 
@@ -369,7 +342,7 @@ BOOST_AUTO_TEST_CASE( UseStartingTrackWidthFollowsTheProfileUntilItIsChosen )
     writeAndLoadProject( "new_project", R"({ "meta": { "filename": "new_project.kicad_prl", "version": 3 } })",
                          freshManager );
 
-    BOOST_CHECK_EQUAL( freshManager.Prj().GetLocalSettings().m_AutoTrackWidthMode, -1 );
+    BOOST_CHECK_EQUAL( freshManager.Prj().GetLocalSettings().m_AutoTrackWidthMode, 1 );
     BOOST_CHECK( freshManager.Prj().GetLocalSettings().m_AutoTrackWidth );
 
     // It is stored under its own key

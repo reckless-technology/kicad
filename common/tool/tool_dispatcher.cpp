@@ -247,7 +247,7 @@ bool TOOL_DISPATCHER::doesRightClickCancel() const
         return false;
 
     return DoesRightClickCancel( INTERACTION_PROFILE::DoesRightClickCancel( settings->m_Input.right_click_cancels,
-                                                                            settings->m_Input.interaction_profile ),
+                                                                            INTERACTION_PROFILE::Active() ),
                                  holder->IsCurrentTool( ACTIONS::selectionTool ) );
 }
 

@@ -108,35 +108,29 @@ configuration under `KICAD_HOUSE_THEME`; Light, Dark and Automatic keep their me
 keeps the choice it names. An upstream build keeps the Reckless PNGs out of `images.tar.gz`, hides the Reckless
 choice, and is otherwise unchanged; the committed Light and Dark SVGs and PNGs are untouched.
 
-The Altium-style interaction profile (#133, step 1 is #134) is a setting, `input.interaction_profile` in
-`kicad_common.json`, with two values: `kicad`, stock KiCad ("KiCad" in Preferences), and `altium` ("Altium-style"). A
-selector at the top of Preferences > Hotkeys chooses it, and changing it re-applies hotkeys in every open frame (the
-`INTERACTION_PROFILE_CHANGED` flag of `CommonSettingsChanged`; `TOOLS_HOLDER::InteractionProfileChanged()` is the
-empty hook where step 2 rebuilds menus). The design is `docs/reckless/interaction-profile.md`. Hotkeys resolve in
-layers: compiled default, then the legacy file, then the profile's table, then the user's file. The table is
+Kictium is Altium-style only (#133, #208): there is no interaction-profile switch. Step 1 of #208 removed the
+`input.interaction_profile` setting, its selector in Preferences > Hotkeys, the `KICAD_HOUSE_INTERACTION` option and the
+`INTERACTION_PROFILE_CHANGED` flag, and `INTERACTION_PROFILE::Active()` is always `ALTIUM`; the stock (`kicad`) branches
+behind it are deleted editor by editor in the later steps. The settings that followed the profile (a -1) default to
+their Altium-style value, and the Altium mouse preset is the default of a new configuration (an existing one that has
+not had it gets it once at startup, with an info bar). The design is `docs/reckless/interaction-profile.md`. Hotkeys
+resolve in layers: compiled default, then the legacy file, then the table, then the user's file. The table is
 `common/interaction/altium.hotkeys`, in the `user.hotkeys` format and embedded at build time like the color theme, and a
-key it binds is taken from every action it does not name, so a stock single-letter default never fights a profile key.
-Each profile has its own user file, `user.hotkeys` for `kicad` and `user.altium.hotkeys` for `altium`, so switching
-never destroys a customization, and "Reset to defaults" in the hotkey editor means the selected profile's defaults.
-With `kicad` the resolved hotkeys are exactly the compiled defaults and no code path changes. The code is in
-`common/interaction/` and `include/interaction_profile.h`; the active profile is read from the common settings through
-`Pgm()`, never from a static, because `common` is linked into every module and a static there is one copy for each. The
+key it binds is taken from every action it does not name, so a single-letter default never fights a table key. There is
+one user file, `user.altium.hotkeys`, and "Reset to defaults" in the hotkey editor means the table's defaults. The code
+is in `common/interaction/` and `include/interaction_profile.h`. The
 Altium-style table holds the roots of the key sequences and the direct keys of tables 6.2 and 6.4 for the actions that
 exist (step 3, #136; what is left out is listed at the top of the file). A key is taken in the scope of the action that
 binds it: a `common.` action takes it in every editor, an `eeschema.` or `pcbnew.` one in its editor only, so the two
-editors can give a key different meanings. The `KICAD_HOUSE_INTERACTION` option only chooses which profile a new
-configuration starts with: on when `KICAD_VERSION_EXTRA` is `reckless`, like the other house options, so a new
-configuration, and one that predates the setting, starts in `altium`; an existing configuration keeps the profile it
-names. Menus are data (step 2, #135): `MENU_DEF`
+editors can give a key different meanings. Menus are data (step 2, #135): `MENU_DEF`
 (`include/menu_def.h`, `common/interaction/menu_def.cpp`) is a declarative tree of labels with `&` mnemonics, actions,
 submenus, separators and named slots, with no wx widgets in it, so the key-sequence engine of step 3 can read the
 same tree. `BuildMenuBar()` and `BuildActionMenu()` turn a tree into menus, and `BuildConditionalMenu()` into one
 whose entries follow the selection (for step 14's right-click menus). The schematic's and the PCB editor's trees are
 `SchAltiumMenuBar()` (`eeschema/interaction/sch_menus_altium.cpp`) and `PcbAltiumMenuBar()`
 (`pcbnew/interaction/pcb_menus_altium.cpp`), from tables 6.1 and 6.3 of the note, each with a short list of deliberate
-omissions that the tests use. With the profile `altium`, each editor's `doReCreateMenuBar()` builds its bar from its
-tree (`createInteractionProfileMenuBar()`) and returns; with `kicad` the stock code runs unchanged. Switching profile
-rebuilds the bar because `CommonSettingsChanged()` already does.
+omissions that the tests use. Each editor's `doReCreateMenuBar()` builds its bar from its tree (`createInteractionProfileMenuBar()`) and returns; the
+stock code after it is dead until the later steps of #208 delete it.
 
 Key sequences (step 3, #136; `include/key_sequence.h`, `common/interaction/key_sequence.cpp`,
 `common/tool/key_sequence_controller.cpp`). A sequence is a path of mnemonics through the same trees, so the menu bar and
