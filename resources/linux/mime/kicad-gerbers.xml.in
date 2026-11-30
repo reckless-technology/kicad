@@ -3,6 +3,7 @@
     <mime-type type="application/x-gerber">
         <sub-class-of type="text/plain"/>
         <comment>Gerber file</comment>
+        <generic-icon name="@KICAD_MIME_ICON_PREFIX@application-x-gerber"/>
         <glob pattern="*.gbr" weight="50"/>
         <!--Try to match with some common opening commands-->
         <magic priority="50">
@@ -20,11 +21,13 @@
     <mime-type type="application/x-gerber-job">
         <sub-class-of type="text/plain"/>
         <comment>Gerber job file</comment>
+        <generic-icon name="@KICAD_MIME_ICON_PREFIX@application-x-gerber-job"/>
         <glob pattern="*.gbrjob" weight="50"/>
     </mime-type>
     <mime-type type="application/x-excellon">
         <sub-class-of type="text/plain"/>
         <comment>Excellon drill file</comment>
+        <generic-icon name="@KICAD_MIME_ICON_PREFIX@application-x-excellon"/>
         <glob pattern="*.drl" weight="50"/>
         <magic priority="50">
             <!--This is always the header for an excellon drill file-->

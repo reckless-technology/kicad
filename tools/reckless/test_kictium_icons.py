@@ -72,6 +72,43 @@ def check_program( kictium, identifier, problems ):
             problems.append( f'{name} is missing' )
 
 
+FILE_TYPES = [ 'project', 'schematic', 'pcb', 'symbol', 'footprint', 'drawing-sheet', 'design-rules', 'project-settings',
+               'gerber', 'gerber-job', 'drill' ]
+FILE_ICON_SIZES = [ 16, 32, 48, 128 ]
+
+
+def check_file_type( files, identifier, problems ):
+    """One file-type icon: the art, the four PNGs, and the .ico and .icns the Windows and macOS builds name."""
+    for form in ( '', '-small', '-16' ):
+        if not ( files / 'svg' / f'kictium-file-{identifier}{form}.svg' ).is_file():
+            problems.append( f'svg/kictium-file-{identifier}{form}.svg is missing' )
+
+    for size in FILE_ICON_SIZES:
+        path = files / 'png' / f'kictium-file-{identifier}-{size}.png'
+        if not path.is_file() or png_size( path.read_bytes() ) != ( size, size ):
+            problems.append( f'{path.name} is missing or is not {size} x {size}' )
+
+    ico = ( files / 'windows' / f'kictium-file-{identifier}.ico' ).read_bytes()
+    count = struct.unpack( '<HHH', ico[:6] )[2]
+    found = [ png_size( ico[offset:offset + length] )[0] for length, offset in
+              ( struct.unpack( '<II', ico[6 + 16 * index + 8:6 + 16 * index + 16] ) for index in range( count ) ) ]
+    if sorted( found ) != ICO_SIZES:
+        problems.append( f'kictium-file-{identifier}.ico holds {sorted( found )}, not {ICO_SIZES}' )
+
+    icns = ( files / 'macos' / f'kictium-file-{identifier}.icns' ).read_bytes()
+    if icns[:4] != b'icns' or struct.unpack( '>I', icns[4:8] )[0] != len( icns ):
+        problems.append( f'kictium-file-{identifier}.icns has a bad header or length' )
+    else:
+        position, codes = 8, []
+        while position < len( icns ):
+            code, length = icns[position:position + 4], struct.unpack( '>I', icns[position + 4:position + 8] )[0]
+            png_size( icns[position + 8:position + length] )
+            codes.append( code.decode() )
+            position += length
+        if 'ic10' not in codes or 'ic07' not in codes:
+            problems.append( f'kictium-file-{identifier}.icns lacks ic07 or ic10' )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument( '--source', type = Path, default = Path( __file__ ).resolve().parents[2] )
@@ -83,6 +120,9 @@ def main():
 
     for identifier in IDENTIFIERS:
         check_program( kictium, identifier, problems )
+
+    for identifier in FILE_TYPES:
+        check_file_type( kictium / 'files', identifier, problems )
 
     for problem in problems:
         print( 'FAIL:', problem )

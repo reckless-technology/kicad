@@ -10,7 +10,7 @@
                     <array>
                         <string>kicad_wks</string>
                     </array>
-                <key>CFBundleTypeIconFile</key>     <string>pagelayout_editor_doc.icns</string>
+                <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_drawing_sheet@</string>
                 <key>CFBundleTypeName</key>         <string>pagelayout_editor document</string>
                 <key>LSHandlerRank</key>            <string>Owner</string>
             </dict>

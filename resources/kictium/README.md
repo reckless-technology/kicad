@@ -28,4 +28,9 @@ without `icon_`.
   of `png/` with the Kictium renders laid over every program's `icon_*` bitmaps and over `splash*`
   (`cmake/BuildSteps/KictiumBitmaps.cmake`), so the KiCad files stay in the tree.
 
-With the option off, every KiCad icon is used as before. File-type and document icons are separate (#204).
+With the option off, every KiCad icon is used as before.
+
+File-type icons (#204) are in `files/`, drawn by `tools/reckless/kictium_file_icons.py` from the program art above: `svg/`
+and `png/` (16, 32, 48 and 128 px) for the Linux MIME icons in the hicolor theme, named for the MIME types'
+generic-icon names; `windows/` (`.ico`, embedded by the `.rc` files under the `IDI_FILE_*` ids) and `macos/` (`.icns`,
+named by `CFBundleTypeIconFile` in the Info.plists).

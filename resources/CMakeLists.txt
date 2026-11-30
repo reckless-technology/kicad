@@ -88,12 +88,14 @@ elseif( UNIX )
                                 ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.pcbnew.desktop
                                 ${PROJECT_SOURCE_DIR}/translation/pofiles )
 
-    # Translate the MIME info, which are read from the source directory...
-    linux_metadata_translation( ${PROJECT_SOURCE_DIR}/resources/linux/mime/kicad-gerbers.xml.in
+    # Translate the MIME info. Both are configured first, to replace the icon prefix...
+    configure_file( ${PROJECT_SOURCE_DIR}/resources/linux/mime/kicad-gerbers.xml.in
+                    ${PROJECT_BINARY_DIR}/resources/linux/mime/kicad-gerbers.xml.in
+                    @ONLY )
+    linux_metadata_translation( ${PROJECT_BINARY_DIR}/resources/linux/mime/kicad-gerbers.xml.in
                                 ${PROJECT_BINARY_DIR}/resources/linux/mime/${KICAD_MIME_FILE_PREFIX}-gerbers.xml
                                 ${PROJECT_SOURCE_DIR}/translation/pofiles )
 
-    # ...except for the KiCad MIME info, which is also configured first to replace variables
     configure_file( ${PROJECT_SOURCE_DIR}/resources/linux/mime/kicad-kicad.xml.in
                     ${PROJECT_BINARY_DIR}/resources/linux/mime/kicad-kicad.xml.in
                     @ONLY )
@@ -124,6 +126,43 @@ elseif( UNIX )
           )
 
     if( KICTIUM_BRANDING )
+        # Kictium's file-type icons replace KiCad's MIME icons outright, at every size KiCad had: the theme then finds
+        # nothing of KiCad's to fall back to at the sizes Kictium does not draw (24 and 64 px scale from 32 and 48).
+        # The names are the generic-icon names the MIME packages declare (resources/linux/mime/).
+        file( GLOB _KICTIUM_STOCK_MIME_ICON_DIRECTORIES
+              LIST_DIRECTORIES true
+              ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/*/mimetypes )
+        file( REMOVE_RECURSE ${_KICTIUM_STOCK_MIME_ICON_DIRECTORIES} )
+
+        # file type id | MIME icon name
+        set( _KICTIUM_FILE_ICONS
+             "project|application-x-kicad-project"
+             "schematic|application-x-kicad-schematic"
+             "pcb|application-x-kicad-pcb"
+             "symbol|application-x-kicad-symbol"
+             "footprint|application-x-kicad-footprint"
+             "drawing-sheet|application-x-kicad-worksheet"
+             "design-rules|application-x-kicad-design-rules"
+             "project-settings|application-x-kicad-project-settings"
+             "gerber|application-x-gerber"
+             "gerber-job|application-x-gerber-job"
+             "drill|application-x-excellon" )
+        foreach( _KICTIUM_FILE_ICON ${_KICTIUM_FILE_ICONS} )
+            string( REPLACE "|" ";" _KICTIUM_FILE_ICON ${_KICTIUM_FILE_ICON} )
+            list( GET _KICTIUM_FILE_ICON 0 _KICTIUM_FILE_TYPE )
+            list( GET _KICTIUM_FILE_ICON 1 _KICTIUM_MIME_ICON )
+
+            foreach( _KICTIUM_SIZE 16 32 48 128 )
+                configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/files/png/kictium-file-${_KICTIUM_FILE_TYPE}-${_KICTIUM_SIZE}.png
+                                ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/mimetypes/${_KICTIUM_MIME_ICON}.png
+                                COPYONLY )
+            endforeach()
+
+            configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/files/svg/kictium-file-${_KICTIUM_FILE_TYPE}.svg
+                            ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/scalable/mimetypes/${_KICTIUM_MIME_ICON}.svg
+                            COPYONLY )
+        endforeach()
+
         # Kictium's icons go in under the names the launchers ask for, over KiCad's, so the .desktop files and the
         # flatpak renaming below need no change. Each is the program's own: the project manager's Kt, the schematic
         # editor's Sc, and so on.

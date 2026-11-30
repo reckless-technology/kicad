@@ -11,7 +11,7 @@
                         <string>sch</string>
                         <string>kicad_sch</string>
                     </array>
-                <key>CFBundleTypeIconFile</key>     <string>eeschema_doc.icns</string>
+                <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_schematic@</string>
                 <key>CFBundleTypeName</key>         <string>KiCad schematic document</string>
                 <key>LSHandlerRank</key>            <string>Owner</string>
             </dict>
@@ -21,7 +21,7 @@
                     <array>
                         <string>kicad_sym</string>
                     </array>
-                <key>CFBundleTypeIconFile</key>     <string>libedit_doc.icns</string>
+                <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_symbol@</string>
                 <key>CFBundleTypeName</key>         <string>KiCad symbol library</string>
                 <key>LSHandlerRank</key>            <string>None</string>
             </dict>

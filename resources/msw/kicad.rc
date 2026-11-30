@@ -10,12 +10,43 @@ IDI_APP_KICAD_ICON ICON "../resources/bitmaps_png/icons/icon_kicad_nightly.ico"
 #else
 IDI_APP_KICAD_ICON ICON "../resources/bitmaps_png/icons/icon_kicad.ico"
 #endif
+#ifdef KICTIUM_BRANDING
+IDI_FILE_FOOTPRINT_ICON ICON "../resources/kictium/files/windows/kictium-file-footprint.ico"
+#else
 IDI_FILE_FOOTPRINT_ICON ICON "../resources/bitmaps_png/icons/fileicon_footprint.ico"
+#endif
+#ifdef KICTIUM_BRANDING
+IDI_FILE_PCB_ICON ICON "../resources/kictium/files/windows/kictium-file-pcb.ico"
+#else
 IDI_FILE_PCB_ICON ICON "../resources/bitmaps_png/icons/fileicon_pcb.ico"
+#endif
+#ifdef KICTIUM_BRANDING
+IDI_FILE_PROJECT_ICON ICON "../resources/kictium/files/windows/kictium-file-project.ico"
+#else
 IDI_FILE_PROJECT_ICON ICON "../resources/bitmaps_png/icons/fileicon_project.ico"
+#endif
+#ifdef KICTIUM_BRANDING
+IDI_FILE_SCHEMATIC_ICON ICON "../resources/kictium/files/windows/kictium-file-schematic.ico"
+#else
 IDI_FILE_SCHEMATIC_ICON ICON "../resources/bitmaps_png/icons/fileicon_schematic.ico"
+#endif
+#ifdef KICTIUM_BRANDING
+IDI_FILE_SYMBOL_ICON ICON "../resources/kictium/files/windows/kictium-file-symbol.ico"
+#else
 IDI_FILE_SYMBOL_ICON ICON "../resources/bitmaps_png/icons/fileicon_symbol.ico"
+#endif
+#ifdef KICTIUM_BRANDING
+IDI_FILE_WORKSHEET_ICON ICON "../resources/kictium/files/windows/kictium-file-drawing-sheet.ico"
+#else
 IDI_FILE_WORKSHEET_ICON ICON "../resources/bitmaps_png/icons/fileicon_worksheet.ico"
+#endif
+#ifdef KICTIUM_BRANDING
+IDI_FILE_DESIGN_RULES_ICON ICON "../resources/kictium/files/windows/kictium-file-design-rules.ico"
+IDI_FILE_PROJECT_SETTINGS_ICON ICON "../resources/kictium/files/windows/kictium-file-project-settings.ico"
+IDI_FILE_GERBER_ICON ICON "../resources/kictium/files/windows/kictium-file-gerber.ico"
+IDI_FILE_GERBER_JOB_ICON ICON "../resources/kictium/files/windows/kictium-file-gerber-job.ico"
+IDI_FILE_DRILL_ICON ICON "../resources/kictium/files/windows/kictium-file-drill.ico"
+#endif
 
 #define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " EDA " KICAD_WIN32_RC_PRODVER_STR
 #define RC_VER_INTERNALNAME KICAD_RC_MANAGER_NAME
