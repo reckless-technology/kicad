@@ -65,7 +65,7 @@
     "anchor": "rgb(255, 255, 255)",
     "points": "rgb(255, 255, 255)",
     "outline_area": "rgba(90, 90, 90, 0.500)",
-    "locked_shadow": "rgba(255, 255, 255, 0.350)",
+    "locked_shadow": "rgba(255, 255, 255, 0.000)",
     "conflicts_shadow": "rgba(255, 64, 64, 0.500)",
     "constraint_shadow": "rgba(51, 102, 255, 0.500)",
     "constraint_under": "rgba(51, 102, 255, 0.900)",

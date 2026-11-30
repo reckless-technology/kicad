@@ -193,7 +193,9 @@ def board_colors(is_transparent):
         "anchor": ALTIUM_ORIGIN_AND_SNAP,
         "points": ALTIUM_ORIGIN_AND_SNAP,
         "outline_area": (90, 90, 90, 0.5),
-        "locked_shadow": (255, 255, 255, 0.35),
+        # Altium draws no shadow over a locked primitive. KiCad's white wash would lighten a locked footprint's overlay
+        # (a bottom overlay over a pour came out as #A9A35C instead of #7B7205) and put a pale box behind its text.
+        "locked_shadow": (255, 255, 255, 0.0),
         "conflicts_shadow": (255, 64, 64, 0.5),
         "constraint_shadow": LIFTED_BLUE + (0.5,),
         "constraint_under": LIFTED_BLUE + (0.9,),

@@ -507,6 +507,11 @@ gtk-xft-dpi=98304
     def copy_demo( self ):
         """Copy the demo project into the scratch tree and return its directory. The original is never opened."""
         source = os.path.join( self.source_dir, 'demos', self.demo )
+
+        if not os.path.isdir( source ):
+            # a small project made for a case, kept beside the cases
+            source = os.path.join( self.source_dir, 'qa', 'tests', 'ui', 'projects', self.demo )
+
         destination = os.path.join( self.work_dir, 'project', self.demo )
         shutil.copytree( source, destination )
         return destination
@@ -610,13 +615,16 @@ gtk-xft-dpi=98304
         self.wait_idle()
         return self.window_id
 
-    def start_editor( self, editor, **kwargs ):
+    def start_editor( self, editor, is_infobar_shown = True, **kwargs ):
         """
         Launch an editor and bring it to a known state: the old-format bar closed, the pointer over the canvas, and the
         drawing zoomed to fit (so a click at a fixed position lands on the same thing in every run).
         """
         self.launch( editor, **kwargs )
-        self.close_infobar( editor )
+
+        if is_infobar_shown:
+            self.close_infobar( editor )
+
         # Zoom to fit with the toolbar's own button: the key for it is not stock KiCad's (Home pans to the cursor)
         self.click( *self.position( editor, 'zoom_fit' ) )
         self.move( *self.position( editor, 'canvas_center' ) )
@@ -1126,7 +1134,7 @@ def _merge( target, source ):
             target[key] = value
 
 
-def run_case( case_function, case_name, extra_arguments = None ):
+def run_case( case_function, case_name, extra_arguments = None, demo = 'pic_programmer' ):
     """
     The entry point of a case script. Parses the standard arguments, runs case_function( UiSession, arguments ) and
     turns the outcome into ctest's exit codes: 0 passed, 1 failed, 77 skipped.
@@ -1150,7 +1158,7 @@ def run_case( case_function, case_name, extra_arguments = None ):
     signal.signal( signal.SIGTERM, interrupted )
 
     try:
-        with UiSession( full_name, arguments.build_dir, arguments.source_dir, arguments.output_dir ) as session:
+        with UiSession( full_name, arguments.build_dir, arguments.source_dir, arguments.output_dir, demo ) as session:
             case_function( session, arguments )
     except Skip as reason:
         print( 'SKIP: %s' % reason )
