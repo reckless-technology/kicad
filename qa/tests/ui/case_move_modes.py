@@ -37,6 +37,8 @@ LINES_REGION = ( 250, 330, 700, 470 )
 # two parts side by side, R15 and R16, and a point to carry them to
 R15_POINT = ( 326, 440 )
 R16_POINT = ( 336, 415 )
+# the heads-up display's "Net - Ref" row, which names the part under the cursor
+REFERENCE_ROW = ( 38, 168, 390, 24 )
 
 
 def carry( session, start, end ):
@@ -94,11 +96,15 @@ def case( session, arguments ):
     session.move( R15_POINT[0] + 20, R15_POINT[1] + 20 )
     session.wait_idle( BOARD_REGION )
     first = session.capture( 'two_parts_first_taken', LINES_REGION )
+    session.check_picture( 'anchor_before_reference', REFERENCE_ROW )
     session.key( 'shift+Tab' )
+    session.move( R15_POINT[0] + 21, R15_POINT[1] + 20 )  # the display names the part under the pointer when it moves
+    session.move( R15_POINT[0] + 20, R15_POINT[1] + 20 )
     session.wait_idle( BOARD_REGION )
     second = session.capture( 'two_parts_second_taken', LINES_REGION )
     session.check( session.pictures_differ( first, second, fuzz = 4.0, threshold = 100 ),
                    'Shift+Tab did not move the parts to put another on the cursor' )
+    session.check_picture( 'anchor_after_reference', REFERENCE_ROW )
     session.check_picture( 'two_parts_second', LINES_REGION, fuzz = 4.0, threshold = 300 )
     session.key( 'Escape' )
 
