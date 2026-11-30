@@ -25,6 +25,7 @@ Exit codes follow ctest: 0 passed, 1 failed, 77 skipped (the SKIP_RETURN_CODE th
 """
 
 import argparse
+import fcntl
 import json
 import os
 import platform
@@ -71,8 +72,14 @@ def check_prerequisites():
         raise Skip( 'missing tools: ' + ', '.join( missing ) )
 
 
+# Every wait's timeout is multiplied by this, for a slow build (a sanitizer build is two to three times slower):
+# KICAD_UI_TIME_SCALE=3 triples every timeout. Intervals are not scaled, only how long a wait may last.
+TIME_SCALE = float( os.environ.get( 'KICAD_UI_TIME_SCALE', '1' ) or 1 )
+
+
 def wait_for( condition, timeout, description, interval = 0.1 ):
     """Poll condition() until it returns something truthy, and return that. Raise CaseFailure after timeout seconds."""
+    timeout *= TIME_SCALE
     deadline = time.monotonic() + timeout
     value = condition()
 
@@ -172,13 +179,46 @@ class UiSession:
             shutil.rmtree( self.work_dir, ignore_errors = True )
 
     def _start_xvfb( self ):
+        """
+        Start the private Xvfb, again if it dies on the way up: two servers started at the same moment (this suite's
+        cases and another job's) can pick the same display number, and the loser exits.
+        """
+        # Servers of different cases (and of other jobs on the machine) start one at a time: a lock file in the
+        # temporary directory is held until the server accepts connections and has taken its display number.
+        lock_path = os.path.join( tempfile.gettempdir(), 'kicad-ui-xvfb-start.lock' )
+
+        with open( lock_path, 'w' ) as lock:
+            fcntl.flock( lock, fcntl.LOCK_EX )
+
+            for attempt in range( 8 ):
+                try:
+                    self._start_xvfb_once()
+                    return
+                except CaseFailure:
+                    _stop_process( self.xvfb )
+                    self.xvfb = None
+
+                    if attempt == 7:
+                        raise
+
+                    time.sleep( 0.5 + attempt * 0.5 )
+
+    def _xvfb_log_tail( self ):
+        try:
+            with open( os.path.join( self.work_dir, 'xvfb.log' ), 'r', errors = 'replace' ) as handle:
+                return ' | '.join( line.strip() for line in handle.read().splitlines()[-3:] )
+        except OSError:
+            return ''
+
+    def _start_xvfb_once( self ):
         read_end, write_end = os.pipe()
         command = [ 'Xvfb', '-displayfd', str( write_end ), '-screen', '0',
                     '%dx%dx%d' % ( SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_DEPTH ),
                     '-nolisten', 'tcp', '-noreset', '+extension', 'GLX' ]
 
         self.xvfb = subprocess.Popen( command, pass_fds = ( write_end, ), stdin = subprocess.DEVNULL,
-                                      stdout = subprocess.DEVNULL, stderr = subprocess.DEVNULL )
+                                      stdout = subprocess.DEVNULL,
+                                      stderr = open( os.path.join( self.work_dir, 'xvfb.log' ), 'ab' ) )
         os.close( write_end )
 
         try:
@@ -196,6 +236,19 @@ class UiSession:
             raise CaseFailure( 'Xvfb reported no display number (%r), exit code %s' % ( line, self.xvfb.poll() ) )
 
         self.display = ':' + line
+
+        # The number is written once the server listens, but under load the first clients can still be refused: wait
+        # until a client really connects.
+        probe_environment = dict( os.environ, DISPLAY = self.display )
+
+        def accepts_connections():
+            if self.xvfb.poll() is not None:
+                raise CaseFailure( 'Xvfb exited with code %s: %s' % ( self.xvfb.returncode, self._xvfb_log_tail() ) )
+
+            return subprocess.run( [ 'xdotool', 'getdisplaygeometry' ], env = probe_environment, stdin = subprocess.DEVNULL,
+                                   stdout = subprocess.DEVNULL, stderr = subprocess.DEVNULL ).returncode == 0
+
+        wait_for( accepts_connections, 30, 'Xvfb to accept connections', interval = 0.2 )
 
     def _build_environment( self ):
         home = os.path.join( self.work_dir, 'home' )
@@ -242,6 +295,75 @@ class UiSession:
         } )
 
         self.env = env
+        self._write_font_and_toolkit_configuration( home, cache_home )
+
+    FONT_CONFIGURATION = '''<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <!-- Only the house fonts the build ships: no system font is listed, so every machine resolves the same faces. -->
+  <dir>{fonts}</dir>
+  <cachedir>{cache}</cachedir>
+  <!-- Fixed-width family names land on the fixed-width house face; any other family falls back to the serif face. -->
+  <match target="pattern">
+    <test name="family" qual="any"><string>monospace</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>Monaspace Xenon</string></edit>
+  </match>
+  <match target="pattern">
+    <test name="family" qual="any"><string>Monospace</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>Monaspace Xenon</string></edit>
+  </match>
+  <match target="pattern">
+    <edit name="family" mode="append_last"><string>Noto Serif</string></edit>
+  </match>
+  <!-- Fixed rendering, as a desktop would configure it -->
+  <match target="font">
+    <edit name="antialias" mode="assign"><bool>true</bool></edit>
+    <edit name="hinting" mode="assign"><bool>true</bool></edit>
+    <edit name="hintstyle" mode="assign"><const>hintslight</const></edit>
+    <edit name="rgba" mode="assign"><const>none</const></edit>
+    <edit name="autohint" mode="assign"><bool>false</bool></edit>
+    <edit name="lcdfilter" mode="assign"><const>lcddefault</const></edit>
+  </match>
+</fontconfig>
+'''
+
+    GTK_SETTINGS = '''[Settings]
+gtk-theme-name=Adwaita
+gtk-icon-theme-name=Adwaita
+gtk-font-name=Noto Serif 10
+gtk-cursor-theme-name=Adwaita
+gtk-cursor-theme-size=24
+gtk-application-prefer-dark-theme=false
+gtk-enable-animations=false
+gtk-cursor-blink=false
+gtk-xft-antialias=1
+gtk-xft-hinting=1
+gtk-xft-hintstyle=hintslight
+gtk-xft-rgba=none
+gtk-xft-dpi=98304
+'''
+
+    def _write_font_and_toolkit_configuration( self, home, cache_home ):
+        """
+        Make the editors' text and chrome the same on every machine: fontconfig sees only the house fonts the build
+        ships (the fixed-width family names mapped onto the fixed-width one), and GTK reads a fixed theme, font and
+        rendering settings, so the menu bar's system UI font no longer depends on what is installed.
+        """
+        fonts = os.path.join( self.source_dir, 'resources', 'fonts', 'house' )
+        font_cache = os.path.join( cache_home, 'fontconfig' )
+        os.makedirs( font_cache, exist_ok = True )
+        font_configuration = os.path.join( self.work_dir, 'fonts.conf' )
+
+        with open( font_configuration, 'w' ) as handle:
+            handle.write( self.FONT_CONFIGURATION.format( fonts = fonts, cache = font_cache ) )
+
+        gtk_directory = os.path.join( home, '.config', 'gtk-3.0' )
+        os.makedirs( gtk_directory, exist_ok = True )
+
+        with open( os.path.join( gtk_directory, 'settings.ini' ), 'w' ) as handle:
+            handle.write( self.GTK_SETTINGS )
+
+        self.env['FONTCONFIG_FILE'] = font_configuration
 
     # -- scratch configuration and project ------------------------------------------------------------------------
 
@@ -396,12 +518,29 @@ class UiSession:
         self.project_directory = self.copy_demo()
         self.project_path = os.path.join( self.project_directory, project_file or demo_file )
 
-        log = open( os.path.join( self.work_dir, editor + '.log' ), 'wb' )
-        self.editor = subprocess.Popen( [ executable, self.project_path ], env = self.env, stdin = subprocess.DEVNULL,
-                                        stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory )
-        self.editor_log = log.name
+        # An editor that dies before it has a window because it could not reach the display (a loaded machine) is
+        # started again, up to three times; any other early exit is a failure.
+        for attempt in range( 3 ):
+            log = open( os.path.join( self.work_dir, editor + '.log' ), 'wb' )
+            self.editor = subprocess.Popen( [ executable, self.project_path ], env = self.env, stdin = subprocess.DEVNULL,
+                                            stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory )
+            self.editor_log = log.name
 
-        self.window_id = wait_for( lambda: self._find_main_window( title_pattern ), 90, 'the %s window' % editor )
+            try:
+                self.window_id = wait_for( lambda: self._find_main_window( title_pattern ), 90,
+                                           'the %s window' % editor )
+                break
+            except CaseFailure:
+                with open( self.editor_log, 'r', errors = 'replace' ) as handle:
+                    is_display_failure = 'Unable to initialize GTK' in handle.read()
+
+                if self.editor.poll() is None or not is_display_failure or attempt == 2:
+                    raise
+
+                print( 'the editor could not reach the display, starting it again' )
+            finally:
+                log.close()
+
         self.wait_idle()
         return self.window_id
 
@@ -555,7 +694,7 @@ class UiSession:
 
     def _run( self, command, check = True, timeout = 30 ):
         result = subprocess.run( command, env = self.env, stdin = subprocess.DEVNULL, stdout = subprocess.PIPE,
-                                 stderr = subprocess.PIPE, timeout = timeout )
+                                 stderr = subprocess.PIPE, timeout = timeout * TIME_SCALE )
 
         if check and result.returncode != 0:
             raise CaseFailure( '%s failed (%d): %s' % ( ' '.join( command ), result.returncode,
@@ -702,8 +841,25 @@ class UiSession:
         more than `fuzz` percent. With KICAD_UI_UPDATE_REFERENCES=1 the reference is rewritten instead.
         On failure the actual picture and a diff picture stay beside the test output and their paths are printed.
         """
-        actual = self.capture( name, region )
         reference = os.path.join( REFERENCE_DIR, '%s.%s.png' % ( self.case_name, name ) )
+
+        # A canvas can finish a redraw a moment after three equal captures when the machine is loaded, so a picture
+        # that differs is captured again (after waiting for the screen to settle) before the case fails; a real
+        # difference stays a difference on every attempt.
+        actual = None
+
+        if not self.update_references and os.path.exists( reference ):
+            for attempt in range( 3 ):
+                actual = self.capture( name, region )
+                differing = self.compare_files( actual, reference, fuzz, threshold, masks )
+
+                if differing <= threshold:
+                    break
+
+                time.sleep( 1.0 + attempt )
+
+        if actual is None:
+            actual = self.capture( name, region )
 
         if self.update_references:
             os.makedirs( REFERENCE_DIR, exist_ok = True )

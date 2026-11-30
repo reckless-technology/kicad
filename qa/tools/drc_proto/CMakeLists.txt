@@ -122,8 +122,8 @@ add_test( NAME drc_proto_help COMMAND drc_proto --help )
 set_tests_properties( drc_proto_help PROPERTIES PASS_REGULAR_EXPRESSION "usage:" )
 
 add_test( NAME drc_proto_missing_board COMMAND drc_proto ${CMAKE_CURRENT_BINARY_DIR}/no_such_board.kicad_pcb )
-set_tests_properties( drc_proto_missing_board PROPERTIES PASS_REGULAR_EXPRESSION "cannot load a board" TIMEOUT 60 )
+set_tests_properties( drc_proto_missing_board PROPERTIES PASS_REGULAR_EXPRESSION "cannot load a board" TIMEOUT ${KICAD_QA_TIMEOUT_60} )
 
 add_test( NAME drc_proto_runs_to_completion
           COMMAND drc_proto ${CMAKE_SOURCE_DIR}/qa/data/pcbnew/issue18839.kicad_pcb )
-set_tests_properties( drc_proto_runs_to_completion PROPERTIES TIMEOUT 300 )
+set_tests_properties( drc_proto_runs_to_completion PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_300} )

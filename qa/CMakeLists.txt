@@ -66,6 +66,14 @@ macro(setup_qa_env target_name)
     )
 endmacro()
 
+# The time limits of the tests that set their own (ui, qa_api, the mergetool end-to-end case, drc_proto), in seconds. A
+# build that runs several times slower (a sanitizer build, valgrind) multiplies them: -DKICAD_QA_TIMEOUT_SCALE=<factor>.
+# ctest's --timeout does not override a test's own TIMEOUT property.
+set( KICAD_QA_TIMEOUT_SCALE 1 CACHE STRING "Factor applied to the QA tests' own time limits" )
+foreach( _seconds 60 200 300 600 )
+    math( EXPR KICAD_QA_TIMEOUT_${_seconds} "${_seconds} * ${KICAD_QA_TIMEOUT_SCALE}" )
+endforeach()
+
 # Shared QA helper libraries
 add_subdirectory( qa_utils )
 add_subdirectory( pcbnew_utils )
