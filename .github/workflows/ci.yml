@@ -231,7 +231,7 @@ jobs:
           key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**', '.github/vcpkg-triplets/**') }}-${{ github.run_id }}
 
       - name: Build
-        timeout-minutes: 120
+        timeout-minutes: 200
         run: |
           cmake --build build -- -k 0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
