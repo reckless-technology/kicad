@@ -1123,7 +1123,7 @@ of matches under the options.
 *Properties with many objects selected.* The header reads "Footprint / Footprints (and 12 more)" for one kind and "13
 objects selected" for a mix. A value that differs shows `*` (it was `<...>`). A per-object identifier (a reference, a pad
 number) shows the first object's value, read-only.
-### 5.12 Engineering change orders
+### 5.13 Engineering change orders
 
 Both directions of annotation end in one dialog, Altium's Engineering Change Order, built on `ECO_CHANGE_ORDER`
 (`include/eco/eco_change_order.h`), a list of changes that the updaters fill and honor:
@@ -1202,7 +1202,7 @@ differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's
 | `Z` … | Zoom popup: `W` window, `I`, `O`, `E` selected, `L` last, `A` all, `S` sheet | as the `V` rows | = |
 | `C` `C` | Project > Compile | `InspectionTool.runERC` | = |
 | `C` `O` | Project Options | `EditorControl.schematicSetup` | = |
-| `D` `U` | Update PCB Document: forward annotation, shown as an Engineering Change Order (5.12) | `common.Control.updatePcbFromSchematic` | = |
+| `D` `U` | Update PCB Document: forward annotation, shown as an Engineering Change Order (5.13) | `common.Control.updatePcbFromSchematic` | = |
 | `D` `B` | Browse Library | Symbol Library Browser | = |
 | `D` `N` | Netlist | `EditorControl.exportNetlist` | = |
 | `T` `A` `A` | Annotate Schematics | `EditorControl.annotate` | = |
@@ -1307,7 +1307,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `D` `K` | Layer Stack Manager | `boardSetup` (Board Stackup page) | = |
 | `D` `C` | Classes | `boardSetup` (Net Classes page) | = |
 | `D` `I` | Import Changes from schematic | `common.Control.updatePcbFromSchematic` | = |
-| `D` `U` | Update Schematics: back annotation, a count of the differences and then an Engineering Change Order (5.12) | Update Schematic from PCB | = |
+| `D` `U` | Update Schematics: back annotation, a count of the differences and then an Engineering Change Order (5.13) | Update Schematic from PCB | = |
 | `D` `T` | Manage Layer Sets | layer presets (Appearance panel) | = |
 | `D` `N` | Netlist | `Control.showNetInspector` | = |
 | `T` `D` | Design Rule Check | `DRCTool.runDRC` | = |
