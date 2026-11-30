@@ -189,7 +189,9 @@ public:
     static TOOL_ACTION mirrorVWhileMoving;
     static TOOL_ACTION propertiesWhileMoving;
     static TOOL_ACTION cycleNetLineModeWhileMoving;
-    static TOOL_ACTION swapMoveAnchorWhileMoving;
+    static TOOL_ACTION toggleConnectingCopperWhileMoving;
+    static TOOL_ACTION cycleComponentPushWhileMoving;
+    static TOOL_ACTION snapOptionsWhileMoving;
     static TOOL_ACTION rotateCcwWhilePlacing;
     static TOOL_ACTION rotateCwWhilePlacing;
     static TOOL_ACTION flipWhilePlacing;

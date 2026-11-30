@@ -69,6 +69,7 @@ kicad_add_ui_test( ui_in_place_symbol_hidden   case_in_place_symbol_value.py --v
 kicad_add_ui_test( ui_2d_presets               case_2d_presets.py )
 kicad_add_ui_test( ui_stack_draw_order         case_stack_draw_order.py )
 kicad_add_ui_test( ui_move_component           case_move_component.py )
+kicad_add_ui_test( ui_move_placement           case_move_placement.py )
 kicad_add_ui_test( ui_jump                     case_jump.py )
 kicad_add_ui_test( ui_move_modes               case_move_modes.py )
 kicad_add_ui_test( ui_kictium_isolation      case_kictium_isolation.py )

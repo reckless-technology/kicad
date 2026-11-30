@@ -1076,6 +1076,7 @@ int EDIT_TOOL::MoveComponent( const TOOL_EVENT& aEvent )
     PCB_BASE_EDIT_FRAME*  editFrame = getEditFrame<PCB_BASE_EDIT_FRAME>();
     KIGFX::VIEW_CONTROLS* controls = getViewControls();
     FOOTPRINT*            clicked = nullptr;
+    PAD*                  clickedPad = nullptr;
 
     {
         TOOL_EVENT         originalEvent = aEvent;
@@ -1106,7 +1107,19 @@ int EDIT_TOOL::MoveComponent( const TOOL_EVENT& aEvent )
                 clicked = footprintAt( *board(), evt->Position() );
 
                 if( clicked )
+                {
+                    // A click on a pad takes the part by that pad's center; on the body, at the point clicked
+                    for( PAD* pad : clicked->Pads() )
+                    {
+                        if( pad->HitTest( evt->Position() ) )
+                        {
+                            clickedPad = pad;
+                            break;
+                        }
+                    }
+
                     break;
+                }
 
                 // A click on nothing leaves the prompt up: Altium keeps asking until a part is clicked or Esc
                 wxBell();
@@ -1128,6 +1141,9 @@ int EDIT_TOOL::MoveComponent( const TOOL_EVENT& aEvent )
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
     m_toolMgr->RunAction<EDA_ITEM*>( ACTIONS::selectItem, clicked );
+
+    if( clickedPad )
+        controls->WarpMouseCursor( clickedPad->GetPosition(), true, false );
 
     // The part stays where it is until the cursor moves: Move picks it up at the cursor, which is the click
     m_isMovingComponent = true;
