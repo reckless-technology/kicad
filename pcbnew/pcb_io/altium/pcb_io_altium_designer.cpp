@@ -32,6 +32,7 @@
 #include <project/component_class_settings.h>
 #include <project/project_file.h>
 #include <pcb_io_altium_designer.h>
+#include <altium_pcblib_writer.h>
 #include <altium_pcb.h>
 #include <altium_pcb_compound_file.h>
 #include <io/io_utils.h>
@@ -458,6 +459,105 @@ std::unique_ptr<FOOTPRINT> PCB_IO_ALTIUM_DESIGNER::FootprintLoad( const wxString
     }
 
     THROW_IO_ERRORF( _( "Footprint '%s' not found in '%s'." ), aFootprintName, aLibraryPath );
+}
+
+
+bool PCB_IO_ALTIUM_DESIGNER::IsLibraryWritable( const wxString& aLibraryPath )
+{
+    return aLibraryPath.Lower().EndsWith( wxS( ".pcblib" ) );
+}
+
+
+void PCB_IO_ALTIUM_DESIGNER::writeLibrary( const wxString&                      aLibraryPath,
+                                           const std::vector<const FOOTPRINT*>& aFootprints )
+{
+    ALTIUM_PCBLIB_WRITER().Write( aLibraryPath, aFootprints );
+
+    // Read again whatever has been written
+    m_fplibFiles.erase( aLibraryPath );
+}
+
+
+void PCB_IO_ALTIUM_DESIGNER::FootprintSave( const wxString& aLibraryPath, const FOOTPRINT* aFootprint,
+                                            const std::map<std::string, UTF8>* aProperties )
+{
+    if( !IsLibraryWritable( aLibraryPath ) )
+    {
+        THROW_IO_ERROR( wxString::Format( _( "Cannot write '%s': only PCB libraries (.PcbLib) can be written." ),
+                                          aLibraryPath ) );
+    }
+
+    std::vector<std::unique_ptr<FOOTPRINT>> existing;
+    std::vector<const FOOTPRINT*>           footprints;
+    const wxString                          name = aFootprint->GetFPID().GetLibItemName();
+    bool                                    isReplaced = false;
+
+    if( wxFileExists( aLibraryPath ) )
+    {
+        m_fplibFiles.erase( aLibraryPath );
+
+        wxArrayString names;
+        FootprintEnumerate( names, aLibraryPath, false, aProperties );
+
+        for( const wxString& existingName : names )
+        {
+            if( existingName.CmpNoCase( name ) == 0 )
+            {
+                footprints.push_back( aFootprint );
+                isReplaced = true;
+            }
+            else
+            {
+                existing.push_back( FootprintLoad( aLibraryPath, existingName, false, aProperties ) );
+                footprints.push_back( existing.back().get() );
+            }
+        }
+    }
+
+    if( !isReplaced )
+        footprints.push_back( aFootprint );
+
+    writeLibrary( aLibraryPath, footprints );
+}
+
+
+void PCB_IO_ALTIUM_DESIGNER::FootprintDelete( const wxString& aLibraryPath, const wxString& aFootprintName,
+                                              const std::map<std::string, UTF8>* aProperties )
+{
+    if( !IsLibraryWritable( aLibraryPath ) )
+    {
+        THROW_IO_ERROR( wxString::Format( _( "Cannot write '%s': only PCB libraries (.PcbLib) can be written." ),
+                                          aLibraryPath ) );
+    }
+
+    m_fplibFiles.erase( aLibraryPath );
+
+    wxArrayString names;
+    FootprintEnumerate( names, aLibraryPath, false, aProperties );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> remaining;
+    std::vector<const FOOTPRINT*>           footprints;
+    bool                                    isFound = false;
+
+    for( const wxString& existingName : names )
+    {
+        if( existingName.CmpNoCase( aFootprintName ) == 0 )
+        {
+            isFound = true;
+            continue;
+        }
+
+        remaining.push_back( FootprintLoad( aLibraryPath, existingName, false, aProperties ) );
+        footprints.push_back( remaining.back().get() );
+    }
+
+    if( !isFound )
+    {
+        THROW_IO_ERROR(
+                wxString::Format( _( "Footprint '%s' is not in library '%s'." ), aFootprintName, aLibraryPath ) );
+    }
+
+    writeLibrary( aLibraryPath, footprints );
 }
 
 
