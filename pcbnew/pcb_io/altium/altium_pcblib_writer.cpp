@@ -1769,6 +1769,39 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
 void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLayer, bool aIsDesignator,
                         bool aIsComment )
 {
+    // A library's designator and comment are placed to read the right way up in the footprint's own frame. On a board
+    // they were turned to read well where the footprint stands, which in the frame of the footprint can be upside
+    // down, and Altium draws such a text upside down, which reads as backwards: turned half a turn about its anchor,
+    // with the justification turned with it, it occupies the same place and reads the right way up.
+    if( !m_isBoard && ( aIsDesignator || aIsComment ) )
+    {
+        const double degrees = EDA_ANGLE( aText.GetTextAngle() ).Normalize().AsDegrees();
+
+        if( degrees > 90.0 + 1e-6 && degrees <= 270.0 + 1e-6 )
+        {
+            std::unique_ptr<BOARD_ITEM> upright( static_cast<BOARD_ITEM*>( aItem.Clone() ) );
+            EDA_TEXT*                   uprightText = dynamic_cast<EDA_TEXT*>( upright.get() );
+
+            if( uprightText )
+            {
+                uprightText->SetTextAngle( aText.GetTextAngle() + ANGLE_180 );
+
+                auto opposite = []( auto aJustify, auto aLow, auto aHigh )
+                {
+                    return aJustify == aLow ? aHigh : aJustify == aHigh ? aLow : aJustify;
+                };
+
+                uprightText->SetHorizJustify(
+                        opposite( aText.GetHorizJustify(), GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_RIGHT ) );
+                uprightText->SetVertJustify(
+                        opposite( aText.GetVertJustify(), GR_TEXT_V_ALIGN_TOP, GR_TEXT_V_ALIGN_BOTTOM ) );
+
+                writeText( *upright, *uprightText, aLayer, aIsDesignator, aIsComment );
+                return;
+            }
+        }
+    }
+
     wxString text = aText.GetText();
 
     // A library's designator and comment are the special strings; a board's hold the designator and comment themselves
