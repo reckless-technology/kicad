@@ -560,6 +560,9 @@ public:
      */
     void ShowChangedLanguage() override;
 
+    /// The modifiers of the quit accelerator: Ctrl+Q in the project manager, Ctrl+Shift+Q in every editor.
+    static int QuitAcceleratorFlags( FRAME_T aFrameType );
+
     /**
      * Notification event that some of the common (suite-wide) settings have changed.
      * Update menus, toolbars, local variables, etc.

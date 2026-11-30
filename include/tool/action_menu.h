@@ -124,10 +124,10 @@ public:
      *
      * @param aKiface is the face to close.
      * @param aAppname is the application name to append to the tooltip.
-     * @param aHasQuitKey is false where Ctrl+Q means something else, as in the editors with selection memories, and
-     *        Ctrl+Shift+Q quits.
+     * @param aIsCtrlQQuit is true only in the project manager. In every editor Ctrl+Q shows the Selection Memory panel
+     *        and Ctrl+Shift+Q quits.
      */
-    void AddQuitOrClose( KIFACE_BASE* aKiface, wxString aAppname = "", bool aHasQuitKey = true );
+    void AddQuitOrClose( KIFACE_BASE* aKiface, wxString aAppname = "", bool aIsCtrlQQuit = false );
 
     /**
      * Add a standard Quit item to the menu.

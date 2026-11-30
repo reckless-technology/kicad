@@ -4326,25 +4326,55 @@ void SCH_SELECTION_TOOL::ClearSelection( bool aQuietMode )
 
 EDA_ITEM* SCH_SELECTION_TOOL::resolveMemoryItem( const KIID& aId )
 {
-    SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
+    if( SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame ) )
+        return frame->Schematic().ResolveItem( aId, nullptr, true );
 
-    return frame ? frame->Schematic().ResolveItem( aId, nullptr, true ) : nullptr;
+    // The symbol editor works on one symbol: its drawing items and its fields
+    if( SYMBOL_EDIT_FRAME* frame = dynamic_cast<SYMBOL_EDIT_FRAME*>( m_frame ) )
+    {
+        LIB_SYMBOL* symbol = frame->GetCurSymbol();
+
+        if( !symbol )
+            return nullptr;
+
+        for( SCH_ITEM& item : symbol->GetDrawItems() )
+        {
+            if( item.m_Uuid == aId )
+                return &item;
+        }
+
+        std::vector<SCH_FIELD*> fields;
+        symbol->GetFields( fields );
+
+        for( SCH_FIELD* field : fields )
+        {
+            if( field->m_Uuid == aId )
+                return field;
+        }
+    }
+
+    return nullptr;
 }
 
 
 EDA_ITEM* SCH_SELECTION_TOOL::resolveSelectableMemoryItem( const KIID& aId )
 {
-    SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
+    if( SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame ) )
+        return frame->GetCurrentSheet().ResolveItem( aId );
 
-    return frame ? frame->GetCurrentSheet().ResolveItem( aId ) : nullptr;
+    return resolveMemoryItem( aId );
 }
 
 
 const void* SCH_SELECTION_TOOL::memoryDocument()
 {
-    SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
+    if( SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame ) )
+        return frame->Schematic().RootScreen();
 
-    return frame ? frame->Schematic().RootScreen() : nullptr;
+    if( SYMBOL_EDIT_FRAME* frame = dynamic_cast<SYMBOL_EDIT_FRAME*>( m_frame ) )
+        return frame->GetCurSymbol();
+
+    return nullptr;
 }
 
 
