@@ -4068,6 +4068,25 @@ void ALTIUM_PCB::ParseRules6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcb
     const ARULE6* holeToHoleRule = GetRuleDefault( ALTIUM_RULE_KIND::HOLE_TO_HOLE_CLEARANCE );
     const ARULE6* boardOutlineRule = GetRuleDefault( ALTIUM_RULE_KIND::BOARD_OUTLINE_CLEARANCE );
 
+    // KiCad's clearance to the edge is the one of copper, which is the rule this writer scopes to copper objects
+    if( !boardOutlineRule )
+    {
+        const auto outlineRules = m_rules.find( ALTIUM_RULE_KIND::BOARD_OUTLINE_CLEARANCE );
+
+        if( outlineRules != m_rules.end() )
+        {
+            for( const ARULE6& rule : outlineRules->second )
+            {
+                if( rule.enabled && rule.scope1expr.StartsWith( wxT( "(IsPad Or IsVia Or " ) )
+                    && IsAltiumScopeAll( rule.scope2expr ) )
+                {
+                    boardOutlineRule = &rule;
+                    break;
+                }
+            }
+        }
+    }
+
     if( clearanceRule )
         m_board->GetDesignSettings().m_MinClearance = clearanceRule->clearanceGap;
 

@@ -27,13 +27,17 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <cstring>
 #include <ctime>
 #include <limits>
 #include <memory>
+#include <fstream>
 #include <optional>
+#include <regex>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -69,6 +73,7 @@
 #include <geometry/shape_segment.h>
 #include <trigo.h>
 
+#include <wx/filename.h>
 #include <wx/mstream.h>
 #include <wx/zstream.h>
 
@@ -646,9 +651,27 @@ void commonHeader( BYTES& aBytes, int aLayer, uint16_t aFlags, uint16_t aNet = 0
 }
 
 
+/**
+ * Where the board is moved to before it is written, in the coordinates of the board: the same for every point, so a
+ * board lies in the quadrant Altium's own boards lie in (both coordinates positive) and not where KiCad's page puts
+ * it, which is y positive downward and so negative in Altium. Library footprints are written where they are.
+ */
+VECTOR2I g_exportShift( 0, 0 );
+
+int shiftedX( int aNanometers )
+{
+    return aNanometers + g_exportShift.x;
+}
+
+int shiftedY( int aNanometers )
+{
+    return aNanometers + g_exportShift.y;
+}
+
+
 VECTOR2I altiumPoint( const VECTOR2I& aPoint )
 {
-    return VECTOR2I( toAltium( aPoint.x ), -toAltium( aPoint.y ) );
+    return VECTOR2I( toAltium( shiftedX( aPoint.x ) ), -toAltium( shiftedY( aPoint.y ) ) );
 }
 
 
@@ -1096,8 +1119,8 @@ void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD
             for( int i = 0; i < aChain.PointCount(); i++ )
             {
                 VECTOR2I point = aChain.CPoint( ( i + ( &aChain == &outline ? first : 0 ) ) % aChain.PointCount() );
-                body.F64( toAltiumDouble( point.x ) );
-                body.F64( -toAltiumDouble( point.y ) );
+                body.F64( toAltiumDouble( shiftedX( point.x ) ) );
+                body.F64( -toAltiumDouble( shiftedY( point.y ) ) );
             }
         };
 
@@ -2571,9 +2594,10 @@ std::string vertexProperties( const std::vector<OUTLINE_VERTEX>& aVertices )
         const VECTOR2I        center = vertex.isRound ? vertex.center : VECTOR2I( 0, 0 );
 
         text += "|KIND" + index + "=" + ( vertex.isRound ? "1" : "0" );
-        text += "|VX" + index + "=" + milText( vertex.position.x ) + "|VY" + index + "="
-                + milText( -vertex.position.y );
-        text += "|CX" + index + "=" + milText( center.x ) + "|CY" + index + "=" + milText( -center.y );
+        text += "|VX" + index + "=" + milText( shiftedX( vertex.position.x ) ) + "|VY" + index + "="
+                + milText( -shiftedY( vertex.position.y ) );
+        text += "|CX" + index + "=" + milText( shiftedX( center.x ) ) + "|CY" + index + "="
+                + milText( -shiftedY( center.y ) );
         text += "|SA" + index + "=" + degreesText( vertex.startAngle ) + "|EA" + index + "="
                 + degreesText( vertex.endAngle );
         text += "|R" + index + "=" + milText( vertex.radius );
@@ -3019,6 +3043,103 @@ private:
 };
 
 
+/// A clearance rule of the board's custom rules (its .kicad_dru) that names two sets of pads, as the Altium importer
+/// writes one for a pad class: the same pads on both sides, with a clearance of their own
+struct PAD_CLEARANCE_RULE
+{
+    std::string              name;
+    int                      clearance = 0; ///< nanometers
+    std::vector<std::string> members;       ///< "designator-pad number", as Altium names the members of a pad class
+};
+
+
+std::vector<PAD_CLEARANCE_RULE> padClearanceRules( const BOARD& aBoard )
+{
+    std::vector<PAD_CLEARANCE_RULE> result;
+
+    if( aBoard.GetFileName().IsEmpty() )
+        return result;
+
+    wxFileName path( aBoard.GetFileName() );
+    path.SetExt( wxS( "kicad_dru" ) );
+
+    if( !path.FileExists() )
+        return result;
+
+    std::ifstream      file( std::string( path.GetFullPath().utf8_str() ) );
+    std::ostringstream text;
+    text << file.rdbuf();
+    const std::string rules = text.str();
+
+    static const std::regex ruleStart( "\\(rule \"([^\"]*)\"" );
+    static const std::regex clearance( "\\(constraint clearance \\(min ([0-9.]+)mm\\)\\)" );
+    static const std::regex condition( "\\(condition \"([^\"]*)\"\\)" );
+    static const std::regex pad( "([AB])\\.Reference == '([^']*)' && ([AB])\\.Pad_Number == '([^']*)'" );
+
+    std::vector<std::pair<size_t, std::string>> starts;
+
+    for( std::sregex_iterator it( rules.begin(), rules.end(), ruleStart ), end; it != end; ++it )
+        starts.emplace_back( static_cast<size_t>( it->position() ), ( *it )[1].str() );
+
+    for( size_t i = 0; i < starts.size(); i++ )
+    {
+        const size_t      to = i + 1 < starts.size() ? starts[i + 1].first : rules.size();
+        const std::string block = rules.substr( starts[i].first, to - starts[i].first );
+        std::smatch       gap, test;
+
+        if( !std::regex_search( block, gap, clearance ) || !std::regex_search( block, test, condition ) )
+            continue;
+
+        const std::string     expression = test[1].str();
+        std::set<std::string> sideA, sideB;
+        std::string           rest = expression;
+
+        for( std::sregex_iterator it( expression.begin(), expression.end(), pad ), end; it != end; ++it )
+        {
+            if( ( *it )[1].str() != ( *it )[3].str() )
+                continue;
+
+            ( ( *it )[1].str() == "A" ? sideA : sideB ).insert( ( *it )[2].str() + "-" + ( *it )[4].str() );
+        }
+
+        // Nothing but those terms and their glue: any other condition is not a pad class
+        rest = std::regex_replace( rest, pad, "" );
+        rest.erase( std::remove_if( rest.begin(), rest.end(),
+                                    []( char aChar )
+                                    {
+                                        return aChar == '(' || aChar == ')' || aChar == '|' || aChar == '&'
+                                               || aChar == ' ';
+                                    } ),
+                    rest.end() );
+
+        if( !rest.empty() || sideA.empty() || sideA != sideB )
+            continue;
+
+        double            millimeters = 0.0;
+        const std::string value = gap[1].str();
+        const auto        parsed = std::from_chars( value.data(), value.data() + value.size(), millimeters );
+
+        if( parsed.ec != std::errc() )
+            continue;
+
+        PAD_CLEARANCE_RULE rule;
+        rule.name = starts[i].second;
+        rule.clearance = pcbIUScale.mmToIU( millimeters );
+        rule.members.assign( sideA.begin(), sideA.end() );
+
+        const std::string prefix = "Altium Clearance ";
+
+        if( rule.name.compare( 0, prefix.size(), prefix ) == 0 )
+            rule.name = rule.name.substr( prefix.size() );
+
+        rule.name += " pads";
+        result.push_back( rule );
+    }
+
+    return result;
+}
+
+
 /// A name for a record of a kind Altium names with eight letters, the same every time for the same seed
 std::string uniqueIdText( const std::string& aSeed )
 {
@@ -3040,18 +3161,18 @@ class RULE_RECORDS
 public:
     /// \a aExtra holds the properties of the kind, each led by a bar
     void Add( const std::string& aKind, const std::string& aScope, const std::string& aExtra,
-              const std::string& aNetScope = "AnyNet", bool aIsEnabled = true )
+              const std::string& aNetScope = "AnyNet", bool aIsEnabled = true, const std::string& aScope2 = "All" )
     {
         const int         priority = ++m_priorities[aKind];
         const std::string name = aKind + ( priority > 1 ? "_" + std::to_string( priority - 1 ) : "" );
 
-        std::string properties =
-                "|SELECTION=FALSE|LAYER=TOP|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
-                "|KEEPOUT=FALSE|UNIONINDEX=0|RULEKIND="
-                + aKind + "|NETSCOPE=" + aNetScope + "|LAYERKIND=SameLayer|SCOPE1EXPRESSION=" + aScope
-                + "|SCOPE2EXPRESSION=All|NAME=" + name + "|ENABLED=" + ( aIsEnabled ? "TRUE" : "FALSE" )
-                + "|PRIORITY=" + std::to_string( priority ) + "|COMMENT=|UNIQUEID=" + uniqueIdText( name + aScope )
-                + "|DEFINEDBYLOGICALDOCUMENT=FALSE" + aExtra;
+        std::string properties = "|SELECTION=FALSE|LAYER=TOP|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
+                                 "|KEEPOUT=FALSE|UNIONINDEX=0|RULEKIND="
+                                 + aKind + "|NETSCOPE=" + aNetScope + "|LAYERKIND=SameLayer|SCOPE1EXPRESSION=" + aScope
+                                 + "|SCOPE2EXPRESSION=" + aScope2 + "|NAME=" + name + "|ENABLED="
+                                 + ( aIsEnabled ? "TRUE" : "FALSE" ) + "|PRIORITY=" + std::to_string( priority )
+                                 + "|COMMENT=|UNIQUEID=" + uniqueIdText( name + aScope + aScope2 )
+                                 + "|DEFINEDBYLOGICALDOCUMENT=FALSE" + aExtra;
 
         m_bytes.U16( kindNumber( aKind ) ).Raw( propertyBlock( properties ) );
         m_count++;
@@ -3062,8 +3183,8 @@ public:
 
     /**
      * The number each record starts with, which names its kind: Altium writes it before the property text and
-     * the kinds this writer emits have the numbers its own files give them. BoardOutlineClearance is in none of the
-     * files there are to read, so its number follows the last known one and is a guess.
+     * the kinds this writer emits have the numbers its own files give them. BoardOutlineClearance (63) and MinimumSolderMaskSliver (53) were checked
+     * against boards Altium Designer wrote with those rules.
      */
     static uint16_t kindNumber( const std::string& aKind )
     {
@@ -3078,6 +3199,7 @@ public:
                                                                  { "ComponentClearance", 24 },
                                                                  { "HoleSize", 42 },
                                                                  { "HoleToHoleClearance", 52 },
+                                                                 { "MinimumSolderMaskSliver", 53 },
                                                                  { "SilkToSolderMaskClearance", 54 },
                                                                  { "SilkToSilkClearance", 55 },
                                                                  { "UnpouredPolygon", 62 },
@@ -3209,7 +3331,7 @@ std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int 
                                "|DIMENSIONLAYER="
                              + layer + "|DIMENSIONLOCKED=FALSE|DIMENSIONKIND=" + kind;
 
-    properties += "|X1=" + milText( arrow.x ) + "|Y1=" + milText( -arrow.y );
+    properties += "|X1=" + milText( shiftedX( arrow.x ) ) + "|Y1=" + milText( -shiftedY( arrow.y ) );
     properties += "|HEIGHT=" + milText( KiROUND( height ) ) + "|ANGLE=" + degreesText( angle );
     properties += "|LINEWIDTH=" + milText( aDimension.GetLineThickness() );
     properties += "|TEXTHEIGHT=" + milText( aDimension.GetTextSize().y );
@@ -3253,12 +3375,13 @@ std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int 
         for( int i = 0; i < 2; i++ )
         {
             const std::string prefix = "|REFERENCE" + std::to_string( i ) + "POINT";
-            properties += prefix + "X=" + milText( points[i].x ) + prefix + "Y=" + milText( -points[i].y );
+            properties += prefix + "X=" + milText( shiftedX( points[i].x ) ) + prefix
+                          + "Y=" + milText( -shiftedY( points[i].y ) );
         }
     }
 
     const VECTOR2I text = aDimension.GetTextPos();
-    properties += "|TEXT1X=" + milText( text.x ) + "|TEXT1Y=" + milText( -text.y );
+    properties += "|TEXT1X=" + milText( shiftedX( text.x ) ) + "|TEXT1Y=" + milText( -shiftedY( text.y ) );
 
     return BYTES().U16( 0 ).Raw( propertyBlock( properties ) ).Data();
 }
@@ -3269,6 +3392,20 @@ std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int 
 std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 {
     m_losses.clear();
+
+    // Altium's boards lie in the positive quadrant, with the lower left corner of the outline a thousand mil from the
+    // origin as in the boards of Altium's own writing; KiCad's page puts a board at a positive y going down, which is
+    // a negative y in Altium. The reader moves a board to the middle of its page whatever it is written at.
+    const BOX2I boardEdges = aBoard.GetBoardEdgesBoundingBox();
+
+    struct SHIFT_GUARD
+    {
+        explicit SHIFT_GUARD( const VECTOR2I& aShift ) { g_exportShift = aShift; }
+        ~SHIFT_GUARD() { g_exportShift = VECTOR2I( 0, 0 ); }
+    } shiftGuard( boardEdges.GetWidth() > 0 || boardEdges.GetHeight() > 0
+                          ? VECTOR2I( pcbIUScale.MilsToIU( 1000 ) - boardEdges.GetLeft(),
+                                      -pcbIUScale.MilsToIU( 1000 ) - boardEdges.GetBottom() )
+                          : VECTOR2I( 0, 0 ) );
 
     // The layers the board uses, and so the mechanical layers its technical layers are written on
     std::set<PCB_LAYER_ID> usedLayers;
@@ -3334,7 +3471,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 "|SELECTION=FALSE|LAYER=" + std::string( footprint->GetLayer() == B_Cu ? "BOTTOM" : "TOP" )
                 + "|LOCKED=" + ( footprint->IsLocked() ? "TRUE" : "FALSE" )
                 + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|PRIMITIVELOCK=FALSE";
-        properties += "|X=" + milText( footprint->GetPosition().x ) + "|Y=" + milText( -footprint->GetPosition().y );
+        properties += "|X=" + milText( shiftedX( footprint->GetPosition().x ) )
+                      + "|Y=" + milText( -shiftedY( footprint->GetPosition().y ) );
 
         bool hasUnicode = false;
         properties += unicodeProperty( "PATTERN", name, hasUnicode );
@@ -3746,11 +3884,44 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     }
 
     const VECTOR2I origin = aBoard.GetDesignSettings().GetAuxOrigin();
-    board += "|ORIGINX=" + milText( origin.x ) + "|ORIGINY=" + milText( -origin.y );
+    board += "|ORIGINX=" + milText( shiftedX( origin.x ) ) + "|ORIGINY=" + milText( -shiftedY( origin.y ) );
 
-    const BOX2I edges = aBoard.GetBoardEdgesBoundingBox();
-    board += "|SHEETX=" + milText( edges.GetX() ) + "|SHEETY=" + milText( -edges.GetBottom() );
-    board += "|SHEETWIDTH=" + milText( edges.GetWidth() ) + "|SHEETHEIGHT=" + milText( edges.GetHeight() );
+    // The sheet is the 10 by 8 inch sheet of the boards of Altium's writing, at the corner of the outline, or larger
+    // where the board does not fit; the saved view shows the board with a tenth around it
+    {
+        const int left = shiftedX( boardEdges.GetLeft() );
+        const int low = -shiftedY( boardEdges.GetBottom() );
+        const int width =
+                std::max<int>( pcbIUScale.MilsToIU( 10000 ), boardEdges.GetWidth() + pcbIUScale.MilsToIU( 1000 ) );
+        const int height =
+                std::max<int>( pcbIUScale.MilsToIU( 8000 ), boardEdges.GetHeight() + pcbIUScale.MilsToIU( 1000 ) );
+
+        board += "|SHEETX=" + milText( left ) + "|SHEETY=" + milText( low );
+        board += "|SHEETWIDTH=" + milText( width ) + "|SHEETHEIGHT=" + milText( height );
+
+        // The window, in the units of a tenth of a micro-inch, for the 626 by 573 pixel view the files of Altium's
+        // writing keep
+        const double margin = 0.1;
+        const double viewAspect = 626.0 / 573.0;
+        double       halfWidth = boardEdges.GetWidth() * ( 0.5 + margin );
+        double       halfHeight = boardEdges.GetHeight() * ( 0.5 + margin );
+
+        if( halfWidth / viewAspect > halfHeight )
+            halfHeight = halfWidth / viewAspect;
+        else
+            halfWidth = halfHeight * viewAspect;
+
+        const double centerX = toAltiumDouble( left + boardEdges.GetWidth() / 2.0 );
+        const double centerY = toAltiumDouble( low + boardEdges.GetHeight() / 2.0 );
+
+        board += "|CURRENT2D3DVIEWSTATE=2D|VP.LX="
+                 + std::to_string( std::lround( centerX - toAltiumDouble( halfWidth ) ) )
+                 + "|VP.HX=" + std::to_string( std::lround( centerX + toAltiumDouble( halfWidth ) ) )
+                 + "|VP.LY=" + std::to_string( std::lround( centerY - toAltiumDouble( halfHeight ) ) )
+                 + "|VP.HY=" + std::to_string( std::lround( centerY + toAltiumDouble( halfHeight ) ) )
+                 + "|VIEWSIZE.X=626|VIEWSIZE.Y=573";
+    }
+
     board += layerStack.Stack();
     board += plan.LayerTable( copperCount, &stack, hasBodies );
     board += layerStack.Sets();
@@ -3863,6 +4034,22 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
     }
 
+    // The pad classes the custom rules of the board name, with the clearance they are given
+    const std::vector<PAD_CLEARANCE_RULE> padRules = padClearanceRules( aBoard );
+
+    for( const PAD_CLEARANCE_RULE& padRule : padRules )
+    {
+        CLASS_RECORD record;
+        record.name = wxString::FromUTF8( padRule.name );
+        record.kind = 3;
+
+        for( const std::string& member : padRule.members )
+            record.members.push_back( wxString::FromUTF8( member ) );
+
+        classes.Raw( classRecord( record ) );
+        classCount++;
+    }
+
     // The design rules: what the reader turns back into the board's minimums and net classes
     RULE_RECORDS rules;
 
@@ -3891,6 +4078,13 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             return "|GAP=" + milText( aGap ) + "|GENERICCLEARANCE=" + milText( aGap )
                    + "|IGNOREPADTOPADCLEARANCEINFOOTPRINT=FALSE|OBJECTCLEARANCES=";
         };
+
+        // Pads that are meant to lie against each other, as the importer writes them: first, so their rule wins
+        for( const PAD_CLEARANCE_RULE& padRule : padRules )
+        {
+            const std::string scope = "InPadClass('" + padRule.name + "')";
+            rules.Add( "Clearance", scope, clearanceProperties( padRule.clearance ), "DifferentNets", true, scope );
+        }
 
         for( const auto& [name, netclass] : namedClasses )
         {
@@ -3976,8 +4170,39 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                    "AnyNet", false );
         rules.Add( "ComponentClearance", "All", "|GAP=10mil|COLLISIONCHECKMODE=3|VERTICALGAP=10mil|SHOWDISTANCES=FALSE",
                    "DifferentNets", false );
-        rules.Add( "BoardOutlineClearance", "All", clearanceProperties( settings.m_CopperEdgeClearance ),
-                   "DifferentNets" );
+        // KiCad's clearance to the edge is the clearance of copper to it: pads, vias and the tracks, arcs, regions and
+        // fills on the copper layers; silkscreen, courtyards and the like may touch the edge
+        {
+            std::string onCopper;
+
+            for( int number : copperNumbers )
+            {
+                auto              found = stack.find( number );
+                const std::string name = found != stack.end() && !found->second.name.empty()
+                                                 ? found->second.name
+                                                 : defaultLayerName( number );
+                onCopper += ( onCopper.empty() ? "" : " Or " ) + std::string( "OnLayer('" ) + name + "')";
+            }
+
+            rules.Add( "BoardOutlineClearance",
+                       "(IsPad Or IsVia Or ((IsTrack Or IsArc Or IsRegion Or IsFill) And (" + onCopper + ")))",
+                       clearanceProperties( settings.m_CopperEdgeClearance )
+                               // The matrix of the objects the board outline is measured to, as Altium writes it
+                               + "ClearanceObj_Arc-ClearanceObj_SplitContinuation:0;"
+                                 "ClearanceObj_Track-ClearanceObj_SplitContinuation:0;"
+                                 "ClearanceObj_SMDPad-ClearanceObj_SplitContinuation:0;"
+                                 "ClearanceObj_THPad-ClearanceObj_SplitContinuation:0;"
+                                 "ClearanceObj_Via-ClearanceObj_SplitContinuation:0;"
+                                 "ClearanceObj_Fill-ClearanceObj_SplitContinuation:0;"
+                                 "ClearanceObj_Poly-ClearanceObj_SplitContinuation:0;"
+                                 "ClearanceObj_Region-ClearanceObj_SplitContinuation:0;"
+                                 "ClearanceObj_Text-ClearanceObj_SplitContinuation:0",
+                       "DifferentNets" );
+        }
+
+        // Altium switches this check on when a file has no rule; KiCad's own minimum is what the board keeps
+        rules.Add( "MinimumSolderMaskSliver", "All",
+                   "|MINSOLDERMASKWIDTH=" + milText( settings.m_SolderMaskMinWidth ) );
         rules.Add( "SolderMaskExpansion", "All",
                    "|EXPANSION=" + milText( settings.m_SolderMaskExpansion ) + "|ISTENTINGTOP=FALSE" );
         rules.Add( "PasteMaskExpansion", "All", "|EXPANSION=" + milText( settings.m_SolderPasteMargin ) );
@@ -4145,7 +4370,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                     + "|MODEL.CHECKSUM=0|MODEL.EMBED=" + ( isEmbedded ? "TRUE" : "FALSE" )
                     + textProperty( "MODEL.NAME", modelName );
 
-            properties += "|MODEL.2D.X=" + milText( bodyPosition.x ) + "|MODEL.2D.Y=" + milText( -bodyPosition.y );
+            properties += "|MODEL.2D.X=" + milText( shiftedX( bodyPosition.x ) )
+                          + "|MODEL.2D.Y=" + milText( -shiftedY( bodyPosition.y ) );
             properties += "|MODEL.2D.ROTATION=0.000";
             properties += "|MODEL.3D.ROTX=" + degreesText( -model.m_Rotation.x );
             properties += "|MODEL.3D.ROTY=" + degreesText( -model.m_Rotation.y );
