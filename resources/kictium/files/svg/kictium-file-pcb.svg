@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 128 128"
+   width="128"
+   height="128"
+   role="img"
+   version="1.1"
+   id="svg42"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <title
+     id="title2">Kictium file icon: Printed circuit board</title>
+  <defs
+     id="defs19">
+    <linearGradient
+       id="page"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#FFFFFF"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#E4E8F5"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="gold"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#F3D27A"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#B8892B"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       id="blue"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#3556D6"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="#1C2F8F"
+         id="stop16" />
+    </linearGradient>
+  </defs>
+  <path
+     d="M20 6 H80 L108 34 V122 H20 Z"
+     fill="url(#page)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="path21" />
+  <path
+     d="M80 6 V34 H108 Z"
+     fill="url(#gold)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="path23" />
+  <g
+     transform="translate(0,8)"
+     id="g33">
+    <path
+       id="rect25"
+       style="fill:none;stroke:#182766;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"
+       d="m 36,26 h 56 c 2.216,0 4,1.784 4,4 v 32 c 0,2.216 -1.784,4 -4,4 H 36 c -2.216,0 -4,-1.784 -4,-4 V 30 c 0,-2.216 1.784,-4 4,-4 z" />
+    <path
+       d="M 44,56 H 62 L 72,36 h 12"
+       fill="none"
+       stroke="#182766"
+       stroke-width="4"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       id="path27" />
+    <path
+       id="circle29"
+       style="fill:#182766"
+       d="m 49,56 a 5,5 0 0 1 -5,5 5,5 0 0 1 -5,-5 5,5 0 0 1 5,-5 5,5 0 0 1 5,5 z" />
+    <path
+       id="circle31"
+       style="fill:#182766"
+       d="m 89,36 a 5,5 0 0 1 -5,5 5,5 0 0 1 -5,-5 5,5 0 0 1 5,-5 5,5 0 0 1 5,5 z" />
+  </g>
+  <rect
+     x="20"
+     y="82"
+     width="88"
+     height="40"
+     fill="url(#blue)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="rect35" />
+  <circle
+     cx="98"
+     cy="84"
+     r="8"
+     fill="#182766"
+     id="circle37" />
+  <circle
+     cx="98"
+     cy="84"
+     r="6"
+     fill="#FF8A1F"
+     id="circle39" />
+  <g
+     aria-label="PCB"
+     id="mark"
+     style="font-weight:bold;font-size:30px;font-family:'DejaVu Sans Condensed';letter-spacing:1;text-anchor:middle;fill:#ffffff">
+    <path
+       d="m 31.402344,93.129883 h 8.422851 q 3.764649,0 5.771485,1.860351 2.006836,1.845703 2.006836,5.273436 0,3.44238 -2.006836,5.30274 -2.006836,1.8457 -5.771485,1.8457 H 36.485352 V 115 h -5.083008 z m 5.083008,4.086914 v 6.108403 h 2.797851 q 1.479492,0 2.285156,-0.79102 0.805664,-0.80566 0.805664,-2.27051 0,-1.464842 -0.805664,-2.255858 -0.805664,-0.791015 -2.285156,-0.791015 z"
+       id="path49" />
+    <path
+       d="m 67.792969,113.79883 q -1.40625,0.80566 -2.929688,1.21582 -1.508789,0.41015 -3.149414,0.41015 -4.921875,0 -7.792969,-3.04687 -2.871093,-3.06152 -2.871093,-8.29102 0,-5.244137 2.871093,-8.291012 2.871094,-3.061523 7.792969,-3.061523 1.640625,0 3.149414,0.410156 1.523438,0.410156 2.929688,1.215821 v 4.526367 q -1.420899,-1.069336 -2.797852,-1.567383 -1.362305,-0.498047 -2.871094,-0.498047 -2.724609,0 -4.277343,1.933594 -1.552735,1.933597 -1.552735,5.332027 0,3.38379 1.552735,5.31739 1.552734,1.93359 4.277343,1.93359 1.508789,0 2.871094,-0.49805 1.376953,-0.49804 2.797852,-1.56738 z"
+       id="path51" />
+    <path
+       d="m 80.863281,101.59668 q 1.201172,0 1.816406,-0.58594 0.629883,-0.58594 0.629883,-1.728513 0,-1.12793 -0.629883,-1.713868 -0.615234,-0.600586 -1.816406,-0.600586 H 78.06543 v 4.628907 z m 0.175781,9.56543 q 1.538086,0 2.299805,-0.71777 0.776367,-0.71778 0.776367,-2.16797 0,-1.4209 -0.776367,-2.12403 -0.761719,-0.71777 -2.299805,-0.71777 H 78.06543 v 5.72754 z m 4.716797,-7.86621 q 1.640625,0.52734 2.53418,1.94824 0.893555,1.4209 0.893555,3.48633 0,3.16406 -1.933594,4.7168 Q 85.331055,115 81.405273,115 H 72.982422 V 93.129883 h 7.617187 q 4.101563,0 5.932618,1.376953 1.845703,1.376953 1.845703,4.40918 0,1.596684 -0.673828,2.724614 -0.65918,1.11328 -1.948243,1.65527 z"
+       id="path53" />
+  </g>
+</svg>

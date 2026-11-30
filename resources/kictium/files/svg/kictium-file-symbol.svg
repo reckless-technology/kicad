@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 128 128"
+   width="128"
+   height="128"
+   role="img"
+   version="1.1"
+   id="svg38"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <title
+     id="title2">Kictium file icon: Symbol library</title>
+  <defs
+     id="defs19">
+    <linearGradient
+       id="page"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#FFFFFF"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#E4E8F5"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="gold"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#F3D27A"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#B8892B"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       id="blue"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#3556D6"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="#1C2F8F"
+         id="stop16" />
+    </linearGradient>
+  </defs>
+  <path
+     d="M20 6 H80 L108 34 V122 H20 Z"
+     fill="url(#page)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="path21" />
+  <path
+     d="M80 6 V34 H108 Z"
+     fill="url(#gold)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="path23" />
+  <g
+     transform="translate(0,8)"
+     id="g29">
+    <path
+       id="rect25"
+       style="fill:none;stroke:#182766;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"
+       d="M 46,26 H 82 V 66 H 46 Z" />
+    <path
+       d="M 30,36 H 46 M 30,56 H 46 M 82,36 H 98 M 82,56 h 16"
+       fill="none"
+       stroke="#182766"
+       stroke-width="4"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       id="path27" />
+  </g>
+  <rect
+     x="20"
+     y="82"
+     width="88"
+     height="40"
+     fill="url(#blue)"
+     stroke="#1C2F8F"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="rect31" />
+  <circle
+     cx="98"
+     cy="84"
+     r="8"
+     fill="#182766"
+     id="circle33" />
+  <circle
+     cx="98"
+     cy="84"
+     r="6"
+     fill="#FF8A1F"
+     id="circle35" />
+  <g
+     aria-label="SYM"
+     id="mark"
+     style="font-weight:bold;font-size:30px;font-family:'DejaVu Sans Condensed';letter-spacing:1;text-anchor:middle;fill:#ffffff">
+    <path
+       d="m 42.249512,93.818359 v 4.628907 q -1.611328,-0.805664 -3.164063,-1.215821 -1.538086,-0.410156 -2.915039,-0.410156 -1.816406,0 -2.695312,0.556641 -0.864258,0.55664 -0.864258,1.728515 0,0.878907 0.585937,1.376955 0.585938,0.4834 2.138672,0.83496 l 2.153321,0.4834 q 3.295898,0.73242 4.672851,2.22656 1.376953,1.49414 1.376953,4.24805 0,3.61816 -1.933594,5.39062 -1.918945,1.75781 -5.888671,1.75781 -1.875,0 -3.764649,-0.3955 -1.875,-0.39551 -3.764648,-1.17188 v -4.76074 q 1.889648,1.11328 3.647461,1.68457 1.757812,0.55664 3.398437,0.55664 1.655274,0 2.53418,-0.61523 0.893555,-0.61524 0.893555,-1.75782 0,-1.02539 -0.600586,-1.58203 -0.600586,-0.55664 -2.402344,-0.99609 l -1.962891,-0.4834 q -2.944336,-0.70312 -4.321289,-2.24121 -1.362305,-1.53809 -1.362305,-4.145508 0,-3.266602 1.904297,-5.024415 1.904297,-1.757812 5.449219,-1.757812 1.625977,0 3.339844,0.27832 1.713867,0.263672 3.544922,0.805664 z"
+       id="path43" />
+    <path
+       d="m 46.252441,93.129883 h 5.551758 l 4.482422,7.792967 4.482422,-7.792967 h 5.566406 l -7.5,12.656247 V 115 h -5.083008 v -9.21387 z"
+       id="path45" />
+    <path
+       d="m 69.532715,93.129883 h 6.459961 l 4.482422,11.704097 4.511718,-11.704097 h 6.445313 V 115 H 86.627441 V 99.003906 L 82.101074,110.7959 H 78.878418 L 74.352051,99.003906 V 115 h -4.819336 z"
+       id="path47" />
+  </g>
+</svg>
