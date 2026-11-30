@@ -71,12 +71,12 @@ struct PROFILE_TEST_ACTIONS
                                                           .FriendlyName( "Snap" )
                                                           .Scope( AS_GLOBAL )
                                                           .DefaultHotkey( MD_SHIFT + 'S' ) );
-    /// Compiled with Home as its alternate, which the profile takes for zoomCenter
+    /// Compiled with Home as its alternate, which the profile takes for zoomCenter; Ctrl+PgDn is a key it leaves free
     TOOL_ACTION zoomFitScreen = TOOL_ACTION( TOOL_ACTION_ARGS()
                                                      .Name( "common.Control.zoomFitScreen" )
                                                      .FriendlyName( "Zoom to Fit" )
                                                      .Scope( AS_GLOBAL )
-                                                     .DefaultHotkey( int( MD_CTRL ) + int( WXK_HOME ) )
+                                                     .DefaultHotkey( int( MD_CTRL ) + int( WXK_PAGEDOWN ) )
                                                      .DefaultHotkeyAlt( WXK_HOME ) );
     TOOL_ACTION untouched = TOOL_ACTION( TOOL_ACTION_ARGS()
                                                  .Name( "common.test.untouched" )
@@ -205,7 +205,7 @@ BOOST_AUTO_TEST_CASE( AKeyTheProfileTakesDropsOutOfTheCompiledDefaults )
 
     // A taken key is removed from the slot that held it only: the primary stays, the alternate goes
     BOOST_CHECK( resolve( actions.zoomFitScreen, INTERACTION_PROFILE_ID::ALTIUM )
-                 == KEYS( int( MD_CTRL ) + int( WXK_HOME ), 0 ) );
+                 == KEYS( int( MD_CTRL ) + int( WXK_PAGEDOWN ), 0 ) );
 
     // An action no key of which is taken keeps its keys, alternate included
     BOOST_CHECK( resolve( actions.untouched, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( 'K', 'B' ) );

@@ -247,7 +247,7 @@ BOOST_AUTO_TEST_CASE( TheMoveLinesSayWhatAMoveHasAndNothingItHasNot )
     lines = BuildHeadsUpMoveLines( move, EDA_UNITS::MM );
 
     BOOST_REQUIRE_EQUAL( lines.size(), 3u );
-    BOOST_CHECK_EQUAL( lines[2], wxS( "Rotation 90.0 deg  Side Back" ) );
+    BOOST_CHECK_EQUAL( lines[2], wxS( "Rotation 90.0 deg  Side Bottom" ) );
 
     move.notice = EDIT_TOOL::FootprintMirrorRefusedNotice();
     BOOST_CHECK_EQUAL( BuildHeadsUpMoveLines( move, EDA_UNITS::MM ).size(), 5u );
