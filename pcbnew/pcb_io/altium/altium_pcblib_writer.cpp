@@ -2061,9 +2061,6 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
         else
             loss( wxS( "copper or other zone" ) );
     }
-
-    if( !m_isBoard && !aFootprint.Models().empty() )
-        loss( wxS( "3D model reference" ), static_cast<int>( aFootprint.Models().size() ) );
 }
 
 
@@ -3214,12 +3211,225 @@ std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int 
     return BYTES().U16( 0 ).Raw( propertyBlock( properties ) ).Data();
 }
 
+
+/// The 3D models a board or a library holds, embedded or linked, and the bodies that place them on their footprints
+struct MODEL_ENTRY
+{
+    std::string       name;
+    std::string       id;
+    std::vector<char> data;
+};
+
+
+class MODEL_BODIES
+{
+public:
+    /**
+     * The bodies of \a aFootprint's models, placed from the footprint where it stands: on a board, with the component
+     * \a index it is, and in a library with 0xFFFF and the footprint at the origin, turned to none and not flipped.
+     */
+    void Add( const FOOTPRINT* footprint, uint16_t index, std::map<wxString, int>& aLosses )
+    {
+        const bool     isFlipped = footprint->IsFlipped();
+        EDA_ANGLE      orientation = footprint->GetOrientation();
+        const VECTOR2I footprintPosition = footprint->GetPosition();
+
+        if( isFlipped )
+            orientation = -orientation;
+
+        for( const FP_3DMODEL& model : footprint->Models() )
+        {
+            if( model.m_Filename.IsEmpty() )
+                continue;
+
+            if( model.m_Scale.x != 1.0 || model.m_Scale.y != 1.0 || model.m_Scale.z != 1.0 )
+                aLosses[wxS( "3D model scale other than 1" )]++;
+
+            if( !model.m_Show )
+                aLosses[wxS( "hidden 3D model" )]++;
+
+            std::string modelId;
+            wxString    modelName = model.m_Filename;
+            bool        isEmbedded = false;
+
+            const wxString embedPrefix = wxS( "kicad-embed://" );
+
+            if( model.m_Filename.StartsWith( embedPrefix ) )
+            {
+                const wxString                 embeddedName = model.m_Filename.Mid( embedPrefix.length() );
+                const EMBEDDED_FILES*          files = footprint->GetEmbeddedFiles();
+                EMBEDDED_FILES::EMBEDDED_FILE* embedded = files ? files->GetEmbeddedFile( embeddedName ) : nullptr;
+
+                if( embedded )
+                {
+                    EMBEDDED_FILES::EMBEDDED_FILE copy = *embedded;
+
+                    if( copy.decompressedData.empty() && !copy.compressedEncodedData.empty() )
+                        EMBEDDED_FILES::DecompressAndDecode( copy, true );
+
+                    if( !copy.decompressedData.empty() )
+                    {
+                        const std::string name = std::string( embeddedName.utf8_str() );
+                        const std::string content( copy.decompressedData.begin(), copy.decompressedData.end() );
+                        auto              key = std::make_pair( name, content );
+                        auto              found = m_modelIndex.find( key );
+
+                        if( found == m_modelIndex.end() )
+                        {
+                            const int number = static_cast<int>( m_models.size() );
+                            m_models.push_back( { name, guidText( "model" + name + std::to_string( number ) ),
+                                                  copy.decompressedData } );
+                            found = m_modelIndex.emplace( key, number ).first;
+                        }
+
+                        modelId = m_models[found->second].id;
+                        modelName = embeddedName;
+                        isEmbedded = true;
+                    }
+                }
+
+                if( !isEmbedded )
+                {
+                    aLosses[wxS( "embedded 3D model whose file is missing" )]++;
+                    continue;
+                }
+            }
+
+            // The reader turns the placement of a body into the offset and rotation of a model; this is its inverse
+            double offsetX = model.m_Offset.x;
+            double offsetY = model.m_Offset.y;
+            RotatePoint( &offsetX, &offsetY, -orientation );
+
+            if( isFlipped )
+                offsetY = -offsetY;
+
+            const VECTOR2I bodyPosition( footprintPosition.x + pcbIUScale.mmToIU( offsetX ),
+                                         footprintPosition.y - pcbIUScale.mmToIU( offsetY ) );
+
+            // The record as Altium writes a 3D body that places a model: the property bag in Altium's order, then
+            // the outline of the body, a count and that many points of two doubles in internal units. A body with
+            // no outline list sends Altium's reader into an allocation of whatever follows (GPC_MALLOC).
+            const double modelRotationZ = orientation.AsDegrees() - model.m_Rotation.z;
+
+            std::string identifier;
+            {
+                const std::string stem = std::string( modelName.BeforeLast( '.' ).utf8_str() );
+
+                for( size_t i = 0; i < stem.size(); i++ )
+                    identifier += ( i ? "," : "" ) + std::to_string( static_cast<unsigned char>( stem[i] ) );
+            }
+
+            std::string properties =
+                    "V7_LAYER=MECHANICAL1|NAME= |KIND=0|SUBPOLYINDEX=-1|UNIONINDEX=0|ARCRESOLUTION=0.5mil"
+                    "|ISSHAPEBASED=FALSE|CAVITYHEIGHT=0mil|STANDOFFHEIGHT=0mil|OVERALLHEIGHT="
+                    + milText( footprint->GetHeight() ) + "|BODYPROJECTION=" + ( isFlipped ? "1" : "0" )
+                    + "|ARCRESOLUTION=0.5mil|BODYCOLOR3D=8421504|BODYOPACITY3D="
+                    + fmt::format( "{:.3f}", model.m_Opacity ) + "|IDENTIFIER=" + identifier
+                    + "|TEXTURE=|TEXTURECENTERX=0mil|TEXTURECENTERY=0mil|TEXTURESIZEX=0mil|TEXTURESIZEY=0mil"
+                    + "|TEXTUREROTATION=" + delphiExponent( modelRotationZ ) + "|MODELID="
+                    + ( modelId.empty() ? guidText( "linked" + std::string( modelName.utf8_str() ) ) : modelId )
+                    + "|MODEL.CHECKSUM=0|MODEL.EMBED=" + ( isEmbedded ? "TRUE" : "FALSE" )
+                    + textProperty( "MODEL.NAME", modelName );
+
+            properties += "|MODEL.2D.X=" + milText( shiftedX( bodyPosition.x ) )
+                          + "|MODEL.2D.Y=" + milText( -shiftedY( bodyPosition.y ) );
+            properties += "|MODEL.2D.ROTATION=0.000";
+            properties += "|MODEL.3D.ROTX=" + degreesText( -model.m_Rotation.x );
+            properties += "|MODEL.3D.ROTY=" + degreesText( -model.m_Rotation.y );
+            properties += "|MODEL.3D.ROTZ=" + degreesText( modelRotationZ );
+            properties += "|MODEL.3D.DZ=" + milText( pcbIUScale.mmToIU( model.m_Offset.z ) );
+            properties += "|MODEL.MODELTYPE=1|MODEL.MODELSOURCE=Undefined";
+
+            // The outline is where the footprint stands, as a rectangle in the order Altium draws one
+            BOX2I outline = footprint->GetBoundingBox( false );
+
+            if( !outline.GetWidth() || !outline.GetHeight() )
+                outline.Inflate( pcbIUScale.mmToIU( 0.5 ) );
+
+            const VECTOR2I outlineLow = altiumPoint( VECTOR2I( outline.GetLeft(), outline.GetBottom() ) );
+            const VECTOR2I outlineHigh = altiumPoint( VECTOR2I( outline.GetRight(), outline.GetTop() ) );
+
+            BYTES body;
+            commonHeader( body, ALTIUM_FIRST_MECHANICAL, FLAGS_SAVED_UNLOCKED, 0xFFFF, index );
+            body.U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 );
+            body.Raw( propertyBlock( properties ) );
+            body.U32( 4 );
+
+            for( const auto& [x, y] : { std::pair<int, int>( outlineHigh.x, outlineLow.y ),
+                                        std::pair<int, int>( outlineHigh.x, outlineHigh.y ),
+                                        std::pair<int, int>( outlineLow.x, outlineHigh.y ),
+                                        std::pair<int, int>( outlineLow.x, outlineLow.y ) } )
+            {
+                body.F64( x ).F64( y );
+            }
+
+            m_bodies.U8( 12 ).Block( body.Data() );
+            m_bodyCount++;
+        }
+    }
+
+    /// The bodies written since the last call, and how many they are
+    std::vector<uint8_t> TakeBodies( int& aCount )
+    {
+        aCount = m_bodyCount;
+        std::vector<uint8_t> bodies = m_bodies.Data();
+        m_bodies = BYTES();
+        m_bodyCount = 0;
+        return bodies;
+    }
+
+    /// The records of the models, which name them for the bodies
+    std::vector<uint8_t> ModelRecords() const
+    {
+        BYTES records;
+
+        for( const MODEL_ENTRY& model : m_models )
+        {
+            records.Raw( propertyBlock( "|EMBED=TRUE|MODELSOURCE=Undefined|ID=" + model.id
+                                        + "|ROTX=0.000|ROTY=0.000|ROTZ=0.000|DZ=0|CHECKSUM=0"
+                                        + textProperty( "NAME", wxString::FromUTF8( model.name ) ) ) );
+        }
+
+        return records.Data();
+    }
+
+    BYTES                                              m_bodies;
+    int                                                m_bodyCount = 0;
+    std::vector<MODEL_ENTRY>                           m_models;
+    std::map<std::pair<std::string, std::string>, int> m_modelIndex;
+};
+
+
 } // namespace
 
 
-std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FOOTPRINT*>& aFootprints ) const
+std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FOOTPRINT*>& aPlacedFootprints ) const
 {
     m_losses.clear();
+
+    // A library footprint is drawn about its own origin, as it was drawn and not as a board places it: each is
+    // written from a copy at the origin, turned to none and on the top side
+    std::vector<std::unique_ptr<FOOTPRINT>> localCopies;
+    std::vector<const FOOTPRINT*>           aFootprints;
+
+    for( const FOOTPRINT* placed : aPlacedFootprints )
+    {
+        if( !placed->IsFlipped() && placed->GetOrientation() == ANGLE_0 && placed->GetPosition() == VECTOR2I( 0, 0 ) )
+        {
+            aFootprints.push_back( placed );
+            continue;
+        }
+
+        std::unique_ptr<FOOTPRINT> copy( static_cast<FOOTPRINT*>( placed->Clone() ) );
+
+        if( copy->IsFlipped() )
+            copy->Flip( copy->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
+
+        copy->SetOrientation( ANGLE_0 );
+        copy->SetPosition( VECTOR2I( 0, 0 ) );
+        aFootprints.push_back( copy.get() );
+        localCopies.push_back( std::move( copy ) );
+    }
 
     std::set<PCB_LAYER_ID> usedLayers;
 
@@ -3230,6 +3440,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
     WRITER     writer( m_losses, plan );
 
     COMPOUND_FILE_WRITER file;
+    MODEL_BODIES         modelBodies;
 
     try
     {
@@ -3327,11 +3538,23 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
                     usedAltium.insert( altiumLayer );
             }
 
+            // The bodies of 3D models are on the first mechanical layer
+            bool hasBodies = false;
+
+            for( const FOOTPRINT* footprint : aFootprints )
+            {
+                for( const FP_3DMODEL& model : footprint->Models() )
+                    hasBodies |= !model.m_Filename.IsEmpty();
+            }
+
+            if( hasBodies )
+                usedAltium.insert( ALTIUM_FIRST_MECHANICAL );
+
             LAYER_STACK_WRITER layerStack( plan, 2, std::map<int, STACK_LAYER>(), usedAltium,
-                                           "library" + std::to_string( aFootprints.size() ), false );
+                                           "library" + std::to_string( aFootprints.size() ), hasBodies );
 
             properties += layerStack.Stack();
-            properties += plan.LayerTable( 2 );
+            properties += plan.LayerTable( 2, nullptr, hasBodies );
             properties += layerStack.Sets();
             properties += "|RECORD=Board|DISPLAYUNIT=1|BOARDVERSION=5.01|VAULTGUID=|FOLDERGUID="
                           "|LIFECYCLEDEFINITIONGUID=|REVISIONNAMINGSCHEMEGUID=";
@@ -3385,10 +3608,6 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
         file.AddStream( "Library/EmbeddedFonts", BYTES().U32( 0 ).Data() );
 
-        file.AddStorage( "Library/Models" );
-        file.AddStream( "Library/Models/Header", BYTES().U32( 0 ).Data() );
-        file.AddStream( "Library/Models/Data", std::vector<uint8_t>() );
-
         for( const char* storage : { "Library/ModelsNoEmbed", "Library/Textures" } )
         {
             file.AddStorage( storage );
@@ -3406,6 +3625,15 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             std::vector<wxString> wideStrings;
             std::vector<int>      padRecordIndices;
             std::vector<uint8_t>  data = writer.FootprintData( footprint, count, wideStrings, padRecordIndices );
+
+            {
+                int bodyCount = 0;
+                modelBodies.Add( &footprint, 0xFFFF, m_losses );
+                std::vector<uint8_t> bodies = modelBodies.TakeBodies( bodyCount );
+                data.insert( data.end(), bodies.begin(), bodies.end() );
+                count += bodyCount;
+            }
+
 
             file.AddStorage( keys[i] );
             file.AddStream( keys[i] + "/Header", BYTES().U32( static_cast<uint32_t>( count ) ).Data() );
@@ -3464,6 +3692,14 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             file.AddStream( keys[i] + "/Data", data );
         }
 
+        file.AddStorage( "Library/Models" );
+        file.AddStream( "Library/Models/Header",
+                        BYTES().U32( static_cast<uint32_t>( modelBodies.m_models.size() ) ).Data() );
+        file.AddStream( "Library/Models/Data", modelBodies.ModelRecords() );
+
+        for( size_t i = 0; i < modelBodies.m_models.size(); i++ )
+            file.AddStream( "Library/Models/" + std::to_string( i ), zlibCompressed( modelBodies.m_models[i].data ) );
+
         return file.ToBuffer();
     }
     catch( const std::invalid_argument& error )
@@ -3472,6 +3708,30 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
     }
 
     return {};
+}
+
+
+bool ALTIUM_PCBLIB_WRITER::IsFreePad( const FOOTPRINT& aFootprint )
+{
+    return ( aFootprint.GetAttributes() & FP_BOARD_ONLY ) && aFootprint.GetReference().IsEmpty();
+}
+
+
+std::vector<const FOOTPRINT*> ALTIUM_PCBLIB_WRITER::FootprintsOfBoard( const BOARD& aBoard )
+{
+    std::vector<const FOOTPRINT*> footprints;
+    std::set<wxString>            names;
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        if( IsFreePad( *footprint ) )
+            continue;
+
+        if( names.insert( footprint->GetFPID().GetLibItemName().wx_str().Lower() ).second )
+            footprints.push_back( footprint );
+    }
+
+    return footprints;
 }
 
 
@@ -3569,7 +3829,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         // A free pad is a footprint of its own with no designator, which the reader makes to hold it; it goes back as
         // the free primitive it came from, not as a component
-        if( ( footprint->GetAttributes() & FP_BOARD_ONLY ) && footprint->GetReference().IsEmpty() )
+        if( ALTIUM_PCBLIB_WRITER::IsFreePad( *footprint ) )
         {
             writer.BoardFootprint( *footprint, 0xFFFF );
             continue;
@@ -4380,158 +4640,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     }
 
     // The 3D models, embedded or linked, and the bodies that place them on their components
-    BYTES bodies;
-    int   bodyCount = 0;
-
-    struct MODEL_ENTRY
-    {
-        std::string       name;
-        std::string       id;
-        std::vector<char> data;
-    };
-
-    std::vector<MODEL_ENTRY>                           models;
-    std::map<std::pair<std::string, std::string>, int> modelIndex;
+    MODEL_BODIES modelBodies;
 
     for( const auto& [footprint, index] : componentFootprints )
-    {
-        const bool     isFlipped = footprint->IsFlipped();
-        EDA_ANGLE      orientation = footprint->GetOrientation();
-        const VECTOR2I footprintPosition = footprint->GetPosition();
-
-        if( isFlipped )
-            orientation = -orientation;
-
-        for( const FP_3DMODEL& model : footprint->Models() )
-        {
-            if( model.m_Filename.IsEmpty() )
-                continue;
-
-            if( model.m_Scale.x != 1.0 || model.m_Scale.y != 1.0 || model.m_Scale.z != 1.0 )
-                m_losses[wxS( "3D model scale other than 1" )]++;
-
-            if( !model.m_Show )
-                m_losses[wxS( "hidden 3D model" )]++;
-
-            std::string modelId;
-            wxString    modelName = model.m_Filename;
-            bool        isEmbedded = false;
-
-            const wxString embedPrefix = wxS( "kicad-embed://" );
-
-            if( model.m_Filename.StartsWith( embedPrefix ) )
-            {
-                const wxString                 embeddedName = model.m_Filename.Mid( embedPrefix.length() );
-                const EMBEDDED_FILES*          files = footprint->GetEmbeddedFiles();
-                EMBEDDED_FILES::EMBEDDED_FILE* embedded = files ? files->GetEmbeddedFile( embeddedName ) : nullptr;
-
-                if( embedded )
-                {
-                    EMBEDDED_FILES::EMBEDDED_FILE copy = *embedded;
-
-                    if( copy.decompressedData.empty() && !copy.compressedEncodedData.empty() )
-                        EMBEDDED_FILES::DecompressAndDecode( copy, true );
-
-                    if( !copy.decompressedData.empty() )
-                    {
-                        const std::string name = std::string( embeddedName.utf8_str() );
-                        const std::string content( copy.decompressedData.begin(), copy.decompressedData.end() );
-                        auto              key = std::make_pair( name, content );
-                        auto              found = modelIndex.find( key );
-
-                        if( found == modelIndex.end() )
-                        {
-                            const int number = static_cast<int>( models.size() );
-                            models.push_back( { name, guidText( "model" + name + std::to_string( number ) ),
-                                                copy.decompressedData } );
-                            found = modelIndex.emplace( key, number ).first;
-                        }
-
-                        modelId = models[found->second].id;
-                        modelName = embeddedName;
-                        isEmbedded = true;
-                    }
-                }
-
-                if( !isEmbedded )
-                {
-                    m_losses[wxS( "embedded 3D model whose file is missing" )]++;
-                    continue;
-                }
-            }
-
-            // The reader turns the placement of a body into the offset and rotation of a model; this is its inverse
-            double offsetX = model.m_Offset.x;
-            double offsetY = model.m_Offset.y;
-            RotatePoint( &offsetX, &offsetY, -orientation );
-
-            if( isFlipped )
-                offsetY = -offsetY;
-
-            const VECTOR2I bodyPosition( footprintPosition.x + pcbIUScale.mmToIU( offsetX ),
-                                         footprintPosition.y - pcbIUScale.mmToIU( offsetY ) );
-
-            // The record as Altium writes a 3D body that places a model: the property bag in Altium's order, then
-            // the outline of the body, a count and that many points of two doubles in internal units. A body with
-            // no outline list sends Altium's reader into an allocation of whatever follows (GPC_MALLOC).
-            const double modelRotationZ = orientation.AsDegrees() - model.m_Rotation.z;
-
-            std::string identifier;
-            {
-                const std::string stem = std::string( modelName.BeforeLast( '.' ).utf8_str() );
-
-                for( size_t i = 0; i < stem.size(); i++ )
-                    identifier += ( i ? "," : "" ) + std::to_string( static_cast<unsigned char>( stem[i] ) );
-            }
-
-            std::string properties =
-                    "V7_LAYER=MECHANICAL1|NAME= |KIND=0|SUBPOLYINDEX=-1|UNIONINDEX=0|ARCRESOLUTION=0.5mil"
-                    "|ISSHAPEBASED=FALSE|CAVITYHEIGHT=0mil|STANDOFFHEIGHT=0mil|OVERALLHEIGHT="
-                    + milText( footprint->GetHeight() ) + "|BODYPROJECTION=" + ( isFlipped ? "1" : "0" )
-                    + "|ARCRESOLUTION=0.5mil|BODYCOLOR3D=8421504|BODYOPACITY3D="
-                    + fmt::format( "{:.3f}", model.m_Opacity ) + "|IDENTIFIER=" + identifier
-                    + "|TEXTURE=|TEXTURECENTERX=0mil|TEXTURECENTERY=0mil|TEXTURESIZEX=0mil|TEXTURESIZEY=0mil"
-                    + "|TEXTUREROTATION=" + delphiExponent( modelRotationZ ) + "|MODELID="
-                    + ( modelId.empty() ? guidText( "linked" + std::string( modelName.utf8_str() ) ) : modelId )
-                    + "|MODEL.CHECKSUM=0|MODEL.EMBED=" + ( isEmbedded ? "TRUE" : "FALSE" )
-                    + textProperty( "MODEL.NAME", modelName );
-
-            properties += "|MODEL.2D.X=" + milText( shiftedX( bodyPosition.x ) )
-                          + "|MODEL.2D.Y=" + milText( -shiftedY( bodyPosition.y ) );
-            properties += "|MODEL.2D.ROTATION=0.000";
-            properties += "|MODEL.3D.ROTX=" + degreesText( -model.m_Rotation.x );
-            properties += "|MODEL.3D.ROTY=" + degreesText( -model.m_Rotation.y );
-            properties += "|MODEL.3D.ROTZ=" + degreesText( modelRotationZ );
-            properties += "|MODEL.3D.DZ=" + milText( pcbIUScale.mmToIU( model.m_Offset.z ) );
-            properties += "|MODEL.MODELTYPE=1|MODEL.MODELSOURCE=Undefined";
-
-            // The outline is where the footprint stands, as a rectangle in the order Altium draws one
-            BOX2I outline = footprint->GetBoundingBox( false );
-
-            if( !outline.GetWidth() || !outline.GetHeight() )
-                outline.Inflate( pcbIUScale.mmToIU( 0.5 ) );
-
-            const VECTOR2I outlineLow = altiumPoint( VECTOR2I( outline.GetLeft(), outline.GetBottom() ) );
-            const VECTOR2I outlineHigh = altiumPoint( VECTOR2I( outline.GetRight(), outline.GetTop() ) );
-
-            BYTES body;
-            commonHeader( body, ALTIUM_FIRST_MECHANICAL, FLAGS_SAVED_UNLOCKED, 0xFFFF, index );
-            body.U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 );
-            body.Raw( propertyBlock( properties ) );
-            body.U32( 4 );
-
-            for( const auto& [x, y] : { std::pair<int, int>( outlineHigh.x, outlineLow.y ),
-                                        std::pair<int, int>( outlineHigh.x, outlineHigh.y ),
-                                        std::pair<int, int>( outlineLow.x, outlineHigh.y ),
-                                        std::pair<int, int>( outlineLow.x, outlineLow.y ) } )
-            {
-                body.F64( x ).F64( y );
-            }
-
-            bodies.U8( 12 ).Block( body.Data() );
-            bodyCount++;
-        }
-    }
+        modelBodies.Add( footprint, index, m_losses );
 
     // The streams
     COMPOUND_FILE_WRITER file;
@@ -4645,24 +4757,13 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         addStream( "Rules6", rules.Count(), rules.Data() );
         addStream( "Polygons6", static_cast<uint32_t>( polygonCount ), polygons.Data() );
         addStream( "Dimensions6", static_cast<uint32_t>( dimensionCount ), dimensions.Data() );
-        addStream( "ComponentBodies6", static_cast<uint32_t>( bodyCount ), bodies.Data() );
+        addStream( "ComponentBodies6", static_cast<uint32_t>( modelBodies.m_bodyCount ), modelBodies.m_bodies.Data() );
 
         {
-            BYTES modelRecords;
+            addStream( "Models", static_cast<uint32_t>( modelBodies.m_models.size() ), modelBodies.ModelRecords() );
 
-            for( const MODEL_ENTRY& model : models )
-            {
-                modelRecords.Raw( propertyBlock( "|EMBED=TRUE|MODELSOURCE=Undefined|ID=" + model.id
-                                                 + "|ROTX=0.000|ROTY=0.000|ROTZ=0.000|DZ=0|CHECKSUM=0"
-                                                 + textProperty( "NAME", wxString::FromUTF8( model.name ) ) ) );
-            }
-
-            addStream( "Models", static_cast<uint32_t>( models.size() ), modelRecords.Data() );
-
-            for( size_t i = 0; i < models.size(); i++ )
-            {
-                file.AddStream( "Models/" + std::to_string( i ), zlibCompressed( models[i].data ) );
-            }
+            for( size_t i = 0; i < modelBodies.m_models.size(); i++ )
+                file.AddStream( "Models/" + std::to_string( i ), zlibCompressed( modelBodies.m_models[i].data ) );
         }
 
         // The streams a board has and this step does not fill, empty as Altium writes them when there is nothing

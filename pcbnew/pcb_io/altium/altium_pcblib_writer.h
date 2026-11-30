@@ -26,6 +26,7 @@
 
 #include <wx/string.h>
 
+class BOARD;
 class FOOTPRINT;
 
 
@@ -43,6 +44,15 @@ class ALTIUM_PCBLIB_WRITER
 {
 public:
     ALTIUM_PCBLIB_WRITER() = default;
+
+    /**
+     * Whether \a aFootprint is a free pad: the footprint the reader makes to hold a pad that belongs to no component,
+     * which Altium keeps as a primitive of the board and not as a component, so it is not a footprint of the library.
+     */
+    static bool IsFreePad( const FOOTPRINT& aFootprint );
+
+    /// The footprints a board uses, once each by name, in the order the board has them, and not its free pads
+    static std::vector<const FOOTPRINT*> FootprintsOfBoard( const BOARD& aBoard );
 
     /**
      * The library as the bytes of its compound file.

@@ -34,7 +34,9 @@
 #include <pcbnew/pcb_io/altium/altium_pcblib_writer.h>
 #include <pcbnew/pcb_io/altium/pcb_io_altium_designer.h>
 
+#include <board.h>
 #include <convert_basic_shapes_to_polygon.h>
+#include <embedded_files.h>
 #include <footprint.h>
 #include <font/font.h>
 #include <geometry/shape_arc.h>
@@ -980,11 +982,13 @@ std::unique_ptr<FOOTPRINT> makeFootprint( const wxString& aName )
 
     PCB_SHAPE* polygon = addShape( *footprint, SHAPE_T::POLY, Cmts_User, 100000 );
     polygon->SetPolyPoints( { VECTOR2I( 0, 12 * mm ), VECTOR2I( 2 * mm, 12 * mm ), VECTOR2I( 1 * mm, 14 * mm ) } );
+    polygon->OverrideLibPoly( polygon->GetPolyShape() ); // the shape as the footprint was drawn, which a move keeps
 
     PCB_SHAPE* solid = addShape( *footprint, SHAPE_T::POLY, F_SilkS, 0 );
     solid->SetFilled( true );
     solid->SetPolyPoints( { VECTOR2I( 4 * mm, 12 * mm ), VECTOR2I( 6 * mm, 12 * mm ), VECTOR2I( 6 * mm, 13 * mm ),
                             VECTOR2I( 5 * mm, 14 * mm ) } );
+    solid->OverrideLibPoly( solid->GetPolyShape() );
 
     PCB_SHAPE* curve = addShape( *footprint, SHAPE_T::BEZIER, Dwgs_User, 100000 );
     curve->SetStart( VECTOR2I( -8 * mm, 8 * mm ) );
@@ -1461,6 +1465,114 @@ BOOST_AUTO_TEST_CASE( LibraryHasWhatAltiumsOwnLibrariesHave )
         found++;
 
     BOOST_CHECK_EQUAL( found, footprints[0]->Pads().size() );
+}
+
+
+/// A footprint placed on a board is written as it was drawn: about its own origin and not turned, whatever the board
+/// does with it, so the library of a board has the same footprint as the library it came from
+BOOST_AUTO_TEST_CASE( PlacedFootprintIsWrittenAboutItsOwnOrigin )
+{
+    std::unique_ptr<FOOTPRINT> drawn = makeFootprint( wxS( "PLACED" ) );
+    std::unique_ptr<FOOTPRINT> placed = makeFootprint( wxS( "PLACED" ) );
+
+    const int mm = 1000000;
+    placed->SetOrientation( ANGLE_90 );
+    placed->SetPosition( VECTOR2I( 120 * mm, 90 * mm ) );
+
+    BOOST_REQUIRE( placed->GetPosition() != drawn->GetPosition() );
+
+    std::vector<uint8_t> drawnBytes = ALTIUM_PCBLIB_WRITER().Serialize( { drawn.get() } );
+    std::vector<uint8_t> placedBytes = ALTIUM_PCBLIB_WRITER().Serialize( { placed.get() } );
+
+    ALTIUM_COMPOUND_FILE drawnLibrary( drawnBytes.data(), drawnBytes.size() );
+    ALTIUM_COMPOUND_FILE placedLibrary( placedBytes.data(), placedBytes.size() );
+
+    const std::vector<uint8_t> drawnData = streamOf( drawnLibrary, { "PLACED", "Data" } );
+    const std::vector<uint8_t> placedData = streamOf( placedLibrary, { "PLACED", "Data" } );
+
+    BOOST_REQUIRE_GT( drawnData.size(), 100u );
+    BOOST_CHECK_EQUAL( placedData.size(), drawnData.size() );
+    BOOST_CHECK( placedData == drawnData );
+
+    // and the footprint on the board is left where it was
+    BOOST_CHECK_EQUAL( placed->GetPosition().x, 120 * mm );
+}
+
+
+/// A free pad is a primitive of the board, which the board document writes without a component, and so it is no
+/// footprint of the board's library; the other footprints are there once each by name
+BOOST_AUTO_TEST_CASE( LibraryOfABoardHasNoFreePads )
+{
+    BOARD board;
+
+    auto addFootprint = [&]( const wxString& aName, const wxString& aReference, bool aIsBoardOnly )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( wxEmptyString, aName ) );
+        footprint->SetReference( aReference );
+
+        if( aIsBoardOnly )
+            footprint->SetAttributes( FP_BOARD_ONLY );
+
+        addPad( *footprint, wxS( "1" ), PAD_ATTRIB::PTH, VECTOR2I( 0, 0 ), PAD_SHAPE::CIRCLE,
+                VECTOR2I( 1000000, 1000000 ) );
+        board.Add( footprint );
+    };
+
+    addFootprint( wxEmptyString, wxEmptyString, true ); // a free pad
+    addFootprint( wxEmptyString, wxEmptyString, true ); // another
+    addFootprint( wxS( "RES" ), wxS( "R1" ), false );
+    addFootprint( wxS( "res" ), wxS( "R2" ), false ); // the same name
+    addFootprint( wxS( "CAP" ), wxS( "C1" ), false );
+
+    std::vector<const FOOTPRINT*> library = ALTIUM_PCBLIB_WRITER::FootprintsOfBoard( board );
+
+    BOOST_REQUIRE_EQUAL( library.size(), 2u );
+
+    std::set<wxString> names;
+
+    for( const FOOTPRINT* footprint : library )
+        names.insert( footprint->GetFPID().GetLibItemName().wx_str().Upper() );
+
+    BOOST_CHECK( names == std::set<wxString>( { wxS( "RES" ), wxS( "CAP" ) } ) );
+}
+
+
+/// A footprint's embedded 3D model is written in the library, with the body that places it
+BOOST_AUTO_TEST_CASE( LibraryEmbedsTheModelsOfItsFootprints )
+{
+    std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "WITH_MODEL" ) );
+
+    const std::string content = "ISO-10303-21;\nHEADER;\nENDSEC;\nEND-ISO-10303-21;\n";
+
+    auto embedded = std::make_shared<EMBEDDED_FILES::EMBEDDED_FILE>();
+    embedded->name = wxS( "body.step" );
+    embedded->type = EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::MODEL;
+    embedded->decompressedData.assign( content.begin(), content.end() );
+    embedded->is_valid = true;
+    EMBEDDED_FILES::CompressAndEncode( *embedded );
+    footprint->GetEmbeddedFiles()->AddFile( embedded );
+
+    FP_3DMODEL model;
+    model.m_Filename = wxS( "kicad-embed://body.step" );
+    footprint->Add3DModel( &model );
+
+    std::unique_ptr<FOOTPRINT> without = makeFootprint( wxS( "WITH_MODEL" ) );
+
+    std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+    std::vector<uint8_t> plainBytes = ALTIUM_PCBLIB_WRITER().Serialize( { without.get() } );
+    ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+    ALTIUM_COMPOUND_FILE plain( plainBytes.data(), plainBytes.size() );
+
+    BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "Models", "Header" } ), 0 ), 1u );
+    BOOST_CHECK( library.FindStream( { "Library", "Models", "0" } ) != nullptr );
+    BOOST_CHECK( plain.FindStream( { "Library", "Models", "0" } ) == nullptr );
+
+    // One more record in the footprint, the body, which is a record of kind 12
+    BOOST_CHECK_EQUAL( u32At( streamOf( library, { "WITH_MODEL", "Header" } ), 0 ),
+                       u32At( streamOf( plain, { "WITH_MODEL", "Header" } ), 0 ) + 1 );
+    BOOST_CHECK_GT( streamOf( library, { "WITH_MODEL", "Data" } ).size(),
+                    streamOf( plain, { "WITH_MODEL", "Data" } ).size() );
 }
 
 
