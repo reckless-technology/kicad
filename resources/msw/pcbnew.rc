@@ -1,9 +1,6 @@
 #include "resource.h"
 
 IDI_APP_PCBNEW_ICON ICON "../resources/kictium/windows/kictium-pcbnew.ico"
-#else
-IDI_APP_PCBNEW_ICON ICON "../resources/bitmaps_png/icons/icon_pcbnew.ico"
-#endif
 IDI_FILE_FOOTPRINT_ICON ICON "../resources/kictium/files/windows/kictium-file-footprint.ico"
 IDI_FILE_PCB_ICON ICON "../resources/kictium/files/windows/kictium-file-pcb.ico"
 IDI_FILE_DESIGN_RULES_ICON ICON "../resources/kictium/files/windows/kictium-file-design-rules.ico"
