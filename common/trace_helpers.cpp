@@ -34,6 +34,7 @@ const wxChar* const kicadTraceToolStack = wxT( "KICAD_TOOL_STACK" );
 const wxChar* const kicadTraceKeySequence = wxT( "KICAD_KEY_SEQUENCE" );
 const wxChar* const kicadTraceCoroutineStack = wxT( "KICAD_COROUTINE_STACK" );
 const wxChar* const traceSchLibMem = wxT( "KICAD_SCH_LIB_MEM" );
+const wxChar* const traceUpdateCheck = wxT( "KICAD_UPDATE_CHECK" );
 const wxChar* const traceFindItem = wxT( "KICAD_FIND_ITEM" );
 const wxChar* const traceSchLegacyPlugin = wxT( "KICAD_SCH_LEGACY_PLUGIN" );
 const wxChar* const traceSchPlugin = wxT( "KICAD_SCH_PLUGIN" );

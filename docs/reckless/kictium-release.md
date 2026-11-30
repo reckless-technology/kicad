@@ -53,6 +53,11 @@ the owner says so. The repository was renamed from `reckless-technology/kicad` t
 - **Update check.** `kicad/update_manager.cpp:77` posts to `https://downloads.kicad.org/api/v1/update` with
   `GetSemanticVersion()` at `:209`; `KICAD_UPDATE_CHECK` is ON by default (`CMakeLists.txt`). Becomes: **must not**
   run unchanged: it would offer KiCad releases to Kictium users. Off, or pointed at our own release feed (decide).
+  **Done (#203):** a Kictium build reads `https://recklesstechnology.com/updates/kictium.json`, the house manifest
+  (`version`, `released`, `summary`, `page`; the page must be on recklesstechnology.com), and compares its `version`
+  with the Kictium version, never the base. A 404, no network or a malformed file says nothing to the user and logs
+  a trace under `KICAD_UPDATE_CHECK`. The plugin and content manager keeps KiCad's repository. The logic is
+  `common/kictium_update_feed.cpp`; its tests are `qa/tests/common/test_kictium_update_feed.cpp`.
 - **Python and the API.** `common/api/api_handler_common.cpp:85-95` reports `full_version` and the base major, minor
   and patch; the client library is KiCad's `kipy`; `KICAD_API_SOCKET` and `KICAD_API_TOKEN` set at
   `common/api/api_plugin_manager.cpp:524-525` and `:633-634`. Becomes: keep the names and the base version; add the
