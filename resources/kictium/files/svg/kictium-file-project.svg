@@ -5,30 +5,15 @@
    height="128"
    role="img"
    version="1.1"
-   id="svg42"
+   id="svg226"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
   <title
      id="title2">Kictium file icon: Project</title>
   <defs
-     id="defs19">
+     id="defs9">
     <linearGradient
-       id="page"
-       x1="0"
-       y1="0"
-       x2="1"
-       y2="1">
-      <stop
-         offset="0"
-         stop-color="#FFFFFF"
-         id="stop4" />
-      <stop
-         offset="1"
-         stop-color="#E4E8F5"
-         id="stop6" />
-    </linearGradient>
-    <linearGradient
-       id="gold"
+       id="fold"
        x1="0"
        y1="0"
        x2="1"
@@ -36,47 +21,32 @@
       <stop
          offset="0"
          stop-color="#F3D27A"
-         id="stop9" />
+         id="stop4" />
       <stop
          offset="1"
          stop-color="#B8892B"
-         id="stop11" />
-    </linearGradient>
-    <linearGradient
-       id="blue"
-       x1="0"
-       y1="0"
-       x2="1"
-       y2="1">
-      <stop
-         offset="0"
-         stop-color="#3556D6"
-         id="stop14" />
-      <stop
-         offset="1"
-         stop-color="#1C2F8F"
-         id="stop16" />
+         id="stop6" />
     </linearGradient>
   </defs>
   <path
      d="M20 6 H80 L108 34 V122 H20 Z"
-     fill="url(#page)"
+     fill="#FFFFFF"
      stroke="#1C2F8F"
      stroke-width="4"
      stroke-linejoin="round"
-     id="path21" />
+     id="path11" />
   <path
      d="M80 6 V34 H108 Z"
-     fill="url(#gold)"
+     fill="url(#fold)"
      stroke="#1C2F8F"
      stroke-width="4"
      stroke-linejoin="round"
-     id="path23" />
+     id="path13" />
   <g
-     transform="translate(0,8)"
-     id="g33">
+     transform="matrix(0.6,0,0,0.6,10,12)"
+     id="g23">
     <path
-       id="rect25"
+       id="rect15"
        style="fill:#182766"
        d="m 54,24 h 20 c 1.108,0 2,0.892 2,2 v 8 c 0,1.108 -0.892,2 -2,2 H 54 c -1.108,0 -2,-0.892 -2,-2 v -8 c 0,-1.108 0.892,-2 2,-2 z" />
     <path
@@ -86,50 +56,498 @@
        stroke-width="4"
        stroke-linecap="round"
        stroke-linejoin="round"
-       id="path27" />
+       id="path17" />
     <path
-       id="rect29"
+       id="rect19"
        style="fill:#182766"
        d="m 30,54 h 20 c 1.108,0 2,0.892 2,2 v 8 c 0,1.108 -0.892,2 -2,2 H 30 c -1.108,0 -2,-0.892 -2,-2 v -8 c 0,-1.108 0.892,-2 2,-2 z" />
     <path
-       id="rect31"
+       id="rect21"
        style="fill:#182766"
        d="m 78,54 h 20 c 1.108,0 2,0.892 2,2 v 8 c 0,1.108 -0.892,2 -2,2 H 78 c -1.108,0 -2,-0.892 -2,-2 v -8 c 0,-1.108 0.892,-2 2,-2 z" />
   </g>
-  <rect
-     x="20"
-     y="82"
-     width="88"
-     height="40"
-     fill="url(#blue)"
-     stroke="#1C2F8F"
-     stroke-width="4"
-     stroke-linejoin="round"
-     id="rect35" />
-  <circle
-     cx="98"
-     cy="84"
-     r="8"
-     fill="#182766"
-     id="circle37" />
-  <circle
-     cx="98"
-     cy="84"
-     r="6"
-     fill="#FF8A1F"
-     id="circle39" />
-  <g
-     aria-label="PRJ"
-     id="mark"
-     style="font-weight:bold;font-size:30px;font-family:'DejaVu Sans Condensed';letter-spacing:1;text-anchor:middle;fill:#ffffff">
-    <path
-       d="m 36.177734,93.129883 h 8.422852 q 3.764648,0 5.771484,1.860351 2.006836,1.845703 2.006836,5.273436 0,3.44238 -2.006836,5.30274 -2.006836,1.8457 -5.771484,1.8457 H 41.260742 V 115 h -5.083008 z m 5.083008,4.086914 v 6.108403 h 2.797852 q 1.479492,0 2.285156,-0.79102 0.805664,-0.80566 0.805664,-2.27051 0,-1.464842 -0.805664,-2.255858 -0.805664,-0.791015 -2.285156,-0.791015 z"
-       id="path49" />
-    <path
-       d="m 64.174805,102.82715 q 1.582031,0 2.270507,-0.65918 0.703125,-0.65918 0.703125,-2.16797 0,-1.494141 -0.703125,-2.138672 -0.688476,-0.644531 -2.270507,-0.644531 h -2.138672 v 5.610353 z m -2.138672,3.89648 V 115 H 56.953125 V 93.129883 h 7.749023 q 3.896485,0 5.698243,1.450195 1.816406,1.450195 1.816406,4.584961 0,2.167971 -0.9375,3.559571 -0.9375,1.3916 -2.841797,2.05078 1.040039,0.26367 1.860352,1.20117 0.83496,0.92285 1.669921,2.8125 L 74.72168,115 h -5.405274 l -2.387695,-5.43457 q -0.732422,-1.64063 -1.479492,-2.24121 -0.747071,-0.60059 -1.977539,-0.60059 z"
-       id="path51" />
-    <path
-       d="m 78.753906,93.129883 h 5.083008 v 19.746097 q 0,4.08691 -2.006836,6.1084 -1.992187,2.02148 -6.035156,2.02148 h -1.040039 v -4.2627 h 0.791015 q 1.582032,0 2.387696,-0.98144 0.820312,-0.98145 0.820312,-2.88574 z"
-       id="path53" />
-  </g>
+  <svg
+     x="46"
+     y="50"
+     width="62.849998"
+     height="72"
+     viewBox="100 40 824 944"
+     version="1.1"
+     id="svg224">
+    <title
+       id="kictiumTitle">Kictium App Icon (Kt)</title>
+    <desc
+       id="kictiumDesc">High-resolution vector icon for Kictium: a gold hexagon with a blue inner badge carrying faint circuit traces, a bold white Kt monogram and an orange dot.</desc>
+    <defs
+       id="defs150">
+      <filter
+         id="iconShadow"
+         x="-0.060773335"
+         y="-0.048201755"
+         width="1.1215467"
+         height="1.1161404">
+        <feGaussianBlur
+           in="SourceAlpha"
+           stdDeviation="20"
+           result="blur"
+           id="feGaussianBlur27" />
+        <feOffset
+           in="blur"
+           dx="0"
+           dy="18"
+           result="offset"
+           id="feOffset29" />
+        <feFlood
+           flood-color="#0A122A"
+           flood-opacity="0.32"
+           result="color"
+           id="feFlood31" />
+        <feComposite
+           in="color"
+           in2="offset"
+           operator="in"
+           result="shadow"
+           id="feComposite33" />
+        <feMerge
+           id="feMerge39">
+          <feMergeNode
+             in="shadow"
+             id="feMergeNode35" />
+          <feMergeNode
+             in="SourceGraphic"
+             id="feMergeNode37" />
+        </feMerge>
+      </filter>
+      <filter
+         id="letterShadow"
+         x="-0.039506175"
+         y="-0.056804735"
+         width="1.0790123"
+         height="1.1372781">
+        <feGaussianBlur
+           in="SourceAlpha"
+           stdDeviation="8"
+           result="blur"
+           id="feGaussianBlur42" />
+        <feOffset
+           in="blur"
+           dx="0"
+           dy="8"
+           result="offset"
+           id="feOffset44" />
+        <feFlood
+           flood-color="#0D1840"
+           flood-opacity="0.42"
+           result="color"
+           id="feFlood46" />
+        <feComposite
+           in="color"
+           in2="offset"
+           operator="in"
+           result="shadow"
+           id="feComposite48" />
+        <feMerge
+           id="feMerge54">
+          <feMergeNode
+             in="shadow"
+             id="feMergeNode50" />
+          <feMergeNode
+             in="SourceGraphic"
+             id="feMergeNode52" />
+        </feMerge>
+      </filter>
+      <filter
+         id="dotShadow"
+         x="-0.15882353"
+         y="-0.15882353"
+         width="1.3176471"
+         height="1.3764706">
+        <feGaussianBlur
+           in="SourceAlpha"
+           stdDeviation="9"
+           result="blur"
+           id="feGaussianBlur57" />
+        <feOffset
+           in="blur"
+           dx="0"
+           dy="8"
+           result="offset"
+           id="feOffset59" />
+        <feFlood
+           flood-color="#0B1330"
+           flood-opacity="0.42"
+           result="color"
+           id="feFlood61" />
+        <feComposite
+           in="color"
+           in2="offset"
+           operator="in"
+           result="shadow"
+           id="feComposite63" />
+        <feMerge
+           id="feMerge69">
+          <feMergeNode
+             in="shadow"
+             id="feMergeNode65" />
+          <feMergeNode
+             in="SourceGraphic"
+             id="feMergeNode67" />
+        </feMerge>
+      </filter>
+      <clipPath
+         id="outerHexClip">
+        <path
+           d="m 498,64.08 q 14,-8.08 28,0 l 366.91,211.84 q 14,8.08 14,24.25 v 423.66 q 0,16.17 -14,24.25 L 526,959.92 q -14,8.08 -28,0 L 131.09,748.08 q -14,-8.08 -14,-24.25 V 300.17 q 0,-16.17 14,-24.25 z"
+           id="path72" />
+      </clipPath>
+      <clipPath
+         id="innerHexClip">
+        <path
+           d="m 503,183.2 q 9,-5.2 18,0 l 271.25,156.6 q 9,5.2 9,15.59 v 313.22 q 0,10.39 -9,15.59 L 521,840.8 q -9,5.2 -18,0 L 231.75,684.2 q -9,-5.2 -9,-15.59 V 355.39 q 0,-10.39 9,-15.59 z"
+           id="path75" />
+      </clipPath>
+      <linearGradient
+         id="goldTopRight"
+         x1="0"
+         y1="0"
+         x2="1"
+         y2="1">
+        <stop
+           offset="0%"
+           stop-color="#F1DDA0"
+           id="stop78" />
+        <stop
+           offset="50%"
+           stop-color="#D7BD76"
+           id="stop80" />
+        <stop
+           offset="100%"
+           stop-color="#C0A35A"
+           id="stop82" />
+      </linearGradient>
+      <linearGradient
+         id="goldRight"
+         x1="0"
+         y1="0"
+         x2="1"
+         y2="1">
+        <stop
+           offset="0%"
+           stop-color="#CCB068"
+           id="stop85" />
+        <stop
+           offset="55%"
+           stop-color="#B79A52"
+           id="stop87" />
+        <stop
+           offset="100%"
+           stop-color="#9C803E"
+           id="stop89" />
+      </linearGradient>
+      <linearGradient
+         id="goldBottomRight"
+         x1="1"
+         y1="0"
+         x2="0"
+         y2="1">
+        <stop
+           offset="0%"
+           stop-color="#A88C47"
+           id="stop92" />
+        <stop
+           offset="55%"
+           stop-color="#8F7434"
+           id="stop94" />
+        <stop
+           offset="100%"
+           stop-color="#765E27"
+           id="stop96" />
+      </linearGradient>
+      <linearGradient
+         id="goldBottomLeft"
+         x1="1"
+         y1="1"
+         x2="0"
+         y2="0">
+        <stop
+           offset="0%"
+           stop-color="#876D31"
+           id="stop99" />
+        <stop
+           offset="48%"
+           stop-color="#B59851"
+           id="stop101" />
+        <stop
+           offset="100%"
+           stop-color="#DEC47E"
+           id="stop103" />
+      </linearGradient>
+      <linearGradient
+         id="goldLeft"
+         x1="0"
+         y1="0"
+         x2="0"
+         y2="1">
+        <stop
+           offset="0%"
+           stop-color="#7D652D"
+           id="stop106" />
+        <stop
+           offset="18%"
+           stop-color="#B59952"
+           id="stop108" />
+        <stop
+           offset="50%"
+           stop-color="#E1C884"
+           id="stop110" />
+        <stop
+           offset="82%"
+           stop-color="#C0A35B"
+           id="stop112" />
+        <stop
+           offset="100%"
+           stop-color="#846B31"
+           id="stop114" />
+      </linearGradient>
+      <linearGradient
+         id="goldTopLeft"
+         x1="0"
+         y1="1"
+         x2="1"
+         y2="0">
+        <stop
+           offset="0%"
+           stop-color="#C9AD66"
+           id="stop117" />
+        <stop
+           offset="50%"
+           stop-color="#E0C783"
+           id="stop119" />
+        <stop
+           offset="100%"
+           stop-color="#F3E0A2"
+           id="stop121" />
+      </linearGradient>
+      <linearGradient
+         id="kicadBlue"
+         x1="0.18000001"
+         y1="0.1"
+         x2="0.81999999"
+         y2="0.92000002">
+        <stop
+           offset="0%"
+           stop-color="#3B5CD1"
+           id="stop124" />
+        <stop
+           offset="52%"
+           stop-color="#2B48B0"
+           id="stop126" />
+        <stop
+           offset="100%"
+           stop-color="#1C3080"
+           id="stop128" />
+      </linearGradient>
+      <linearGradient
+         id="innerRimGrad"
+         x1="0"
+         y1="0"
+         x2="1"
+         y2="1">
+        <stop
+           offset="0%"
+           stop-color="#15235A"
+           id="stop131" />
+        <stop
+           offset="50%"
+           stop-color="#1F327A"
+           id="stop133" />
+        <stop
+           offset="100%"
+           stop-color="#0F1B47"
+           id="stop135" />
+      </linearGradient>
+      <linearGradient
+         id="pcbTraceGrad"
+         x1="0"
+         y1="0"
+         x2="1"
+         y2="1">
+        <stop
+           offset="0%"
+           stop-color="#6E8FF7"
+           stop-opacity="0.24"
+           id="stop138" />
+        <stop
+           offset="100%"
+           stop-color="#4A6CE0"
+           stop-opacity="0.09"
+           id="stop140" />
+      </linearGradient>
+      <radialGradient
+         id="kicadOrange"
+         cx="0.38"
+         cy="0.31999999"
+         r="0.68000001">
+        <stop
+           offset="0%"
+           stop-color="#FF9624"
+           id="stop143" />
+        <stop
+           offset="55%"
+           stop-color="#FF7700"
+           id="stop145" />
+        <stop
+           offset="100%"
+           stop-color="#E05F00"
+           id="stop147" />
+      </radialGradient>
+    </defs>
+    <g
+       filter="url(#iconShadow)"
+       id="g222">
+      <g
+         clip-path="url(#outerHexClip)"
+         id="g182">
+        <path
+           id="polygon152"
+           style="fill:url(#goldTopRight)"
+           d="M 512,56 906.91,284 801.25,345 512,178 Z" />
+        <path
+           id="polygon154"
+           style="fill:url(#goldRight)"
+           d="M 906.91,284 V 740 L 801.25,679 V 345 Z" />
+        <path
+           id="polygon156"
+           style="fill:url(#goldBottomRight)"
+           d="M 906.91,740 512,968 V 846 L 801.25,679 Z" />
+        <path
+           id="polygon158"
+           style="fill:url(#goldBottomLeft)"
+           d="M 512,968 117.09,740 222.75,679 512,846 Z" />
+        <path
+           id="polygon160"
+           style="fill:url(#goldLeft)"
+           d="M 117.09,740 V 284 l 105.66,61 v 334 z" />
+        <path
+           id="polygon162"
+           style="fill:url(#goldTopLeft)"
+           d="M 117.09,284 512,56 V 178 L 222.75,345 Z" />
+        <g
+           stroke="#fff6d6"
+           stroke-opacity="0.34"
+           stroke-width="2.5"
+           id="g170">
+          <path
+             id="line164"
+             d="M 512,56 V 178" />
+          <path
+             id="line166"
+             d="M 906.90997,284 801.25,345" />
+          <path
+             id="line168"
+             d="m 117.09,284 105.66,61" />
+        </g>
+        <g
+           stroke="#4d3b12"
+           stroke-opacity="0.3"
+           stroke-width="2.5"
+           id="g178">
+          <path
+             id="line172"
+             d="M 906.90997,740 801.25,679" />
+          <path
+             id="line174"
+             d="M 512,968 V 846" />
+          <path
+             id="line176"
+             d="M 117.09,740 222.75,679" />
+        </g>
+        <path
+           d="m 498,64.08 q 14,-8.08 28,0 l 366.91,211.84 q 14,8.08 14,24.25 v 423.66 q 0,16.17 -14,24.25 L 526,959.92 q -14,8.08 -28,0 L 131.09,748.08 q -14,-8.08 -14,-24.25 V 300.17 q 0,-16.17 14,-24.25 z"
+           fill="none"
+           stroke="#fff3c8"
+           stroke-opacity="0.38"
+           stroke-width="6"
+           id="path180" />
+      </g>
+      <g
+         id="g208">
+        <path
+           d="m 503,183.2 q 9,-5.2 18,0 l 271.25,156.6 q 9,5.2 9,15.59 v 313.22 q 0,10.39 -9,15.59 L 521,840.8 q -9,5.2 -18,0 L 231.75,684.2 q -9,-5.2 -9,-15.59 V 355.39 q 0,-10.39 9,-15.59 z"
+           fill="url(#innerRimGrad)"
+           id="path184" />
+        <path
+           d="m 505,192.04 q 7,-4.04 14,0 l 266.59,153.92 q 7,4.04 7,12.12 v 307.84 q 0,8.08 -7,12.12 L 519,831.96 q -7,4.04 -14,0 L 238.41,678.04 q -7,-4.04 -7,-12.12 V 358.08 q 0,-8.08 7,-12.12 z"
+           fill="url(#kicadBlue)"
+           id="path186" />
+        <g
+           clip-path="url(#innerHexClip)"
+           fill="none"
+           stroke="url(#pcbTraceGrad)"
+           stroke-width="9"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           id="g204">
+          <path
+             id="polyline188"
+             d="m 200,380 h 85 l 60,-60 h 110 l 40,-40" />
+          <path
+             id="circle190"
+             style="fill:#2a46ad;stroke:#6e8ff7;stroke-width:6.5;stroke-opacity:0.28"
+             d="m 508,280 a 13,13 0 0 1 -13,13 13,13 0 0 1 -13,-13 13,13 0 0 1 13,-13 13,13 0 0 1 13,13 z" />
+          <path
+             id="polyline192"
+             d="m 420,180 v 75 l 30,30" />
+          <path
+             id="circle194"
+             style="fill:#2a46ad;stroke:#6e8ff7;stroke-width:5.5;stroke-opacity:0.24"
+             d="m 460,285 a 10,10 0 0 1 -10,10 10,10 0 0 1 -10,-10 10,10 0 0 1 10,-10 10,10 0 0 1 10,10 z" />
+          <path
+             id="polyline196"
+             d="m 820,645 h -95 l -60,60 H 555 l -43,43" />
+          <path
+             id="circle198"
+             style="fill:#1f358a;stroke:#6e8ff7;stroke-width:6.5;stroke-opacity:0.24"
+             d="m 525,748 a 13,13 0 0 1 -13,13 13,13 0 0 1 -13,-13 13,13 0 0 1 13,-13 13,13 0 0 1 13,13 z" />
+          <path
+             id="polyline200"
+             d="m 355,840 v -80 l 35,-35" />
+          <path
+             id="circle202"
+             style="fill:#1f358a;stroke:#6e8ff7;stroke-width:5.5;stroke-opacity:0.2"
+             d="m 400,725 a 10,10 0 0 1 -10,10 10,10 0 0 1 -10,-10 10,10 0 0 1 10,-10 10,10 0 0 1 10,10 z" />
+        </g>
+        <path
+           d="m 505,192.04 q 7,-4.04 14,0 l 266.59,153.92 q 7,4.04 7,12.12 v 307.84 q 0,8.08 -7,12.12 L 519,831.96 q -7,4.04 -14,0 L 238.41,678.04 q -7,-4.04 -7,-12.12 V 358.08 q 0,-8.08 7,-12.12 z"
+           fill="none"
+           stroke="#6e8ef7"
+           stroke-opacity="0.25"
+           stroke-width="4"
+           id="path206" />
+      </g>
+      <g
+         fill="#ffffff"
+         filter="url(#letterShadow)"
+         id="g214">
+        <path
+           d="m 268,358 h 134 v 26 q -24,2 -28,20 v 92 l 84,-94 q 12,-14 -10,-18 v -26 h 106 v 26 q -24,4 -44,24 l -86,92 100,142 q 14,20 36,22 v 26 H 440 v -26 q 20,-2 10,-20 L 374,534 v 112 q 4,16 28,18 v 26 H 268 v -26 q 24,-2 28,-18 V 404 q -4,-18 -28,-20 z"
+           id="path210" />
+        <path
+           d="m 672,392 v 64 h 66 v 40 h -66 v 114 c 0,28 12,40 32,40 14,0 26,-5 38,-12 l 12,30 c -24,18 -50,28 -82,28 -50,0 -76,-26 -76,-80 V 496 h -30 v -32 c 30,-14 56,-40 72,-72 z"
+           id="path212" />
+      </g>
+      <g
+         filter="url(#dotShadow)"
+         id="g220">
+        <path
+           id="circle216"
+           style="fill:#182766"
+           d="m 760,284 a 68,68 0 0 1 -68,68 68,68 0 0 1 -68,-68 68,68 0 0 1 68,-68 68,68 0 0 1 68,68 z" />
+        <path
+           id="circle218"
+           style="fill:url(#kicadOrange)"
+           d="m 752,284 a 60,60 0 0 1 -60,60 60,60 0 0 1 -60,-60 60,60 0 0 1 60,-60 60,60 0 0 1 60,60 z" />
+      </g>
+    </g>
+  </svg>
 </svg>
