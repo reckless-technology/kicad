@@ -32,9 +32,11 @@
 #include <ctime>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 
 #include <board.h>
 #include <board_design_settings.h>
@@ -53,6 +55,12 @@
 #include <pcb_shape.h>
 #include <pcb_text.h>
 #include <pcb_textbox.h>
+#include <pcb_dimension.h>
+#include <netclass.h>
+#include <project/net_settings.h>
+#include <component_classes/component_class.h>
+#include <embedded_files.h>
+#include <geometry/eda_angle.h>
 #include <zone.h>
 #include <geometry/shape_arc.h>
 #include <geometry/shape_circle.h>
@@ -60,6 +68,9 @@
 #include <geometry/shape_poly_set.h>
 #include <geometry/shape_segment.h>
 #include <trigo.h>
+
+#include <wx/mstream.h>
+#include <wx/zstream.h>
 
 
 namespace
@@ -76,6 +87,9 @@ constexpr int RECORD_TRACK = 4;
 constexpr int RECORD_TEXT = 5;
 constexpr int RECORD_FILL = 6;
 constexpr int RECORD_REGION = 11;
+
+/// Not a record of the file: the poured copper of a polygon, which a board keeps in the stream Regions6
+constexpr int RECORD_POURED_REGION = 0x100 + RECORD_REGION;
 
 constexpr int ALTIUM_TOP = 1;
 constexpr int ALTIUM_BOTTOM = 32;
@@ -590,12 +604,13 @@ VECTOR2I padPosition( const PAD& aPad )
 
 
 /// The first thirteen bytes every primitive starts with
-void commonHeader( BYTES& aBytes, int aLayer, uint16_t aFlags, uint16_t aNet = 0xFFFF, uint16_t aComponent = 0xFFFF )
+void commonHeader( BYTES& aBytes, int aLayer, uint16_t aFlags, uint16_t aNet = 0xFFFF, uint16_t aComponent = 0xFFFF,
+                   uint16_t aPolygon = 0xFFFF )
 {
     aBytes.U8( static_cast<uint32_t>( aLayer ) );
     aBytes.U16( aFlags );
     aBytes.U16( aNet );        // 0xFFFF: none
-    aBytes.U16( 0xFFFF );      // polygon: none
+    aBytes.U16( aPolygon );    // polygon: 0xFFFF is none
     aBytes.U16( aComponent );  // 0xFFFF: none
     aBytes.U32( 0xFFFFFFFFu ); // reserved
 }
@@ -704,6 +719,21 @@ public:
         m_isLocked = aIsLocked;
     }
 
+    /// The polygon the next primitives are the poured copper of
+    void SetPolygon( uint16_t aPolygon ) { m_polygon = aPolygon; }
+
+    /**
+     * Write the poured copper of a polygon: a region for each island, with the holes it has, on the polygon named by
+     * SetPolygon(). A board keeps these in the stream Regions6, whose vertices are the plain kind, not the arcs of a
+     * shape-based region.
+     */
+    void writePouredRegion( const SHAPE_POLY_SET& aFill, int aLayer )
+    {
+        m_isPour = true;
+        writeRegion( aFill, aLayer );
+        m_isPour = false;
+    }
+
     uint16_t NetOf( int aNetCode ) const
     {
         auto found = m_netIndex.find( aNetCode );
@@ -731,7 +761,7 @@ private:
     void header( BYTES& aBytes, int aLayer, uint16_t aFlags ) const
     {
         commonHeader( aBytes, aLayer, m_isLocked ? static_cast<uint16_t>( aFlags & ~0x0004 ) : aFlags, m_net,
-                      m_component );
+                      m_component, m_polygon );
     }
 
     /// Where a pad is, in its footprint for a library and on the board for a board
@@ -772,7 +802,9 @@ private:
     std::map<int, int>           m_netIndex;
     uint16_t                     m_net = 0xFFFF;
     uint16_t                     m_component = 0xFFFF;
+    uint16_t                     m_polygon = 0xFFFF;
     bool                         m_isLocked = false;
+    bool                         m_isPour = false;
     std::vector<wxString>        m_wideStrings;
     std::string              m_footprintName;
     int                      m_padIndex = 0;
@@ -1005,7 +1037,7 @@ void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD
                                    "|UNIONINDEX=0|ARCRESOLUTION=0.5mil|CAVITYHEIGHT=0mil";
 
         // A board keeps its regions in the stream of shape-based regions, whose outline vertices carry arcs
-        properties += m_isBoard ? "|ISSHAPEBASED=TRUE" : "|ISSHAPEBASED=FALSE";
+        properties += m_isBoard && !m_isPour ? "|ISSHAPEBASED=TRUE" : "|ISSHAPEBASED=FALSE";
 
         if( aIsBoardCutout )
             properties += "|ISBOARDCUTOUT=TRUE";
@@ -1039,7 +1071,7 @@ void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD
             }
         };
 
-        if( m_isBoard )
+        if( m_isBoard && !m_isPour )
             writeOutlineVertices( outline );
         else
             writeVertices( outline );
@@ -1047,7 +1079,8 @@ void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD
         for( int holeIndex = 0; holeIndex < aPolygons.HoleCount( outlineIndex ); holeIndex++ )
             writeVertices( aPolygons.CHole( outlineIndex, holeIndex ) );
 
-        emitRecord( RECORD_REGION, BYTES().U8( RECORD_REGION ).Block( body.Data() ).Data() );
+        emitRecord( m_isPour ? RECORD_POURED_REGION : RECORD_REGION,
+                    BYTES().U8( RECORD_REGION ).Block( body.Data() ).Data() );
     }
 }
 
@@ -1942,7 +1975,7 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
             loss( wxS( "copper or other zone" ) );
     }
 
-    if( !aFootprint.Models().empty() )
+    if( !m_isBoard && !aFootprint.Models().empty() )
         loss( wxS( "3D model reference" ), static_cast<int>( aFootprint.Models().size() ) );
 }
 
@@ -2510,6 +2543,261 @@ std::string guidText( const std::string& aSeed )
 }
 
 
+/// What Altium keeps a model in: the STEP text, compressed with zlib
+std::vector<uint8_t> zlibCompressed( const std::vector<char>& aData )
+{
+    wxMemoryOutputStream sink;
+
+    {
+        wxZlibOutputStream zlibStream( sink );
+        zlibStream.Write( aData.data(), aData.size() );
+    }
+
+    std::vector<uint8_t> result( sink.GetLength() );
+    sink.CopyTo( result.data(), result.size() );
+    return result;
+}
+
+/// The properties that give a polygon or the board its outline: a vertex at a time, a point or an arc
+std::string vertexProperties( const std::vector<OUTLINE_VERTEX>& aVertices )
+{
+    std::string text;
+
+    for( size_t i = 0; i < aVertices.size(); i++ )
+    {
+        const OUTLINE_VERTEX& vertex = aVertices[i];
+        const std::string     index = std::to_string( i );
+        const VECTOR2I        center = vertex.isRound ? vertex.center : VECTOR2I( 0, 0 );
+
+        text += "|KIND" + index + "=" + ( vertex.isRound ? "1" : "0" );
+        text += "|VX" + index + "=" + milText( vertex.position.x ) + "|VY" + index + "="
+                + milText( -vertex.position.y );
+        text += "|CX" + index + "=" + milText( center.x ) + "|CY" + index + "=" + milText( -center.y );
+        text += "|SA" + index + "=" + degreesText( vertex.startAngle ) + "|EA" + index + "="
+                + degreesText( vertex.endAngle );
+        text += "|R" + index + "=" + milText( vertex.radius );
+    }
+
+    return text;
+}
+
+
+/// A name for a record of a kind Altium names with eight letters, the same every time for the same seed
+std::string uniqueIdText( const std::string& aSeed )
+{
+    uint8_t bytes[8];
+    fillIdentity( bytes, 8, aSeed );
+
+    std::string text;
+
+    for( uint8_t byte : bytes )
+        text += static_cast<char>( 'A' + byte % 26 );
+
+    return text;
+}
+
+
+/// The rules of a board as the records of Rules6, which number their priorities a kind at a time
+class RULE_RECORDS
+{
+public:
+    /// \a aExtra holds the properties of the kind, each led by a bar
+    void Add( const std::string& aKind, const std::string& aScope, const std::string& aExtra,
+              const std::string& aNetScope = "AnyNet" )
+    {
+        const int         priority = ++m_priorities[aKind];
+        const std::string name = aKind + ( priority > 1 ? "_" + std::to_string( priority - 1 ) : "" );
+
+        std::string properties =
+                "|SELECTION=FALSE|LAYER=UNKNOWN|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
+                "|KEEPOUT=FALSE|UNIONINDEX=0|RULEKIND="
+                + aKind + "|NETSCOPE=" + aNetScope + "|LAYERKIND=SameLayer|SCOPE1EXPRESSION=" + aScope
+                + "|SCOPE2EXPRESSION=All|NAME=" + name + "|ENABLED=TRUE|PRIORITY=" + std::to_string( priority )
+                + "|COMMENT=|UNIQUEID=" + uniqueIdText( name + aScope ) + "|DEFINEDBYLOGICALDOCUMENT=FALSE" + aExtra;
+
+        m_bytes.U16( 0 ).Raw( propertyBlock( properties ) );
+        m_count++;
+    }
+
+    const std::vector<uint8_t>& Data() const { return m_bytes.Data(); }
+    uint32_t                    Count() const { return m_count; }
+
+private:
+    BYTES                      m_bytes;
+    uint32_t                   m_count = 0;
+    std::map<std::string, int> m_priorities;
+};
+
+
+/// What the file says of a net class or a component class: a name and its members
+struct CLASS_RECORD
+{
+    wxString              name;
+    int                   kind = 0; ///< 0 for a net class, 1 for a component class
+    bool                  isSuper = false;
+    std::vector<wxString> members;
+};
+
+
+std::vector<uint8_t> classRecord( const CLASS_RECORD& aClass )
+{
+    std::string properties =
+            "|SELECTION=FALSE|LAYER=UNKNOWN|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
+            "|KEEPOUT=FALSE|UNIONINDEX=0"
+            + textProperty( "NAME", aClass.name ) + "|KIND=" + std::to_string( aClass.kind )
+            + ( aClass.isSuper ? "|SUPERCLASS=TRUE" : "|SUPERCLASS=FALSE" ) + "|UNIQUEID="
+            + uniqueIdText( "class" + std::string( aClass.name.utf8_str() ) + std::to_string( aClass.kind ) );
+
+    for( size_t i = 0; i < aClass.members.size(); i++ )
+        properties += textProperty( "M" + std::to_string( i ), aClass.members[i] );
+
+    return propertyBlock( properties );
+}
+
+/**
+ * A dimension as a record of Dimensions6: the aligned, radial and center kinds, which are the ones the reader maps.
+ *
+ * @return the record, or nothing when the dimension is of another kind
+ */
+std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int aAltiumLayer )
+{
+    std::string kind;
+    VECTOR2I    arrow = aDimension.GetStart(); // where the reader finds the dimension line
+    double      height = 0.0;
+    double      angle = 0.0;
+    int         referenceCount = 2;
+
+    switch( aDimension.Type() )
+    {
+    case PCB_DIM_ALIGNED_T:
+    {
+        kind = "1";
+
+        // The reader puts the crossbar where the line from the first reference to the arrow says, and takes its
+        // distance as the height with a sign for the side
+        const VECTOR2I start = aDimension.GetStart();
+        const VECTOR2I span = aDimension.GetEnd() - start;
+        const int      dimensionHeight = static_cast<const PCB_DIM_ALIGNED&>( aDimension ).GetHeight();
+
+        if( dimensionHeight != 0 && span != VECTOR2I( 0, 0 ) )
+        {
+            VECTOR2I direction = span.Perpendicular().Resize( std::abs( dimensionHeight ) );
+
+            if( ( dimensionHeight > 0 ) != ( direction.Cross( span ) <= 0 ) )
+                direction = -direction;
+
+            arrow = start + direction;
+        }
+
+        break;
+    }
+
+    case PCB_DIM_RADIAL_T:
+        kind = "3";
+        arrow = aDimension.GetEnd();
+        break;
+
+    case PCB_DIM_CENTER_T:
+    {
+        kind = "7";
+        referenceCount = 0;
+        arrow = aDimension.GetStart();
+
+        const VECTOR2I target = aDimension.GetEnd() - aDimension.GetStart();
+        height = 2.0 * target.EuclideanNorm();
+
+        // The reader turns a vector along the y axis by the angle to find the other end
+        if( height > 0 )
+        {
+            const VECTOR2I along( 0, KiROUND( height / 2.0 ) );
+            double         best = 0.0;
+            double         bestError = std::numeric_limits<double>::max();
+
+            for( double candidate :
+                 { EDA_ANGLE( VECTOR2D( target ) ).AsDegrees() - EDA_ANGLE( VECTOR2D( along ) ).AsDegrees(),
+                   EDA_ANGLE( VECTOR2D( along ) ).AsDegrees() - EDA_ANGLE( VECTOR2D( target ) ).AsDegrees() } )
+            {
+                VECTOR2I turned = along;
+                RotatePoint( turned, EDA_ANGLE( candidate, DEGREES_T ) );
+                const double error = ( turned - target ).EuclideanNorm();
+
+                if( error < bestError )
+                {
+                    bestError = error;
+                    best = candidate;
+                }
+            }
+
+            angle = best;
+        }
+
+        break;
+    }
+
+    default: return {};
+    }
+
+    const std::string layer = altiumLayerName( aAltiumLayer );
+
+    std::string properties = "|SELECTION=FALSE|LAYER=" + layer + "|LAYER_V7=" + layer
+                             + "|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0"
+                               "|DIMENSIONLAYER="
+                             + layer + "|DIMENSIONLOCKED=FALSE|DIMENSIONKIND=" + kind;
+
+    properties += "|X1=" + milText( arrow.x ) + "|Y1=" + milText( -arrow.y );
+    properties += "|HEIGHT=" + milText( KiROUND( height ) ) + "|ANGLE=" + degreesText( angle );
+    properties += "|LINEWIDTH=" + milText( aDimension.GetLineThickness() );
+    properties += "|TEXTHEIGHT=" + milText( aDimension.GetTextSize().y );
+    properties += "|TEXTLINEWIDTH=" + milText( aDimension.GetTextThickness() );
+    properties += "|TEXTPRECISION=" + std::to_string( static_cast<int>( aDimension.GetPrecision() ) );
+    properties += aDimension.IsItalic() ? "|ITALIC=TRUE" : "|ITALIC=FALSE";
+    properties += "|BOLD=FALSE|TEXTGAP=" + milText( 0 ) + "|ARROWSIZE=" + milText( aDimension.GetArrowLength() );
+
+    const char* unitName = "Millimeters";
+    const char* unitSuffix = "mm";
+
+    switch( aDimension.GetUnits() )
+    {
+    case EDA_UNITS::INCH:
+        unitName = "Inches";
+        unitSuffix = "in";
+        break;
+
+    case EDA_UNITS::MILS:
+        unitName = "Mils";
+        unitSuffix = "mils";
+        break;
+
+    default: break;
+    }
+
+    properties += std::string( "|TEXTDIMENSIONUNIT=" ) + unitName;
+    properties += textProperty( "TEXTPREFIX", aDimension.GetPrefix() );
+
+    if( aDimension.GetUnitsFormat() == DIM_UNITS_FORMAT::NO_SUFFIX )
+        properties += textProperty( "TEXTSUFFIX", aDimension.GetSuffix() );
+    else
+        properties += std::string( "|TEXTSUFFIX=" ) + unitSuffix;
+
+    properties += "|REFERENCES_COUNT=" + std::to_string( referenceCount );
+
+    if( referenceCount == 2 )
+    {
+        const VECTOR2I points[2] = { aDimension.GetStart(), aDimension.GetEnd() };
+
+        for( int i = 0; i < 2; i++ )
+        {
+            const std::string prefix = "|REFERENCE" + std::to_string( i ) + "POINT";
+            properties += prefix + "X=" + milText( points[i].x ) + prefix + "Y=" + milText( -points[i].y );
+        }
+    }
+
+    const VECTOR2I text = aDimension.GetTextPos();
+    properties += "|TEXT1X=" + milText( text.x ) + "|TEXT1Y=" + milText( -text.y );
+
+    return BYTES().U16( 0 ).Raw( propertyBlock( properties ) ).Data();
+}
+
 } // namespace
 
 
@@ -2556,6 +2844,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     BYTES components;
     int   componentCount = 0;
 
+    std::vector<std::pair<const FOOTPRINT*, uint16_t>> componentFootprints;
+
     for( const FOOTPRINT* footprint : aBoard.Footprints() )
     {
         if( componentCount >= 0xFFFE )
@@ -2600,6 +2890,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         components.Raw( propertyBlock( properties ) );
 
         writer.BoardFootprint( *footprint, index );
+        componentFootprints.emplace_back( footprint, index );
     }
 
     // The free primitives
@@ -2641,6 +2932,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     writer.SetOwner( 0xFFFF, 0xFFFF );
 
+    BYTES dimensions;
+    int   dimensionCount = 0;
+
     for( const BOARD_ITEM* item : aBoard.Drawings() )
     {
         if( item->Type() == PCB_SHAPE_T )
@@ -2660,19 +2954,200 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             else
                 writer.writeText( *text, *text, layer, false, false );
         }
+        else if( item->Type() == PCB_DIM_ALIGNED_T || item->Type() == PCB_DIM_RADIAL_T
+                 || item->Type() == PCB_DIM_CENTER_T )
+        {
+            const PCB_DIMENSION_BASE& dimension = static_cast<const PCB_DIMENSION_BASE&>( *item );
+            const int                 layer = plan.Altium( dimension.GetLayer() );
+            std::vector<uint8_t>      record;
+
+            if( layer != 0 )
+                record = dimensionRecord( dimension, layer );
+
+            if( record.empty() )
+            {
+                writer.loss( wxS( "dimension on a layer with no Altium counterpart" ) );
+            }
+            else
+            {
+                dimensions.Raw( record );
+                dimensionCount++;
+            }
+        }
+        else if( item->Type() == PCB_DIM_ORTHOGONAL_T || item->Type() == PCB_DIM_LEADER_T )
+        {
+            writer.loss( wxS( "orthogonal or leader dimension (the reader has no counterpart for either)" ) );
+        }
         else
         {
-            writer.loss(
-                    wxS( "board graphic item Altium cannot hold in step 4a (dimension, text box, table or other)" ) );
+            writer.loss( wxS( "board graphic item Altium cannot hold (text box, table or other)" ) );
         }
     }
+
+    // The copper pours: a polygon for each outline on each layer, with the poured copper of each as regions on it
+    BYTES polygons;
+    int   polygonCount = 0;
+
+    struct CONNECTION_STYLE
+    {
+        int connect = 0; // 0 direct, 1 relief, 2 none
+        int gap = 0;
+        int spoke = 0;
+
+        bool operator<( const CONNECTION_STYLE& aOther ) const
+        {
+            return std::tie( connect, gap, spoke ) < std::tie( aOther.connect, aOther.gap, aOther.spoke );
+        }
+    };
+
+    std::map<CONNECTION_STYLE, int>                              connectionVotes;
+    std::vector<std::pair<CONNECTION_STYLE, std::optional<int>>> zoneSettings;
+
+    // The reader makes a zone's priority the highest pour index there is less its own, so the order is written upside
+    // down; a lowest priority above 0 comes back as 0 with the order kept
+    unsigned highestPriority = 0;
+    unsigned lowestPriority = std::numeric_limits<unsigned>::max();
+
+    for( const ZONE* zone : aBoard.Zones() )
+    {
+        if( !zone->GetIsRuleArea() && ( zone->GetLayerSet() & LSET::AllCuMask() ).any() )
+        {
+            highestPriority = std::max( highestPriority, zone->GetAssignedPriority() );
+            lowestPriority = std::min( lowestPriority, zone->GetAssignedPriority() );
+        }
+    }
+
+    if( lowestPriority > 0 && lowestPriority != std::numeric_limits<unsigned>::max() )
+        m_losses[wxS( "zone priorities (the lowest comes back as 0, the order kept)" )]++;
 
     for( const ZONE* zone : aBoard.Zones() )
     {
         if( zone->GetIsRuleArea() )
+        {
             writer.writeRuleArea( *zone );
-        else
-            m_losses[wxS( "copper zone (polygon pour and its fill: step 4b)" )]++;
+            continue;
+        }
+
+        const LSET copper = zone->GetLayerSet() & LSET::AllCuMask();
+
+        if( copper.none() )
+        {
+            writer.loss( wxS( "zone on no copper layer" ) );
+            continue;
+        }
+
+        if( zone->IsTeardropArea() )
+        {
+            writer.loss( wxS( "teardrop zone" ) );
+            continue;
+        }
+
+        CONNECTION_STYLE style;
+
+        switch( zone->GetPadConnection() )
+        {
+        case ZONE_CONNECTION::FULL: style.connect = 0; break;
+        case ZONE_CONNECTION::NONE: style.connect = 2; break;
+        default: style.connect = 1; break;
+        }
+
+        if( zone->GetPadConnection() == ZONE_CONNECTION::THT_THERMAL )
+            writer.loss( wxS( "zone that connects through-hole pads only with relief" ) );
+
+        style.gap = zone->GetThermalReliefGap();
+        style.spoke = zone->GetThermalReliefSpokeWidth();
+        zoneSettings.emplace_back( style, zone->GetLocalClearance() );
+
+        writer.loss( wxS( "zone minimum width, island removal and corner style (polygons keep none of them)" ) );
+
+        const bool isHatched = zone->GetFillMode() == ZONE_FILL_MODE::HATCH_PATTERN;
+
+        if( isHatched )
+        {
+            const double degrees = std::fmod( std::abs( zone->GetHatchOrientation().AsDegrees() ), 90.0 );
+
+            if( degrees > 0.001 && std::abs( degrees - 45.0 ) > 0.001 )
+                writer.loss( wxS( "hatch orientation other than 0 or 45 degrees" ) );
+        }
+
+        // The reader grows a hatched polygon's outline by half the track, as Altium draws it
+        SHAPE_POLY_SET outlines = *zone->Outline();
+
+        if( isHatched )
+        {
+            outlines.Deflate( zone->GetHatchThickness() / 2, CORNER_STRATEGY::CHAMFER_ACUTE_CORNERS, ARC_HIGH_DEF );
+        }
+
+        for( PCB_LAYER_ID layer : copper )
+        {
+            const int altiumLayer = plan.Altium( layer );
+
+            for( int outlineIndex = 0; outlineIndex < outlines.OutlineCount(); outlineIndex++ )
+            {
+                const SHAPE_LINE_CHAIN& outline = outlines.COutline( outlineIndex );
+
+                if( outline.PointCount() < 3 )
+                    continue;
+
+                if( polygonCount >= 0xFFFE )
+                {
+                    writer.loss( wxS( "polygon beyond the 65534 a file holds" ) );
+                    continue;
+                }
+
+                const uint16_t    polygon = static_cast<uint16_t>( polygonCount++ );
+                const uint16_t    net = writer.NetOf( zone->GetNetCode() );
+                const std::string layerName = altiumLayerName( altiumLayer );
+
+                std::string properties = "|SELECTION=FALSE|LAYER=" + layerName + "|LAYER_V7=" + layerName
+                                         + std::string( "|LOCKED=" ) + ( zone->IsLocked() ? "TRUE" : "FALSE" )
+                                         + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0|NET="
+                                         + std::to_string( net ) + "|POLYGONTYPE=Polygon|POURINDEX="
+                                         + std::to_string( highestPriority - zone->GetAssignedPriority() )
+                                         + "|REMOVEDEAD=FALSE|USEOCTAGONS=FALSE|MINPRIMLENGTH=3.0000mil"
+                                           "|AVOIDOBSTACLES=TRUE|POUROVER=SameNet";
+
+                if( isHatched )
+                {
+                    const double degrees = std::fmod( std::abs( zone->GetHatchOrientation().AsDegrees() ), 90.0 );
+
+                    properties += "|GRIDSIZE=" + milText( zone->GetHatchGap() + zone->GetHatchThickness() )
+                                  + "|TRACKWIDTH=" + milText( zone->GetHatchThickness() )
+                                  + "|HATCHSTYLE=" + ( std::abs( degrees - 45.0 ) < 1.0 ? "45Degree" : "90Degree" );
+                }
+                else
+                {
+                    properties += "|GRIDSIZE=" + milText( 254000 ) + "|TRACKWIDTH=" + milText( zone->GetMinThickness() )
+                                  + "|HATCHSTYLE=Solid";
+                }
+
+                if( !zone->GetZoneName().IsEmpty() )
+                    properties += textProperty( "NAME", zone->GetZoneName() );
+
+                const std::vector<OUTLINE_VERTEX> vertices = outlineVertices( outline );
+                properties += "|POINTCOUNT=" + std::to_string( vertices.size() ) + vertexProperties( vertices );
+                polygons.Raw( propertyBlock( properties ) );
+
+                // Its poured copper, if the zone has been filled: the part of each fill that lies in this outline
+                if( zone->IsFilled() && zone->HasFilledPolysForLayer( layer ) )
+                {
+                    SHAPE_POLY_SET fill = *zone->GetFilledPolysList( layer );
+                    fill.Unfracture();
+
+                    if( outlines.OutlineCount() > 1 )
+                    {
+                        SHAPE_POLY_SET here( outline );
+                        fill.BooleanIntersection( here );
+                    }
+
+                    writer.SetOwner( net, 0xFFFF, zone->IsLocked() );
+                    writer.SetPolygon( polygon );
+                    writer.writePouredRegion( fill, altiumLayer );
+                    writer.SetPolygon( 0xFFFF );
+                    writer.SetOwner( 0xFFFF, 0xFFFF );
+                }
+            }
+        }
     }
 
     if( !aBoard.Groups().empty() )
@@ -2741,19 +3216,388 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     board += plan.LayerTable( copperCount, &stack );
     board += "|LAYERSETSCOUNT=1";
 
-    for( size_t i = 0; i < boardVertices.size(); i++ )
-    {
-        const OUTLINE_VERTEX& vertex = boardVertices[i];
-        const std::string     index = std::to_string( i );
-        const VECTOR2I        center = vertex.isRound ? vertex.center : VECTOR2I( 0, 0 );
+    board += vertexProperties( boardVertices );
 
-        board += "|KIND" + index + "=" + ( vertex.isRound ? "1" : "0" );
-        board += "|VX" + index + "=" + milText( vertex.position.x ) + "|VY" + index + "="
-                 + milText( -vertex.position.y );
-        board += "|CX" + index + "=" + milText( center.x ) + "|CY" + index + "=" + milText( -center.y );
-        board += "|SA" + index + "=" + degreesText( vertex.startAngle ) + "|EA" + index + "="
-                 + degreesText( vertex.endAngle );
-        board += "|R" + index + "=" + milText( vertex.radius );
+    // The net classes, and the component classes
+    BYTES classes;
+    int   classCount = 0;
+
+    BOARD_DESIGN_SETTINGS&        settings = aBoard.GetDesignSettings();
+    std::shared_ptr<NET_SETTINGS> netSettings = settings.m_NetSettings;
+
+    std::vector<std::pair<std::string, std::shared_ptr<NETCLASS>>> namedClasses; // the classes with rules of their own
+
+    {
+        CLASS_RECORD everyNet;
+        everyNet.name = wxS( "All Nets" );
+        everyNet.isSuper = true;
+        everyNet.members = netNames;
+        classes.Raw( classRecord( everyNet ) );
+        classCount++;
+
+        for( const auto& [name, netclass] : netSettings->GetNetclasses() )
+        {
+            if( netclass->IsDefault() )
+                continue;
+
+            CLASS_RECORD record;
+            record.name = name;
+
+            for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
+            {
+                if( netIndex.count( net->GetNetCode() ) == 0 )
+                    continue;
+
+                std::shared_ptr<NETCLASS> effective = netSettings->GetEffectiveNetClass( net->GetNetname() );
+
+                if( !effective )
+                    continue;
+
+                bool isMember = effective.get() == netclass.get();
+
+                for( const NETCLASS* constituent : effective->GetConstituentNetclasses() )
+                    isMember |= constituent == netclass.get();
+
+                if( isMember )
+                    record.members.push_back( net->GetNetname() );
+            }
+
+            classes.Raw( classRecord( record ) );
+            classCount++;
+
+            if( name.Contains( wxS( "'" ) ) )
+                m_losses[wxS( "net class with an apostrophe in its name (its rules are not written)" )]++;
+            else
+                namedClasses.emplace_back( std::string( name.utf8_str() ), netclass );
+
+            if( netclass->HasDiffPairWidth() || netclass->HasDiffPairGap() || netclass->HasDiffPairViaGap() )
+                m_losses[wxS( "net class differential pair width or gap" )]++;
+        }
+
+        std::map<wxString, std::vector<wxString>> componentClasses;
+        std::vector<wxString>                     designators;
+
+        for( const auto& [footprint, index] : componentFootprints )
+        {
+            const wxString reference = footprint->GetReference();
+
+            if( reference.IsEmpty() )
+                continue;
+
+            designators.push_back( reference );
+
+            const COMPONENT_CLASS* componentClass = footprint->GetComponentClass();
+
+            if( !componentClass || componentClass->IsEmpty() )
+                continue;
+
+            if( componentClass->GetConstituentClasses().empty() )
+            {
+                componentClasses[componentClass->GetName()].push_back( reference );
+            }
+            else
+            {
+                for( const COMPONENT_CLASS* constituent : componentClass->GetConstituentClasses() )
+                    componentClasses[constituent->GetName()].push_back( reference );
+            }
+        }
+
+        if( !componentClasses.empty() )
+        {
+            CLASS_RECORD everyComponent;
+            everyComponent.name = wxS( "All Components" );
+            everyComponent.kind = 1;
+            everyComponent.isSuper = true;
+            everyComponent.members = designators;
+            classes.Raw( classRecord( everyComponent ) );
+            classCount++;
+
+            for( const auto& [name, members] : componentClasses )
+            {
+                CLASS_RECORD record;
+                record.name = name;
+                record.kind = 1;
+                record.members = members;
+                classes.Raw( classRecord( record ) );
+                classCount++;
+            }
+        }
+    }
+
+    // The design rules: what the reader turns back into the board's minimums and net classes
+    RULE_RECORDS rules;
+
+    {
+        constexpr int NO_LIMIT = 254000000; // 10000 mil: Altium rules want a limit, KiCad has none
+
+        std::shared_ptr<NETCLASS> defaultClass = netSettings->GetDefaultNetclass();
+
+        const int clearance = defaultClass->GetClearanceOpt().value_or( settings.m_MinClearance );
+        const int trackWidth = defaultClass->GetTrackWidthOpt().value_or( settings.m_TrackMinWidth );
+        const int viaDiameter = defaultClass->GetViaDiameterOpt().value_or( settings.m_ViasMinSize );
+        const int viaDrill = defaultClass->GetViaDrillOpt().value_or( settings.m_MinThroughDrill );
+
+        // The reader sets the board's smallest clearance from the clearance of everything, as it does the default
+        // class's
+        if( clearance != settings.m_MinClearance )
+            m_losses[wxS( "board minimum clearance other than the default net class clearance" )]++;
+
+        auto scopeOf = []( const std::string& aName )
+        {
+            return "InNetClass('" + aName + "')";
+        };
+
+        auto clearanceProperties = []( int aGap )
+        {
+            return "|GAP=" + milText( aGap ) + "|GENERICCLEARANCE=" + milText( aGap )
+                   + "|IGNOREPADTOPADCLEARANCEINFOOTPRINT=FALSE|OBJECTCLEARANCES=";
+        };
+
+        for( const auto& [name, netclass] : namedClasses )
+        {
+            if( netclass->HasClearance() )
+                rules.Add( "Clearance", scopeOf( name ), clearanceProperties( netclass->GetClearance() ),
+                           "DifferentNets" );
+        }
+
+        // The clearance of a polygon is the one rule that names polygons; the most common of the zones' own is written
+        int zoneClearance = 0;
+
+        {
+            std::map<int, int> votes;
+            int                best = 0;
+
+            for( const auto& [style, localClearance] : zoneSettings )
+            {
+                if( localClearance && *localClearance > 0 && ++votes[*localClearance] > best )
+                {
+                    best = votes[*localClearance];
+                    zoneClearance = *localClearance;
+                }
+            }
+        }
+
+        if( zoneClearance > 0 )
+            rules.Add( "Clearance", "InPolygon", clearanceProperties( zoneClearance ), "DifferentNets" );
+
+        rules.Add( "Clearance", "All", clearanceProperties( clearance ), "DifferentNets" );
+
+        auto widthProperties = [&]( int aMinimum, int aPreferred )
+        {
+            return "|MAXLIMIT=" + milText( std::max( aPreferred, NO_LIMIT ) ) + "|MINLIMIT=" + milText( aMinimum )
+                   + "|PREFEREDWIDTH=" + milText( aPreferred );
+        };
+
+        for( const auto& [name, netclass] : namedClasses )
+        {
+            if( netclass->HasTrackWidth() )
+            {
+                rules.Add( "Width", scopeOf( name ),
+                           widthProperties( std::min( netclass->GetTrackWidth(), settings.m_TrackMinWidth ),
+                                            netclass->GetTrackWidth() ) );
+            }
+        }
+
+        rules.Add( "Width", "All", widthProperties( settings.m_TrackMinWidth, trackWidth ) );
+
+        auto viaProperties = [&]( int aDiameter, int aDrill, int aMinimumDiameter, int aMinimumDrill )
+        {
+            return "|HOLEWIDTH=" + milText( aDrill ) + "|WIDTH=" + milText( aDiameter )
+                   + "|VIASTYLE=Through Hole|MINHOLEWIDTH=" + milText( aMinimumDrill ) + "|MINWIDTH="
+                   + milText( aMinimumDiameter ) + "|MAXHOLEWIDTH=" + milText( std::max( aDrill, NO_LIMIT ) )
+                   + "|MAXWIDTH=" + milText( std::max( aDiameter, NO_LIMIT ) );
+        };
+
+        for( const auto& [name, netclass] : namedClasses )
+        {
+            if( netclass->HasViaDiameter() || netclass->HasViaDrill() )
+            {
+                const int diameter = netclass->GetViaDiameterOpt().value_or( viaDiameter );
+                const int drill = netclass->GetViaDrillOpt().value_or( viaDrill );
+
+                rules.Add( "RoutingVias", scopeOf( name ),
+                           viaProperties( diameter, drill, std::min( diameter, settings.m_ViasMinSize ),
+                                          std::min( drill, settings.m_MinThroughDrill ) ) );
+            }
+        }
+
+        rules.Add( "RoutingVias", "All",
+                   viaProperties( viaDiameter, viaDrill, settings.m_ViasMinSize, settings.m_MinThroughDrill ) );
+
+        rules.Add( "HoleSize", "All",
+                   "|ABSOLUTEVALUES=TRUE|MAXLIMIT=" + milText( NO_LIMIT ) + "|MINLIMIT="
+                           + milText( settings.m_MinThroughDrill ) + "|MAXPERCENT=80.000|MINPERCENT=20.000" );
+        rules.Add( "HoleToHoleClearance", "All",
+                   "|GAP=" + milText( settings.m_HoleToHoleMin ) + "|ALLOWSTACKEDMICROVIAS=FALSE" );
+        rules.Add( "BoardOutlineClearance", "All", clearanceProperties( settings.m_CopperEdgeClearance ),
+                   "DifferentNets" );
+        rules.Add( "SolderMaskExpansion", "All",
+                   "|EXPANSION=" + milText( settings.m_SolderMaskExpansion ) + "|ISTENTINGTOP=FALSE" );
+        rules.Add( "PasteMaskExpansion", "All", "|EXPANSION=" + milText( settings.m_SolderPasteMargin ) );
+
+        if( settings.m_SolderPasteMarginRatio != 0.0 )
+            m_losses[wxS( "solder paste margin as a ratio of the pad" )]++;
+
+        if( !zoneSettings.empty() )
+        {
+            // A polygon keeps no settings of its own for these, only the rules say: the most common is written
+            for( const auto& [style, localClearance] : zoneSettings )
+                connectionVotes[style]++;
+
+            CONNECTION_STYLE common = connectionVotes.begin()->first;
+            int              votes = 0;
+
+            for( const auto& [style, count] : connectionVotes )
+            {
+                if( count > votes )
+                {
+                    common = style;
+                    votes = count;
+                }
+            }
+
+            for( const auto& [style, localClearance] : zoneSettings )
+            {
+                if( style.connect != common.connect
+                    || ( style.connect == 1 && ( style.gap != common.gap || style.spoke != common.spoke ) ) )
+                {
+                    m_losses[wxS( "zone whose pad connection or thermal relief differs from the common one" )]++;
+                }
+
+                if( localClearance && *localClearance > 0 && *localClearance != zoneClearance )
+                    m_losses[wxS( "zone clearance other than the most common one" )]++;
+
+                if( !localClearance || *localClearance <= 0 )
+                    m_losses[wxS( "zone with no clearance of its own (it takes the one of the polygon rule)" )]++;
+            }
+
+            static const char* const styles[3] = { "Direct", "Relief", "NoConnect" };
+
+            rules.Add( "PolygonConnect", "All",
+                       std::string( "|CONNECTSTYLE=" ) + styles[common.connect]
+                               + "|RELIEFCONDUCTORWIDTH=" + milText( common.spoke )
+                               + "|RELIEFENTRIES=4|POLYGONRELIEFANGLE=90 Angle|AIRGAPWIDTH=" + milText( common.gap ) );
+            rules.Add( "PlaneClearance", "All", "|CLEARANCE=" + milText( clearance ) );
+        }
+    }
+
+    // The 3D models, embedded or linked, and the bodies that place them on their components
+    BYTES bodies;
+    int   bodyCount = 0;
+
+    struct MODEL_ENTRY
+    {
+        std::string       name;
+        std::string       id;
+        std::vector<char> data;
+    };
+
+    std::vector<MODEL_ENTRY>                           models;
+    std::map<std::pair<std::string, std::string>, int> modelIndex;
+
+    for( const auto& [footprint, index] : componentFootprints )
+    {
+        const bool     isFlipped = footprint->IsFlipped();
+        EDA_ANGLE      orientation = footprint->GetOrientation();
+        const VECTOR2I footprintPosition = footprint->GetPosition();
+
+        if( isFlipped )
+            orientation = -orientation;
+
+        for( const FP_3DMODEL& model : footprint->Models() )
+        {
+            if( model.m_Filename.IsEmpty() )
+                continue;
+
+            if( model.m_Scale.x != 1.0 || model.m_Scale.y != 1.0 || model.m_Scale.z != 1.0 )
+                m_losses[wxS( "3D model scale other than 1" )]++;
+
+            if( !model.m_Show )
+                m_losses[wxS( "hidden 3D model" )]++;
+
+            std::string modelId;
+            wxString    modelName = model.m_Filename;
+            bool        isEmbedded = false;
+
+            const wxString embedPrefix = wxS( "kicad-embed://" );
+
+            if( model.m_Filename.StartsWith( embedPrefix ) )
+            {
+                const wxString                 embeddedName = model.m_Filename.Mid( embedPrefix.length() );
+                const EMBEDDED_FILES*          files = footprint->GetEmbeddedFiles();
+                EMBEDDED_FILES::EMBEDDED_FILE* embedded = files ? files->GetEmbeddedFile( embeddedName ) : nullptr;
+
+                if( embedded )
+                {
+                    EMBEDDED_FILES::EMBEDDED_FILE copy = *embedded;
+
+                    if( copy.decompressedData.empty() && !copy.compressedEncodedData.empty() )
+                        EMBEDDED_FILES::DecompressAndDecode( copy, true );
+
+                    if( !copy.decompressedData.empty() )
+                    {
+                        const std::string name = std::string( embeddedName.utf8_str() );
+                        const std::string content( copy.decompressedData.begin(), copy.decompressedData.end() );
+                        auto              key = std::make_pair( name, content );
+                        auto              found = modelIndex.find( key );
+
+                        if( found == modelIndex.end() )
+                        {
+                            const int number = static_cast<int>( models.size() );
+                            models.push_back( { name, guidText( "model" + name + std::to_string( number ) ),
+                                                copy.decompressedData } );
+                            found = modelIndex.emplace( key, number ).first;
+                        }
+
+                        modelId = models[found->second].id;
+                        modelName = embeddedName;
+                        isEmbedded = true;
+                    }
+                }
+
+                if( !isEmbedded )
+                {
+                    m_losses[wxS( "embedded 3D model whose file is missing" )]++;
+                    continue;
+                }
+            }
+
+            // The reader turns the placement of a body into the offset and rotation of a model; this is its inverse
+            double offsetX = model.m_Offset.x;
+            double offsetY = model.m_Offset.y;
+            RotatePoint( &offsetX, &offsetY, -orientation );
+
+            if( isFlipped )
+                offsetY = -offsetY;
+
+            const VECTOR2I bodyPosition( footprintPosition.x + pcbIUScale.mmToIU( offsetX ),
+                                         footprintPosition.y - pcbIUScale.mmToIU( offsetY ) );
+
+            std::string properties = "|V7_LAYER=MECHANICAL1|NAME= |KIND=0|SUBPOLYINDEX=65535|UNIONINDEX=0"
+                                     "|ARCRESOLUTION=0.5mil|ISSHAPEBASED=FALSE|CAVITYHEIGHT=0mil|STANDOFFHEIGHT=0mil"
+                                     "|OVERALLHEIGHT=0mil|BODYCOLOR3D=8421504|BODYOPACITY3D="
+                                     + fmt::format( "{:.6f}", model.m_Opacity )
+                                     + "|BODYPROJECTION=" + ( isFlipped ? "1" : "0" ) + "|MODEL.CHECKSUM=0|MODEL.EMBED="
+                                     + ( isEmbedded ? "TRUE" : "FALSE" ) + textProperty( "MODEL.NAME", modelName );
+
+            if( isEmbedded )
+                properties += "|MODELID=" + modelId;
+
+            properties += "|MODEL.MODELTYPE=1|MODEL.MODELSOURCE=Undefined";
+            properties += "|MODEL.2D.X=" + milText( bodyPosition.x ) + "|MODEL.2D.Y=" + milText( -bodyPosition.y );
+            properties += "|MODEL.2D.ROTATION=0.000000000";
+            properties += "|MODEL.3D.ROTX=" + degreesText( -model.m_Rotation.x );
+            properties += "|MODEL.3D.ROTY=" + degreesText( -model.m_Rotation.y );
+            properties += "|MODEL.3D.ROTZ=" + degreesText( orientation.AsDegrees() - model.m_Rotation.z );
+            properties += "|MODEL.3D.DZ=" + milText( pcbIUScale.mmToIU( model.m_Offset.z ) );
+
+            BYTES body;
+            commonHeader( body, isFlipped ? ALTIUM_BOTTOM : ALTIUM_TOP, FLAGS_SAVED_UNLOCKED, 0xFFFF, index );
+            body.U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 );
+            body.Raw( propertyBlock( properties ) );
+            bodies.U8( 12 ).Block( body.Data() );
+            bodyCount++;
+        }
     }
 
     // The streams
@@ -2817,7 +3661,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                                                                  { RECORD_TRACK, "Tracks6" },
                                                                  { RECORD_TEXT, "Texts6" },
                                                                  { RECORD_FILL, "Fills6" },
-                                                                 { RECORD_REGION, "ShapeBasedRegions6" } };
+                                                                 { RECORD_REGION, "ShapeBasedRegions6" },
+                                                                 { RECORD_POURED_REGION, "Regions6" } };
 
         for( const auto& [record, name] : kinds )
         {
@@ -2860,30 +3705,35 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             addStream( "WideStrings6", static_cast<uint32_t>( writer.WideStrings().size() ), wide.Data() );
         }
 
+        addStream( "Classes6", static_cast<uint32_t>( classCount ), classes.Data() );
+        addStream( "Rules6", rules.Count(), rules.Data() );
+        addStream( "Polygons6", static_cast<uint32_t>( polygonCount ), polygons.Data() );
+        addStream( "Dimensions6", static_cast<uint32_t>( dimensionCount ), dimensions.Data() );
+        addStream( "ComponentBodies6", static_cast<uint32_t>( bodyCount ), bodies.Data() );
+
+        {
+            BYTES modelRecords;
+
+            for( const MODEL_ENTRY& model : models )
+            {
+                modelRecords.Raw( propertyBlock( "|EMBED=TRUE|MODELSOURCE=Undefined|ID=" + model.id
+                                                 + "|ROTX=0.000|ROTY=0.000|ROTZ=0.000|DZ=0|CHECKSUM=0"
+                                                 + textProperty( "NAME", wxString::FromUTF8( model.name ) ) ) );
+            }
+
+            addStream( "Models", static_cast<uint32_t>( models.size() ), modelRecords.Data() );
+
+            for( size_t i = 0; i < models.size(); i++ )
+            {
+                file.AddStream( "Models/" + std::to_string( i ), zlibCompressed( models[i].data ) );
+            }
+        }
+
         // The streams a board has and this step does not fill, empty as Altium writes them when there is nothing
-        for( const char* name : { "Classes6",
-                                  "Rules6",
-                                  "Polygons6",
-                                  "Dimensions6",
-                                  "BoardRegions",
-                                  "Regions6",
-                                  "ComponentBodies6",
-                                  "ShapeBasedComponentBodies6",
-                                  "Models",
-                                  "ModelsNoEmbed",
-                                  "ExtendedPrimitiveInformation",
-                                  "Connections6",
-                                  "Coordinates6",
-                                  "EmbeddedBoards6",
-                                  "Embeddeds6",
-                                  "FromTos6",
-                                  "DifferentialPairs6",
-                                  "SmartUnions",
-                                  "UnionNames",
-                                  "Textures",
-                                  "PinPairsSection",
-                                  "PadViaLibraryLinks",
-                                  "WaivedViolations" } )
+        for( const char* name :
+             { "BoardRegions", "ShapeBasedComponentBodies6", "ModelsNoEmbed", "ExtendedPrimitiveInformation",
+               "Connections6", "Coordinates6", "EmbeddedBoards6", "Embeddeds6", "FromTos6", "DifferentialPairs6",
+               "SmartUnions", "UnionNames", "Textures", "PinPairsSection", "PadViaLibraryLinks", "WaivedViolations" } )
         {
             addStream( name, 0, std::vector<uint8_t>() );
         }
