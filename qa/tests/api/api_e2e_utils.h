@@ -38,6 +38,10 @@
 #include <unistd.h>
 #endif
 
+#ifdef __WXMSW__
+#include <wx/msw/wrapwin.h>
+#endif
+
 #include <api/api_client.h>
 #include <api/api_utils.h>
 #include <api/common/envelope.pb.h>
@@ -527,8 +531,14 @@ public:
 
         if( m_pid != 0 && isProcessAlive() )
         {
-#ifdef __WXMAC__
-            wxProcess::Kill( m_pid, wxSIGKILL );
+#ifdef __UNIX__
+            // wxProcess::Kill() with wxKILL_CHILDREN did not stop the server on Linux (measured: the process stayed
+            // alive), so signal it directly, as the destructor does, and reap it so it is gone and not a zombie once
+            // Reset() returns (ECHILD means wx got there first).
+            kill( static_cast<pid_t>( m_pid ), SIGKILL );
+
+            int status = 0;
+            waitpid( static_cast<pid_t>( m_pid ), &status, 0 );
 #else
             wxProcess::Kill( m_pid, wxSIGKILL, wxKILL_CHILDREN );
 #endif
@@ -540,6 +550,9 @@ public:
         if( wxFileName::Exists( m_socketPath ) )
             wxRemoveFile( m_socketPath );
     }
+
+    /// The pid of the running api-server, or 0 when none is running
+    long ServerPid() const { return m_pid; }
 
 private:
     API_SERVER_MANAGER()
@@ -559,6 +572,10 @@ private:
 
         if( wxFileName::Exists( m_socketPath ) )
             wxRemoveFile( m_socketPath );
+
+#ifdef __WXMSW__
+        createKillOnCloseJob();
+#endif
     }
 
     ~API_SERVER_MANAGER()
@@ -581,6 +598,10 @@ private:
 
         if( !m_socketPath.IsEmpty() && wxFileName::Exists( m_socketPath ) )
             wxRemoveFile( m_socketPath );
+
+        // Closing the job kills whatever is still in it
+        if( m_job )
+            CloseHandle( m_job );
 #endif
     }
 
@@ -621,6 +642,11 @@ private:
                                              m_socketPath.wc_str(), nullptr };
 
         m_pid = wxExecute( args.data(), wxEXEC_ASYNC, m_process );
+
+#ifdef __WXMSW__
+        if( m_pid != 0 )
+            addToKillOnCloseJob( m_pid );
+#endif
 
         if( m_pid == 0 )
         {
@@ -700,6 +726,46 @@ private:
         API_SERVER_PROCESS::drainStream( m_process->GetErrorStream(), m_stderr );
     }
 
+#ifdef __WXMSW__
+    /**
+     * A job whose last handle closing kills every process in it.  The handle closes when this process exits by any
+     * route, an abort included, so an api-server started by a test run never outlives it: an orphan would hold the
+     * test's inherited stdout and stderr pipes, which makes ctest wait for its whole timeout, and keep its DLLs locked.
+     */
+    void createKillOnCloseJob()
+    {
+        m_job = CreateJobObjectW( nullptr, nullptr );
+
+        if( !m_job )
+            return;
+
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {};
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+
+        if( !SetInformationJobObject( m_job, JobObjectExtendedLimitInformation, &limits, sizeof( limits ) ) )
+        {
+            CloseHandle( m_job );
+            m_job = nullptr;
+        }
+    }
+
+    void addToKillOnCloseJob( long aPid )
+    {
+        if( !m_job )
+            return;
+
+        HANDLE process = OpenProcess( PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, static_cast<DWORD>( aPid ) );
+
+        if( !process )
+            return;
+
+        if( !AssignProcessToJobObject( m_job, process ) )
+            wxLogTrace( traceApi, "Could not put the api-server in the kill-on-close job" );
+
+        CloseHandle( process );
+    }
+#endif
+
     bool isProcessAlive() const
     {
         if( m_pid == 0 )
@@ -737,6 +803,9 @@ private:
     API_TEST_CLIENT     m_client;
     API_SERVER_PROCESS* m_process = nullptr;
     long                m_pid = 0;
+#ifdef __WXMSW__
+    HANDLE m_job = nullptr;
+#endif
     wxString            m_socketPath;
     wxString            m_socketUrl;
     wxString            m_stdout;

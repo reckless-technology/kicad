@@ -162,6 +162,25 @@ BOOST_FIXTURE_TEST_CASE( ServerStartsAndResponds, API_SERVER_E2E_FIXTURE )
 }
 
 
+BOOST_FIXTURE_TEST_CASE( ResetLeavesNoServerProcess, API_SERVER_E2E_FIXTURE )
+{
+    BOOST_REQUIRE_MESSAGE( Start(), LastError() );
+
+    const long serverPid = API_SERVER_MANAGER::Instance().ServerPid();
+    BOOST_REQUIRE( serverPid != 0 );
+    BOOST_REQUIRE( wxProcess::Exists( serverPid ) );
+
+    API_SERVER_MANAGER::Instance().Reset();
+
+    BOOST_CHECK_EQUAL( API_SERVER_MANAGER::Instance().ServerPid(), 0 );
+    BOOST_CHECK_MESSAGE( !wxProcess::Exists( serverPid ), "The api-server process outlived Reset()" );
+
+    // The next case's Start() must bring up a fresh one
+    BOOST_REQUIRE_MESSAGE( Start(), LastError() );
+    BOOST_CHECK( API_SERVER_MANAGER::Instance().ServerPid() != 0 );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( OpenSingleBoard, API_SERVER_E2E_FIXTURE )
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );

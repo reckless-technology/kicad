@@ -65,6 +65,13 @@ public:
 
     void HandlePythonInterpreterChanged();
 
+    /**
+     * Drops every queued setup job, asks each running setup process to terminate and forgets which plugins were
+     * busy, so Busy() is false on return.  A terminated process may still report back afterwards; that report
+     * finds no queued job and does nothing.  Used on teardown, where a job must not outlive its caller.
+     */
+    void CancelAllJobs();
+
     void InvokeAction( const wxString& aIdentifier,
                        std::shared_ptr<REPORTER> aReporter = nullptr );
 

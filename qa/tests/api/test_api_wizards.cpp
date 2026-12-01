@@ -35,6 +35,7 @@ BOOST_AUTO_TEST_SUITE( ApiWizards )
 
 // A cold cache builds a venv and installs kicad-python before the plugin is ready
 static constexpr int COLD_ENV_TIMEOUT_MS = 120000;
+static constexpr int TEARDOWN_TIMEOUT_MS = 5000;
 
 
 static bool drainPluginManager( int aTimeoutMs )
@@ -115,7 +116,17 @@ struct EMPTY_INTERPRETER_FIXTURE
 
     ~EMPTY_INTERPRETER_FIXTURE()
     {
-        drainPluginManager( COLD_ENV_TIMEOUT_MS );
+        // A destructor must not throw, and a setup job for an interpreter that does not exist must not still be
+        // running when the case ends: cancel it, then give the terminated process a moment to report back.
+        try
+        {
+            Pgm().GetPluginManager().CancelAllJobs();
+            drainPluginManager( TEARDOWN_TIMEOUT_MS );
+        }
+        catch( ... )
+        {
+        }
+
         m_interpreter = m_saved;
     }
 
