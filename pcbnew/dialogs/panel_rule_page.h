@@ -62,6 +62,15 @@ public:
 
     ~PANEL_RULE_PAGE() override;
 
+    /**
+     * Lay the page out at the height its controls need, or the visible height when that is more.
+     *
+     * A scrolled window lays its sizer out in its virtual size, which only FitInside() updates. A page whose scope
+     * pane grew (a custom query adds a box and a button) kept the old virtual size, and the sizer squeezed the
+     * constraint picture's row until the severity row and the note were drawn over it. The page now scrolls instead.
+     */
+    bool Layout() override;
+
     /// True when something was changed and Commit() has not written it
     bool IsDirty() const { return m_isDirty; }
 

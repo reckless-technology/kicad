@@ -77,6 +77,24 @@ PANEL_RULE_PAGE::PANEL_RULE_PAGE( wxWindow* aParent, PCB_EDIT_FRAME* aFrame, DRC
 }
 
 
+bool PANEL_RULE_PAGE::Layout()
+{
+    if( wxSizer* sizer = GetSizer() )
+    {
+        // The height every control needs at the width the page has now, so that the sizer never gives one less
+        wxSize client = GetClientSize();
+        wxSize needed = sizer->CalcMin();
+
+        wxSize wanted( client.GetWidth(), std::max( client.GetHeight(), needed.GetHeight() ) );
+
+        if( wanted != GetVirtualSize() )
+            SetVirtualSize( wanted );
+    }
+
+    return wxScrolledWindow::Layout();
+}
+
+
 PANEL_RULE_PAGE::~PANEL_RULE_PAGE() = default;
 
 
