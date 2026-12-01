@@ -27,7 +27,6 @@
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <cmath>
 #include <cstring>
 #include <ctime>
@@ -46,6 +45,7 @@
 #include <board_design_settings.h>
 #include <board_stackup_manager/board_stackup.h>
 #include <convert_basic_shapes_to_polygon.h>
+#include <fast_float/fast_float.h>
 #include <fmt/format.h>
 #include <netinfo.h>
 #include <font/font.h>
@@ -3037,7 +3037,7 @@ std::vector<PAD_CLEARANCE_RULE> padClearanceRules( const BOARD& aBoard )
 
         double            millimeters = 0.0;
         const std::string value = gap[1].str();
-        const auto        parsed = std::from_chars( value.data(), value.data() + value.size(), millimeters );
+        const auto        parsed = fast_float::from_chars( value.data(), value.data() + value.size(), millimeters );
 
         if( parsed.ec != std::errc() )
             continue;
