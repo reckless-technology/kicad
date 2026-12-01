@@ -1,0 +1,1163 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation, either version 3 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#include "drc_rule_view.h"
+
+#include <algorithm>
+#include <functional>
+#include <regex>
+#include <set>
+
+#include <base_units.h>
+#include <board.h>
+#include <board_design_settings.h>
+#include <drc/drc_rule_parser.h>
+#include <eda_units.h>
+#include <i18n_utility.h>
+#include <netclass.h>
+#include <project/net_settings.h>
+#include <wx/intl.h>
+
+#include "drc_re_loaded_rule.h"
+#include "drc_rule_document.h"
+
+using KIND_ID = DRC_RULE_KIND_ID;
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Scopes
+// ---------------------------------------------------------------------------------------------------------------------
+
+namespace
+{
+
+bool isIdentifierChar( wxUniChar aChar )
+{
+    return aChar == '_' || wxIsalnum( aChar );
+}
+
+
+/// The top-level terms of a condition, each exactly as written but for the whitespace around it
+struct CONDITION_TERMS
+{
+    std::vector<wxString> m_terms;
+    bool                  m_isSplittable = true; ///< False for a top-level `||` or an empty term
+};
+
+
+CONDITION_TERMS scanTerms( const wxString& aCondition )
+{
+    CONDITION_TERMS result;
+
+    wxString trimmed = aCondition;
+
+    if( trimmed.Trim().Trim( false ).IsEmpty() )
+        return result;
+
+    int       depth = 0;
+    wxUniChar quote = 0;
+    size_t    termStart = 0;
+
+    auto pushTerm = [&]( size_t aEnd )
+    {
+        wxString term = aCondition.Mid( termStart, aEnd - termStart ).Trim().Trim( false );
+
+        if( term.IsEmpty() )
+            result.m_isSplittable = false;
+        else
+            result.m_terms.push_back( term );
+    };
+
+    for( size_t i = 0; i < aCondition.length(); ++i )
+    {
+        wxUniChar c = aCondition[i];
+
+        if( quote )
+        {
+            if( c == '\\' )
+                ++i;
+            else if( c == quote )
+                quote = 0;
+
+            continue;
+        }
+
+        if( c == '\'' || c == '"' )
+        {
+            quote = c;
+        }
+        else if( c == '(' || c == '[' )
+        {
+            ++depth;
+        }
+        else if( c == ')' || c == ']' )
+        {
+            --depth;
+        }
+        else if( depth == 0 && i + 1 < aCondition.length() )
+        {
+            wxUniChar next = aCondition[i + 1];
+
+            if( c == '&' && next == '&' )
+            {
+                pushTerm( i );
+                ++i;
+                termStart = i + 1;
+            }
+            else if( c == '|' && next == '|' )
+            {
+                result.m_isSplittable = false;
+                ++i;
+            }
+        }
+    }
+
+    pushTerm( aCondition.length() );
+
+    return result;
+}
+
+
+enum SIDE_BITS
+{
+    SIDE_A = 1,
+    SIDE_B = 2
+};
+
+
+/// Which of the two objects, `A` and `B`, a term mentions
+int sidesMentioned( const wxString& aTerm )
+{
+    int       sides = 0;
+    wxUniChar quote = 0;
+
+    for( size_t i = 0; i < aTerm.length(); ++i )
+    {
+        wxUniChar c = aTerm[i];
+
+        if( quote )
+        {
+            if( c == '\\' )
+                ++i;
+            else if( c == quote )
+                quote = 0;
+
+            continue;
+        }
+
+        if( c == '\'' || c == '"' )
+        {
+            quote = c;
+            continue;
+        }
+
+        bool startsWord =
+                isIdentifierChar( c ) && ( i == 0 || ( !isIdentifierChar( aTerm[i - 1] ) && aTerm[i - 1] != '.' ) );
+
+        if( !startsWord )
+            continue;
+
+        size_t end = i;
+
+        while( end < aTerm.length() && isIdentifierChar( aTerm[end] ) )
+            ++end;
+
+        wxString word = aTerm.Mid( i, end - i );
+        size_t   after = end;
+
+        while( after < aTerm.length() && aTerm[after] == ' ' )
+            ++after;
+
+        if( after < aTerm.length() && aTerm[after] == '.' )
+        {
+            if( word == wxS( "A" ) )
+                sides |= SIDE_A;
+            else if( word == wxS( "B" ) )
+                sides |= SIDE_B;
+        }
+
+        i = end - 1;
+    }
+
+    return sides;
+}
+
+
+/// aTerm is `X.NetName == 'name'`, `X.hasNetclass('name')`, `X.NetClass == 'name'` or `B.existsOnLayer('name')`
+enum class TERM_SHAPE
+{
+    NET,
+    NET_CLASS,
+    LAYER,
+    OTHER
+};
+
+
+TERM_SHAPE recognize( const wxString& aTerm, char aSide, wxString* aValue )
+{
+    static const std::regex netName( "^\\s*([AB])\\.NetName\\s*==\\s*(['\"])(.*?)\\2\\s*$" );
+    static const std::regex hasNetclass( "^\\s*([AB])\\.hasNetclass\\(\\s*(['\"])(.*?)\\2\\s*\\)\\s*$" );
+    static const std::regex netClass( "^\\s*([AB])\\.NetClass\\s*==\\s*(['\"])(.*?)\\2\\s*$" );
+    static const std::regex onLayer( "^\\s*B\\.existsOnLayer\\(\\s*(['\"])(.*?)\\1\\s*\\)\\s*$" );
+
+    std::string text = aTerm.utf8_string();
+    std::smatch match;
+
+    auto sideMatches = [&]()
+    {
+        return match[1].str()[0] == aSide;
+    };
+
+    if( std::regex_match( text, match, netName ) && sideMatches() )
+    {
+        *aValue = wxString::FromUTF8( match[3].str() );
+        return TERM_SHAPE::NET;
+    }
+
+    if( ( std::regex_match( text, match, hasNetclass ) || std::regex_match( text, match, netClass ) ) && sideMatches() )
+    {
+        *aValue = wxString::FromUTF8( match[3].str() );
+        return TERM_SHAPE::NET_CLASS;
+    }
+
+    if( aSide == 'B' && std::regex_match( text, match, onLayer ) )
+    {
+        *aValue = wxString::FromUTF8( match[2].str() );
+        return TERM_SHAPE::LAYER;
+    }
+
+    return TERM_SHAPE::OTHER;
+}
+
+
+void addTerm( DRC_RULE_SCOPE& aScope, const wxString& aTerm, char aSide )
+{
+    wxString value;
+
+    switch( recognize( aTerm, aSide, &value ) )
+    {
+    case TERM_SHAPE::NET:
+        if( !aScope.m_netName )
+        {
+            aScope.m_netName = value;
+            return;
+        }
+        break;
+
+    case TERM_SHAPE::NET_CLASS:
+        if( !aScope.m_netClass )
+        {
+            aScope.m_netClass = value;
+            return;
+        }
+        break;
+
+    case TERM_SHAPE::LAYER:
+        if( !aScope.m_layer )
+        {
+            aScope.m_layer = value;
+            return;
+        }
+        break;
+
+    case TERM_SHAPE::OTHER: break;
+    }
+
+    aScope.m_customTerms.push_back( aTerm );
+}
+
+
+wxString quoted( const wxString& aValue )
+{
+    return wxS( "'" ) + aValue + wxS( "'" );
+}
+
+} // namespace
+
+
+DRC_SCOPE_CHOICE DRC_RULE_SCOPE::Choice() const
+{
+    bool hasNet = m_netName.has_value();
+    bool hasClass = m_netClass.has_value();
+    bool hasLayer = m_layer.has_value();
+
+    if( !m_customTerms.empty() || ( hasNet && hasClass ) || ( hasClass && hasLayer ) )
+        return DRC_SCOPE_CHOICE::CUSTOM_QUERY;
+
+    if( hasNet && hasLayer )
+        return DRC_SCOPE_CHOICE::NET_AND_LAYER;
+
+    if( hasNet )
+        return DRC_SCOPE_CHOICE::NET;
+
+    if( hasClass )
+        return DRC_SCOPE_CHOICE::NET_CLASS;
+
+    if( hasLayer )
+        return DRC_SCOPE_CHOICE::LAYER;
+
+    return DRC_SCOPE_CHOICE::ALL;
+}
+
+
+std::vector<wxString> DRC_RULE_SCOPE::ConditionTerms( bool aIsSecond ) const
+{
+    const wxString side = aIsSecond ? wxS( "B" ) : wxS( "A" );
+
+    std::vector<wxString> terms;
+
+    if( m_netName )
+        terms.push_back( side + wxS( ".NetName == " ) + quoted( *m_netName ) );
+
+    if( m_netClass )
+        terms.push_back( side + wxS( ".hasNetclass(" ) + quoted( *m_netClass ) + wxS( ")" ) );
+
+    if( m_layer && aIsSecond )
+        terms.push_back( wxS( "B.existsOnLayer(" ) + quoted( *m_layer ) + wxS( ")" ) );
+
+    terms.insert( terms.end(), m_customTerms.begin(), m_customTerms.end() );
+    return terms;
+}
+
+
+wxString DRC_RULE_SCOPE::Text( bool aIsSecond ) const
+{
+    DRC_SCOPE_CHOICE choice = Choice();
+
+    if( choice == DRC_SCOPE_CHOICE::ALL )
+        return wxS( "All" );
+
+    std::vector<wxString> parts;
+
+    if( choice == DRC_SCOPE_CHOICE::CUSTOM_QUERY )
+    {
+        wxString expression;
+
+        for( const wxString& term : ConditionTerms( aIsSecond ) )
+            expression += ( expression.IsEmpty() ? wxS( "" ) : wxS( " && " ) ) + term;
+
+        // The first object's layer is the rule's layer clause, not a term of the expression
+        if( m_layer && !aIsSecond )
+            expression += wxString( expression.IsEmpty() ? wxS( "" ) : wxS( " And " ) ) + wxS( "OnLayer(" )
+                          + quoted( *m_layer ) + wxS( ")" );
+
+        return expression;
+    }
+
+    if( m_netName )
+        parts.push_back( wxS( "InNet(" ) + quoted( *m_netName ) + wxS( ")" ) );
+
+    if( m_netClass )
+        parts.push_back( wxS( "InNetClass(" ) + quoted( *m_netClass ) + wxS( ")" ) );
+
+    if( m_layer )
+        parts.push_back( wxS( "OnLayer(" ) + quoted( *m_layer ) + wxS( ")" ) );
+
+    wxString text;
+
+    for( const wxString& part : parts )
+        text += ( text.IsEmpty() ? wxS( "" ) : wxS( " And " ) ) + part;
+
+    return text;
+}
+
+
+DRC_RULE_SCOPES DRC_RULE_SCOPES::Split( const wxString& aCondition, const wxString& aFirstLayer )
+{
+    DRC_RULE_SCOPES scopes;
+    CONDITION_TERMS scanned = scanTerms( aCondition );
+
+    auto makeFullQuery = [&]()
+    {
+        DRC_RULE_SCOPES whole;
+        whole.m_isFullQuery = true;
+        whole.m_fullQuery = aCondition;
+        return whole;
+    };
+
+    if( !scanned.m_isSplittable )
+        return makeFullQuery();
+
+    if( !aFirstLayer.IsEmpty() )
+        scopes.m_first.m_layer = aFirstLayer;
+
+    for( const wxString& term : scanned.m_terms )
+    {
+        int sides = sidesMentioned( term );
+
+        if( sides == ( SIDE_A | SIDE_B ) )
+            return makeFullQuery();
+
+        if( sides == SIDE_B )
+            addTerm( scopes.m_second, term, 'B' );
+        else
+            addTerm( scopes.m_first, term, 'A' );
+    }
+
+    return scopes;
+}
+
+
+wxString DRC_RULE_SCOPES::Compose( const DRC_RULE_SCOPES& aScopes )
+{
+    if( aScopes.m_isFullQuery )
+        return aScopes.m_fullQuery;
+
+    wxString condition;
+
+    for( bool isSecond : { false, true } )
+    {
+        const DRC_RULE_SCOPE& scope = isSecond ? aScopes.m_second : aScopes.m_first;
+
+        for( const wxString& term : scope.ConditionTerms( isSecond ) )
+            condition += ( condition.IsEmpty() ? wxS( "" ) : wxS( " && " ) ) + term;
+    }
+
+    return condition;
+}
+
+
+wxString DRC_RULE_SCOPES::Join( const DRC_RULE_SCOPES& aScopes, const wxString& aOriginal, const wxString& aFirstLayer )
+{
+    if( aScopes == Split( aOriginal, aFirstLayer ) )
+        return aOriginal;
+
+    return Compose( aScopes );
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Rows
+// ---------------------------------------------------------------------------------------------------------------------
+
+namespace
+{
+
+/// One value a net class can carry for a kind
+struct CLASS_VALUE
+{
+    const wxChar*                                  m_attribute;
+    std::function<std::optional<int>( NETCLASS& )> m_get;
+    std::function<void( NETCLASS&, int )>          m_set;
+};
+
+
+/// One board setting that is the default of a kind
+struct DEFAULT_VALUE
+{
+    const wxChar*                      m_attribute;
+    std::function<int( BOARD& )>       m_get;
+    std::function<void( BOARD&, int )> m_set;
+};
+
+
+struct CARRIER
+{
+    KIND_ID                    m_kind;
+    std::vector<CLASS_VALUE>   m_classValues;
+    std::vector<DEFAULT_VALUE> m_defaults;
+};
+
+
+DEFAULT_VALUE setting( const wxChar* aAttribute, int BOARD_DESIGN_SETTINGS::* aMember )
+{
+    return { aAttribute,
+             [aMember]( BOARD& aBoard )
+             {
+                 return aBoard.GetDesignSettings().*aMember;
+             },
+             [aMember]( BOARD& aBoard, int aValue )
+             {
+                 aBoard.GetDesignSettings().*aMember = aValue;
+             } };
+}
+
+
+const std::vector<CARRIER>& carriers()
+{
+    static const std::vector<CARRIER> table = []()
+    {
+        std::vector<CARRIER> result;
+
+        DEFAULT_VALUE defaultClearance = { _HKI( "Clearance" ),
+                                           []( BOARD& aBoard )
+                                           {
+                                               std::shared_ptr<NETCLASS> defaultClass =
+                                                       aBoard.GetDesignSettings().m_NetSettings->GetDefaultNetclass();
+                                               return defaultClass ? defaultClass->GetClearance() : -1;
+                                           },
+                                           []( BOARD& aBoard, int aValue )
+                                           {
+                                               std::shared_ptr<NETCLASS> defaultClass =
+                                                       aBoard.GetDesignSettings().m_NetSettings->GetDefaultNetclass();
+
+                                               if( defaultClass )
+                                                   defaultClass->SetClearance( aValue );
+                                           } };
+
+        result.push_back( { KIND_ID::CLEARANCE,
+                            { { _HKI( "Clearance" ),
+                                []( NETCLASS& aClass )
+                                {
+                                    return aClass.GetClearanceOpt();
+                                },
+                                []( NETCLASS& aClass, int aValue )
+                                {
+                                    aClass.SetClearance( aValue );
+                                } } },
+                            { defaultClearance } } );
+
+        result.push_back( { KIND_ID::WIDTH,
+                            { { _HKI( "Preferred width" ),
+                                []( NETCLASS& aClass )
+                                {
+                                    return aClass.GetTrackWidthOpt();
+                                },
+                                []( NETCLASS& aClass, int aValue )
+                                {
+                                    aClass.SetTrackWidth( aValue );
+                                } } },
+                            { setting( _HKI( "Minimum width" ), &BOARD_DESIGN_SETTINGS::m_TrackMinWidth ) } } );
+
+        result.push_back( { KIND_ID::ROUTING_VIA_STYLE,
+                            { { _HKI( "Via diameter" ),
+                                []( NETCLASS& aClass )
+                                {
+                                    return aClass.GetViaDiameterOpt();
+                                },
+                                []( NETCLASS& aClass, int aValue )
+                                {
+                                    aClass.SetViaDiameter( aValue );
+                                } },
+                              { _HKI( "Via hole size" ),
+                                []( NETCLASS& aClass )
+                                {
+                                    return aClass.GetViaDrillOpt();
+                                },
+                                []( NETCLASS& aClass, int aValue )
+                                {
+                                    aClass.SetViaDrill( aValue );
+                                } } },
+                            { setting( _HKI( "Minimum via diameter" ), &BOARD_DESIGN_SETTINGS::m_ViasMinSize ),
+                              setting( _HKI( "Minimum hole size" ), &BOARD_DESIGN_SETTINGS::m_MinThroughDrill ) } } );
+
+        result.push_back( { KIND_ID::DIFF_PAIRS_ROUTING,
+                            { { _HKI( "Pair width" ),
+                                []( NETCLASS& aClass )
+                                {
+                                    return aClass.GetDiffPairWidthOpt();
+                                },
+                                []( NETCLASS& aClass, int aValue )
+                                {
+                                    aClass.SetDiffPairWidth( aValue );
+                                } },
+                              { _HKI( "Pair gap" ),
+                                []( NETCLASS& aClass )
+                                {
+                                    return aClass.GetDiffPairGapOpt();
+                                },
+                                []( NETCLASS& aClass, int aValue )
+                                {
+                                    aClass.SetDiffPairGap( aValue );
+                                } } },
+                            {} } );
+
+        result.push_back( { KIND_ID::HOLE_CLEARANCE,
+                            {},
+                            { setting( _HKI( "Minimum clearance" ), &BOARD_DESIGN_SETTINGS::m_HoleClearance ) } } );
+        result.push_back( { KIND_ID::SOLDER_MASK_EXPANSION,
+                            {},
+                            { setting( _HKI( "Expansion" ), &BOARD_DESIGN_SETTINGS::m_SolderMaskExpansion ) } } );
+        result.push_back( { KIND_ID::PASTE_MASK_EXPANSION,
+                            {},
+                            { setting( _HKI( "Expansion" ), &BOARD_DESIGN_SETTINGS::m_SolderPasteMargin ) } } );
+        result.push_back( { KIND_ID::MINIMUM_ANNULAR_RING,
+                            {},
+                            { setting( _HKI( "Minimum ring" ), &BOARD_DESIGN_SETTINGS::m_ViasMinAnnularWidth ) } } );
+        result.push_back( { KIND_ID::HOLE_SIZE,
+                            {},
+                            { setting( _HKI( "Minimum hole size" ), &BOARD_DESIGN_SETTINGS::m_MinThroughDrill ) } } );
+        result.push_back( { KIND_ID::HOLE_TO_HOLE_CLEARANCE,
+                            {},
+                            { setting( _HKI( "Minimum clearance" ), &BOARD_DESIGN_SETTINGS::m_HoleToHoleMin ) } } );
+        result.push_back( { KIND_ID::MINIMUM_SOLDER_MASK_SLIVER,
+                            {},
+                            { setting( _HKI( "Minimum web" ), &BOARD_DESIGN_SETTINGS::m_SolderMaskMinWidth ) } } );
+        result.push_back( { KIND_ID::SILK_TO_SILK_CLEARANCE,
+                            {},
+                            { setting( _HKI( "Minimum clearance" ), &BOARD_DESIGN_SETTINGS::m_SilkClearance ) } } );
+        result.push_back(
+                { KIND_ID::BOARD_OUTLINE_CLEARANCE,
+                  {},
+                  { setting( _HKI( "Minimum clearance" ), &BOARD_DESIGN_SETTINGS::m_CopperEdgeClearance ) } } );
+        result.push_back( { KIND_ID::TEXT_HEIGHT_AND_THICKNESS,
+                            {},
+                            { setting( _HKI( "Minimum height" ), &BOARD_DESIGN_SETTINGS::m_MinSilkTextHeight ),
+                              setting( _HKI( "Minimum thickness" ), &BOARD_DESIGN_SETTINGS::m_MinSilkLineWidth ) } } );
+
+        return result;
+    }();
+
+    return table;
+}
+
+
+const CARRIER* carrierFor( KIND_ID aKind )
+{
+    for( const CARRIER& carrier : carriers() )
+    {
+        if( carrier.m_kind == aKind )
+            return &carrier;
+    }
+
+    return nullptr;
+}
+
+
+wxString formatLength( int aValue )
+{
+    return EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, EDA_UNITS::MM, aValue, true );
+}
+
+
+wxString summarize( const std::vector<DRC_RULE_ROW_VALUE>& aValues )
+{
+    wxString text;
+
+    for( const DRC_RULE_ROW_VALUE& value : aValues )
+        text += ( text.IsEmpty() ? wxS( "" ) : wxS( "; " ) ) + value.m_attribute + wxS( " " )
+                + formatLength( value.m_value );
+
+    return text;
+}
+
+
+wxString collapseWhitespace( const wxString& aText )
+{
+    wxString result;
+    bool     wasSpace = false;
+
+    for( wxUniChar c : aText )
+    {
+        bool isSpace = c == ' ' || c == '\t' || c == '\n' || c == '\r';
+
+        if( isSpace )
+        {
+            wasSpace = true;
+            continue;
+        }
+
+        if( wasSpace && !result.IsEmpty() )
+            result += ' ';
+
+        wasSpace = false;
+        result += c;
+    }
+
+    return result;
+}
+
+
+/// The `(constraint ...)` clauses of a rule's text, comments and quoted strings skipped
+std::vector<wxString> constraintClauses( const wxString& aRuleText )
+{
+    std::vector<wxString> clauses;
+    wxUniChar             quote = 0;
+
+    for( size_t i = 0; i < aRuleText.length(); ++i )
+    {
+        wxUniChar c = aRuleText[i];
+
+        if( quote )
+        {
+            if( c == '\\' )
+                ++i;
+            else if( c == quote )
+                quote = 0;
+
+            continue;
+        }
+
+        if( c == '#' )
+        {
+            while( i < aRuleText.length() && aRuleText[i] != '\n' )
+                ++i;
+
+            continue;
+        }
+
+        if( c == '"' || c == '\'' )
+        {
+            quote = c;
+            continue;
+        }
+
+        if( c != '(' )
+            continue;
+
+        size_t word = i + 1;
+
+        while( word < aRuleText.length() && ( aRuleText[word] == ' ' || aRuleText[word] == '\t' ) )
+            ++word;
+
+        if( aRuleText.Mid( word, 10 ) != wxS( "constraint" ) )
+            continue;
+
+        size_t    end = i;
+        int       depth = 0;
+        wxUniChar innerQuote = 0;
+
+        for( ; end < aRuleText.length(); ++end )
+        {
+            wxUniChar d = aRuleText[end];
+
+            if( innerQuote )
+            {
+                if( d == '\\' )
+                    ++end;
+                else if( d == innerQuote )
+                    innerQuote = 0;
+            }
+            else if( d == '"' || d == '\'' )
+            {
+                innerQuote = d;
+            }
+            else if( d == '(' )
+            {
+                ++depth;
+            }
+            else if( d == ')' && --depth == 0 )
+            {
+                break;
+            }
+        }
+
+        if( end >= aRuleText.length() )
+            break;
+
+        clauses.push_back( aRuleText.Mid( i, end - i + 1 ) );
+        i = end;
+    }
+
+    return clauses;
+}
+
+
+/// The constraint a clause sets, or NULL_CONSTRAINT when it does not parse alone
+DRC_CONSTRAINT_T clauseConstraint( const wxString& aClause )
+{
+    std::vector<std::shared_ptr<DRC_RULE>> rules;
+
+    try
+    {
+        DRC_RULES_PARSER parser( wxS( "(version 2)\n(rule \"clause\" " ) + aClause + wxS( ")\n" ), wxS( "Rule View" ) );
+        parser.Parse( rules, nullptr );
+    }
+    catch( const IO_ERROR& )
+    {
+        return NULL_CONSTRAINT;
+    }
+
+    if( rules.empty() || rules.front()->m_Constraints.empty() )
+        return NULL_CONSTRAINT;
+
+    return rules.front()->m_Constraints.front().m_Type;
+}
+
+
+/// The rule as text: as read, until it is edited, then as the page would write it
+wxString ruleTextOf( const DRC_RE_LOADED_PANEL_ENTRY& aEntry )
+{
+    if( !aEntry.wasEdited && !aEntry.originalRuleText.IsEmpty() )
+        return aEntry.originalRuleText;
+
+    if( !aEntry.constraintData )
+        return wxEmptyString;
+
+    RULE_GENERATION_CONTEXT ctx;
+    ctx.ruleName = aEntry.ruleName.IsEmpty() ? wxString( wxS( "rule" ) ) : aEntry.ruleName;
+    ctx.constraintCode = aEntry.constraintData->GetConstraintCode();
+
+    return aEntry.constraintData->GenerateRule( ctx );
+}
+
+
+wxString commentOf( const wxString& aRuleText )
+{
+    wxString comment;
+    bool     isFirstLine = true;
+
+    for( const wxString& rawLine : wxSplit( aRuleText, '\n', '\0' ) )
+    {
+        wxString line = rawLine;
+        line.Trim().Trim( false );
+
+        // The first line is the rule's own opening, which a comment after it still belongs to the rule
+        if( !isFirstLine && line.StartsWith( wxS( "#" ) ) )
+        {
+            line = line.Mid( 1 );
+
+            if( line.StartsWith( wxS( " " ) ) )
+                line = line.Mid( 1 );
+
+            comment += ( comment.IsEmpty() ? wxS( "" ) : wxS( "\n" ) ) + line;
+        }
+
+        isFirstLine = false;
+    }
+
+    return comment;
+}
+
+
+bool kindUses( const DRC_RULE_KIND& aKind, DRC_CONSTRAINT_T aConstraint )
+{
+    return std::find( aKind.m_ownedConstraints.begin(), aKind.m_ownedConstraints.end(), aConstraint )
+                   != aKind.m_ownedConstraints.end()
+           || std::find( aKind.m_sharedConstraints.begin(), aKind.m_sharedConstraints.end(), aConstraint )
+                      != aKind.m_sharedConstraints.end();
+}
+
+
+/// The clauses of the rule that belong to a kind, as `clearance (min 0.3mm)`
+wxString summaryOf( const DRC_RULE_KIND& aKind, const wxString& aRuleText )
+{
+    wxString summary;
+
+    for( const wxString& clause : constraintClauses( aRuleText ) )
+    {
+        // A kind with no constraint of its own, and a variant, takes every clause; a rule split across kinds only its own
+        bool isFor = aKind.m_ownedConstraints.empty() && aKind.m_sharedConstraints.empty();
+
+        if( !isFor )
+        {
+            DRC_CONSTRAINT_T type = clauseConstraint( clause );
+            isFor = kindUses( aKind, type )
+                    || ( aKind.IsVariant() && kindUses( DRC_RULE_KINDS::Get( aKind.m_variantOf ), type ) );
+        }
+
+        if( !isFor )
+            continue;
+
+        wxString text = clause.Mid( 1, clause.length() - 2 );
+        text = collapseWhitespace( text );
+        text = text.Mid( wxString( wxS( "constraint" ) ).length() );
+        text.Trim( false );
+
+        summary += ( summary.IsEmpty() ? wxS( "" ) : wxS( "; " ) ) + text;
+    }
+
+    return summary;
+}
+
+} // namespace
+
+
+DRC_RULE_VIEW::DRC_RULE_VIEW( BOARD* aBoard, DRC_RULE_DOCUMENT* aDocument ) :
+        m_board( aBoard ),
+        m_document( aDocument )
+{
+    Rebuild();
+}
+
+
+void DRC_RULE_VIEW::Rebuild()
+{
+    m_rows.clear();
+    addDocumentRows();
+    addCarrierRows();
+    numberPriorities();
+}
+
+
+KIND_ID DRC_RULE_VIEW::classify( KIND_ID aBase, const DRC_RE_LOADED_PANEL_ENTRY& aEntry ) const
+{
+    auto isOnPlanes = [&]()
+    {
+        if( !m_board || aEntry.layerCondition.none() )
+            return false;
+
+        for( PCB_LAYER_ID layer : aEntry.layerCondition.Seq() )
+        {
+            if( !IsCopperLayer( layer ) || m_board->GetLayerType( layer ) != LT_POWER )
+                return false;
+        }
+
+        return true;
+    };
+
+    switch( aBase )
+    {
+    case KIND_ID::CLEARANCE: return isOnPlanes() ? KIND_ID::POWER_PLANE_CLEARANCE : aBase;
+
+    case KIND_ID::POLYGON_CONNECT_STYLE: return isOnPlanes() ? KIND_ID::POWER_PLANE_CONNECT_STYLE : aBase;
+
+    case KIND_ID::SILK_TO_SILK_CLEARANCE:
+        // The importer's silk to solder mask rule is silk against pads
+        if( aEntry.condition.Contains( wxS( "'Pad'" ) ) || aEntry.condition.Contains( wxS( "\"Pad\"" ) ) )
+            return KIND_ID::SILK_TO_SOLDER_MASK_CLEARANCE;
+
+        return aBase;
+
+    default: return aBase;
+    }
+}
+
+
+void DRC_RULE_VIEW::addDocumentRows()
+{
+    if( !m_document )
+        return;
+
+    const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& entries = m_document->Entries();
+
+    for( size_t index = 0; index < entries.size(); ++index )
+    {
+        const DRC_RE_LOADED_PANEL_ENTRY& entry = entries[index];
+
+        // The kinds the entry is a row of: its page's, or for a rule kept as custom text, that of each constraint
+        std::vector<KIND_ID> kinds;
+
+        auto addKind = [&]( KIND_ID aKind )
+        {
+            if( std::find( kinds.begin(), kinds.end(), aKind ) == kinds.end() )
+                kinds.push_back( aKind );
+        };
+
+        if( entry.panelType != CUSTOM_RULE )
+        {
+            addKind( classify( DRC_RULE_KINDS::ForPanelType( entry.panelType ).m_id, entry ) );
+        }
+        else
+        {
+            for( DRC_CONSTRAINT_T constraint : DRC_RULE_DOCUMENT::ConstraintsOf( entry ) )
+                addKind( classify( DRC_RULE_KINDS::ForConstraint( constraint ).m_id, entry ) );
+
+            if( kinds.empty() )
+                addKind( KIND_ID::CUSTOM );
+        }
+
+        wxString layerText = entry.layerSource;
+
+        if( layerText.IsEmpty() )
+        {
+            for( PCB_LAYER_ID layer : entry.layerCondition.Seq() )
+                layerText += ( layerText.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) + LSET::Name( layer );
+        }
+
+        wxString ruleText = ruleTextOf( entry );
+
+        for( KIND_ID kindId : kinds )
+        {
+            const DRC_RULE_KIND& kind = DRC_RULE_KINDS::Get( kindId );
+
+            DRC_RULE_ROW row;
+            row.m_kind = kindId;
+            row.m_source = DRC_RULE_ROW_SOURCE::DOCUMENT_RULE;
+            row.m_name = entry.ruleName;
+            row.m_comment = commentOf( ruleText );
+            row.m_scopes = DRC_RULE_SCOPES::Split( entry.condition, layerText );
+            row.m_firstScopeText = row.m_scopes.m_isFullQuery ? row.m_scopes.m_fullQuery : row.m_scopes.m_first.Text();
+
+            if( !kind.m_isUnary && !row.m_scopes.m_isFullQuery )
+                row.m_secondScopeText = row.m_scopes.m_second.Text( true );
+
+            row.m_attributeSummary = summaryOf( kind, ruleText );
+            row.m_documentIndex = (int) index;
+            m_rows.push_back( std::move( row ) );
+        }
+    }
+}
+
+
+void DRC_RULE_VIEW::addCarrierRows()
+{
+    for( const DRC_RULE_KIND& kind : DRC_RULE_KINDS::All() )
+    {
+        wxString stem = DRC_RULE_KINDS::RuleNameStem( kind );
+
+        if( kind.m_isFixedRow )
+        {
+            DRC_RULE_ROW row;
+            row.m_kind = kind.m_id;
+            row.m_source = DRC_RULE_ROW_SOURCE::FIXED;
+            row.m_name = stem;
+            row.m_scopes.m_first = DRC_RULE_SCOPE();
+            row.m_firstScopeText = wxS( "All" );
+            row.m_secondScopeText = kind.m_isUnary ? wxString() : wxString( wxS( "All" ) );
+            row.m_attributeSummary = kind.m_id == KIND_ID::SHORT_CIRCUIT ? wxString( _( "Not Allowed" ) )
+                                                                         : wxString( _( "Always checked" ) );
+            row.m_sourceNote = _( "Checked on every run; it has nothing to set." );
+            m_rows.push_back( std::move( row ) );
+            continue;
+        }
+
+        const CARRIER* carrier = carrierFor( kind.m_id );
+
+        if( !carrier || !m_board )
+            continue;
+
+        if( !carrier->m_classValues.empty() && m_board->GetDesignSettings().m_NetSettings )
+        {
+            for( const auto& [className, netClass] : m_board->GetDesignSettings().m_NetSettings->GetNetclasses() )
+            {
+                DRC_RULE_ROW row;
+                row.m_kind = kind.m_id;
+                row.m_source = DRC_RULE_ROW_SOURCE::NET_CLASS;
+                row.m_name = stem + wxS( "_" ) + className;
+                row.m_netClassName = className;
+                row.m_scopes.m_first.m_netClass = className;
+                row.m_firstScopeText = row.m_scopes.m_first.Text();
+                row.m_secondScopeText = kind.m_isUnary ? wxString() : wxString( wxS( "All" ) );
+                row.m_sourceNote = wxString::Format( _( "Value of net class %s" ), className );
+
+                for( size_t valueIndex = 0; valueIndex < carrier->m_classValues.size(); ++valueIndex )
+                {
+                    const CLASS_VALUE& classValue = carrier->m_classValues[valueIndex];
+                    std::optional<int> value = classValue.m_get( *netClass );
+
+                    if( value )
+                        row.m_values.push_back( { wxGetTranslation( classValue.m_attribute ), *value, valueIndex } );
+                }
+
+                if( row.m_values.empty() )
+                    continue;
+
+                row.m_attributeSummary = summarize( row.m_values );
+                m_rows.push_back( std::move( row ) );
+            }
+        }
+
+        if( !carrier->m_defaults.empty() )
+        {
+            DRC_RULE_ROW row;
+            row.m_kind = kind.m_id;
+            row.m_source = DRC_RULE_ROW_SOURCE::BOARD_DEFAULT;
+            row.m_name = stem;
+            row.m_firstScopeText = wxS( "All" );
+            row.m_secondScopeText = kind.m_isUnary ? wxString() : wxString( wxS( "All" ) );
+            row.m_sourceNote = kind.m_id == KIND_ID::CLEARANCE ? wxString( _( "Value of the default net class" ) )
+                                                               : wxString( _( "Value of the board setup" ) );
+
+            for( size_t valueIndex = 0; valueIndex < carrier->m_defaults.size(); ++valueIndex )
+            {
+                const DEFAULT_VALUE& defaultValue = carrier->m_defaults[valueIndex];
+                row.m_values.push_back(
+                        { wxGetTranslation( defaultValue.m_attribute ), defaultValue.m_get( *m_board ), valueIndex } );
+            }
+
+            row.m_attributeSummary = summarize( row.m_values );
+            m_rows.push_back( std::move( row ) );
+        }
+    }
+}
+
+
+void DRC_RULE_VIEW::numberPriorities()
+{
+    // The rows of a kind in the order the engine reads them: the document's rules from the last in the file, then the
+    // net classes, then the default
+    auto rank = []( const DRC_RULE_ROW& aRow )
+    {
+        switch( aRow.m_source )
+        {
+        case DRC_RULE_ROW_SOURCE::DOCUMENT_RULE: return 0;
+        case DRC_RULE_ROW_SOURCE::NET_CLASS: return 1;
+        default: return 2;
+        }
+    };
+
+    std::stable_sort( m_rows.begin(), m_rows.end(),
+                      [&]( const DRC_RULE_ROW& aLeft, const DRC_RULE_ROW& aRight )
+                      {
+                          if( aLeft.m_kind != aRight.m_kind )
+                              return (int) aLeft.m_kind < (int) aRight.m_kind;
+
+                          if( rank( aLeft ) != rank( aRight ) )
+                              return rank( aLeft ) < rank( aRight );
+
+                          if( aLeft.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE )
+                              return aLeft.m_documentIndex > aRight.m_documentIndex;
+
+                          return false;
+                      } );
+
+    std::map<KIND_ID, int> counts;
+
+    for( DRC_RULE_ROW& row : m_rows )
+        row.m_priority = ++counts[row.m_kind];
+}
+
+
+std::vector<int> DRC_RULE_VIEW::RowsOfKind( KIND_ID aKind ) const
+{
+    std::vector<int> indices;
+
+    for( size_t i = 0; i < m_rows.size(); ++i )
+    {
+        if( m_rows[i].m_kind == aKind )
+            indices.push_back( (int) i );
+    }
+
+    return indices;
+}
+
+
+bool DRC_RULE_VIEW::SetValue( int aRow, size_t aAttribute, int aValue )
+{
+    if( !m_board || aRow < 0 || aRow >= (int) m_rows.size() )
+        return false;
+
+    const DRC_RULE_ROW& row = m_rows[aRow];
+
+    if( aAttribute >= row.m_values.size() )
+        return false;
+
+    const CARRIER* carrier = carrierFor( row.m_kind );
+
+    if( !carrier )
+        return false;
+
+    size_t carrierIndex = row.m_values[aAttribute].m_carrierIndex;
+
+    if( row.m_source == DRC_RULE_ROW_SOURCE::NET_CLASS )
+    {
+        const auto& classes = m_board->GetDesignSettings().m_NetSettings->GetNetclasses();
+        auto        found = classes.find( row.m_netClassName );
+
+        if( found == classes.end() || carrierIndex >= carrier->m_classValues.size() )
+            return false;
+
+        carrier->m_classValues[carrierIndex].m_set( *found->second, aValue );
+    }
+    else if( row.m_source == DRC_RULE_ROW_SOURCE::BOARD_DEFAULT )
+    {
+        if( carrierIndex >= carrier->m_defaults.size() )
+            return false;
+
+        carrier->m_defaults[carrierIndex].m_set( *m_board, aValue );
+    }
+    else
+    {
+        return false;
+    }
+
+    Rebuild();
+    return true;
+}
