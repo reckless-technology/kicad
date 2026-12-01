@@ -20,6 +20,9 @@
 
 #include "panel_rule_page.h"
 
+#include <algorithm>
+
+#include <base_units.h>
 #include <board.h>
 #include <board_design_settings.h>
 #include <drc/drc_engine.h>
@@ -28,6 +31,7 @@
 #include <drc/drc_rule_parser.h>
 #include <drc/rule_editor/drc_re_base_constraint_data.h>
 #include <drc/rule_editor/drc_re_loaded_rule.h>
+#include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
 #include <drc/rule_editor/drc_rule_document.h>
 #include <drc/rule_editor/drc_rule_editor_utils.h>
 #include <drc/rule_editor/panel_drc_rule_editor.h>
@@ -48,6 +52,7 @@
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
 
+#include "panel_clearance_matrix.h"
 #include "panel_rule_scope.h"
 
 
@@ -236,6 +241,24 @@ void PANEL_RULE_PAGE::buildDocumentRulePage()
     top->Add( constraints, 0, wxLEFT | wxRIGHT | wxTOP, 8 );
     top->Add( new wxStaticLine( this ), 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 6 );
     top->Add( m_editor, 0, wxEXPAND | wxLEFT | wxRIGHT, 6 );
+
+    // A Clearance rule has the matrix of clearances for each pair of kinds of object (piece R8)
+    if( m_row.m_kind == DRC_RULE_KIND_ID::CLEARANCE && entry.panelType == MINIMUM_CLEARANCE && !isText
+        && !DRC_CLEARANCE_MATRIX::IsCellRuleName( entry.ruleName ) )
+    {
+        bool hasCells = false;
+
+        m_matrixValue = draftClearance();
+        m_matrix = new PANEL_CLEARANCE_MATRIX( this, m_frame->GetUserUnits() );
+        m_matrix->SetMatrix( DRC_CLEARANCE_MATRIX::Read( *m_document, m_index, m_matrixValue, &hasCells ), hasCells );
+        m_matrix->SetChangeCallback(
+                [this]()
+                {
+                    markDirty();
+                    refreshNote();
+                } );
+        top->Add( m_matrix, 0, wxLEFT | wxRIGHT, 6 );
+    }
 
     // Severity is KiCad's, and a rules file can set it
     wxBoxSizer* severityRow = new wxBoxSizer( wxHORIZONTAL );
@@ -431,8 +454,37 @@ void PANEL_RULE_PAGE::onFormChanged()
         refreshUniqueId();
     }
 
+    refreshMatrix();
     markDirty();
     refreshNote();
+}
+
+
+/// The clearance the form holds, in internal units
+int PANEL_RULE_PAGE::draftClearance()
+{
+    auto* numeric = dynamic_cast<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA*>( m_draft.get() );
+
+    return numeric ? pcbIUScale.mmToIU( numeric->GetNumericInputValue() ) : 0;
+}
+
+
+/// Typing the rule's value fills every cell of the matrix, as in Altium
+void PANEL_RULE_PAGE::refreshMatrix()
+{
+    if( !m_matrix )
+        return;
+
+    m_editor->SetRuleIdentity( GetRuleName(), m_commentCtrl->GetValue() );
+    m_editor->TransferDataFromWindow();
+
+    int value = draftClearance();
+
+    if( value > 0 && value != m_matrixValue )
+    {
+        m_matrixValue = value;
+        m_matrix->SetRuleValue( value );
+    }
 }
 
 
@@ -494,6 +546,13 @@ void PANEL_RULE_PAGE::refreshNote()
     m_editor->TransferDataFromWindow();
 
     std::optional<int> value = DRC_RULE_VIEW::MinimumOf( m_draft->GetGeneratedRule(), type );
+
+    // The cells of the matrix are rules too, and a cell under the board minimum lowers it as well
+    if( value && m_matrix && m_matrix->IsAdvanced() )
+    {
+        for( const DRC_CLEARANCE_MATRIX::GROUP& group : m_matrix->GetMatrix().Groups( *value ) )
+            value = std::min( *value, group.m_value );
+    }
 
     if( value && *value < boardMinimum )
         m_note->SetLabel( wxString::Format( _( "%s is %s; it is lowered to %s on Apply." ), name, show( boardMinimum ),
@@ -574,7 +633,21 @@ bool PANEL_RULE_PAGE::Commit( wxString* aError, std::vector<std::pair<size_t, in
     edited.layerSource = data->GetLayerSource();
     edited.severity = data->GetSeverity();
 
+    // The cells are the rules named after this one and scoped like it: find them before it is renamed or re-scoped
+    std::vector<int> oldCells;
+
+    if( m_matrix )
+        oldCells = DRC_CLEARANCE_MATRIX::FindRules( *m_document, m_index );
+
     m_document->UpdateEntry( m_index, edited );
+
+    if( m_matrix )
+    {
+        DRC_CLEARANCE_MATRIX matrix = m_matrix->GetMatrix();
+
+        m_index = DRC_CLEARANCE_MATRIX::Write( *m_document, m_index, oldCells,
+                                               m_matrix->IsAdvanced() ? &matrix : nullptr, draftClearance() );
+    }
 
     // What is on the page now is what the document holds
     m_originalCondition = edited.condition;

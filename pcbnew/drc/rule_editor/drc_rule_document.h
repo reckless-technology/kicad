@@ -86,6 +86,14 @@ public:
     int Add( const DRC_RE_LOADED_PANEL_ENTRY& aEntry );
 
     /**
+     * Put a rule in at aIndex, the rules from there on moving down one place. Like Add(), the rule is a rule of its
+     * own: a rule group it came with is replaced by a new one if it has none.
+     *
+     * @return the index of the rule, or -1 when the document is held as text.
+     */
+    int Insert( int aIndex, const DRC_RE_LOADED_PANEL_ENTRY& aEntry );
+
+    /**
      * Write an edited rule back. Constraints the loader split out of the same rule share the
      * rule's name, condition, layers and severity, so those are carried over to them too.
      */

@@ -627,8 +627,19 @@ bool DIALOG_PCB_RULES::commitPage()
         applyValueEdit( key, index, value );
 
     wxString newName = m_page->GetRuleName();
+    size_t   rowCount = m_view->Rows().size();
 
     m_view->Rebuild();
+
+    // A clearance matrix adds and removes rules of its own: the tree lists them, so it is built again
+    if( m_view->Rows().size() != rowCount )
+    {
+        key.m_ruleName = newName;
+        setMessage( wxEmptyString );
+        rebuildTree( key );
+        updateButtons();
+        return true;
+    }
 
     // The tree names the rule, so a new name is carried to its item
     if( key.m_type == NODE_TYPE::RULE && key.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE
@@ -909,7 +920,14 @@ void DIALOG_PCB_RULES::applyEnabled( int aGridRow, bool aEnabled )
 
     NODE_KEY key = selectedKey();
 
+    // The cells of a clearance matrix are rules of their own, and follow their rule
+    std::vector<int> cells = DRC_CLEARANCE_MATRIX::FindRules( *m_document, index );
+
     m_document->SetEnabled( index, aEnabled );
+
+    for( int cell : cells )
+        m_document->SetEnabled( cell, aEnabled );
+
     documentChanged( key );
 }
 
@@ -957,7 +975,21 @@ void DIALOG_PCB_RULES::applyName( int aGridRow, const wxString& aName )
         edited.constraintData->SetGeneratedRule( wxEmptyString );
     }
 
+    // The cells of a clearance matrix are named after their rule
+    std::vector<int> cells = DRC_CLEARANCE_MATRIX::FindRules( *m_document, index );
+    wxString         oldName = entry.ruleName;
+
     m_document->UpdateEntry( index, edited );
+
+    for( int cell : cells )
+    {
+        DRC_RE_LOADED_PANEL_ENTRY cellEdited = m_document->Entries()[cell];
+
+        cellEdited.ruleName = name + cellEdited.ruleName.Mid( oldName.length() );
+        cellEdited.constraintData->SetRuleName( cellEdited.ruleName );
+        cellEdited.constraintData->SetGeneratedRule( wxEmptyString );
+        m_document->UpdateEntry( cell, cellEdited );
+    }
 
     if( key.m_type == NODE_TYPE::RULE )
         key.m_ruleName = name;
@@ -1149,6 +1181,16 @@ void DIALOG_PCB_RULES::onDeleteRules( wxCommandEvent& aEvent [[maybe_unused]] )
     if( !IsOK( this, question ) )
         return;
 
+    // The cells of a clearance matrix go with their rule
+    for( int index : std::vector<int>( indices ) )
+    {
+        for( int cell : DRC_CLEARANCE_MATRIX::FindRules( *m_document, index ) )
+        {
+            if( std::find( indices.begin(), indices.end(), cell ) == indices.end() )
+                indices.push_back( cell );
+        }
+    }
+
     // From the end, so the indices still to remove stay right
     std::sort( indices.begin(), indices.end(), std::greater<int>() );
 
@@ -1185,6 +1227,8 @@ void DIALOG_PCB_RULES::onDuplicateRule( wxCommandEvent& aEvent [[maybe_unused]] 
 
     if( copy < 0 )
         return;
+
+    DRC_CLEARANCE_MATRIX::CopyCellRules( *m_document, index, copy );
 
     NODE_KEY created;
 

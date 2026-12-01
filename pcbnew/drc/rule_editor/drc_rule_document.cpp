@@ -302,6 +302,24 @@ int DRC_RULE_DOCUMENT::Add( const DRC_RE_LOADED_PANEL_ENTRY& aEntry )
 }
 
 
+int DRC_RULE_DOCUMENT::Insert( int aIndex, const DRC_RE_LOADED_PANEL_ENTRY& aEntry )
+{
+    if( m_hasRawText )
+        return -1;
+
+    aIndex = std::clamp( aIndex, 0, (int) m_entries.size() );
+
+    m_entries.insert( m_entries.begin() + aIndex, aEntry );
+
+    if( m_entries[aIndex].ruleGroupId <= 0 )
+        m_entries[aIndex].ruleGroupId = m_nextGroupId++;
+
+    touch();
+
+    return aIndex;
+}
+
+
 void DRC_RULE_DOCUMENT::UpdateEntry( int aIndex, const DRC_RE_LOADED_PANEL_ENTRY& aEdited )
 {
     if( m_hasRawText || aIndex < 0 || aIndex >= (int) m_entries.size() )
