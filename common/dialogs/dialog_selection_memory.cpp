@@ -27,6 +27,7 @@
 #include <wx/checkbox.h>
 #include <wx/gbsizer.h>
 #include <wx/sizer.h>
+#include <wx/statbox.h>
 #include <wx/stattext.h>
 #include <wx/utils.h>
 #include <wx/intl.h>

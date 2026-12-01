@@ -22,6 +22,7 @@
 #include <board.h>
 #include <dialogs/dialog_change_order.h>
 #include <eco/eco_change_order.h>
+#include <footprint.h>
 #include <netlist_reader/board_netlist_updater.h>
 #include <netlist_reader/pcb_netlist.h>
 #include <pcb_edit_frame.h>

@@ -51,7 +51,8 @@ class ANNOTATE_ALTIUM_FIXTURE : public KI_TEST::SCHEMATIC_TEST_FIXTURE
 public:
     ANNOTATE_ALTIUM_FIXTURE()
     {
-        LoadSchematic( wxFileName( KI_TEST::GetEeschemaTestDataDir() + wxS( "annotate_orders/annotate_orders." )
+        LoadSchematic( wxFileName( wxString( KI_TEST::GetEeschemaTestDataDir() )
+                                   + wxS( "annotate_orders/annotate_orders." )
                                    + FILEEXT::KiCadSchematicFileExtension ) );
         m_path = m_schematic->Hierarchy().at( 0 );
 
