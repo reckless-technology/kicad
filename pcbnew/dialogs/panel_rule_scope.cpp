@@ -79,7 +79,7 @@ PANEL_RULE_SCOPE::PANEL_RULE_SCOPE( wxWindow* aParent, BOARD* aBoard, bool aIsSe
 
     m_customCtrl =
             new wxTextCtrl( parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( -1, 56 ), wxTE_MULTILINE );
-    m_customCtrl->SetToolTip( _( "A query in KiCad's rule language, for example A.Type == 'Track'" ) );
+    m_customCtrl->SetToolTip( _( "A query in the rule language, for example A.Type == 'Track'" ) );
     m_box->Add( m_customCtrl, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4 );
 
     m_helperButton = new wxButton( parent, wxID_ANY, _( "Query Helper..." ) );
