@@ -693,7 +693,18 @@ int BOARD_EDITOR_CONTROL::RulesEditor( const TOOL_EVENT& aEvent [[maybe_unused]]
     DIALOG_PCB_RULES dlg( frame );
 
     if( dlg.ShowQuasiModal() == wxID_OK )
+    {
+        // What Test Queries found stays selected on the board
+        if( !dlg.GetMatchedItems().empty() )
+        {
+            EDA_ITEMS matches( dlg.GetMatchedItems().begin(), dlg.GetMatchedItems().end() );
+
+            m_toolMgr->RunAction( ACTIONS::selectionClear );
+            m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &matches );
+        }
+
         frame->GetCanvas()->Refresh();
+    }
 
     frame->GetCanvas()->SetFocus();
     return 0;

@@ -256,7 +256,8 @@ bool PANEL_DRC_RULE_EDITOR::TransferDataToWindow()
 
         // Use the new condition group panel
         // Each row manages its own custom query text control visibility
-        m_conditionGroupPanel->ParseCondition( cond );
+        if( !m_isHosted || m_constraintType == CUSTOM_RULE )
+            m_conditionGroupPanel->ParseCondition( cond );
     }
 
     bool transferred = true;
@@ -284,7 +285,70 @@ void PANEL_DRC_RULE_EDITOR::onFieldChanged( wxEvent& aEvent )
 
 wxString PANEL_DRC_RULE_EDITOR::GetCondition() const
 {
+    if( m_isHosted && m_hostedCondition && m_constraintType != CUSTOM_RULE )
+        return m_hostedCondition();
+
     return m_conditionGroupPanel ? m_conditionGroupPanel->BuildCondition() : wxString();
+}
+
+
+void PANEL_DRC_RULE_EDITOR::SetHosted( std::function<wxString()> aCondition )
+{
+    m_isHosted = true;
+    m_hostedCondition = std::move( aCondition );
+
+    for( wxWindow* window : { (wxWindow*) m_nameLabel, (wxWindow*) m_nameCtrl, (wxWindow*) m_commentLabel,
+                              (wxWindow*) m_commentCtrl, (wxWindow*) m_btnShowMatches, (wxWindow*) m_matchReport } )
+        window->Hide();
+
+    if( m_constraintType != CUSTOM_RULE )
+    {
+        for( wxWindow* window : { (wxWindow*) m_conditionHeaderTitle, (wxWindow*) m_syntaxHelp,
+                                  (wxWindow*) m_staticline8, (wxWindow*) m_conditionGroupPanel } )
+            window->Hide();
+    }
+
+    Layout();
+}
+
+
+void PANEL_DRC_RULE_EDITOR::SetRuleIdentity( const wxString& aName, const wxString& aComment )
+{
+    m_nameCtrl->ChangeValue( aName );
+    m_commentCtrl->ChangeValue( aComment );
+
+    if( m_constraintType == CUSTOM_RULE )
+    {
+        if( auto* customPanel = dynamic_cast<DRC_RE_CUSTOM_RULE_PANEL*>( m_constraintPanel ) )
+            customPanel->UpdateRuleName( aName );
+    }
+}
+
+
+std::vector<wxString> PANEL_DRC_RULE_EDITOR::GetLayerLabels() const
+{
+    std::vector<wxString> labels;
+
+    if( m_layerCategory == DRC_LAYER_CATEGORY::NO_LAYER_SELECTOR || m_constraintType == CUSTOM_RULE )
+        return labels;
+
+    for( unsigned i = 1; i < m_layerListChoiceCtrl->GetCount(); ++i )
+        labels.push_back( m_layerListChoiceCtrl->GetString( i ) );
+
+    return labels;
+}
+
+
+int PANEL_DRC_RULE_EDITOR::GetLayerChoice() const
+{
+    return std::max( 0, m_layerListChoiceCtrl->GetSelection() );
+}
+
+
+void PANEL_DRC_RULE_EDITOR::SetLayerChoice( int aChoice )
+{
+    if( aChoice >= 0 && aChoice < (int) m_layerListChoiceCtrl->GetCount() )
+        m_layerListChoiceCtrl->SetSelection( aChoice );
 }
 
 
@@ -326,7 +390,7 @@ bool PANEL_DRC_RULE_EDITOR::TransferDataFromWindow()
     m_constraintData->SetLayerSource( getSelectedLayerSource() );
 
     // Use the new condition group panel
-    wxString combined = m_conditionGroupPanel->BuildCondition();
+    wxString combined = GetCondition();
     m_constraintData->SetRuleCondition( combined );
 
     RULE_GENERATION_CONTEXT context;
@@ -440,7 +504,13 @@ PANEL_DRC_RULE_EDITOR::getConstraintPanel( wxWindow* aParent, const DRC_RULE_EDI
 
 bool PANEL_DRC_RULE_EDITOR::ValidateInputs( int* aErrorCount, wxString* aValidationMessage [[maybe_unused]] )
 {
-    if( !m_callBackRuleNameValidation( m_constraintData->GetId(), m_nameCtrl->GetValue() ) )
+    if( m_nameCtrl->GetValue().IsEmpty() )
+    {
+        m_validationSucceeded = false;
+        ( *aErrorCount )++;
+        m_validationMessage += DRC_RULE_EDITOR_UTILS::FormatErrorMessage( *aErrorCount, _( "A rule needs a name." ) );
+    }
+    else if( !m_callBackRuleNameValidation( m_constraintData->GetId(), m_nameCtrl->GetValue() ) )
     {
         m_validationSucceeded = false;
         ( *aErrorCount )++;
