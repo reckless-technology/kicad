@@ -24,12 +24,17 @@
 
 #include <board.h>
 #include <board_design_settings.h>
+#include <drc/drc_engine.h>
 #include <drc/drc_rule_condition.h>
 #include <drc/drc_rule_parser.h>
 #include <pcbnew_utils/board_file_utils.h>
+#include <drc/rule_editor/drc_re_loaded_rule.h>
 #include <drc/rule_editor/drc_rule_document.h>
+#include <drc/rule_editor/drc_rule_editor_utils.h>
 #include <drc/rule_editor/drc_rule_view.h>
 #include <netclass.h>
+#include <netinfo.h>
+#include <pcb_track.h>
 #include <project/net_settings.h>
 
 #include <wx/ffile.h>
@@ -122,7 +127,7 @@ BOOST_FIXTURE_TEST_CASE( ClearanceRowsAreInTheOrderTheEngineReadsThem, VIEW_FIXT
     BOOST_CHECK( third.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE );
     BOOST_CHECK_EQUAL( third.m_firstScopeText, wxS( "OnLayer('F.Cu')" ) );
     BOOST_CHECK_EQUAL( third.m_secondScopeText, wxS( "All" ) );
-    BOOST_CHECK_EQUAL( third.m_attributeSummary, wxS( "clearance (min 0.1mm)" ) );
+    BOOST_CHECK_EQUAL( third.m_attributeSummary, wxS( "Clearance = 0.1mm" ) );
     BOOST_CHECK( third.CanBeRemoved() );
 
     const DRC_RULE_ROW& second = view.Rows()[rows[1]];
@@ -133,19 +138,19 @@ BOOST_FIXTURE_TEST_CASE( ClearanceRowsAreInTheOrderTheEngineReadsThem, VIEW_FIXT
     const DRC_RULE_ROW& first = view.Rows()[rows[2]];
     BOOST_CHECK_EQUAL( first.m_firstScopeText, wxS( "InNetClass('HV')" ) );
     BOOST_CHECK_EQUAL( first.m_comment, wxS( "the first rule" ) );
-    BOOST_CHECK_EQUAL( first.m_attributeSummary, wxS( "clearance (min 0.3mm)" ) );
+    BOOST_CHECK_EQUAL( first.m_attributeSummary, wxS( "Clearance = 0.3mm" ) );
 
     const DRC_RULE_ROW& highVoltage = view.Rows()[rows[3]];
     BOOST_CHECK( highVoltage.m_source == DRC_RULE_ROW_SOURCE::NET_CLASS );
     BOOST_CHECK_EQUAL( highVoltage.m_firstScopeText, wxS( "InNetClass('HV')" ) );
-    BOOST_CHECK_EQUAL( highVoltage.m_attributeSummary, wxS( "Clearance 0.5 mm" ) );
+    BOOST_CHECK_EQUAL( highVoltage.m_attributeSummary, wxS( "Clearance = 0.5mm" ) );
     BOOST_CHECK_EQUAL( highVoltage.m_sourceNote, wxS( "Value of net class HV" ) );
     BOOST_CHECK( !highVoltage.CanBeRemoved() );
 
     const DRC_RULE_ROW& defaultRow = view.Rows()[rows[5]];
     BOOST_CHECK( defaultRow.m_source == DRC_RULE_ROW_SOURCE::BOARD_DEFAULT );
     BOOST_CHECK_EQUAL( defaultRow.m_firstScopeText, wxS( "All" ) );
-    BOOST_CHECK_EQUAL( defaultRow.m_attributeSummary, wxS( "Clearance 0.2 mm" ) );
+    BOOST_CHECK_EQUAL( defaultRow.m_attributeSummary, wxS( "Clearance = 0.2mm" ) );
     BOOST_CHECK( !defaultRow.CanBeRemoved() );
 }
 
@@ -167,7 +172,7 @@ BOOST_FIXTURE_TEST_CASE( OtherKindsGetTheirOwnRows, VIEW_FIXTURE )
 
     BOOST_REQUIRE_EQUAL( widthRows.size(), 3u );
     BOOST_CHECK_EQUAL( view.Rows()[widthRows[0]].m_name, wxS( "Width_HV" ) );
-    BOOST_CHECK_EQUAL( view.Rows()[widthRows[0]].m_attributeSummary, wxS( "Preferred width 0.25 mm" ) );
+    BOOST_CHECK_EQUAL( view.Rows()[widthRows[0]].m_attributeSummary, wxS( "Preferred width = 0.25mm" ) );
     BOOST_CHECK_EQUAL( view.Rows()[widthRows[1]].m_name, wxS( "Width_LV" ) );
     BOOST_CHECK_EQUAL( view.Rows()[widthRows[2]].m_name, wxS( "Width" ) );
 
@@ -216,7 +221,7 @@ BOOST_FIXTURE_TEST_CASE( EditingANetClassRowChangesTheClassAndNotTheFile, VIEW_F
     }
 
     BOOST_REQUIRE_GE( rebuilt, 0 );
-    BOOST_CHECK_EQUAL( view.Rows()[rebuilt].m_attributeSummary, wxS( "Clearance 0.6 mm" ) );
+    BOOST_CHECK_EQUAL( view.Rows()[rebuilt].m_attributeSummary, wxS( "Clearance = 0.6mm" ) );
 }
 
 
@@ -292,8 +297,221 @@ BOOST_AUTO_TEST_CASE( SplitRulesAreOneRowPerKind )
     BOOST_CHECK_EQUAL( holeRow.m_name, wxS( "under_fpga" ) );
     BOOST_CHECK_EQUAL( clearanceRow.m_firstScopeText, holeRow.m_firstScopeText );
     BOOST_CHECK_EQUAL( clearanceRow.m_firstScopeText, wxS( "A.intersectsArea('underFPGA')" ) );
-    BOOST_CHECK_EQUAL( clearanceRow.m_attributeSummary, wxS( "clearance (min 0.1mm)" ) );
-    BOOST_CHECK_EQUAL( holeRow.m_attributeSummary, wxS( "hole_size (min 0.2mm)" ) );
+    BOOST_CHECK_EQUAL( clearanceRow.m_attributeSummary, wxS( "Clearance = 0.1mm" ) );
+    BOOST_CHECK_EQUAL( holeRow.m_attributeSummary, wxS( "Hole size = 0.2mm" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheEngineAnswersTheRulesValueOnceTheFloorIsLowered )
+{
+    BOARD board;
+
+    board.SetCopperLayerCount( 2 );
+
+    NETINFO_ITEM* netA = new NETINFO_ITEM( &board, wxS( "A" ), 1 );
+    NETINFO_ITEM* netB = new NETINFO_ITEM( &board, wxS( "B" ), 2 );
+
+    board.Add( netA );
+    board.Add( netB );
+
+    auto addTrack = [&]( int aY, NETINFO_ITEM* aNet )
+    {
+        PCB_TRACK* track = new PCB_TRACK( &board );
+
+        track->SetLayer( F_Cu );
+        track->SetStart( VECTOR2I( 0, aY ) );
+        track->SetEnd( VECTOR2I( mm( 5 ), aY ) );
+        track->SetWidth( mm( 0.2 ) );
+        track->SetNet( aNet );
+        board.Add( track );
+        return track;
+    };
+
+    PCB_TRACK* first = addTrack( 0, netA );
+    PCB_TRACK* second = addTrack( mm( 0.5 ), netB );
+
+    BOARD_DESIGN_SETTINGS& settings = board.GetDesignSettings();
+
+    if( !settings.m_NetSettings )
+        settings.m_NetSettings = std::make_shared<NET_SETTINGS>( nullptr, "" );
+
+    settings.m_NetSettings->GetDefaultNetclass()->SetClearance( mm( 0.2 ) );
+    settings.m_MinClearance = mm( 0.2 );
+
+    // The rule asks for 0.1 mm of clearance everywhere
+    wxFileName rulesFile( wxFileName::GetTempDir(), wxS( "floor_test_rules.kicad_dru" ) );
+
+    {
+        wxFFile file( rulesFile.GetFullPath(), wxS( "w" ) );
+
+        file.Write( wxS( "(version 1)\n(rule \"low\"\n\t(constraint clearance (min 0.1mm)))\n" ) );
+    }
+
+    settings.m_DRCEngine = std::make_shared<DRC_ENGINE>( &board, &settings );
+    settings.m_DRCEngine->InitEngine( rulesFile );
+
+    // The engine answers the rule's value; the router takes the larger of that and the board minimum, so a rule under
+    // the minimum is enforced at the minimum there (router_tool.cpp, "constraint.m_Value.Min() >= bds.m_MinClearance")
+    int ruleValue = settings.m_DRCEngine->EvalRules( CLEARANCE_CONSTRAINT, first, second, F_Cu ).GetValue().Min();
+
+    BOOST_CHECK_EQUAL( ruleValue, mm( 0.1 ) );
+    BOOST_CHECK_LT( ruleValue, settings.m_MinClearance );
+
+    DRC_RULE_DOCUMENT document( &board );
+
+    document.SetText( wxS( "(version 1)\n(rule \"low\"\n\t(constraint clearance (min 0.1mm)))\n" ) );
+
+    DRC_RULE_VIEW view( &board, &document );
+
+    BOOST_REQUIRE_EQUAL( view.ApplyFloors( settings ).size(), 1u );
+    settings.m_DRCEngine->InitEngine( rulesFile );
+
+    // With the floor lowered to the rule, the engine still answers the rule's value and nothing clamps it
+    ruleValue = settings.m_DRCEngine->EvalRules( CLEARANCE_CONSTRAINT, first, second, F_Cu ).GetValue().Min();
+
+    BOOST_CHECK_EQUAL( ruleValue, mm( 0.1 ) );
+    BOOST_CHECK_GE( ruleValue, settings.m_MinClearance );
+
+    wxRemoveFile( rulesFile.GetFullPath() );
+}
+
+
+BOOST_AUTO_TEST_CASE( EveryAttributeSummaryIsOneForm )
+{
+    BOARD             board;
+    DRC_RULE_DOCUMENT document( &board );
+
+    document.SetText( wxS( "(version 2)\n"
+                           "(rule \"width\"\n"
+                           "\t(constraint track_width (min 0.2mm) (opt 0.25mm) (max 1mm)))\n"
+                           "(rule \"zone\"\n"
+                           "\t(constraint zone_connection solid))\n"
+                           "(rule \"gap\"\n"
+                           "\t(constraint clearance (min 12mil)))\n" ) );
+
+    DRC_RULE_VIEW view( &board, &document );
+
+    auto summaryOf = [&]( const wxString& aName )
+    {
+        for( const DRC_RULE_ROW& row : view.Rows() )
+        {
+            if( row.m_name == aName && row.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE )
+                return row.m_attributeSummary;
+        }
+
+        return wxString( wxS( "missing" ) );
+    };
+
+    BOOST_CHECK_EQUAL( summaryOf( wxS( "width" ) ), wxS( "Min = 0.2mm, Pref = 0.25mm, Max = 1mm" ) );
+    BOOST_CHECK_EQUAL( summaryOf( wxS( "zone" ) ), wxS( "Zone connection = solid" ) );
+    BOOST_CHECK_EQUAL( summaryOf( wxS( "gap" ) ), wxS( "Clearance = 0.3048mm" ) );
+
+    // In mils the same rules read in mils, and a net class row reads like a rule
+    view.SetUnits( EDA_UNITS::MILS );
+    BOOST_CHECK_EQUAL( summaryOf( wxS( "gap" ) ), wxS( "Clearance = 12mil" ) );
+    BOOST_CHECK_EQUAL( summaryOf( wxS( "width" ) ), wxS( "Min = 7.87402mil, Pref = 9.84252mil, Max = 39.37008mil" ) );
+
+    for( const DRC_RULE_ROW& row : view.Rows() )
+    {
+        if( row.m_source != DRC_RULE_ROW_SOURCE::DOCUMENT_RULE && !row.m_values.empty() )
+            BOOST_CHECK_MESSAGE( row.m_attributeSummary.Contains( wxS( " = " ) )
+                                         && row.m_attributeSummary.Contains( wxS( "mil" ) ),
+                                 row.m_name << ": " << row.m_attributeSummary );
+    }
+}
+
+
+BOOST_FIXTURE_TEST_CASE( ARuleBelowTheBoardMinimumLowersItAndNothingRaisesIt, VIEW_FIXTURE )
+{
+    BOARD_DESIGN_SETTINGS& settings = m_board.GetDesignSettings();
+
+    settings.m_MinClearance = mm( 0.2 );
+    settings.m_HoleClearance = mm( 0.25 );
+
+    DRC_RULE_VIEW view( &m_board, &m_document );
+
+    // "third" asks 0.1 mm of clearance, below the board's 0.2 mm; no rule sets a hole clearance
+    std::vector<DRC_FLOOR_CHANGE> changes = view.FloorChanges( settings );
+
+    BOOST_REQUIRE_EQUAL( changes.size(), 1u );
+    BOOST_CHECK_EQUAL( changes[0].m_current, mm( 0.2 ) );
+    BOOST_CHECK_EQUAL( changes[0].m_lowered, mm( 0.1 ) );
+
+    view.ApplyFloors( settings );
+    BOOST_CHECK_EQUAL( settings.m_MinClearance, mm( 0.1 ) );
+    BOOST_CHECK_EQUAL( settings.m_HoleClearance, mm( 0.25 ) );
+    BOOST_CHECK( view.FloorChanges( settings ).empty() );
+
+    // A disabled rule does not lower it, and a rule above it never raises it
+    settings.m_MinClearance = mm( 0.2 );
+
+    for( size_t i = 0; i < m_document.Entries().size(); ++i )
+    {
+        if( m_document.Entries()[i].ruleName == wxS( "third" ) )
+            m_document.SetEnabled( (int) i, false );
+    }
+
+    DRC_RULE_VIEW again( &m_board, &m_document );
+
+    BOOST_CHECK( again.FloorChanges( settings ).empty() );
+    BOOST_CHECK_EQUAL( settings.m_MinClearance, mm( 0.2 ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( EveryKindWithAPageHasARuleThatSurvivesTheDocument )
+{
+    // The page a kind opens makes this rule (New Rule does the same); the document keeps it as text, and the view reads
+    // the text back as a rule of the kind
+    for( const DRC_RULE_KIND& kind : DRC_RULE_KINDS::All() )
+    {
+        if( kind.m_panelTypes.empty() || kind.IsVariant() )
+            continue;
+
+        BOARD             board;
+        DRC_RULE_DOCUMENT document( &board );
+
+        DRC_RULE_EDITOR_CONSTRAINT_NAME panel = kind.m_panelTypes.front();
+
+        DRC_RE_BASE_CONSTRAINT_DATA                  base( document.NextId(), wxS( "kind_rule" ) );
+        std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> data = DRC_RULE_EDITOR_UTILS::CreateConstraintData( panel, base );
+
+        data->SetConstraintCode( DRC_RULE_EDITOR_UTILS::ConstraintToKicadDrc( panel ) );
+
+        // A page that needs a value before it can write the rule (a via style with no size) holds the rule back with a
+        // message until it has one, and a text rule is its text
+        if( panel == CUSTOM_RULE || !data->Validate().isValid )
+            continue;
+
+        DRC_RE_LOADED_PANEL_ENTRY entry( panel, data, wxS( "kind_rule" ), wxEmptyString, data->GetSeverity(),
+                                         LSET( data->GetLayers() ) );
+
+        entry.wasEdited = true;
+        BOOST_REQUIRE_MESSAGE( document.Add( entry ) >= 0, kind.GetName() );
+
+        wxString text = document.GetText();
+
+        DRC_RULE_DOCUMENT reloaded( &board );
+
+        reloaded.SetText( text );
+        BOOST_REQUIRE_MESSAGE( !reloaded.Entries().empty(), kind.GetName() << ": " << text );
+
+        DRC_RULE_VIEW view( &board, &reloaded );
+        bool          isFound = false;
+
+        for( const DRC_RULE_ROW& row : view.Rows() )
+        {
+            if( row.m_name == wxS( "kind_rule" ) && row.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE )
+            {
+                isFound = isFound || row.m_kind == kind.m_id;
+
+                // One form for every row
+                BOOST_CHECK_MESSAGE( row.m_attributeSummary.IsEmpty() || !row.m_attributeSummary.Contains( wxS( "(" ) ),
+                                     kind.GetName() << ": " << row.m_attributeSummary );
+            }
+        }
+
+        BOOST_CHECK_MESSAGE( isFound, kind.GetName() << " lost its rule: " << text );
+    }
 }
 
 

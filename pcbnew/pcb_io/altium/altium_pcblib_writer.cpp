@@ -3527,6 +3527,14 @@ public:
 } // namespace
 
 
+wxString ALTIUM_PCBLIB_WRITER::RuleUniqueId( const wxString& aName, const wxString& aFirstScope,
+                                             const wxString& aSecondScope )
+{
+    return wxString::FromUTF8( uniqueIdText( std::string( aName.utf8_str() ) + std::string( aFirstScope.utf8_str() )
+                                             + std::string( aSecondScope.utf8_str() ) ) );
+}
+
+
 std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FOOTPRINT*>& aPlacedFootprints ) const
 {
     m_losses.clear();

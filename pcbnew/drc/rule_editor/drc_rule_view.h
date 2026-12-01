@@ -23,11 +23,15 @@
 #include <optional>
 #include <vector>
 
+#include <eda_units.h>
 #include <wx/string.h>
+
+#include <drc/drc_constraint_types.h>
 
 #include "drc_rule_kinds.h"
 
 class BOARD;
+class BOARD_DESIGN_SETTINGS;
 class DRC_RULE_DOCUMENT;
 struct DRC_RE_LOADED_PANEL_ENTRY;
 
@@ -171,6 +175,15 @@ struct DRC_RULE_ROW
 };
 
 
+/// A board minimum that a rule below it would make a lie (design decision 11), and what it is lowered to
+struct DRC_FLOOR_CHANGE
+{
+    wxString m_name;    ///< "Minimum clearance" or "Minimum hole clearance"
+    int      m_current; ///< The board's minimum, in internal units
+    int      m_lowered; ///< The smallest value of an enabled rule of the kind, below m_current
+};
+
+
 /**
  * The rows the editor shows, built from the rules document, the net classes and the board's defaults, with no GUI.
  *
@@ -185,6 +198,25 @@ public:
 
     /// Build the rows again, after the document, the net classes or the settings changed
     void Rebuild();
+
+    /// The units the attribute summaries are written in. The default is millimeters.
+    void SetUnits( EDA_UNITS aUnits );
+
+    /**
+     * The smallest `min` a rule's text gives to one constraint, or nothing when it sets none.
+     *
+     * @param aRuleText is the text of one rule, as the rules file holds it.
+     */
+    static std::optional<int> MinimumOf( const wxString& aRuleText, DRC_CONSTRAINT_T aConstraint );
+
+    /**
+     * The board minimums that an enabled rule of the document undercuts (clearance and hole clearance), each with the
+     * value it would be lowered to. A minimum is never raised.
+     */
+    std::vector<DRC_FLOOR_CHANGE> FloorChanges( const BOARD_DESIGN_SETTINGS& aSettings ) const;
+
+    /// Lower the board minimums that FloorChanges() lists. Returns what was changed.
+    std::vector<DRC_FLOOR_CHANGE> ApplyFloors( BOARD_DESIGN_SETTINGS& aSettings ) const;
 
     const std::vector<DRC_RULE_ROW>& Rows() const { return m_rows; }
 
@@ -206,6 +238,7 @@ private:
 
     BOARD*             m_board;
     DRC_RULE_DOCUMENT* m_document;
+    EDA_UNITS          m_units = EDA_UNITS::MM;
 
     std::vector<DRC_RULE_ROW> m_rows;
 };

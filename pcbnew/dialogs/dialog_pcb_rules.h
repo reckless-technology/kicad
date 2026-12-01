@@ -29,9 +29,12 @@
 #include <drc/rule_editor/drc_rule_kinds.h>
 #include <drc/rule_editor/drc_rule_view.h>
 
+class BOARD_ITEM;
 class DRC_RULE_DOCUMENT;
+class PANEL_RULE_PAGE;
 class PCB_EDIT_FRAME;
 class WX_GRID;
+class wxBoxSizer;
 class wxButton;
 class wxGridEvent;
 class wxPanel;
@@ -47,8 +50,9 @@ class wxTreeItemId;
  * The PCB Rules and Constraints Editor (`D` `R`), as Altium's Design > Rules (design section 4.1).
  *
  * A tree of the rule kinds and their rules on the left, a table of rules on the right, and New, Delete and Duplicate
- * under the table. It works on a staged copy of the rules (a #DRC_RULE_DOCUMENT) and writes the board's rules file on
- * OK or Apply. This is the shell: a rule's own page (scope panes, constraint form) is a placeholder until it is built.
+ * under the table. A rule selected in the tree shows its page under the table (#PANEL_RULE_PAGE): scopes, the kind's
+ * constraint form and Test Queries. It works on a staged copy of the rules (a #DRC_RULE_DOCUMENT) and writes the
+ * board's rules file on OK or Apply. A page's edits reach the document when the person leaves the page or applies.
  */
 class DIALOG_PCB_RULES : public DIALOG_SHIM
 {
@@ -58,6 +62,9 @@ public:
 
     /// The title, with the unit in brackets: "PCB Rules and Constraints Editor [mil]"
     static wxString TitleFor( EDA_UNITS aUnits );
+
+    /// The board items the last Test Queries matched, to be selected when the editor closes with OK
+    const std::vector<BOARD_ITEM*>& GetMatchedItems() const { return m_matchedItems; }
 
 private:
     /// What a tree node stands for
@@ -94,8 +101,26 @@ private:
     bool     findNode( const wxTreeItemId& aFrom, const NODE_KEY& aKey, wxTreeItemId& aFound ) const;
     NODE_KEY selectedKey() const;
 
-    /// Fill the table with the rows the selected node stands for
+    /// Fill the table with the rows the selected node stands for, and show the page of a selected rule
     void fillTable();
+
+    /// The table's rows only
+    void fillRows();
+
+    /// The page of the selected rule, or none
+    void showPage();
+
+    /**
+     * Write the page's edits to the document. Returns false, with the problem in the message line, when the page holds
+     * something that cannot be written; nothing is written then.
+     */
+    bool commitPage();
+
+    /// Change a net class or default value through the view, remembering what it was so Cancel can put it back
+    void applyValueEdit( const NODE_KEY& aKey, size_t aValueIndex, int aValue );
+    void revertValueEdits();
+    bool hasChanges() const;
+
     void formatRow( int aGridRow, int aViewRow );
     void updateButtons();
 
@@ -111,6 +136,8 @@ private:
 
     void onSearch( wxCommandEvent& aEvent );
     void onTreeSelection( wxTreeEvent& aEvent );
+    void onTreeSelecting( wxTreeEvent& aEvent );
+    void onCellDoubleClick( wxGridEvent& aEvent );
     void onCellLeftClick( wxGridEvent& aEvent );
     void onCellChanged( wxGridEvent& aEvent );
     void onKeyDown( wxKeyEvent& aEvent );
@@ -134,8 +161,9 @@ private:
     wxTreeCtrl*   m_tree;
     WX_GRID*      m_grid;
     wxStaticText* m_message;
-    wxPanel*      m_pagePlaceholder;
-    wxStaticText* m_pageText;
+    wxPanel*         m_pageHost;
+    wxBoxSizer*      m_pageSizer;
+    PANEL_RULE_PAGE* m_page;
     wxButton*     m_newButton;
     wxButton*     m_deleteButton;
     wxButton*     m_duplicateButton;
@@ -146,6 +174,19 @@ private:
 
     /// The view rows the table shows, in order
     std::vector<int> m_tableRows;
+
+    /// A value of a net class or the board that the editor changed, and what it was
+    struct VALUE_EDIT
+    {
+        DRC_RULE_KIND_ID    m_kind;
+        DRC_RULE_ROW_SOURCE m_source;
+        wxString            m_name;
+        size_t              m_valueIndex;
+        int                 m_original;
+    };
+
+    std::vector<VALUE_EDIT>  m_valueEdits;
+    std::vector<BOARD_ITEM*> m_matchedItems;
 
     bool m_isRebuilding;
 };

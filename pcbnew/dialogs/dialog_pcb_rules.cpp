@@ -45,6 +45,8 @@
 #include <pcb_edit_frame.h>
 #include <widgets/wx_grid.h>
 
+#include "panel_rule_page.h"
+
 namespace
 {
 enum GRID_COLUMN
@@ -111,11 +113,13 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
         DIALOG_SHIM( aParentFrame, wxID_ANY, TitleFor( aParentFrame->GetUserUnits() ), wxDefaultPosition, wxDefaultSize,
                      wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER, wxT( "DIALOG_PCB_RULES" ) ),
         m_frame( aParentFrame ),
+        m_page( nullptr ),
         m_isRebuilding( false )
 {
     m_document = std::make_unique<DRC_RULE_DOCUMENT>( m_frame->GetBoard() );
     m_document->Load();
     m_view = std::make_unique<DRC_RULE_VIEW>( m_frame->GetBoard(), m_document.get() );
+    m_view->SetUnits( m_frame->GetUserUnits() );
 
     wxBoxSizer* mainSizer = new wxBoxSizer( wxVERTICAL );
 
@@ -187,19 +191,16 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
     tableButtons->Add( m_reportButton, 0, wxRIGHT, 6 );
 
     // Where a rule's page goes (the scope panes and the constraint form)
-    m_pagePlaceholder = new wxPanel( rightPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_THEME );
-    wxBoxSizer* pageSizer = new wxBoxSizer( wxVERTICAL );
-
-    m_pageText = new wxStaticText( m_pagePlaceholder, wxID_ANY, wxEmptyString );
-    pageSizer->Add( m_pageText, 1, wxEXPAND | wxALL, 10 );
-    m_pagePlaceholder->SetSizer( pageSizer );
-    m_pagePlaceholder->SetMinSize( wxSize( -1, 90 ) );
-    m_pagePlaceholder->Hide();
+    m_pageHost = new wxPanel( rightPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_THEME );
+    m_pageSizer = new wxBoxSizer( wxVERTICAL );
+    m_pageHost->SetSizer( m_pageSizer );
+    m_pageHost->SetMinSize( wxSize( -1, 380 ) );
+    m_pageHost->Hide();
 
     rightSizer->Add( m_grid, 1, wxEXPAND );
     rightSizer->Add( m_message, 0, wxEXPAND | wxTOP, 4 );
     rightSizer->Add( tableButtons, 0, wxTOP, 6 );
-    rightSizer->Add( m_pagePlaceholder, 0, wxEXPAND | wxTOP, 8 );
+    rightSizer->Add( m_pageHost, 3, wxEXPAND | wxTOP, 8 );
     rightPanel->SetSizer( rightSizer );
 
     splitter->SplitVertically( leftPanel, rightPanel, 240 );
@@ -233,15 +234,20 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
 
     SetSizer( mainSizer );
     SetupStandardButtons();
+
+    // A search is for this visit: the dialog does not keep it, or the tree would open filtered
+    OptOut( m_search );
     finishDialogSettings();
 
     // finishDialogSettings() fits the dialog to its smallest size: this one needs room for the seven columns
-    SetMinSize( wxSize( 900, 520 ) );
-    SetSize( wxSize( 1320, 700 ) );
+    SetMinSize( wxSize( 900, 560 ) );
+    SetSize( wxSize( 1320, 940 ) );
     Centre();
 
     m_search->Bind( wxEVT_TEXT, &DIALOG_PCB_RULES::onSearch, this );
     m_tree->Bind( wxEVT_TREE_SEL_CHANGED, &DIALOG_PCB_RULES::onTreeSelection, this );
+    m_tree->Bind( wxEVT_TREE_SEL_CHANGING, &DIALOG_PCB_RULES::onTreeSelecting, this );
+    m_grid->Bind( wxEVT_GRID_CELL_LEFT_DCLICK, &DIALOG_PCB_RULES::onCellDoubleClick, this );
     m_grid->Bind( wxEVT_GRID_CELL_LEFT_CLICK, &DIALOG_PCB_RULES::onCellLeftClick, this );
     m_grid->Bind( wxEVT_GRID_CELL_CHANGED, &DIALOG_PCB_RULES::onCellChanged, this );
     m_grid->Bind( wxEVT_KEY_DOWN, &DIALOG_PCB_RULES::onKeyDown, this );
@@ -483,7 +489,7 @@ DIALOG_PCB_RULES::NODE_KEY DIALOG_PCB_RULES::selectedKey() const
 }
 
 
-void DIALOG_PCB_RULES::fillTable()
+void DIALOG_PCB_RULES::fillRows()
 {
     NODE_KEY key = selectedKey();
 
@@ -535,23 +541,152 @@ void DIALOG_PCB_RULES::fillTable()
         m_grid->SetGridCursor( selectRow, COLUMN_NAME );
         m_grid->MakeCellVisible( selectRow, COLUMN_NAME );
     }
+}
+
+
+void DIALOG_PCB_RULES::fillTable()
+{
+    fillRows();
+    showPage();
+    updateButtons();
+}
+
+
+void DIALOG_PCB_RULES::showPage()
+{
+    NODE_KEY key = selectedKey();
+
+    if( m_page )
+    {
+        m_pageSizer->Detach( m_page );
+        m_page->Destroy();
+        m_page = nullptr;
+    }
 
     if( key.m_type == NODE_TYPE::RULE )
     {
-        m_pageText->SetLabel( wxString::Format( _( "Rule %s: its page, with the scopes and the constraint, is not "
-                                                   "built yet." ),
-                                                key.m_ruleName ) );
-        m_pageText->Wrap( std::max( 300, m_pagePlaceholder->GetSize().x - 30 ) );
-        m_pagePlaceholder->Show();
+        for( const DRC_RULE_ROW& row : m_view->Rows() )
+        {
+            if( row.m_kind != key.m_kind || row.m_name != key.m_ruleName || row.m_source != key.m_source )
+                continue;
+
+            m_page = new PANEL_RULE_PAGE( m_pageHost, m_frame, m_document.get(), row );
+            m_page->SetMatchesCallback(
+                    [this]( const std::vector<BOARD_ITEM*>& aItems )
+                    {
+                        m_matchedItems = aItems;
+                    } );
+            m_pageSizer->Add( m_page, 1, wxEXPAND );
+            break;
+        }
     }
-    else
+
+    m_pageHost->Show( m_page != nullptr );
+    m_pageHost->GetParent()->Layout();
+
+    if( m_page )
     {
-        m_pagePlaceholder->Hide();
+        m_page->Layout();
+        m_page->FitInside();
+    }
+}
+
+
+bool DIALOG_PCB_RULES::commitPage()
+{
+    if( !m_page || !m_page->IsDirty() )
+        return true;
+
+    wxString                            error;
+    std::vector<std::pair<size_t, int>> edits;
+    NODE_KEY                            key = selectedKey();
+
+    if( !m_page->Commit( &error, &edits ) )
+    {
+        setMessage( error );
+        return false;
     }
 
-    m_pagePlaceholder->GetParent()->Layout();
+    for( const auto& [index, value] : edits )
+        applyValueEdit( key, index, value );
 
+    wxString newName = m_page->GetRuleName();
+
+    m_view->Rebuild();
+
+    // The tree names the rule, so a new name is carried to its item
+    if( key.m_type == NODE_TYPE::RULE && key.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE
+        && newName != key.m_ruleName )
+    {
+        wxTreeItemId item = m_tree->GetSelection();
+
+        if( auto* node = dynamic_cast<TREE_NODE*>( m_tree->GetItemData( item ) ) )
+            node->m_key.m_ruleName = newName;
+
+        m_tree->SetItemText( item, newName );
+    }
+
+    setMessage( wxEmptyString );
+    fillRows();
     updateButtons();
+    return true;
+}
+
+
+void DIALOG_PCB_RULES::applyValueEdit( const NODE_KEY& aKey, size_t aValueIndex, int aValue )
+{
+    for( size_t index = 0; index < m_view->Rows().size(); ++index )
+    {
+        const DRC_RULE_ROW& row = m_view->Rows()[index];
+
+        if( row.m_kind != aKey.m_kind || row.m_name != aKey.m_ruleName || row.m_source != aKey.m_source
+            || aValueIndex >= row.m_values.size() )
+            continue;
+
+        VALUE_EDIT edit = { row.m_kind, row.m_source, row.m_name, aValueIndex, row.m_values[aValueIndex].m_value };
+
+        // What it was the first time is what Cancel puts back
+        bool isKnown = false;
+
+        for( const VALUE_EDIT& known : m_valueEdits )
+        {
+            isKnown = isKnown
+                      || ( known.m_kind == edit.m_kind && known.m_source == edit.m_source && known.m_name == edit.m_name
+                           && known.m_valueIndex == edit.m_valueIndex );
+        }
+
+        if( !isKnown )
+            m_valueEdits.push_back( edit );
+
+        m_view->SetValue( (int) index, aValueIndex, aValue );
+        return;
+    }
+}
+
+
+void DIALOG_PCB_RULES::revertValueEdits()
+{
+    for( const VALUE_EDIT& edit : m_valueEdits )
+    {
+        for( size_t index = 0; index < m_view->Rows().size(); ++index )
+        {
+            const DRC_RULE_ROW& row = m_view->Rows()[index];
+
+            if( row.m_kind == edit.m_kind && row.m_source == edit.m_source && row.m_name == edit.m_name )
+            {
+                m_view->SetValue( (int) index, edit.m_valueIndex, edit.m_original );
+                break;
+            }
+        }
+    }
+
+    m_valueEdits.clear();
+}
+
+
+bool DIALOG_PCB_RULES::hasChanges() const
+{
+    return m_document->IsModified() || !m_valueEdits.empty() || ( m_page && m_page->IsDirty() );
 }
 
 
@@ -658,6 +793,37 @@ void DIALOG_PCB_RULES::onTreeSelection( wxTreeEvent& aEvent [[maybe_unused]] )
 }
 
 
+void DIALOG_PCB_RULES::onTreeSelecting( wxTreeEvent& aEvent )
+{
+    // Leaving a rule's page writes it; a page that cannot be written stays
+    if( !m_isRebuilding && !commitPage() )
+        aEvent.Veto();
+}
+
+
+void DIALOG_PCB_RULES::onCellDoubleClick( wxGridEvent& aEvent )
+{
+    int gridRow = aEvent.GetRow();
+
+    // A double click on a rule opens its page, as selecting it in the tree does
+    if( aEvent.GetCol() == COLUMN_NAME || gridRow < 0 || gridRow >= (int) m_tableRows.size() )
+    {
+        aEvent.Skip();
+        return;
+    }
+
+    const DRC_RULE_ROW& row = m_view->Rows()[m_tableRows[gridRow]];
+    NODE_KEY            key;
+
+    key.m_type = NODE_TYPE::RULE;
+    key.m_kind = row.m_kind;
+    key.m_ruleName = row.m_name;
+    key.m_source = row.m_source;
+
+    selectNode( key );
+}
+
+
 void DIALOG_PCB_RULES::onCellLeftClick( wxGridEvent& aEvent )
 {
     if( aEvent.GetCol() != COLUMN_ENABLED )
@@ -717,6 +883,9 @@ void DIALOG_PCB_RULES::onCellChanged( wxGridEvent& aEvent )
 
 void DIALOG_PCB_RULES::applyEnabled( int aGridRow, bool aEnabled )
 {
+    if( !commitPage() )
+        return;
+
     int index = documentIndexOfGridRow( aGridRow );
 
     if( index < 0 )
@@ -731,6 +900,12 @@ void DIALOG_PCB_RULES::applyEnabled( int aGridRow, bool aEnabled )
 
 void DIALOG_PCB_RULES::applyName( int aGridRow, const wxString& aName )
 {
+    if( !commitPage() )
+    {
+        fillRows();
+        return;
+    }
+
     int index = documentIndexOfGridRow( aGridRow );
 
     if( index < 0 )
@@ -778,6 +953,12 @@ void DIALOG_PCB_RULES::applyName( int aGridRow, const wxString& aName )
 
 void DIALOG_PCB_RULES::applyPriority( int aGridRow, int aPriority )
 {
+    if( !commitPage() )
+    {
+        fillRows();
+        return;
+    }
+
     int index = documentIndexOfGridRow( aGridRow );
 
     if( index < 0 )
@@ -847,6 +1028,9 @@ void DIALOG_PCB_RULES::applyPriority( int aGridRow, int aPriority )
 
 void DIALOG_PCB_RULES::onNewRule( wxCommandEvent& aEvent [[maybe_unused]] )
 {
+    if( !commitPage() )
+        return;
+
     NODE_KEY selected = selectedKey();
 
     if( selected.m_type != NODE_TYPE::KIND && selected.m_type != NODE_TYPE::RULE )
@@ -938,6 +1122,11 @@ void DIALOG_PCB_RULES::onDeleteRules( wxCommandEvent& aEvent [[maybe_unused]] )
     if( indices.empty() )
         return;
 
+    // A page holding something that cannot be written does not stop the rule it belongs to from being deleted
+    if( m_page && m_page->IsDirty()
+        && std::find( indices.begin(), indices.end(), m_page->DocumentIndex() ) == indices.end() && !commitPage() )
+        return;
+
     wxString question = indices.size() == 1 ? wxString::Format( _( "Delete rule '%s'?" ), names )
                                             : wxString::Format( _( "Delete %zu rules (%s)?" ), indices.size(), names );
 
@@ -972,7 +1161,11 @@ void DIALOG_PCB_RULES::onDuplicateRule( wxCommandEvent& aEvent [[maybe_unused]] 
         return;
 
     DRC_RULE_KIND_ID kind = m_view->Rows()[m_tableRows[m_grid->GetSelectedRows()[0]]].m_kind;
-    int              copy = m_document->Duplicate( index );
+
+    if( !commitPage() )
+        return;
+
+    int copy = m_document->Duplicate( index );
 
     if( copy < 0 )
         return;
@@ -993,6 +1186,11 @@ bool DIALOG_PCB_RULES::saveRules()
 {
     if( !m_document->IsModified() || m_frame->GetBoard()->GetDesignRulesPath().IsEmpty() )
         return true;
+
+    // A rule under a board minimum would otherwise be enforced at the minimum: the minimum is lowered to the smallest
+    // enabled rule of its kind (design decision 11), and never raised
+    if( !m_view->ApplyFloors( m_frame->GetBoard()->GetDesignSettings() ).empty() )
+        m_frame->OnModify();
 
     wxString error;
 
@@ -1020,7 +1218,30 @@ bool DIALOG_PCB_RULES::TransferDataFromWindow()
 {
     // A name or priority still being typed is taken first
     m_grid->DisableCellEditControl();
-    return saveRules();
+
+    if( !commitPage() )
+        return false;
+
+    bool hadValueEdits = !m_valueEdits.empty();
+
+    if( !saveRules() )
+        return false;
+
+    // A net class or default value was written to the board's settings as it was edited
+    if( hadValueEdits )
+    {
+        m_frame->OnModify();
+        m_valueEdits.clear();
+    }
+
+    m_view->Rebuild();
+    fillRows();
+
+    // The board minimum may have been lowered
+    if( m_page )
+        m_page->RefreshNote();
+
+    return true;
 }
 
 
@@ -1042,7 +1263,7 @@ void DIALOG_PCB_RULES::onCancel( wxCommandEvent& aEvent )
 {
     m_grid->CancelPendingChanges();
 
-    if( m_document->IsModified()
+    if( hasChanges()
         && OKOrCancelDialog( this, _( "Confirmation" ), _( "Discard changes to the rules?" ), wxEmptyString,
                              _( "Discard Changes" ) )
                    != wxID_OK )
@@ -1050,13 +1271,14 @@ void DIALOG_PCB_RULES::onCancel( wxCommandEvent& aEvent )
         return;
     }
 
+    revertValueEdits();
     aEvent.Skip();
 }
 
 
 void DIALOG_PCB_RULES::onClose( wxCloseEvent& aEvent )
 {
-    if( aEvent.CanVeto() && m_document->IsModified()
+    if( aEvent.CanVeto() && hasChanges()
         && OKOrCancelDialog( this, _( "Confirmation" ), _( "Discard changes to the rules?" ), wxEmptyString,
                              _( "Discard Changes" ) )
                    != wxID_OK )
@@ -1065,5 +1287,6 @@ void DIALOG_PCB_RULES::onClose( wxCloseEvent& aEvent )
         return;
     }
 
+    revertValueEdits();
     aEvent.Skip();
 }

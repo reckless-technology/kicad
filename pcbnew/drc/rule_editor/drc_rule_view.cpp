@@ -21,14 +21,17 @@
 
 #include <algorithm>
 #include <functional>
+#include <memory>
 #include <regex>
 #include <set>
 
 #include <base_units.h>
 #include <board.h>
 #include <board_design_settings.h>
+#include <drc/drc_rule.h>
 #include <drc/drc_rule_parser.h>
 #include <eda_units.h>
+#include <ki_exception.h>
 #include <i18n_utility.h>
 #include <netclass.h>
 #include <project/net_settings.h>
@@ -630,19 +633,29 @@ const CARRIER* carrierFor( KIND_ID aKind )
 }
 
 
-wxString formatLength( int aValue )
+/// A length in the editor's units, spelled with its unit and no space, as Altium's tables do: `0.3mm`, `12mil`
+wxString formatLength( int aValue, EDA_UNITS aUnits )
 {
-    return EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, EDA_UNITS::MM, aValue, true );
+    wxString text = EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, aUnits, aValue, true );
+
+    text.Replace( wxS( " " ), wxEmptyString );
+
+    // Altium writes `mil`, not `mils`
+    if( text.EndsWith( wxS( "mils" ) ) )
+        text.RemoveLast();
+
+    return text;
 }
 
 
-wxString summarize( const std::vector<DRC_RULE_ROW_VALUE>& aValues )
+/// One form for every attribute list: `Name = value`, joined by commas
+wxString summarize( const std::vector<DRC_RULE_ROW_VALUE>& aValues, EDA_UNITS aUnits )
 {
     wxString text;
 
     for( const DRC_RULE_ROW_VALUE& value : aValues )
-        text += ( text.IsEmpty() ? wxS( "" ) : wxS( "; " ) ) + value.m_attribute + wxS( " " )
-                + formatLength( value.m_value );
+        text += ( text.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) + value.m_attribute + wxS( " = " )
+                + formatLength( value.m_value, aUnits );
 
     return text;
 }
@@ -835,8 +848,154 @@ bool kindUses( const DRC_RULE_KIND& aKind, DRC_CONSTRAINT_T aConstraint )
 }
 
 
-/// The clauses of the rule that belong to a kind, as `clearance (min 0.3mm)`
-wxString summaryOf( const DRC_RULE_KIND& aKind, const wxString& aRuleText )
+/// A value of a clause in the editor's units when it carries a length unit (`0.3mm`, `12 mil`), else as written
+wxString clauseValue( const wxString& aValue, EDA_UNITS aUnits )
+{
+    static const std::wregex lengthPattern( L"^-?[0-9]*\\.?[0-9]+ *(mm|mil|mils|in|inch)$" );
+
+    if( !std::regex_match( aValue.ToStdWstring(), lengthPattern ) )
+        return aValue;
+
+    double value = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::MM, aValue );
+
+    return formatLength( KiROUND( value ), aUnits );
+}
+
+
+/// `track_width` is `Track width`: sentence case, as the net class and default rows spell their attributes
+wxString constraintLabel( const wxString& aName )
+{
+    wxString label = aName;
+
+    label.Replace( wxS( "_" ), wxS( " " ) );
+
+    if( !label.IsEmpty() )
+        label = label.Left( 1 ).Upper() + label.Mid( 1 );
+
+    return label;
+}
+
+
+/**
+ * One clause, `clearance (min 0.3mm)`, in the one form every row uses: `Clearance = 0.3mm` for a lone minimum,
+ * `Min = 0.2mm, Pref = 0.25mm, Max = 1mm` when there are several, and `Zone Connection = solid` for a keyword.
+ */
+wxString altiumForm( const wxString& aClause, EDA_UNITS aUnits )
+{
+    size_t position = 0;
+
+    auto skipSpace = [&]()
+    {
+        while( position < aClause.length() && aClause[position] == ' ' )
+            ++position;
+    };
+
+    skipSpace();
+
+    size_t nameStart = position;
+
+    while( position < aClause.length() && aClause[position] != ' ' && aClause[position] != '(' )
+        ++position;
+
+    wxString label = constraintLabel( aClause.Mid( nameStart, position - nameStart ) );
+
+    struct ARGUMENT
+    {
+        wxString m_key; ///< Empty for a bare word
+        wxString m_text;
+    };
+
+    std::vector<ARGUMENT> arguments;
+
+    while( true )
+    {
+        skipSpace();
+
+        if( position >= aClause.length() )
+            break;
+
+        if( aClause[position] == '(' )
+        {
+            size_t close = position;
+            int    depth = 0;
+
+            for( ; close < aClause.length(); ++close )
+            {
+                if( aClause[close] == '(' )
+                    ++depth;
+                else if( aClause[close] == ')' && --depth == 0 )
+                    break;
+            }
+
+            wxString inner = aClause.Mid( position + 1, close - position - 1 );
+            inner.Trim().Trim( false );
+
+            size_t   split = inner.find( ' ' );
+            wxString key = split == wxString::npos ? inner : inner.Left( split );
+            wxString text = split == wxString::npos ? wxString() : inner.Mid( split + 1 );
+
+            text.Trim( false );
+            arguments.push_back( { key, text } );
+            position = close + 1;
+        }
+        else
+        {
+            size_t start = position;
+
+            while( position < aClause.length() && aClause[position] != ' ' && aClause[position] != '(' )
+                ++position;
+
+            arguments.push_back( { wxString(), aClause.Mid( start, position - start ) } );
+        }
+    }
+
+    bool isNumeric = !arguments.empty();
+
+    for( const ARGUMENT& argument : arguments )
+        isNumeric = isNumeric
+                    && ( argument.m_key == wxS( "min" ) || argument.m_key == wxS( "opt" )
+                         || argument.m_key == wxS( "max" ) );
+
+    if( isNumeric && arguments.size() == 1 && arguments[0].m_key == wxS( "min" ) )
+        return label + wxS( " = " ) + clauseValue( arguments[0].m_text, aUnits );
+
+    wxString text;
+
+    if( isNumeric )
+    {
+        for( const wxChar* key : { wxS( "min" ), wxS( "opt" ), wxS( "max" ) } )
+        {
+            for( const ARGUMENT& argument : arguments )
+            {
+                if( argument.m_key != key )
+                    continue;
+
+                wxString name = argument.m_key == wxS( "min" )   ? wxString( wxS( "Min" ) )
+                                : argument.m_key == wxS( "opt" ) ? wxString( wxS( "Pref" ) )
+                                                                 : wxString( wxS( "Max" ) );
+
+                text += ( text.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) + name + wxS( " = " )
+                        + clauseValue( argument.m_text, aUnits );
+            }
+        }
+
+        return text;
+    }
+
+    for( const ARGUMENT& argument : arguments )
+    {
+        wxString part = argument.m_key.IsEmpty() ? argument.m_text : argument.m_key + wxS( " " ) + argument.m_text;
+
+        part.Trim();
+        text += ( text.IsEmpty() ? wxS( "" ) : wxS( " " ) ) + part;
+    }
+
+    return text.IsEmpty() ? label : label + wxS( " = " ) + text;
+}
+
+
+/// The clauses of the rule that belong to a kind, each in the one attribute form
+wxString summaryOf( const DRC_RULE_KIND& aKind, const wxString& aRuleText, EDA_UNITS aUnits )
 {
     wxString summary;
 
@@ -860,7 +1019,7 @@ wxString summaryOf( const DRC_RULE_KIND& aKind, const wxString& aRuleText )
         text = text.Mid( wxString( wxS( "constraint" ) ).length() );
         text.Trim( false );
 
-        summary += ( summary.IsEmpty() ? wxS( "" ) : wxS( "; " ) ) + text;
+        summary += ( summary.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) + altiumForm( text, aUnits );
     }
 
     return summary;
@@ -873,6 +1032,16 @@ DRC_RULE_VIEW::DRC_RULE_VIEW( BOARD* aBoard, DRC_RULE_DOCUMENT* aDocument ) :
         m_board( aBoard ),
         m_document( aDocument )
 {
+    Rebuild();
+}
+
+
+void DRC_RULE_VIEW::SetUnits( EDA_UNITS aUnits )
+{
+    if( aUnits == m_units )
+        return;
+
+    m_units = aUnits;
     Rebuild();
 }
 
@@ -978,7 +1147,7 @@ void DRC_RULE_VIEW::addDocumentRows()
             if( !kind.m_isUnary && !row.m_scopes.m_isFullQuery )
                 row.m_secondScopeText = row.m_scopes.m_second.Text( true );
 
-            row.m_attributeSummary = summaryOf( kind, ruleText );
+            row.m_attributeSummary = summaryOf( kind, ruleText, m_units );
             row.m_documentIndex = (int) index;
             m_rows.push_back( std::move( row ) );
         }
@@ -1039,7 +1208,7 @@ void DRC_RULE_VIEW::addCarrierRows()
                 if( row.m_values.empty() )
                     continue;
 
-                row.m_attributeSummary = summarize( row.m_values );
+                row.m_attributeSummary = summarize( row.m_values, m_units );
                 m_rows.push_back( std::move( row ) );
             }
         }
@@ -1062,7 +1231,7 @@ void DRC_RULE_VIEW::addCarrierRows()
                         { wxGetTranslation( defaultValue.m_attribute ), defaultValue.m_get( *m_board ), valueIndex } );
             }
 
-            row.m_attributeSummary = summarize( row.m_values );
+            row.m_attributeSummary = summarize( row.m_values, m_units );
             m_rows.push_back( std::move( row ) );
         }
     }
@@ -1160,4 +1329,92 @@ bool DRC_RULE_VIEW::SetValue( int aRow, size_t aAttribute, int aValue )
 
     Rebuild();
     return true;
+}
+
+
+std::optional<int> DRC_RULE_VIEW::MinimumOf( const wxString& aRuleText, DRC_CONSTRAINT_T aConstraint )
+{
+    std::vector<std::shared_ptr<DRC_RULE>> rules;
+
+    try
+    {
+        DRC_RULES_PARSER parser( wxS( "(version 1)\n" ) + aRuleText + wxS( "\n" ), wxS( "Rule View" ) );
+        parser.Parse( rules, nullptr );
+    }
+    catch( const IO_ERROR& )
+    {
+        return std::nullopt;
+    }
+
+    std::optional<int> smallest;
+
+    for( const std::shared_ptr<DRC_RULE>& rule : rules )
+    {
+        for( const DRC_CONSTRAINT& constraint : rule->m_Constraints )
+        {
+            if( constraint.m_Type != aConstraint || !constraint.m_Value.HasMin() )
+                continue;
+
+            smallest = smallest ? std::min( *smallest, constraint.m_Value.Min() ) : constraint.m_Value.Min();
+        }
+    }
+
+    return smallest;
+}
+
+
+std::vector<DRC_FLOOR_CHANGE> DRC_RULE_VIEW::FloorChanges( const BOARD_DESIGN_SETTINGS& aSettings ) const
+{
+    struct FLOOR
+    {
+        DRC_CONSTRAINT_T m_constraint;
+        const wxChar*    m_name;
+        int              m_current;
+    };
+
+    const FLOOR floors[] = { { CLEARANCE_CONSTRAINT, _HKI( "Minimum clearance" ), aSettings.m_MinClearance },
+                             { HOLE_CLEARANCE_CONSTRAINT, _HKI( "Minimum hole clearance" ),
+                               aSettings.m_HoleClearance } };
+
+    std::vector<DRC_FLOOR_CHANGE> changes;
+
+    if( !m_document )
+        return changes;
+
+    for( const FLOOR& floor : floors )
+    {
+        std::optional<int> smallest;
+
+        for( const DRC_RE_LOADED_PANEL_ENTRY& entry : m_document->Entries() )
+        {
+            if( !entry.enabled )
+                continue;
+
+            std::optional<int> value = MinimumOf( ruleTextOf( entry ), floor.m_constraint );
+
+            if( value )
+                smallest = smallest ? std::min( *smallest, *value ) : *value;
+        }
+
+        if( smallest && *smallest < floor.m_current )
+            changes.push_back( { wxGetTranslation( floor.m_name ), floor.m_current, *smallest } );
+    }
+
+    return changes;
+}
+
+
+std::vector<DRC_FLOOR_CHANGE> DRC_RULE_VIEW::ApplyFloors( BOARD_DESIGN_SETTINGS& aSettings ) const
+{
+    std::vector<DRC_FLOOR_CHANGE> changes = FloorChanges( aSettings );
+
+    for( const DRC_FLOOR_CHANGE& change : changes )
+    {
+        if( change.m_name == wxGetTranslation( _HKI( "Minimum clearance" ) ) )
+            aSettings.m_MinClearance = change.m_lowered;
+        else
+            aSettings.m_HoleClearance = change.m_lowered;
+    }
+
+    return changes;
 }

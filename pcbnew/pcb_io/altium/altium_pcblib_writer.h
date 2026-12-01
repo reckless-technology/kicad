@@ -51,6 +51,15 @@ public:
      */
     static bool IsFreePad( const FOOTPRINT& aFootprint );
 
+    /**
+     * The eight-letter Unique ID the Rules6 export gives a rule, the same every time for the same rule. The rules editor
+     * shows it, so the ID a person reads is the one an exported file carries.
+     *
+     * @param aName is the rule's name.
+     * @param aFirstScope and @param aSecondScope are the scopes as Altium spells them (`All`, `InNetClass('HV')`).
+     */
+    static wxString RuleUniqueId( const wxString& aName, const wxString& aFirstScope, const wxString& aSecondScope );
+
     /// The footprints a board uses, once each by name, in the order the board has them, and not its free pads
     static std::vector<const FOOTPRINT*> FootprintsOfBoard( const BOARD& aBoard );
 

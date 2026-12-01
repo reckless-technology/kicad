@@ -75,6 +75,25 @@ public:
     /// The condition the form currently describes, which is not yet the one the rule applies
     wxString GetCondition() const;
 
+    /**
+     * Let a host that has its own controls for them take over the rule's name, comment, scope and Show Matches: the
+     * panel hides its own and reads the condition from aCondition. A text rule keeps its own, since its text holds the
+     * whole rule.
+     */
+    void SetHosted( std::function<wxString()> aCondition );
+
+    /// The name and comment a hosting page shows, for the form to write with the rest of the rule
+    void SetRuleIdentity( const wxString& aName, const wxString& aComment );
+
+    /// The layers the selector lists after Any, as it labels them, or none for a kind with no layer selector
+    std::vector<wxString> GetLayerLabels() const;
+
+    /// The selector's choice: 0 is Any, then GetLayerLabels() in order
+    int GetLayerChoice() const;
+
+    /// Choose a layer without reporting a change
+    void SetLayerChoice( int aChoice );
+
     /// The layers the form currently selects, empty for any layer
     wxString GetLayerSource() const { return getSelectedLayerSource(); }
 
@@ -182,6 +201,8 @@ private:
     std::vector<int>  m_validLayers;
     LSEQ              m_layerList;
     BOARD*            m_board;
+    bool                      m_isHosted = false;
+    std::function<wxString()> m_hostedCondition;
     bool              m_validationSucceeded;
     bool              m_modified;
     wxString          m_validationMessage;
