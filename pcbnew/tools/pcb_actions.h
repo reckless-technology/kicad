@@ -560,6 +560,9 @@ public:
     static TOOL_ACTION sequenceNets;
     static TOOL_ACTION drcRuleEditor;
 
+    /// The PCB Rules and Constraints Editor (D R)
+    static TOOL_ACTION rulesEditor;
+
     static TOOL_ACTION editFpInFpEditor;
     static TOOL_ACTION editLibFpInFpEditor;
 

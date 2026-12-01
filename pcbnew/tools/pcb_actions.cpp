@@ -2241,6 +2241,12 @@ TOOL_ACTION PCB_ACTIONS::drcRuleEditor( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Design Rules..." ) )
         .Tooltip( _( "Edit the design rules in Board Setup" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::rulesEditor( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.DRETool.rulesEditor" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Rules..." ) )
+        .Tooltip( _( "Edit the design rules: the PCB Rules and Constraints Editor" ) ) );
+
 // PCB_CONTROL
 //
 

@@ -348,7 +348,7 @@ MENU_DEF PcbMenuBar()
     M place = PcbPlaceMenu();
 
     M design = M::Submenu( _( "&Design" ),
-                           { M::Item( _( "&Rules (Board Setup)..." ), PCB_ACTIONS::boardSetup ),
+                           { M::Item( _( "&Rules..." ), PCB_ACTIONS::rulesEditor ),
                              M::Item( _( "Layer Stac&k Manager..." ), PCB_ACTIONS::boardSetup ).KeyOnly(),
                              M::Item( _( "&Classes..." ), PCB_ACTIONS::boardSetup ).KeyOnly(),
                              M::Item( _( "Custom Rule &Editor..." ), PCB_ACTIONS::drcRuleEditor ), M::Separator(),

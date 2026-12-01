@@ -38,6 +38,7 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_board_statistics_base.cpp
     board_positional_reannotate.cpp
     dialogs/dialog_board_reannotate.cpp
+    dialogs/dialog_pcb_rules.cpp
     dialogs/dialog_cleanup_graphics.cpp
     dialogs/dialog_cleanup_graphics_base.cpp
     dialogs/dialog_cleanup_tracks_and_vias.cpp

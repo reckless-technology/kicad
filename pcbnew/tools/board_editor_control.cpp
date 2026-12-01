@@ -20,6 +20,7 @@
  */
 
 #include <dialogs/dialog_altium_export.h>
+#include <dialogs/dialog_pcb_rules.h>
 #include <dialogs/dialog_export_older_version.h>
 #include <jobs/job_pcb_downgrade.h>
 #include "board_editor_control.h"
@@ -678,6 +679,23 @@ int BOARD_EDITOR_CONTROL::BoardSetup( const TOOL_EVENT& aEvent [[maybe_unused]] 
 int BOARD_EDITOR_CONTROL::DesignRules( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     getEditFrame<PCB_EDIT_FRAME>()->ShowBoardSetupDialog( _( "Clearance" ) );
+    return 0;
+}
+
+
+int BOARD_EDITOR_CONTROL::RulesEditor( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    PCB_EDIT_FRAME* frame = getEditFrame<PCB_EDIT_FRAME>();
+
+    // The rules reach the editor through the board's net classes and settings, which must be current
+    frame->GetBoard()->BuildListOfNets();
+
+    DIALOG_PCB_RULES dlg( frame );
+
+    if( dlg.ShowQuasiModal() == wxID_OK )
+        frame->GetCanvas()->Refresh();
+
+    frame->GetCanvas()->SetFocus();
     return 0;
 }
 
@@ -2569,6 +2587,7 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::ExportFootprints,       PCB_ACTIONS::exportFootprints.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::BoardSetup,             PCB_ACTIONS::boardSetup.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::DesignRules,            PCB_ACTIONS::drcRuleEditor.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::RulesEditor, PCB_ACTIONS::rulesEditor.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ImportNetlist,          PCB_ACTIONS::importNetlist.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ImportSpecctraSession,  PCB_ACTIONS::importSpecctraSession.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ExportSpecctraDSN,      PCB_ACTIONS::exportSpecctraDSN.MakeEvent() );
