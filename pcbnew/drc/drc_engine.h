@@ -25,6 +25,7 @@
 #include <shared_mutex>
 #include <vector>
 #include <unordered_map>
+#include <unordered_set>
 
 #include <kiid.h>
 #include <layer_ids.h>
@@ -101,6 +102,38 @@ class DRC_CONSTRAINT;
 typedef std::function<void( const std::shared_ptr<DRC_ITEM>& aItem,
                             const VECTOR2I& aPos, int aLayer,
                             const std::function<void( PCB_MARKER* )>& aPathGenerator )> DRC_VIOLATION_HANDLER;
+
+
+/**
+ * The items a scoped DRC run checks, for on-line DRC: the items an edit added or changed.
+ *
+ * A footprint brings its pads, drawings, fields and zones with it.  A scoped run reports only the
+ * violations that involve an item of the scope, and it reports every one of them that a batch run
+ * of the same board reports.
+ */
+class DRC_ITEM_SCOPE
+{
+public:
+    explicit DRC_ITEM_SCOPE( const std::vector<BOARD_ITEM*>& aItems );
+
+    /// The items of the scope, footprints' children included
+    const std::vector<BOARD_ITEM*>& GetItems() const { return m_items; }
+
+    bool Contains( const BOARD_ITEM* aItem ) const { return m_itemSet.contains( aItem ); }
+
+    bool ContainsId( const KIID& aId ) const { return m_ids.contains( aId ); }
+
+    /// True if any of the items the violation names is an item of the scope
+    bool Involves( const DRC_ITEM& aViolation ) const;
+
+    bool HasZones() const { return m_hasZones; }
+
+private:
+    std::vector<BOARD_ITEM*>              m_items;
+    std::unordered_set<const BOARD_ITEM*> m_itemSet;
+    std::unordered_set<KIID>              m_ids;
+    bool                                  m_hasZones = false;
+};
 
 
 /**
@@ -201,6 +234,21 @@ public:
      */
     void RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aTestFootprints,
                    BOARD_COMMIT* aCommit = nullptr );
+
+    /**
+     * Run the providers that can take an item scope on @a aItems alone, for on-line DRC.
+     *
+     * Only violations that involve an item of the scope are reported, and every violation a batch
+     * run (RunTests()) of the same board reports that involves one of them is reported: the same
+     * providers run the same tests, so the two cannot disagree about what a violation is.
+     * Providers that cannot take a scope do not run.
+     *
+     * Call it with the board as a commit leaves it; it regenerates the caches its providers read.
+     */
+    void RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>& aItems, bool aReportAllTrackErrors );
+
+    /// The scope of the scoped run in progress, or nullptr outside one
+    const DRC_ITEM_SCOPE* GetItemScope() const { return m_itemScope.get(); }
 
     bool IsErrorLimitExceeded( int error_code );
 
@@ -377,6 +425,10 @@ private:
     };
 
     void loadImplicitRules();
+
+    /// Set each code's violation limit for a run, from the severities and the settable limit
+    void resetErrorLimits();
+
     std::shared_ptr<DRC_RULE> createImplicitRule( const wxString& name, DRC_IMPLICIT_SOURCE aImplicitSource );
 
 protected:
@@ -394,6 +446,9 @@ protected:
     mutable std::mutex         m_errorLimitsMutex;
     bool                       m_reportAllTrackErrors;
     bool                       m_testFootprints;
+
+    /// Set for the length of a scoped run only
+    std::unique_ptr<DRC_ITEM_SCOPE> m_itemScope;
 
     // constraint -> rule -> provider
     std::map<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>*> m_constraintMap;

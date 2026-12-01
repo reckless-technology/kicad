@@ -43,6 +43,7 @@
 #include <pcb_marker.h>
 #include <footprint.h>
 #include <pad.h>
+#include <pcb_field.h>
 #include <pcb_track.h>
 #include <pcb_shape.h>
 #include <core/profile.h>
@@ -81,6 +82,56 @@ void drcPrintDebugMessage( int level, const wxString& msg, const char *function,
         if( level <= setLevel )
             printf( "%-30s:%d | %s\n", function, line, (const char *) msg.c_str() );
     }
+}
+
+
+DRC_ITEM_SCOPE::DRC_ITEM_SCOPE( const std::vector<BOARD_ITEM*>& aItems )
+{
+    auto add = [&]( BOARD_ITEM* aItem )
+    {
+        if( !aItem || !m_itemSet.insert( aItem ).second )
+            return;
+
+        m_items.push_back( aItem );
+        m_ids.insert( aItem->m_Uuid );
+
+        if( aItem->Type() == PCB_ZONE_T )
+            m_hasZones = true;
+    };
+
+    for( BOARD_ITEM* item : aItems )
+    {
+        add( item );
+
+        if( item && item->Type() == PCB_FOOTPRINT_T )
+        {
+            FOOTPRINT* footprint = static_cast<FOOTPRINT*>( item );
+
+            for( PAD* pad : footprint->Pads() )
+                add( pad );
+
+            for( BOARD_ITEM* drawing : footprint->GraphicalItems() )
+                add( drawing );
+
+            for( PCB_FIELD* field : footprint->GetFields() )
+                add( field );
+
+            for( ZONE* zone : footprint->Zones() )
+                add( zone );
+        }
+    }
+}
+
+
+bool DRC_ITEM_SCOPE::Involves( const DRC_ITEM& aViolation ) const
+{
+    for( const KIID& id : aViolation.GetIDs() )
+    {
+        if( m_ids.contains( id ) )
+            return true;
+    }
+
+    return false;
 }
 
 
@@ -953,24 +1004,16 @@ void DRC_ENGINE::RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aT
     m_reportAllTrackErrors = aReportAllTrackErrors;
     m_testFootprints = aTestFootprints;
 
-    for( int ii = DRCE_FIRST; ii <= DRCE_LAST; ++ii )
-    {
-        if( m_designSettings->Ignore( ii ) )
-            m_errorLimits[ ii ] = 0;
-        else if( ii == DRCE_CLEARANCE || ii == DRCE_UNCONNECTED_ITEMS )
-            m_errorLimits[ii] = m_violationLimit.value_or( EXTENDED_ERROR_LIMIT );
-        else
-            m_errorLimits[ii] = m_violationLimit.value_or( ERROR_LIMIT );
-    }
+    resetErrorLimits();
 
     DRC_TEST_PROVIDER::Init();
 
-    m_board->IncrementTimeStamp();      // Invalidate all caches...
+    m_board->IncrementTimeStamp(); // Invalidate all caches...
 
     DRC_CACHE_GENERATOR cacheGenerator;
     cacheGenerator.SetDRCEngine( this );
 
-    if( !cacheGenerator.Run() )         // ... and regenerate them.
+    if( !cacheGenerator.Run() ) // ... and regenerate them.
         return;
 
     // Recompute component classes
@@ -1001,6 +1044,86 @@ void DRC_ENGINE::RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aT
 
     // DRC tests are multi-threaded; anything that causes us to attempt to re-generate the
     // caches while DRC is running is problematic.
+    wxASSERT( timestamp == m_board->GetTimeStamp() );
+}
+
+
+void DRC_ENGINE::resetErrorLimits()
+{
+    std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
+
+    for( int ii = DRCE_FIRST; ii <= DRCE_LAST; ++ii )
+    {
+        if( m_designSettings->Ignore( ii ) )
+            m_errorLimits[ ii ] = 0;
+        else if( ii == DRCE_CLEARANCE || ii == DRCE_UNCONNECTED_ITEMS )
+            m_errorLimits[ii] = m_violationLimit.value_or( EXTENDED_ERROR_LIMIT );
+        else
+            m_errorLimits[ii] = m_violationLimit.value_or( ERROR_LIMIT );
+    }
+}
+
+
+void DRC_ENGINE::RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>& aItems, bool aReportAllTrackErrors )
+{
+    PROF_TIMER timer;
+
+    SetUserUnits( aUnits );
+
+    m_reportAllTrackErrors = aReportAllTrackErrors;
+    m_testFootprints = false;
+
+    resetErrorLimits();
+
+    DRC_TEST_PROVIDER::Init();
+
+    // Cleared on every way out, so that no later batch run is filtered by it
+    struct SCOPE_GUARD
+    {
+        ~SCOPE_GUARD() { scope.reset(); }
+        std::unique_ptr<DRC_ITEM_SCOPE>& scope;
+    } scopeGuard{ m_itemScope };
+
+    m_itemScope = std::make_unique<DRC_ITEM_SCOPE>( aItems );
+
+    DRC_CACHE_GENERATOR cacheGenerator;
+    cacheGenerator.SetDRCEngine( this );
+
+    if( !cacheGenerator.RunScoped( *m_itemScope ) )
+        return;
+
+    // As in RunTests(): conditions read component classes, and fromTo() conditions the from-to cache
+    PROF_TIMER stepTimer;
+    m_board->GetComponentClassManager().ForceComponentClassRecalculation();
+    wxLogTrace( traceDrcProfile, "Scoped DRC cache step 'component classes' took %0.3f ms", stepTimer.msecs() );
+
+    stepTimer.Start();
+
+    if( std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_board->GetConnectivity() )
+        connectivity->GetFromToCache()->Rebuild( m_board );
+
+    wxLogTrace( traceDrcProfile, "Scoped DRC cache step 'from-to cache' took %0.3f ms", stepTimer.msecs() );
+    wxLogTrace( traceDrcProfile, "Scoped DRC caches took %0.3f ms", timer.msecs() );
+
+    int timestamp = m_board->GetTimeStamp();
+
+    for( DRC_TEST_PROVIDER* provider : m_testProviders )
+    {
+        if( !provider->SupportsItemScope() )
+            continue;
+
+        PROF_TIMER providerTimer;
+
+        if( !provider->RunTests( aUnits ) )
+            break;
+
+        providerTimer.Stop();
+        wxLogTrace( traceDrcProfile, "DRC provider '%s' took %0.3f ms", provider->GetName(), providerTimer.msecs() );
+    }
+
+    timer.Stop();
+    wxLogTrace( traceDrcProfile, "DRC took %0.3f ms", timer.msecs() );
+
     wxASSERT( timestamp == m_board->GetTimeStamp() );
 }
 
@@ -2382,6 +2505,11 @@ int DRC_ENGINE::GetErrorLimit( int error_code )
 void DRC_ENGINE::ReportViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos,
                                   int aMarkerLayer, const std::function<void( PCB_MARKER* )>& aPathGenerator )
 {
+    // A scoped run tests the items near its scope as well as the scope's own, and reports only
+    // what involves the scope.  Dropped before the limit, which counts reported violations only.
+    if( m_itemScope && !m_itemScope->Involves( *aItem ) )
+        return;
+
     {
         std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
 

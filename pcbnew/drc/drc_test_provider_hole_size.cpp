@@ -45,6 +45,8 @@ public:
 
     virtual bool Run() override;
 
+    virtual bool SupportsItemScope() const override { return true; }
+
     virtual const wxString GetName() const override { return wxT( "hole_size" ); };
 
 private:
@@ -60,13 +62,10 @@ bool DRC_TEST_PROVIDER_HOLE_SIZE::Run()
         if( !reportPhase( _( "Checking pad holes..." ) ) )
             return false;   // DRC cancelled
 
-        for( FOOTPRINT* footprint : m_drcEngine->GetBoard()->Footprints() )
+        for( PAD* pad : padsInScope() )
         {
-            for( PAD* pad : footprint->Pads() )
-            {
-                if( !m_drcEngine->IsErrorLimitExceeded( DRCE_DRILL_OUT_OF_RANGE ) )
-                    checkPadHole( pad );
-            }
+            if( !m_drcEngine->IsErrorLimitExceeded( DRCE_DRILL_OUT_OF_RANGE ) )
+                checkPadHole( pad );
         }
     }
 
@@ -84,7 +83,7 @@ bool DRC_TEST_PROVIDER_HOLE_SIZE::Run()
                 return false;   // DRC cancelled
         }
 
-        for( PCB_TRACK* track : m_drcEngine->GetBoard()->Tracks() )
+        for( PCB_TRACK* track : tracksInScope() )
         {
             if( track->Type() == PCB_VIA_T )
             {

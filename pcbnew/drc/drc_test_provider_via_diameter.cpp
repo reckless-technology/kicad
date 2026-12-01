@@ -40,6 +40,8 @@ public:
 
     virtual bool Run() override;
 
+    virtual bool SupportsItemScope() const override { return true; }
+
     virtual const wxString GetName() const override { return wxT( "diameter" ); };
 };
 
@@ -171,12 +173,13 @@ bool DRC_TEST_PROVIDER_VIA_DIAMETER::Run()
                 return true;
             };
 
-    const int progressDelta = 500;
-    int       ii = 0;
+    const int               progressDelta = 500;
+    int                     ii = 0;
+    std::vector<PCB_TRACK*> tracks = tracksInScope();
 
-    for( PCB_TRACK* item : m_drcEngine->GetBoard()->Tracks() )
+    for( PCB_TRACK* item : tracks )
     {
-        if( !reportProgress( ii++, m_drcEngine->GetBoard()->Tracks().size(), progressDelta ) )
+        if( !reportProgress( ii++, tracks.size(), progressDelta ) )
             break;
 
         if( !checkViaDiameter( item ) )

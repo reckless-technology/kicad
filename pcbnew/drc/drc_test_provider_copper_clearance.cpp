@@ -18,6 +18,7 @@
  */
 
 #include <common.h>
+#include <core/profile.h>
 #include <board_design_settings.h>
 #include <footprint.h>
 #include <layer_range.h>
@@ -46,6 +47,9 @@
 #include <optional>
 #include <set>
 
+static const wxChar* traceDrcProfile = wxT( "KICAD_DRC_PROFILE" );
+
+
 /*
     Copper clearance test. Checks all copper items (pads, vias, tracks, drawings, zones) for their
     electrical clearance.
@@ -68,6 +72,8 @@ public:
     virtual ~DRC_TEST_PROVIDER_COPPER_CLEARANCE() = default;
 
     virtual bool Run() override;
+
+    virtual bool SupportsItemScope() const override { return true; }
 
     virtual const wxString GetName() const override { return wxT( "clearance" ); };
 
@@ -124,9 +130,38 @@ private:
         return std::max( 0, aClearance - m_drcEpsilon );
     };
 
+    /**
+     * In a scoped run, index the boxes that an item's own bounding box has to touch for one of its
+     * tests to find an item of the scope.  An item's copper query covers its bounding box grown by
+     * at most the largest clearance, and finds a tree entry whose box, the entry's shape grown by
+     * the largest clearance, it touches; its zone query covers the same box and finds a zone whose
+     * bounding box it touches.  So each scope item's box is its bounding box joined with its shape
+     * on each copper layer, grown by twice the largest clearance.
+     */
+    void buildScopeReach( const DRC_ITEM_SCOPE& aScope );
+
+    /// True in a batch run; in a scoped run, true if a test of @a aItem can find an item of the scope
+    bool canReachScope( const BOARD_ITEM* aItem ) const;
+
+    /// True in a batch run, and in a scoped run for an item of the scope
+    bool isScopeItem( const BOARD_ITEM* aItem ) const { return !m_scope || m_scope->Contains( aItem ); }
+
+    /**
+     * Which of the zones near an item to test it against.  In a batch run and for an item of the
+     * scope, all of them.  For another item only the scope's own, since its tests against any
+     * other zone can only find violations that do not involve the scope.
+     */
+    bool testsZone( bool aIsScopeItem, ZONE* aZone ) const { return aIsScopeItem || m_scope->Contains( aZone ); }
+
 private:
     int            m_drcEpsilon;
     DRC_ZONE_INDEX m_zoneIndex;
+
+    /// The scope of a scoped run, or nullptr in a batch run
+    const DRC_ITEM_SCOPE* m_scope = nullptr;
+
+    /// In a scoped run, the boxes of buildScopeReach()
+    KIRTREE::PACKED_RTREE<size_t, int, 2> m_scopeReach;
 
     /// NPTH holes without a net drilled through own-footprint copper, by layer: that copper's net
     std::map<std::pair<const PAD*, PCB_LAYER_ID>, int> m_coveredHoleNets;
@@ -145,6 +180,32 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::Run()
 
     m_drcEpsilon = m_board->GetDesignSettings().GetDRCEpsilon();
 
+    struct SCOPE_GUARD
+    {
+        ~SCOPE_GUARD()
+        {
+            provider.m_scope = nullptr;
+            provider.m_scopeReach = KIRTREE::PACKED_RTREE<size_t, int, 2>();
+        }
+
+        DRC_TEST_PROVIDER_COPPER_CLEARANCE& provider;
+    } scopeGuard{ *this };
+
+    PROF_TIMER stepTimer;
+
+    auto traceStep = [&]( const wxChar* aStep )
+    {
+        wxLogTrace( traceDrcProfile, "DRC clearance step '%s' took %0.3f ms", aStep, stepTimer.msecs() );
+        stepTimer.Start();
+    };
+
+    m_scope = m_drcEngine->GetItemScope();
+
+    if( m_scope )
+        buildScopeReach( *m_scope );
+
+    traceStep( wxT( "scope reach" ) );
+
     struct ZONE_INDEX_GUARD
     {
         ~ZONE_INDEX_GUARD() { index.Clear(); }
@@ -160,6 +221,7 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::Run()
     } coveredHolesGuard{ m_coveredHoleNets };
 
     collectCoveredHoles();
+    traceStep( wxT( "zone index and covered holes" ) );
 
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_CLEARANCE ) )
     {
@@ -175,6 +237,8 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::Run()
 
         testTrackClearances();
     }
+
+    traceStep( wxT( "tracks" ) );
 
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_CLEARANCE ) )
     {
@@ -192,6 +256,8 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::Run()
         testPadClearances();
     }
 
+    traceStep( wxT( "pads" ) );
+
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_CLEARANCE ) )
     {
         if( !reportPhase( _( "Checking copper graphic clearances..." ) ) )
@@ -207,7 +273,10 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::Run()
         testGraphicClearances();
     }
 
-    if( !m_drcEngine->IsErrorLimitExceeded( DRCE_CLEARANCE ) )
+    traceStep( wxT( "graphics" ) );
+
+    // Zone against zone and teardrop against zone name only zones
+    if( !m_drcEngine->IsErrorLimitExceeded( DRCE_CLEARANCE ) && ( !m_scope || m_scope->HasZones() ) )
     {
         if( !reportPhase( _( "Checking copper zone clearances..." ) ) )
             return false;   // DRC cancelled
@@ -218,6 +287,7 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::Run()
             return false; // DRC cancelled
 
         testTeardropClearances();
+        traceStep( wxT( "zones and teardrops" ) );
     }
 
     return !m_drcEngine->IsCancelled();
@@ -237,6 +307,74 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::collectZonesNear( BOARD_ITEM* aItem, PC
     query.Inflate( m_board->m_DRCMaxClearance );
 
     m_zoneIndex.Query( aLayer, query, aZones );
+}
+
+
+void DRC_TEST_PROVIDER_COPPER_CLEARANCE::buildScopeReach( const DRC_ITEM_SCOPE& aScope )
+{
+    LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
+    KIRTREE::PACKED_RTREE<size_t, int, 2>::Builder builder;
+
+    // One more than twice the clearance, so that boxes which only touch still count
+    int reach = 2 * m_board->m_DRCMaxClearance + 1;
+
+    for( BOARD_ITEM* item : aScope.GetItems() )
+    {
+        // A footprint has no copper of its own; the scope holds its pads, drawings and zones
+        if( item->Type() == PCB_FOOTPRINT_T )
+            continue;
+
+        BOX2I box = item->GetBoundingBox();
+        LSET  copperLayers = item->GetLayerSet() & boardCopperLayers;
+
+        // As the copper tree has them: a pad's hole is in every copper layer
+        if( item->Type() == PCB_PAD_T && static_cast<PAD*>( item )->HasHole() )
+            copperLayers = boardCopperLayers;
+
+        if( item->Type() != PCB_ZONE_T )
+        {
+            for( PCB_LAYER_ID layer : copperLayers )
+            {
+                if( std::shared_ptr<SHAPE> shape =
+                            item->GetEffectiveShape( layer, FLASHING::DEFAULT, CLEARANCE_CONSTRAINT ) )
+                {
+                    box.Merge( shape->BBox() );
+                }
+            }
+        }
+
+        box.Inflate( reach );
+
+        const int minimum[2] = { box.GetX(), box.GetY() };
+        const int maximum[2] = { box.GetRight(), box.GetBottom() };
+        builder.Add( minimum, maximum, 0 );
+    }
+
+    m_scopeReach = builder.Build();
+}
+
+
+bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::canReachScope( const BOARD_ITEM* aItem ) const
+{
+    if( !m_scope )
+        return true;
+
+    if( m_scope->Contains( aItem ) )
+        return true;
+
+    BOX2I     box = aItem->GetBoundingBox();
+    const int minimum[2] = { box.GetX(), box.GetY() };
+    const int maximum[2] = { box.GetRight(), box.GetBottom() };
+    bool      found = false;
+
+    auto visitor = [&]( size_t ) -> bool
+    {
+        found = true;
+        return false;
+    };
+
+    m_scopeReach.Search( minimum, maximum, visitor );
+    return found;
 }
 
 
@@ -668,96 +806,115 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
     std::map<BOARD_ITEM*, int>  freePadsUsageMap;
     std::mutex                  freePadsUsageMapMutex;
     std::atomic<size_t>         done( 0 );
-    size_t                      count = m_board->Tracks().size();
+    std::vector<PCB_TRACK*>     tracks;
+
+    for( PCB_TRACK* track : m_board->Tracks() )
+    {
+        if( canReachScope( track ) )
+            tracks.push_back( track );
+    }
+
+    size_t count = tracks.size();
 
     REPORT_AUX( wxString::Format( wxT( "Testing %zu tracks & vias..." ), count ) );
 
     LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
 
-    auto testTrack =
-            [&]( const int trackIdx )
-            {
-                PCB_TRACK*         track = m_board->Tracks()[trackIdx];
-                std::vector<ZONE*> zones;
+    auto testTrack = [&]( const int trackIdx )
+    {
+        PCB_TRACK*         track = tracks[trackIdx];
+        std::vector<ZONE*> zones;
+        bool               isOwn = isScopeItem( track );
 
-                for( PCB_LAYER_ID layer : LSET( track->GetLayerSet() & boardCopperLayers ) )
-                {
-                    std::shared_ptr<SHAPE> trackShape = track->GetEffectiveShape( layer );
+        // Outside the scope a track looks only for the scope's items, unless it stops at its
+        // first error: which error that is depends on the items outside the scope too
+        bool onlyScopeItems = !isOwn && m_drcEngine->GetReportAllTrackErrors();
 
-                    m_board->m_CopperItemRTreeCache->QueryCollidingPreparedCopper( track, trackShape, layer,
-                            // Filter:
-                            [&]( BOARD_ITEM* other ) -> bool
-                            {
-                                if( other->IsConnected() && effectiveNetCode( other, layer ) == track->GetNetCode() )
-                                {
-                                    return false;
-                                }
+        for( PCB_LAYER_ID layer : LSET( track->GetLayerSet() & boardCopperLayers ) )
+        {
+            std::shared_ptr<SHAPE> trackShape = track->GetEffectiveShape( layer );
 
-                                // Dedup on UUID, not heap address, so that exclusion checking
-                                // against previously-generated violations will work
-                                KICAD_T otherType = other->Type();
-
-                                if( ( otherType == PCB_TRACE_T || otherType == PCB_ARC_T || otherType == PCB_VIA_T )
-                                        && track->m_Uuid > other->m_Uuid )
-                                {
-                                    return false;
-                                }
-
-                                return true;
-                            },
-                            // Visitor:
-                            [&]( BOARD_ITEM* other, const std::shared_ptr<SHAPE>& aPreparedOther ) -> bool
-                            {
-                                if( m_drcEngine->IsCancelled() )
-                                    return false;
-
-                                if( other->Type() == PCB_PAD_T && static_cast<PAD*>( other )->IsFreePad() )
-                                {
-                                    if( aPreparedOther->Collide( trackShape.get() ) )
-                                    {
-                                        std::lock_guard<std::mutex> lock( freePadsUsageMapMutex );
-                                        auto it = freePadsUsageMap.find( other );
-
-                                        if( it == freePadsUsageMap.end() )
-                                        {
-                                            freePadsUsageMap[ other ] = track->GetNetCode();
-                                            return true;    // Continue colliding tests
-                                        }
-                                        else if( it->second == track->GetNetCode() )
-                                        {
-                                            return true;    // Continue colliding tests
-                                        }
-                                    }
-                                }
-
-                                if( !testSingleLayerItemAgainstItem( track, trackShape.get(), layer, other,
-                                                                     aPreparedOther.get() ) )
-                                {
-                                    if( !m_drcEngine->GetReportAllTrackErrors() )
-                                        return false;
-                                }
-
-                                return !m_drcEngine->IsCancelled();
-                            },
-                            m_board->m_DRCMaxClearance, true );
-
-                    collectZonesNear( track, layer, zones );
-
-                    for( ZONE* zone : zones )
+            m_board->m_CopperItemRTreeCache->QueryCollidingPreparedCopper(
+                    track, trackShape, layer,
+                    // Filter:
+                    [&]( BOARD_ITEM* other ) -> bool
                     {
-                        testItemAgainstZone( track, zone, layer );
+                        if( onlyScopeItems && !m_scope->Contains( other ) )
+                            return false;
 
+                        if( other->IsConnected() && effectiveNetCode( other, layer ) == track->GetNetCode() )
+                        {
+                            return false;
+                        }
+
+                        // Dedup on UUID, not heap address, so that exclusion checking
+                        // against previously-generated violations will work
+                        KICAD_T otherType = other->Type();
+
+                        if( ( otherType == PCB_TRACE_T || otherType == PCB_ARC_T || otherType == PCB_VIA_T )
+                            && track->m_Uuid > other->m_Uuid )
+                        {
+                            return false;
+                        }
+
+                        return true;
+                    },
+                    // Visitor:
+                    [&]( BOARD_ITEM* other, const std::shared_ptr<SHAPE>& aPreparedOther ) -> bool
+                    {
                         if( m_drcEngine->IsCancelled() )
-                            break;
-                    }
-                }
+                            return false;
 
-                done.fetch_add( 1 );
-            };
+                        if( other->Type() == PCB_PAD_T && static_cast<PAD*>( other )->IsFreePad() )
+                        {
+                            if( aPreparedOther->Collide( trackShape.get() ) )
+                            {
+                                std::lock_guard<std::mutex> lock( freePadsUsageMapMutex );
+                                auto                        it = freePadsUsageMap.find( other );
+
+                                if( it == freePadsUsageMap.end() )
+                                {
+                                    freePadsUsageMap[other] = track->GetNetCode();
+                                    return true; // Continue colliding tests
+                                }
+                                else if( it->second == track->GetNetCode() )
+                                {
+                                    return true; // Continue colliding tests
+                                }
+                            }
+                        }
+
+                        if( !testSingleLayerItemAgainstItem( track, trackShape.get(), layer, other,
+                                                             aPreparedOther.get() ) )
+                        {
+                            if( !m_drcEngine->GetReportAllTrackErrors() )
+                                return false;
+                        }
+
+                        return !m_drcEngine->IsCancelled();
+                    },
+                    m_board->m_DRCMaxClearance, true );
+
+            collectZonesNear( track, layer, zones );
+
+            for( ZONE* zone : zones )
+            {
+                if( !testsZone( isOwn, zone ) )
+                    continue;
+
+                testItemAgainstZone( track, zone, layer );
+
+                if( m_drcEngine->IsCancelled() )
+                    break;
+            }
+        }
+
+        done.fetch_add( 1 );
+    };
 
     thread_pool& tp = GetKiCadThreadPool();
 
-    auto track_futures = tp.submit_loop( 0, m_board->Tracks().size(), testTrack, m_board->Tracks().size() );
+    auto track_futures = tp.submit_loop( 0, tracks.size(), testTrack, tracks.size() );
 
     while( done < count )
     {
@@ -814,6 +971,13 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::collectCoveredHoles()
         for( PAD* hole : footprint->Pads() )
         {
             if( hole->GetAttribute() != PAD_ATTRIB::NPTH || !hole->HasHole() || hole->GetNetCode() != 0 )
+                continue;
+
+            // A scoped run reads the net of no hole beyond the scope's reach: an item outside the
+            // scope reads only the nets of the scope's items, and an item of the scope only those
+            // of the items its own queries find.  Not so for a track that stops at its first error,
+            // which looks at everything near it.
+            if( m_drcEngine->GetReportAllTrackErrors() && !canReachScope( hole ) )
                 continue;
 
             for( PAD* copper : footprint->Pads() )
@@ -1099,6 +1263,12 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances( )
 
                 for( PAD* pad : footprint->Pads() )
                 {
+                    if( !canReachScope( pad ) )
+                        continue;
+
+                    // Outside the scope a pad looks only for the scope's items
+                    bool isOwn = isScopeItem( pad );
+
                     // Through-hole pads are tested per-layer, so overlapping TH pads
                     // may produce one violation per shared copper layer. This is
                     // intentional for parallelized DRC to avoid cross-layer shared state.
@@ -1114,6 +1284,9 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances( )
                                 // Filter:
                                 [&]( BOARD_ITEM* other ) -> bool
                                 {
+                                    if( !isOwn && !m_scope->Contains( other ) )
+                                        return false;
+
                                     // Dedup on UUID, not heap address, so that exclusion
                                     // checking against previously-generated violations will work
                                     if( other->Type() == PCB_PAD_T && pad->m_Uuid > other->m_Uuid )
@@ -1135,6 +1308,9 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances( )
 
                         for( ZONE* zone : zones )
                         {
+                            if( !testsZone( isOwn, zone ) )
+                                continue;
+
                             testItemAgainstZone( pad, zone, layer );
 
                             if( m_drcEngine->IsCancelled() )
@@ -1191,14 +1367,29 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
 
                 PCB_LAYER_ID       layer = item->GetLayer();
                 std::vector<ZONE*> zones;
+                bool               isOwn = isScopeItem( item );
+                bool               isKnockout = isKnockoutText( item );
 
                 collectZonesNear( item, layer, zones );
 
+                // Knockout text carries the net it takes from one zone to the next, so outside the
+                // scope it is tested against all of them or, with no zone of the scope among them,
+                // against none
+                if( isKnockout && !isOwn
+                    && std::none_of( zones.begin(), zones.end(),
+                                     [&]( ZONE* zone )
+                                     {
+                                         return testsZone( false, zone );
+                                     } ) )
+                {
+                    return;
+                }
+
                 for( ZONE* zone : zones )
                 {
-                    if( isKnockoutText( item ) )
+                    if( isKnockout )
                         testKnockoutTextAgainstZone( item, &inheritedNet, zone );
-                    else
+                    else if( testsZone( isOwn, zone ) )
                         testItemAgainstZone( item, zone, layer );
 
                     if( m_drcEngine->IsCancelled() )
@@ -1212,20 +1403,25 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
                 PCB_LAYER_ID layer = graphic->GetLayer();
                 std::shared_ptr<SHAPE> queryShape = graphic->GetEffectiveShape( layer );
                 std::shared_ptr<SHAPE> semanticShape;
+                bool                   isOwn = isScopeItem( graphic );
 
-                m_board->m_CopperItemRTreeCache->QueryCollidingPreparedCopper( graphic, queryShape, layer,
+                m_board->m_CopperItemRTreeCache->QueryCollidingPreparedCopper(
+                        graphic, queryShape, layer,
                         // Filter:
                         [&]( BOARD_ITEM* other ) -> bool
                         {
-                             // Graphics are often compound shapes so ignore collisions between shapes
-                             // in a single footprint.
-                             if( graphic->Type() == PCB_SHAPE_T
-                                        && other->Type() == PCB_SHAPE_T
-                                        && graphic->GetParentFootprint()
-                                        && graphic->GetParentFootprint() == other->GetParentFootprint() )
-                             {
-                                 return false;
-                             }
+                            // Outside the scope a graphic looks only for the scope's items
+                            if( !isOwn && !m_scope->Contains( other ) )
+                                return false;
+
+                            // Graphics are often compound shapes so ignore collisions between shapes
+                            // in a single footprint.
+                            if( graphic->Type() == PCB_SHAPE_T && other->Type() == PCB_SHAPE_T
+                                && graphic->GetParentFootprint()
+                                && graphic->GetParentFootprint() == other->GetParentFootprint() )
+                            {
+                                return false;
+                            }
 
                             // Track clearances are tested in testTrackClearances()
                             if( other->Type() == PCB_TRACE_T
@@ -1273,8 +1469,26 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
 
     BS::multi_future<void> graphic_futures;
 
+    // In a scoped run, only copper graphics that can reach the scope
+    auto isTested = [this]( BOARD_ITEM* item ) -> bool
+    {
+        if( !m_scope )
+            return true;
+
+        if( !IsCopperLayer( item->GetLayer() ) && !item->IsOnCopperLayer() )
+            return false;
+
+        return canReachScope( item );
+    };
+
     for( BOARD_ITEM* item : m_board->Drawings() )
     {
+        if( !isTested( item ) )
+        {
+            done.fetch_add( 1 );
+            continue;
+        }
+
         graphic_futures.push_back( tp.submit_task(
                 [this, item, &done, testGraphicAgainstZone, testCopperGraphic]()
                 {
@@ -1296,10 +1510,16 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
         graphic_futures.push_back( tp.submit_task(
-                [this, footprint, &done, testGraphicAgainstZone, testCopperGraphic]()
+                [this, footprint, &done, testGraphicAgainstZone, testCopperGraphic, isTested]()
                 {
                     for( BOARD_ITEM* item : footprint->GraphicalItems() )
                     {
+                        if( !isTested( item ) )
+                        {
+                            done.fetch_add( 1 );
+                            continue;
+                        }
+
                         if( !m_drcEngine->IsCancelled() )
                         {
                             testGraphicAgainstZone( item );
@@ -1318,7 +1538,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
                     // copper when placed on a copper layer, so they must be tested too.
                     for( PCB_FIELD* field : footprint->GetFields() )
                     {
-                        if( !m_drcEngine->IsCancelled() )
+                        if( !m_drcEngine->IsCancelled() && isTested( field ) )
                         {
                             testGraphicAgainstZone( field );
                             done.fetch_add( 1 );
@@ -1349,6 +1569,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTeardropClearances()
         if( !teardrop->IsTeardropArea() )
             continue;
 
+        bool isOwn = isScopeItem( teardrop );
+
         for( PCB_LAYER_ID layer : LSET( teardrop->GetLayerSet() & boardCopperLayers ) )
         {
             if( m_drcEngine->IsCancelled() )
@@ -1364,6 +1586,9 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTeardropClearances()
                 // For teardrop-vs-teardrop pairs, use pointer ordering so each
                 // pair is tested only once.
                 if( zone->IsTeardropArea() && zone < teardrop )
+                    continue;
+
+                if( !testsZone( isOwn, zone ) )
                     continue;
 
                 testItemAgainstZone( teardrop, zone, layer );
@@ -1548,6 +1773,9 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
 
             // rule areas may overlap at will
             if( zoneA->GetIsRuleArea() || zoneB->GetIsRuleArea() )
+                continue;
+
+            if( m_scope && !m_scope->Contains( zoneA ) && !m_scope->Contains( zoneB ) )
                 continue;
 
             SHAPE_POLY_SET* polyA = zoneA->GetFill( layer );

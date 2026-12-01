@@ -152,6 +152,49 @@ bool DRC_TEST_PROVIDER::reportPhase( const wxString& aMessage )
 }
 
 
+std::vector<PCB_TRACK*> DRC_TEST_PROVIDER::tracksInScope() const
+{
+    const DRC_ITEM_SCOPE* scope = m_drcEngine->GetItemScope();
+    BOARD*                board = m_drcEngine->GetBoard();
+
+    if( !scope )
+        return std::vector<PCB_TRACK*>( board->Tracks().begin(), board->Tracks().end() );
+
+    std::vector<PCB_TRACK*> tracks;
+
+    for( BOARD_ITEM* item : scope->GetItems() )
+    {
+        if( item->Type() == PCB_TRACE_T || item->Type() == PCB_ARC_T || item->Type() == PCB_VIA_T )
+            tracks.push_back( static_cast<PCB_TRACK*>( item ) );
+    }
+
+    return tracks;
+}
+
+
+std::vector<PAD*> DRC_TEST_PROVIDER::padsInScope() const
+{
+    const DRC_ITEM_SCOPE* scope = m_drcEngine->GetItemScope();
+    std::vector<PAD*>     pads;
+
+    if( !scope )
+    {
+        for( FOOTPRINT* footprint : m_drcEngine->GetBoard()->Footprints() )
+            pads.insert( pads.end(), footprint->Pads().begin(), footprint->Pads().end() );
+
+        return pads;
+    }
+
+    for( BOARD_ITEM* item : scope->GetItems() )
+    {
+        if( item->Type() == PCB_PAD_T )
+            pads.push_back( static_cast<PAD*>( item ) );
+    }
+
+    return pads;
+}
+
+
 int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, const LSET& aLayers,
                                             const std::function<bool( BOARD_ITEM*)>& aFunc )
 {

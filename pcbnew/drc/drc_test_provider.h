@@ -27,9 +27,12 @@
 
 #include <functional>
 #include <set>
+#include <vector>
 
 class DRC_ENGINE;
 class DRC_TEST_PROVIDER;
+class PAD;
+class PCB_TRACK;
 class DRC_RULE;
 class DRC_CONSTRAINT;
 
@@ -125,6 +128,13 @@ public:
 
     virtual const wxString GetName() const;
 
+    /**
+     * True if this provider can run on an item scope (DRC_ENGINE::RunScopedTests()): it tests
+     * only the items that can be in a violation with an item of the scope, and reports, of those,
+     * exactly the violations a batch run reports.
+     */
+    virtual bool SupportsItemScope() const { return false; }
+
 protected:
     int forEachGeometryItem( const std::vector<KICAD_T>& aTypes, const LSET& aLayers,
                              const std::function<bool(BOARD_ITEM*)>& aFunc );
@@ -152,6 +162,20 @@ protected:
     virtual bool reportPhase( const wxString& aStageName );
 
     bool isInvisibleText( const BOARD_ITEM* aItem ) const;
+
+    /// The board's tracks, arcs and vias, or in a scoped run those of the scope
+    std::vector<PCB_TRACK*> tracksInScope() const;
+
+    /// The board's pads, footprint by footprint, or in a scoped run those of the scope
+    std::vector<PAD*> padsInScope() const;
+
+    /// True in a batch run, and in a scoped run for an item of the scope
+    bool isInScope( const BOARD_ITEM* aItem ) const
+    {
+        const DRC_ITEM_SCOPE* scope = m_drcEngine->GetItemScope();
+
+        return !scope || scope->Contains( aItem );
+    }
 
     wxString formatMsg( const wxString& aFormatString, const wxString& aSource, double aConstraint,
                         double aActual, EDA_DATA_TYPE aDataType = EDA_DATA_TYPE::DISTANCE );
