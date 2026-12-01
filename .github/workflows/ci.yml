@@ -124,7 +124,7 @@ jobs:
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
-            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON \
+            -DKICAD_VERSION_EXTRA=reckless \
             -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
@@ -265,7 +265,7 @@ jobs:
           # /Z7 instead of /Zi (the CMP0141 and MSVC_DEBUG_INFORMATION_FORMAT lines) so that ccache can cache objects
           cmake -S . -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=RelWithDebInfo `
-            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON -DKICAD_DRC_PROTO=ON `
+            -DKICAD_VERSION_EXTRA=reckless -DKICAD_DRC_PROTO=ON `
             -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
@@ -448,7 +448,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=RelWithDebInfo -DKICAD_WERROR=ON \
             "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
             -DKICAD_BUILD_QA_TESTS=ON -DKICAD_SPICE_QA=ON \
-            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_INTERACTION=ON -DKICAD_HOUSE_FONTS=ON -DKICAD_HOUSE_THEME=ON \
+            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_FONTS=ON -DKICAD_HOUSE_THEME=ON \
             "-DCMAKE_PREFIX_PATH=$HOME/nng-1.12.5" \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
