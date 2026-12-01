@@ -215,6 +215,8 @@ their code fails that build like any other, on MSVC as well as clang.
 | `windows` | Windows Server 2025 | MSVC `/W4 /WX`, vcpkg (binary archives cached), ccache | non-blocking until green | push to `reckless/main` and by hand |
 | `macos` | macOS 15, arm64 | Apple clang, Homebrew, ccache | all | push to `reckless/main` and by hand |
 
+The `macos` job pins the deployment target (`MACOS_MIN_VERSION`, so `CMAKE_OSX_DEPLOYMENT_TARGET`) to 15.0, the oldest macOS Apple still supports, instead of the runner's own version (#354); the reason is in the comment in `ci.yml`.
+
 Policy (the owner's decisions of 2026-11-30):
 
 - **A pull request runs `linux` only.** `windows` and `macos` run on `reckless/main`, so a platform break shows up after
