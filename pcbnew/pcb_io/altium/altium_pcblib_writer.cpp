@@ -1280,6 +1280,13 @@ void WRITER::writeRuleArea( const ZONE& aZone )
         return;
     }
 
+    // A footprint's rule area keeps its outline in the footprint's own frame, which is where a library holds it and
+    // not where a board does. A ring (a keep-out drawn as an arc with a width) is held as one outline with a seam
+    // that joins its two edges; Altium draws a hole in a region as an edge of its own and hit-tests the copper
+    // between the edges, so the seam is taken out and the ring is written as an outline with a hole
+    SHAPE_POLY_SET outline = m_isBoard ? aZone.GetBoardOutline() : *aZone.Outline();
+    outline.Unfracture();
+
     int restrictions = 0;
 
     if( aZone.GetDoNotAllowVias() )
@@ -1313,19 +1320,19 @@ void WRITER::writeRuleArea( const ZONE& aZone )
 
     if( restrictions == 0x1F && ( copper & boardCopper ) == boardCopper )
     {
-        writeRegion( *aZone.Outline(), ALTIUM_KEEP_OUT_LAYER, nullptr, 0 );
+        writeRegion( outline, ALTIUM_KEEP_OUT_LAYER, nullptr, 0 );
         return;
     }
 
     // Every copper layer is the multi-layer, which is how the reader reads it back; any fewer is one region a layer
     if( copper == LSET::AllCuMask() )
     {
-        writeRegion( *aZone.Outline(), ALTIUM_MULTI_LAYER, nullptr, restrictions );
+        writeRegion( outline, ALTIUM_MULTI_LAYER, nullptr, restrictions );
         return;
     }
 
     for( PCB_LAYER_ID layer : copper )
-        writeRegion( *aZone.Outline(), m_plan.Altium( layer ), nullptr, restrictions );
+        writeRegion( outline, m_plan.Altium( layer ), nullptr, restrictions );
 }
 
 
@@ -3690,7 +3697,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         style.spoke = zone->GetThermalReliefSpokeWidth();
         zoneSettings.emplace_back( style, zone->GetLocalClearance() );
 
-        writer.loss( wxS( "zone minimum width, island removal and corner style (polygons keep none of them)" ) );
+        // What a polygon holds of them: dead copper removal (islands "always") and the narrowest neck (the zone's minimum
+        // width); not the corner style, nor removal of islands below an area
+        writer.loss( wxS( "zone corner style and removal of islands by area (polygons keep none of them)" ) );
 
         const bool isHatched = zone->GetFillMode() == ZONE_FILL_MODE::HATCH_PATTERN;
 
@@ -3736,7 +3745,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                                          + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0|NET="
                                          + std::to_string( net ) + "|POLYGONTYPE=Polygon|POURINDEX="
                                          + std::to_string( highestPriority - zone->GetAssignedPriority() )
-                                         + "|REMOVEDEAD=FALSE|USEOCTAGONS=FALSE|MINPRIMLENGTH=3.0000mil"
+                                         + "|REMOVEDEAD="
+                                         + ( zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::ALWAYS ? "TRUE" : "FALSE" )
+                                         + "|REMOVENECKS=TRUE|NECKWIDTHTHRESHOLD=" + milText( zone->GetMinThickness() )
+                                         + "|USEOCTAGONS=FALSE|MINPRIMLENGTH=3.0000mil"
                                            "|AVOIDOBSTACLES=TRUE|POUROVER=SameNet";
 
                 if( isHatched )
