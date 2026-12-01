@@ -101,7 +101,7 @@ static wxString commentOutRule( const wxString& aRuleText )
         size_t   lineEnd = aRuleText.find( '\n', lineStart );
         wxString line = aRuleText.Mid( lineStart, lineEnd == wxString::npos ? wxString::npos : lineEnd - lineStart );
 
-        result += line.IsEmpty() ? wxS( "\n#" ) : wxS( "\n# " ) + line;
+        result += line.IsEmpty() ? wxString( wxS( "\n#" ) ) : wxS( "\n# " ) + line;
 
         if( lineEnd == wxString::npos )
             break;
