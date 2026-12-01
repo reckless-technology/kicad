@@ -1812,9 +1812,9 @@ bool SCH_DRAWING_TOOLS::createNewLabel( const VECTOR2I& aPosition, int aType,
         // Auto-create from attached wire
         labelItem->SetText( netName );
     }
-    else if( INTERACTION_PROFILE::IsLabelRepeated( INTERACTION_PROFILE::Active(), hasPreviousLabel ) )
+    else if( hasPreviousLabel )
     {
-        // Altium-style: the previous label again, its number moved on, with no dialog. Tab edits it before placing.
+        // The previous label again, its number moved on, with no dialog. Tab edits it before placing.
         labelItem->SetText( INTERACTION_PROFILE::NextRepeatedLabelText(
                 previousText->second, m_frame->eeconfig()->m_Drawing.repeat_label_increment ) );
     }

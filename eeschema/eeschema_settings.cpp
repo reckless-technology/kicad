@@ -25,12 +25,10 @@
 #include <eda_draw_frame.h>
 #include <font/fontconfig.h>
 #include <font/kicad_font_name.h>
-#include <interaction_profile.h>
 #include <eeschema_settings.h>
 #include <layer_ids.h>
 #include <symbol_editor_settings.h>
 #include <string_utils.h>
-#include <interaction_profile.h>
 #include <pgm_base.h>
 #include <settings/common_settings.h>
 #include <settings/json_settings_internals.h>
@@ -97,10 +95,7 @@ const wxAuiPaneInfo& defaultPropertiesPaneInfo( wxWindow* aWindow )
             .Caption( _( "Properties" ) )
             .CaptionVisible( true )
             .PaneBorder( true )
-            // KiCad docks it on the left, the Altium-style profile on the right edge
-            .Direction( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() )
-                                ? wxAUI_DOCK_RIGHT
-                                : wxAUI_DOCK_LEFT )
+            .Direction( wxAUI_DOCK_RIGHT )
             .Layer( 3 )
             .Position( 2 )
             .TopDockable( false )
@@ -124,10 +119,8 @@ const wxAuiPaneInfo& defaultSchSelectionFilterPaneInfo( wxWindow* aWindow )
             .Caption( _( "Selection Filter" ) )
             .CaptionVisible( true )
             .PaneBorder( false )
-            // With the Properties panel it sits under, wherever the profile docks that
-            .Direction( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() )
-                                ? wxAUI_DOCK_RIGHT
-                                : wxAUI_DOCK_LEFT )
+            // With the Properties panel it sits under
+            .Direction( wxAUI_DOCK_RIGHT )
             .Layer( 3 )
             .Position( 4 )
             .TopDockable( false )
@@ -802,7 +795,8 @@ bool EESCHEMA_SETTINGS::migrateFieldNameTemplates()
 
 bool EESCHEMA_SETTINGS::IsInPlaceEditingEnabled() const
 {
-    return INTERACTION_PROFILE::IsInPlaceEditingEnabled( m_Input.in_place_editing, INTERACTION_PROFILE::Active() );
+    // Off only when the setting says so; -1, from older files, is on
+    return m_Input.in_place_editing != 0;
 }
 
 
