@@ -26,6 +26,7 @@
 #include <board.h>
 #include <mail_type.h>
 #include <settings/app_settings.h>
+#include <memory>
 #include <variant>
 
 class PCB_SCREEN;
@@ -66,6 +67,8 @@ class DIALOG_BOARD_SETUP;
 class DIALOG_FOOTPRINT_FIELDS_TABLE;
 class PCB_DESIGN_BLOCK_PANE;
 class PANEL_CONSTRAINTS;
+class MESSAGES_PANE;
+class PCB_MESSAGES_SOURCE;
 class WX_INFOBAR;
 
 class KICAD_API_SERVER;
@@ -131,6 +134,17 @@ public:
 
     /// Show/hide the dockable geometric-constraint list pane, refreshing it when shown (#2329).
     void ToggleConstraintsPanel();
+
+    static const wxString MessagesPaneName() { return wxT( "Messages" ); }
+
+    /// Show/hide the dockable Messages pane (the DRC violations), refreshing it when shown.
+    void ToggleMessagesPanel();
+
+    /// The Messages pane, or nullptr
+    MESSAGES_PANE* GetMessagesPane() const { return m_messagesPane; }
+
+    /// The Messages pane's source of DRC rows, or nullptr
+    PCB_MESSAGES_SOURCE* GetMessagesSource() const { return m_messagesSource.get(); }
 
     /// The dockable geometric-constraint list pane (#2329), or nullptr.
     PANEL_CONSTRAINTS* GetConstraintsPanel() const { return m_constraintsPanel; }
@@ -309,6 +323,15 @@ public:
      * Keep the selection and view in step with generated tables rebuilt outside a commit.
      */
     void OnBoardItemsChanged( BOARD& aBoard, std::vector<BOARD_ITEM*>& aItems ) override;
+
+    // Markers coming and going keep the Messages pane current
+    void OnBoardItemAdded( BOARD& aBoard, BOARD_ITEM* aBoardItem ) override;
+    void OnBoardItemsAdded( BOARD& aBoard, std::vector<BOARD_ITEM*>& aBoardItems ) override;
+    void OnBoardItemRemoved( BOARD& aBoard, BOARD_ITEM* aBoardItem ) override;
+    void OnBoardItemsRemoved( BOARD& aBoard, std::vector<BOARD_ITEM*>& aBoardItems ) override;
+    void OnBoardCompositeUpdate( BOARD& aBoard, std::vector<BOARD_ITEM*>& aAddedItems,
+                                 std::vector<BOARD_ITEM*>& aRemovedItems,
+                                 std::vector<BOARD_ITEM*>& aChangedItems ) override;
 
     /**
      * Change the currently active layer to \a aLayer and also update the #APPEARANCE_CONTROLS.
@@ -899,6 +922,9 @@ private:
     PCB_DESIGN_BLOCK_PANE* m_designBlocksPane;
     // Tool Reset() reads this before the ctor creates the panel.
     PANEL_CONSTRAINTS* m_constraintsPanel = nullptr; ///< Dockable geometric-constraint list (#2329).
+
+    MESSAGES_PANE*                       m_messagesPane = nullptr; ///< Dockable Messages list; owned by the AUI manager
+    std::unique_ptr<PCB_MESSAGES_SOURCE> m_messagesSource;
 
     /// Secondary infobar that stacks above the main one; reserved for load-time
     /// notices (currently the WRL -> STEP migration prompt) that must not be

@@ -289,6 +289,7 @@ MENU_DEF PcbMenuBar()
                                             M::CheckItem( _( "&Layer Tab Bar" ), PCB_ACTIONS::showLayerTabBar ),
                                             M::CheckItem( _( "&Heads-Up Display" ), PCB_ACTIONS::toggleHeadsUp ),
                                             M::CheckItem( _( "&Net Inspector" ), PCB_ACTIONS::showNetInspector ),
+                                            M::CheckItem( _( "&Messages" ), PCB_ACTIONS::showMessagesPanel ),
                                             M::CheckItem( _( "&Constraints" ), PCB_ACTIONS::showConstraintsPanel ),
                                             M::CheckItem( _( "&Git Commit" ), ACTIONS::showGitCommitPane ),
                                             M::CheckItem( _( "Design &Blocks" ), PCB_ACTIONS::showDesignBlockPanel )

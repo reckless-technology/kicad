@@ -279,6 +279,13 @@ TOOL_ACTION PCB_ACTIONS::showConstraintsPanel( TOOL_ACTION_ARGS()
         .Tooltip( _( "Show/hide the geometric constraints panel" ) )
         .Icon( BITMAPS::measurement ) );
 
+TOOL_ACTION PCB_ACTIONS::showMessagesPanel( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.EditorControl.showMessagesPanel" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Messages" ) )
+        .Tooltip( _( "Show/hide the Messages panel (design rule violations)" ) )
+        .Icon( BITMAPS::drc ) );
+
 TOOL_ACTION PCB_ACTIONS::toggleAutoConstraints( TOOL_ACTION_ARGS()
         .Name( "pcbnew.ConstraintEditor.toggleAutoConstraints" )
         .Scope( AS_GLOBAL )
@@ -832,7 +839,7 @@ TOOL_ACTION PCB_ACTIONS::runDRC( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Design Rules Checker" ) )
         .Tooltip( _( "Show the design rules checker window" ) )
-        .Icon( BITMAPS::erc ) );
+        .Icon( BITMAPS::drc ) );
 
 // PCB_DESIGN_BLOCK_CONTROL
 TOOL_ACTION PCB_ACTIONS::placeDesignBlock( TOOL_ACTION_ARGS()
@@ -1516,7 +1523,7 @@ TOOL_ACTION PCB_ACTIONS::checkFootprint( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Footprint Checker" ) )
         .Tooltip( _( "Show the footprint checker window" ) )
-        .Icon( BITMAPS::erc ) );
+        .Icon( BITMAPS::drc ) );
 
 TOOL_ACTION PCB_ACTIONS::showFootprintUsers( TOOL_ACTION_ARGS()
         .Name( "pcbnew.ModuleEditor.showFootprintUsers" )

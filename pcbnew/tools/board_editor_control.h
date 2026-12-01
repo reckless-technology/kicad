@@ -113,6 +113,7 @@ public:
     int ToggleGitCommitPane( const TOOL_EVENT& aEvent );
     int ToggleSearch( const TOOL_EVENT& aEvent );
     int ToggleConstraintsPanel( const TOOL_EVENT& aEvent );
+    int ToggleMessagesPanel( const TOOL_EVENT& aEvent );
     int ToggleLibraryTree( const TOOL_EVENT& aEvent );
 
     // Track & via size control

@@ -590,6 +590,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/footprint_wizard_properties_panel.cpp
     widgets/constraint_list_view.cpp
     widgets/panel_constraints.cpp
+    widgets/pcb_messages_source.cpp
     widgets/panel_constraints_base.cpp
     widgets/panel_footprint_chooser.cpp
     widgets/panel_selection_filter.cpp

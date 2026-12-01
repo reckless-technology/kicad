@@ -402,6 +402,7 @@ gtk-xft-dpi=98304
             'bottom_copper_tab': ( 255, 923 ),  # the B.Cu tab of the layer tab bar under the canvas
             'search_box': ( 500, 821 ),         # the text box of the Search panel, docked under the canvas
             'view_selector': ( 1176, 666 ),     # the View choice (Kictium 2D presets) in the Appearance panel
+            'messages_first_row': ( 300, 672 ),  # the first row of the Messages panel once it is shown under the canvas
             'menu_view': ( 103, 14 ),           # the View menu in the menu bar
             'menu_view_presets': ( 150, 475 ),  # the 2D View Presets entry of the View menu (Altium-style profile)
         },
@@ -419,6 +420,8 @@ gtk-xft-dpi=98304
     # region's far edge from the window's right or bottom edge.
     REGIONS = {
         'properties': ( -302, 66, 302, 215 ),   # the Properties panel's top, docked on the right
+        'pcbnew_board': ( 35, 105, 985, 515 ),       # the canvas, with the Messages panel shown under it
+        'pcbnew_messages': ( 35, 625, 985, 300 ),    # the Messages panel, docked under the canvas
         'pcbnew_hud': ( 38, 110, 400, 100 ),     # the heads-up display, at the canvas's top left
         'pcbnew_tab_bar': ( 36, 906, 984, 36 ),  # the layer tab bar under the canvas
         'pcbnew_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
@@ -849,6 +852,11 @@ gtk-xft-dpi=98304
         finally:
             if modifier:
                 self._run( [ 'xdotool', 'keyup', modifier ] )
+
+    def double_click( self, x, y, button = 1 ):
+        """Double-click at a screen position (two presses 80 ms apart)."""
+        self.move( x, y )
+        self._run( [ 'xdotool', 'click', '--repeat', '2', '--delay', '80', str( button ) ] )
 
     def drag( self, x0, y0, x1, y1, button = 1, steps = 8, modifier = None ):
         """Press at ( x0, y0 ), move to ( x1, y1 ) in steps, and release. A modifier key, such as 'shift', is held."""
