@@ -320,6 +320,7 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
                                                 constraint.GetName(),
                                                 minClearance,
                                                 actual ) );
+            drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, actual ) );
             drcItem->SetItems( aItem, aOther );
             drcItem->SetViolatingRule( constraint.GetParentRule() );
             reportTwoShapeGeometry( drcItem, center, aHole, otherHole.get(), UNDEFINED_LAYER, actual );

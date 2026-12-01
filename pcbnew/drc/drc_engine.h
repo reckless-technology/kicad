@@ -20,6 +20,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <mutex>
 #include <shared_mutex>
 #include <vector>
@@ -204,6 +205,17 @@ public:
     bool IsErrorLimitExceeded( int error_code );
 
     /**
+     * Set how many violations of each code a run reports before it stops reporting that code.
+     *
+     * Without a value (the default) the engine keeps its built-in limits: 199 for each code and 499 for
+     * clearance and unconnected items. A value replaces all of them (a run still sets an ignored code to 0) and starts the
+     * count again at once.
+     */
+    void SetViolationLimit( std::optional<int> aLimit );
+
+    std::optional<int> GetViolationLimit() const { return m_violationLimit; }
+
+    /**
      * Return the number of violations of \a error_code that may still be reported.
      *
      * Providers which collect candidates before reporting them can use this to bound the
@@ -377,6 +389,7 @@ protected:
     bool                                    m_rulesValid;
     std::vector<DRC_TEST_PROVIDER*>         m_testProviders;
 
+    std::optional<int>         m_violationLimit;
     std::vector<int>           m_errorLimits;
     mutable std::mutex         m_errorLimitsMutex;
     bool                       m_reportAllTrackErrors;

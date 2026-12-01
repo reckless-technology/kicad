@@ -231,6 +231,7 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
                                                                 constraint.GetName(),
                                                                 clearance,
                                                                 actual ) );
+                            drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                         }
 
                         drcItem->SetViolatingRule( constraint.GetParentRule() );
@@ -261,6 +262,7 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
                                                                 constraint.GetName(),
                                                                 clearance,
                                                                 actual ) );
+                            drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                         }
 
                         drcItem->SetViolatingRule( constraint.GetParentRule() );

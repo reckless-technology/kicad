@@ -308,6 +308,7 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
                                                             constraint.GetName(),
                                                             minClearance,
                                                             actual ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, actual ) );
                     }
 
                     drcItem->SetItems( refItem, testItem );

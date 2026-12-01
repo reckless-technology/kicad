@@ -149,6 +149,7 @@ bool DRC_TEST_PROVIDER_TRACK_ANGLE::Run()
                                                                 constraintName,
                                                                 constraintAngle,
                                                                 actual ) );
+                            drcItem->SetMeasurement( DRC_MEASUREMENT( constraintAngle, actual ) );
                         }
                         else
                         {
@@ -156,6 +157,7 @@ bool DRC_TEST_PROVIDER_TRACK_ANGLE::Run()
                                                                 constraintName,
                                                                 constraintAngle,
                                                                 actual ) );
+                            drcItem->SetMeasurement( DRC_MEASUREMENT( constraintAngle, actual ) );
                         }
 
                         drcItem->SetItems( item , other );

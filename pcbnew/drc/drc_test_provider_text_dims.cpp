@@ -95,6 +95,7 @@ bool DRC_TEST_PROVIDER_TEXT_DIMS::Run()
                                                         constraint.GetName(),
                                                         constraint.Value().Min(),
                                                         actualHeight ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( constraint.Value().Min(), actualHeight ) );
                     drcItem->SetItems( item );
                     drcItem->SetViolatingRule( constraint.GetParentRule() );
 
@@ -108,6 +109,7 @@ bool DRC_TEST_PROVIDER_TEXT_DIMS::Run()
                                                         constraint.GetName(),
                                                         constraint.Value().Max(),
                                                         actualHeight ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( constraint.Value().Max(), actualHeight ) );
                     drcItem->SetItems( item );
                     drcItem->SetViolatingRule( constraint.GetParentRule() );
 
@@ -210,6 +212,7 @@ bool DRC_TEST_PROVIDER_TEXT_DIMS::Run()
                                                             constraint.GetName(),
                                                             constraint.Value().Min(),
                                                             actualThickness ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( constraint.Value().Min(), actualThickness ) );
                         drcItem->SetItems( item );
                         drcItem->SetViolatingRule( constraint.GetParentRule() );
 
@@ -223,6 +226,7 @@ bool DRC_TEST_PROVIDER_TEXT_DIMS::Run()
                                                             constraint.GetName(),
                                                             constraint.Value().Max(),
                                                             actualThickness ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( constraint.Value().Max(), actualThickness ) );
                         drcItem->SetItems( item );
                         drcItem->SetViolatingRule( constraint.GetParentRule() );
 

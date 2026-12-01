@@ -160,6 +160,7 @@ bool DRC_TEST_PROVIDER_VIA_DIAMETER::Run()
                                 }
 
                                 drcItem->SetErrorDetail( msg );
+                                drcItem->SetMeasurement( DRC_MEASUREMENT( constraintDiameter, actual ) );
                                 drcItem->SetItems( item );
                                 drcItem->SetViolatingRule( constraint.GetParentRule() );
 

@@ -346,6 +346,7 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
                                                                 constraint.GetName(),
                                                                 v_min,
                                                                 width ) );
+                            drcItem->SetMeasurement( DRC_MEASUREMENT( v_min, width ) );
                         }
                         else
                         {
@@ -354,6 +355,7 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
                                                                 v_min,
                                                                 width,
                                                                 layerDesc() ) );
+                            drcItem->SetMeasurement( DRC_MEASUREMENT( v_min, width ) );
                         }
                     }
 
@@ -363,6 +365,7 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
                                                             constraint.GetName(),
                                                             v_max,
                                                             width ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( v_max, width ) );
                     }
 
                     drcItem->SetItems( item );

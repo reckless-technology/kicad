@@ -24,6 +24,10 @@
 #include <rc_item.h>
 #include <marker_base.h>
 #include <lset.h>
+#include <geometry/eda_angle.h>
+#include <eda_units.h>
+
+#include <optional>
 
 class PCB_BASE_FRAME;
 class DRC_RULE;
@@ -35,6 +39,71 @@ namespace PAD_UTILS
 {
 enum class PAD_CHECK_CODE;
 }
+
+/**
+ * Which rule decided a violation, recorded by identity rather than by pointer.
+ *
+ * The engine rebuilds its rules whenever they are reloaded, so a #DRC_RULE pointer does not outlive a
+ * reload; the kind and the name still resolve to the same rule (or net class, or board setting) afterwards.
+ */
+struct DRC_RULE_IDENTITY
+{
+    enum class KIND
+    {
+        NONE,          ///< No rule decided it (a local override, or a check with no rule behind it)
+        CUSTOM_RULE,   ///< A rule of the board's custom rules file; m_name is the rule's name
+        NET_CLASS,     ///< A net class's own value; m_name is the net class name
+        BOARD_DEFAULT, ///< A board setup constraint; m_name is empty (the violation's code says which)
+        OTHER_IMPLICIT ///< Another implicit rule (keepout, tuning profile, barcode); m_name is its name
+    };
+
+    KIND     m_kind = KIND::NONE;
+    wxString m_name;
+
+    bool operator==( const DRC_RULE_IDENTITY& aOther ) const
+    {
+        return m_kind == aOther.m_kind && m_name == aOther.m_name;
+    }
+
+    /// @return the identity of \a aRule, or KIND::NONE for a null rule.
+    static DRC_RULE_IDENTITY FromRule( const DRC_RULE* aRule );
+};
+
+
+/**
+ * What a violation measured: the value its constraint required and the value found.
+ *
+ * Distances, areas and volumes are in internal units; angles are in degrees. Messages are built from these
+ * numbers in the user's units; never parse the translated message instead.
+ */
+struct DRC_MEASUREMENT
+{
+    enum class TYPE
+    {
+        DISTANCE, ///< internal units
+        AREA,     ///< internal units squared
+        VOLUME,   ///< internal units cubed
+        UNITLESS, ///< a plain number
+        TIME,     ///< a propagation delay (the time-domain form of a length)
+        DEGREES   ///< an angle in degrees
+    };
+
+    DRC_MEASUREMENT() = default;
+
+    DRC_MEASUREMENT( double aRequired, double aActual, EDA_DATA_TYPE aDataType = EDA_DATA_TYPE::DISTANCE );
+
+    DRC_MEASUREMENT( const EDA_ANGLE& aRequired, const EDA_ANGLE& aActual ) :
+            m_required( aRequired.AsDegrees() ),
+            m_actual( aActual.AsDegrees() ),
+            m_type( TYPE::DEGREES )
+    {
+    }
+
+    double m_required = 0.0;
+    double m_actual = 0.0;
+    TYPE   m_type = TYPE::DISTANCE;
+};
+
 
 /**
  * Map a granular #PAD_UTILS::PAD_CHECK_CODE to the DRC error code
@@ -188,8 +257,20 @@ public:
         return itemsWithSeveritiesAll;
     }
 
-    void SetViolatingRule ( DRC_RULE *aRule ) { m_violatingRule = aRule; }
+    /// Also records the rule's identity (#GetRuleIdentity), which stays valid after a rule reload.
+    void SetViolatingRule( DRC_RULE* aRule )
+    {
+        m_violatingRule = aRule;
+        m_ruleIdentity = DRC_RULE_IDENTITY::FromRule( aRule );
+    }
+
     DRC_RULE* GetViolatingRule() const { return m_violatingRule; }
+
+    const DRC_RULE_IDENTITY& GetRuleIdentity() const { return m_ruleIdentity; }
+
+    /// Record what the violating check measured; called where the provider formats its message.
+    void SetMeasurement( const DRC_MEASUREMENT& aMeasurement ) { m_measurement = aMeasurement; }
+    const std::optional<DRC_MEASUREMENT>& GetMeasurement() const { return m_measurement; }
 
     wxString GetViolatingRuleDesc( bool aTranslate ) const override;
 
@@ -302,6 +383,8 @@ private:
 
 private:
     DRC_RULE*          m_violatingRule = nullptr;
+    DRC_RULE_IDENTITY              m_ruleIdentity;
+    std::optional<DRC_MEASUREMENT> m_measurement;
     DRC_TEST_PROVIDER* m_violatingTest = nullptr;
 };
 

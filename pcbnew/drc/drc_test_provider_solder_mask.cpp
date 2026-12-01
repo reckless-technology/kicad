@@ -348,6 +348,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testSilkToMaskClearance()
                                                              constraint.GetName(),
                                                              clearance,
                                                              actual ) );
+                            drce->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                         }
 
                         drce->SetItems( item );

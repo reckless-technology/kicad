@@ -215,6 +215,7 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCo
                                         constraint.GetName(),
                                         creepageValue,
                                         distance ) );
+    drcItem->SetMeasurement( DRC_MEASUREMENT( creepageValue, distance ) );
     drcItem->SetViolatingRule( constraint.GetParentRule() );
 
     if( item1 && item2 )
@@ -363,6 +364,7 @@ void DRC_TEST_PROVIDER_CREEPAGE::reportCreepageViolation( const CREEPAGE_RESULT&
     std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_CREEPAGE );
     drcItem->SetErrorDetail( formatMsg( _( "(%s creepage %s; actual %s)" ), aConstraint.GetName(),
                                         aConstraint.GetValue().Min(), aResult.m_distance ) );
+    drcItem->SetMeasurement( DRC_MEASUREMENT( aConstraint.GetValue().Min(), aResult.m_distance ) );
     drcItem->SetViolatingRule( aConstraint.GetParentRule() );
     drcItem->SetItems( aResult.m_itemA, aResult.m_itemB );
 

@@ -187,6 +187,7 @@ void DRC_TEST_PROVIDER_EDGE_CLEARANCE::resolveSilkDisposition( BOARD_ITEM* aItem
                                                     constraint.GetName(),
                                                     minClearance,
                                                     0 ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, 0 ) );
             }
 
             drcItem->SetItems( nearestEdge->m_Uuid, aItem->m_Uuid );
@@ -256,6 +257,7 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::testAgainstEdge( BOARD_ITEM* item, SHAPE*
                                                     constraint.GetName(),
                                                     minClearance,
                                                     actual ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, actual ) );
             }
 
             drcItem->SetItems( edge->m_Uuid, item->m_Uuid );

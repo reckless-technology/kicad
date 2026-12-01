@@ -630,6 +630,55 @@ KIID DRC_ITEM::GetAuxItem3ID() const
 }
 
 
+DRC_RULE_IDENTITY DRC_RULE_IDENTITY::FromRule( const DRC_RULE* aRule )
+{
+    DRC_RULE_IDENTITY identity;
+
+    if( !aRule )
+        return identity;
+
+    if( !aRule->IsImplicit() )
+    {
+        identity.m_kind = KIND::CUSTOM_RULE;
+        identity.m_name = aRule->m_Name;
+        return identity;
+    }
+
+    switch( aRule->GetImplicitSource() )
+    {
+    case DRC_IMPLICIT_SOURCE::NET_CLASS:
+        identity.m_kind = KIND::NET_CLASS;
+        identity.m_name = aRule->m_ImplicitNetclass;
+        break;
+
+    case DRC_IMPLICIT_SOURCE::BOARD_SETUP_CONSTRAINT: identity.m_kind = KIND::BOARD_DEFAULT; break;
+
+    default:
+        identity.m_kind = KIND::OTHER_IMPLICIT;
+        identity.m_name = aRule->m_Name;
+        break;
+    }
+
+    return identity;
+}
+
+
+DRC_MEASUREMENT::DRC_MEASUREMENT( double aRequired, double aActual, EDA_DATA_TYPE aDataType ) :
+        m_required( aRequired ),
+        m_actual( aActual )
+{
+    switch( aDataType )
+    {
+    case EDA_DATA_TYPE::AREA: m_type = TYPE::AREA; break;
+    case EDA_DATA_TYPE::VOLUME: m_type = TYPE::VOLUME; break;
+    case EDA_DATA_TYPE::UNITLESS: m_type = TYPE::UNITLESS; break;
+    case EDA_DATA_TYPE::TIME: m_type = TYPE::TIME; break;
+    case EDA_DATA_TYPE::ANGLE: m_type = TYPE::DEGREES; break;
+    default: m_type = TYPE::DISTANCE; break;
+    }
+}
+
+
 wxString DRC_ITEM::GetViolatingRuleDesc( bool aTranslate ) const
 {
     if( m_violatingRule )

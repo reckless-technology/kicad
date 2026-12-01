@@ -165,6 +165,7 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkPadHole( PAD* aPad )
                                                 constraintName,
                                                 constraintValue,
                                                 holeMinor ) );
+            drcItem->SetMeasurement( DRC_MEASUREMENT( constraintValue, holeMinor ) );
         }
         else
         {
@@ -172,6 +173,7 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkPadHole( PAD* aPad )
                                                 constraintName,
                                                 constraintValue,
                                                 holeMajor ) );
+            drcItem->SetMeasurement( DRC_MEASUREMENT( constraintValue, holeMajor ) );
         }
 
         drcItem->SetItems( aPad );
@@ -236,6 +238,7 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkViaHole( PCB_VIA* via, bool aExceedMicro,
                                                 constraintName,
                                                 constraintValue,
                                                 drill ) );
+            drcItem->SetMeasurement( DRC_MEASUREMENT( constraintValue, drill ) );
         }
         else
         {
@@ -243,6 +246,7 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkViaHole( PCB_VIA* via, bool aExceedMicro,
                                                 constraintName,
                                                 constraintValue,
                                                 drill ) );
+            drcItem->SetMeasurement( DRC_MEASUREMENT( constraintValue, drill ) );
         }
 
         drcItem->SetItems( via );
