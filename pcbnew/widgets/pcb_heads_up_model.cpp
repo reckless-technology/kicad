@@ -43,21 +43,15 @@
 #include <wx/intl.h>
 
 
-bool IsHeadsUpShown( int aSetting, INTERACTION_PROFILE_ID aProfile )
+bool IsHeadsUpShown( int aSetting )
 {
-    if( aSetting == HEADS_UP_OFF )
-        return false;
-
-    if( aSetting == HEADS_UP_ON )
-        return true;
-
-    return aProfile == INTERACTION_PROFILE_ID::ALTIUM;
+    return aSetting != HEADS_UP_OFF;
 }
 
 
-int ToggledHeadsUpSetting( int aSetting, INTERACTION_PROFILE_ID aProfile )
+int ToggledHeadsUpSetting( int aSetting )
 {
-    return IsHeadsUpShown( aSetting, aProfile ) ? HEADS_UP_OFF : HEADS_UP_ON;
+    return IsHeadsUpShown( aSetting ) ? HEADS_UP_OFF : HEADS_UP_ON;
 }
 
 

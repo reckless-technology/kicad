@@ -26,9 +26,6 @@
 
 namespace
 {
-const INTERACTION_PROFILE_ID altiumProfile = INTERACTION_PROFILE_ID::ALTIUM;
-const INTERACTION_PROFILE_ID stockProfile = INTERACTION_PROFILE_ID::STOCK;
-
 /// The position of a view layer in an order, or -1
 int positionOf( const std::vector<int>& aOrder, int aViewLayer )
 {
@@ -156,7 +153,7 @@ BOOST_AUTO_TEST_CASE( OverlaysDrawOverTheActiveCopperLayerAndMaskAndPasteUnderIt
                     continue;
 
                 const std::vector<int> order =
-                        StackDrawOrder( copperLayerCount, active, isFlipped, STACK_DRAW_ORDER_ON, altiumProfile );
+                        StackDrawOrder( copperLayerCount, active, isFlipped, STACK_DRAW_ORDER_ON );
 
                 BOOST_TEST_CONTEXT( copperLayerCount << " layers, active " << active << ", flipped " << isFlipped )
                 {
@@ -189,7 +186,7 @@ BOOST_AUTO_TEST_CASE( TheActiveGroupLeadsTheCopper )
 {
     for( PCB_LAYER_ID active : { F_Cu, In2_Cu, B_Cu } )
     {
-        const std::vector<int> order = StackDrawOrder( 4, active, false, STACK_DRAW_ORDER_ON, altiumProfile );
+        const std::vector<int> order = StackDrawOrder( 4, active, false, STACK_DRAW_ORDER_ON );
         const std::vector<int> group = StackLayerGroup( active );
         const int              start = positionOf( order, group.front() );
 
@@ -209,7 +206,7 @@ BOOST_AUTO_TEST_CASE( EveryLayerOfTheStackAppearsOnce )
         for( bool isFlipped : { false, true } )
         {
             const std::vector<int> order =
-                    StackDrawOrder( copperLayerCount, F_Cu, isFlipped, STACK_DRAW_ORDER_ON, altiumProfile );
+                    StackDrawOrder( copperLayerCount, F_Cu, isFlipped, STACK_DRAW_ORDER_ON );
 
             size_t expectedSize = 0;
 
@@ -248,32 +245,23 @@ BOOST_AUTO_TEST_CASE( GroupsHoldEachLayersSublayers )
 }
 
 
-BOOST_AUTO_TEST_CASE( StockProfileKeepsKiCadsOrder )
+BOOST_AUTO_TEST_CASE( DefaultSettingIsOn )
 {
-    // Following the profile, stock KiCad gets no order at all, so the canvas keeps its fixed table
-    BOOST_CHECK( StackDrawOrder( 4, F_Cu, false, STACK_DRAW_ORDER_FOLLOW_PROFILE, stockProfile ).empty() );
-    BOOST_CHECK( StackDrawOrder( 4, B_Cu, true, STACK_DRAW_ORDER_FOLLOW_PROFILE, stockProfile ).empty() );
-    BOOST_CHECK( !StackDrawOrder( 4, F_Cu, false, STACK_DRAW_ORDER_FOLLOW_PROFILE, altiumProfile ).empty() );
+    BOOST_CHECK( !StackDrawOrder( 4, F_Cu, false, STACK_DRAW_ORDER_DEFAULT ).empty() );
+    BOOST_CHECK( !StackDrawOrder( 4, B_Cu, true, STACK_DRAW_ORDER_DEFAULT ).empty() );
 }
 
 
 BOOST_AUTO_TEST_CASE( SettingIsTriState )
 {
-    BOOST_CHECK( IsStackDrawOrderOn( STACK_DRAW_ORDER_FOLLOW_PROFILE, altiumProfile ) );
-    BOOST_CHECK( !IsStackDrawOrderOn( STACK_DRAW_ORDER_FOLLOW_PROFILE, stockProfile ) );
+    BOOST_CHECK( IsStackDrawOrderOn( STACK_DRAW_ORDER_DEFAULT ) );
+    BOOST_CHECK( !IsStackDrawOrderOn( STACK_DRAW_ORDER_OFF ) );
+    BOOST_CHECK( IsStackDrawOrderOn( STACK_DRAW_ORDER_ON ) );
 
-    BOOST_CHECK( !IsStackDrawOrderOn( STACK_DRAW_ORDER_OFF, altiumProfile ) );
-    BOOST_CHECK( !IsStackDrawOrderOn( STACK_DRAW_ORDER_OFF, stockProfile ) );
+    // A stored value that is none of the three counts as the default
+    BOOST_CHECK( IsStackDrawOrderOn( 7 ) );
 
-    BOOST_CHECK( IsStackDrawOrderOn( STACK_DRAW_ORDER_ON, altiumProfile ) );
-    BOOST_CHECK( IsStackDrawOrderOn( STACK_DRAW_ORDER_ON, stockProfile ) );
-
-    // A stored value that is none of the three follows the profile
-    BOOST_CHECK( IsStackDrawOrderOn( 7, altiumProfile ) );
-    BOOST_CHECK( !IsStackDrawOrderOn( 7, stockProfile ) );
-
-    BOOST_CHECK( StackDrawOrder( 4, F_Cu, false, STACK_DRAW_ORDER_OFF, altiumProfile ).empty() );
-    BOOST_CHECK( !StackDrawOrder( 4, F_Cu, false, STACK_DRAW_ORDER_ON, stockProfile ).empty() );
+    BOOST_CHECK( StackDrawOrder( 4, F_Cu, false, STACK_DRAW_ORDER_OFF ).empty() );
 }
 
 

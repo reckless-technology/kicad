@@ -103,13 +103,13 @@ public:
     /// Keyed as "family/Property Name"; see MATCH_PROPERTIES_CATALOG.
     std::set<wxString> m_MatchProperties;
 
-    /// The layer tab bar under the canvas: -1 follows the interaction profile, 0 is off and 1 is on
+    /// The layer tab bar under the canvas: -1 is the default (on), 0 is off and 1 is on
     int m_LayerTabBarMode = -1;
 
-    /// The draw order that follows the layer stack: -1 follows the interaction profile, 0 is off and 1 is on
+    /// The draw order that follows the layer stack: -1 is the default (on), 0 is off and 1 is on
     int m_StackDrawOrderMode = -1;
 
-    /// The heads-up display over the canvas: -1 follows the interaction profile, 0 is off and 1 is on
+    /// The heads-up display over the canvas: -1 is the default (on), 0 is off and 1 is on
     int m_HeadsUpMode = -1;
 
     /// The heads-up display tracks the cursor instead of sitting at the top left of the canvas
@@ -257,7 +257,7 @@ public:
     PCBNEW_SETTINGS();
     virtual ~PCBNEW_SETTINGS();
 
-    /// Whether an open 3D viewer is refreshed as the board is edited, under the interaction profile in force.
+    /// Whether an open 3D viewer is refreshed as the board is edited.
     bool IsLive3DRefreshOn() const;
 
     virtual bool MigrateFromLegacy( wxConfigBase* aLegacyConfig ) override;

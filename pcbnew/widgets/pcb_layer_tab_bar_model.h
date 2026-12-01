@@ -22,7 +22,6 @@
 
 #include <vector>
 
-#include <interaction_profile.h>
 #include <layer_ids.h>
 #include <lseq.h>
 #include <lset.h>
@@ -43,22 +42,21 @@
  */
 std::vector<PCB_LAYER_ID> LayerTabOrder( const LSET& aVisible, const LSET& aEnabled );
 
-/// The values of the layer tab bar setting: it follows the interaction profile, or it is off, or it is on.
+/// The values of the layer tab bar setting: on by default, or explicitly off, or explicitly on.
 enum LAYER_TAB_BAR_SETTING
 {
-    LAYER_TAB_BAR_FOLLOW_PROFILE = -1,
+    LAYER_TAB_BAR_DEFAULT = -1,
     LAYER_TAB_BAR_OFF = 0,
     LAYER_TAB_BAR_ON = 1
 };
 
 /**
- * Whether the bar is shown. A setting that follows the profile is on in the Altium-style profile and off in stock
- * KiCad. A stored 0 or 1 wins over the profile, and a value that is none of the three counts as following it.
+ * Whether the bar is shown: it is, unless the setting is stored as off.
  */
-bool IsLayerTabBarShown( int aSetting, INTERACTION_PROFILE_ID aProfile );
+bool IsLayerTabBarShown( int aSetting );
 
 /// The value to store when the View menu item is chosen: the opposite of what is showing now, stored explicitly.
-int ToggledLayerTabBarSetting( int aSetting, INTERACTION_PROFILE_ID aProfile );
+int ToggledLayerTabBarSetting( int aSetting );
 
 /// The right-click commands that change which layers are visible. Choosing a preset is not one of them.
 enum class LAYER_TAB_COMMAND

@@ -40,7 +40,6 @@
 #include <pcb_base_frame.h>
 #include <pcbnew_settings.h>
 #include <pcb_stack_draw_order.h>
-#include <interaction_profile.h>
 #include <algorithm>
 #include <set>
 #include <lset.h>
@@ -582,7 +581,7 @@ int PCB_DRAW_PANEL_GAL::applyStackDrawOrder( PCB_LAYER_ID aActiveLayer )
     const int copperLayerCount = board->GetCopperLayerCount();
 
     const std::vector<int> order = StackDrawOrder( copperLayerCount, aActiveLayer, m_view->IsMirroredX(),
-                                                   settings->m_StackDrawOrderMode, INTERACTION_PROFILE::Active() );
+                                                   settings->m_StackDrawOrderMode );
 
     if( order.empty() )
         return 0;
@@ -770,7 +769,7 @@ void PCB_DRAW_PANEL_GAL::SyncLayersVisibility( const BOARD* aBoard )
         PCB_VIEWERS_SETTINGS_BASE* settings = frame->GetViewerSettingsBase();
 
         const bool isStackOrderWanted =
-                settings && IsStackDrawOrderOn( settings->m_StackDrawOrderMode, INTERACTION_PROFILE::Active() );
+                settings && IsStackDrawOrderOn( settings->m_StackDrawOrderMode );
         const int wantedCount = isStackOrderWanted ? frame->GetBoard()->GetCopperLayerCount() : 0;
 
         if( wantedCount != m_stackDrawOrderCopperCount )

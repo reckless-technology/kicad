@@ -79,7 +79,6 @@
 #include <bezier_curves.h>
 #include <kiface_base.h>
 #include <gr_text.h>
-#include <interaction_profile.h>
 #include <pgm_base.h>
 
 using namespace KIGFX;
@@ -196,13 +195,10 @@ void PCB_RENDER_SETTINGS::applyHighContrastDimming( double aDimmingFactor )
 {
     m_hiContrastFactor = 1.0f - aDimmingFactor;
 
-    // KiCad fades what a net highlight does not highlight by a fixed half. Altium keeps 60 % of the brightness of
-    // everything outside the highlighted net (its "Highlighted Objects" level, measured in Altium Designer), and that
-    // level is separate from the single-layer mask level, so it does not follow the high-contrast factor.
-    const bool isAltiumStyle = PgmOrNull() && INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM;
-
-    m_highlightDimFactor = isAltiumStyle ? ALTIUM_HIGHLIGHT_KEPT_BRIGHTNESS : 0.5f;
-    m_keepThroughHolesVisible = isAltiumStyle;
+    // Everything outside the highlighted net keeps 60 % of its brightness (Altium's "Highlighted Objects" level,
+    // measured in Altium Designer), and that level is separate from the single-layer mask level, so it does not follow
+    // the high-contrast factor.
+    m_highlightDimFactor = HIGHLIGHT_KEPT_BRIGHTNESS;
 }
 
 
@@ -294,7 +290,7 @@ bool PCB_RENDER_SETTINGS::GetLayerDim( int aLayer, COLOR4D& aToward, double& aKe
 
 bool PCB_RENDER_SETTINGS::IsThroughHoleKept( const BOARD_ITEM* aItem ) const
 {
-    if( !m_keepThroughHolesVisible || !aItem )
+    if( !aItem )
         return false;
 
     if( aItem->Type() == PCB_PAD_T )
