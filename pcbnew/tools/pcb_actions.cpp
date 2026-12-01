@@ -839,7 +839,7 @@ TOOL_ACTION PCB_ACTIONS::runDRC( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Design Rules Checker" ) )
         .Tooltip( _( "Show the design rules checker window" ) )
-        .Icon( BITMAPS::drc ) );
+        .Icon( BITMAPS::erc ) );
 
 // PCB_DESIGN_BLOCK_CONTROL
 TOOL_ACTION PCB_ACTIONS::placeDesignBlock( TOOL_ACTION_ARGS()
@@ -1523,7 +1523,7 @@ TOOL_ACTION PCB_ACTIONS::checkFootprint( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Footprint Checker" ) )
         .Tooltip( _( "Show the footprint checker window" ) )
-        .Icon( BITMAPS::drc ) );
+        .Icon( BITMAPS::erc ) );
 
 TOOL_ACTION PCB_ACTIONS::showFootprintUsers( TOOL_ACTION_ARGS()
         .Name( "pcbnew.ModuleEditor.showFootprintUsers" )
