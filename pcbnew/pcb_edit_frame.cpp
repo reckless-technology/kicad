@@ -392,19 +392,17 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                       .FloatingPosition( FromDIP( wxPoint( 50, 200 ) ) )
                       .Show( true ) );
 
-    m_auimgr.AddPane(
-            m_propertiesPanel,
-            EDA_PANE()
-                    .Name( PropertiesPaneName() )
-                    // Docked on the right edge
-                    .Direction( wxAUI_DOCK_RIGHT )
-                    .Layer( 6 )
-                    .Caption( _( "Properties" ) )
-                    .PaneBorder( false )
-                    .MinSize( FromDIP( wxSize( 240, 60 ) ) )
-                    .BestSize( FromDIP( wxSize( 300, 200 ) ) )
-                    .FloatingSize( wxSize( 300, 200 ) )
-                    .CloseButton( true ) );
+    m_auimgr.AddPane( m_propertiesPanel, EDA_PANE()
+                                                 .Name( PropertiesPaneName() )
+                                                 // Docked on the right edge
+                                                 .Direction( wxAUI_DOCK_RIGHT )
+                                                 .Layer( 6 )
+                                                 .Caption( _( "Properties" ) )
+                                                 .PaneBorder( false )
+                                                 .MinSize( FromDIP( wxSize( 240, 60 ) ) )
+                                                 .BestSize( FromDIP( wxSize( 300, 200 ) ) )
+                                                 .FloatingSize( wxSize( 300, 200 ) )
+                                                 .CloseButton( true ) );
 
     // Center
     m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) )
@@ -1210,11 +1208,10 @@ void PCB_EDIT_FRAME::setupUIConditions()
             };
 
     // `3` is an idle key: it never interrupts a command, the router included
-    auto mayRunIdleKey =
-            [this]( const SELECTION& )
-            {
-                return ToolStackIsEmpty();
-            };
+    auto mayRunIdleKey = [this]( const SELECTION& )
+    {
+        return ToolStackIsEmpty();
+    };
 
     mgr->SetConditions( ACTIONS::show3DViewer, ACTION_CONDITIONS().HotkeyEnable( mayRunIdleKey ) );
 

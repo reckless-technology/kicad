@@ -190,9 +190,8 @@ BOOST_AUTO_TEST_CASE( NothingTheNoteMarksAsExistingDisappears )
 
     BOOST_CHECK_GE( tableRows().size(), 20u );
     BOOST_CHECK( !PcbMenuOmissions().empty() );
-    MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::DisappearanceProblems( bar, PcbMenuOmissions(), tableRows() ),
-            "a row of the note's table is lost, or its keys do not select its action" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::DisappearanceProblems( bar, PcbMenuOmissions(), tableRows() ),
+                                        "a row of the note's table is lost, or its keys do not select its action" );
 }
 
 
@@ -202,9 +201,8 @@ BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped 
 
     BOOST_CHECK_GE( engineRows().size(), 90u );
     BOOST_CHECK_EQUAL( tableRows().size() - engineRows().size(), 1u ); // the pad
-    MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::SequenceProblems( bar, PcbSequenceRoots(), engineRows() ),
-            "a sequence of the note's table 6.3 does not run the action the note names" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SequenceProblems( bar, PcbSequenceRoots(), engineRows() ),
+                                        "a sequence of the note's table 6.3 does not run the action the note names" );
 }
 
 
