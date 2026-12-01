@@ -64,8 +64,8 @@ bool PANEL_PROJECT_DEFAULTS::TransferDataFromWindow()
         opacities.m_ImageOpacity = m_OptImageOpacity->GetValue() / 100.0;
         opacities.m_OutsideGroupOpacity = m_OptOutsideGroupOpacity->GetValue() / 100.0;
 
-        // What the panel showed was the profile's look where a new project opens in it; edited, the user's values
-        // are the ones a new project opens with. Left alone, the profile's look stays the profile's.
+        // What the panel showed was the built-in look where a new project opens in it; edited, the user's values
+        // are the ones a new project opens with. Left alone, the built-in look stays.
         const BOARD_OPACITY_DEFAULTS shown = cfg->GetNewProjectOpacities();
 
         const bool isChanged =

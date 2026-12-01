@@ -918,7 +918,7 @@ void APPEARANCE_CONTROLS::onCharHook( wxKeyEvent& aEvent )
 
     const int key = aEvent.GetKeyCode() | modifiers;
 
-    // No key is bound outside the Altium-style profile, and an unbound action is 0
+    // An unbound action's key is 0
     if( key != 0 && key == PCB_ACTIONS::showAppearanceLayers.GetHotKey() )
         passOnFocus();
     else if( key != 0 && key == PCB_ACTIONS::showAppearanceObjects.GetHotKey() )

@@ -111,7 +111,7 @@ BOOST_AUTO_TEST_CASE( TheNewActionsAreRegisteredAndUnboundInStock )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheProfileBindsThemAndTheStockProfileDoesNot )
+BOOST_AUTO_TEST_CASE( TheKeyTableBindsThem )
 {
     PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
 
@@ -141,14 +141,6 @@ BOOST_AUTO_TEST_CASE( TheProfileBindsThemAndTheStockProfileDoesNot )
                 altium, name, { expectation.action->GetDefaultHotKey(), 0 }, std::string(), false );
 
         BOOST_CHECK_EQUAL( resolved.first, expectation.key );
-
-        // ... and under the stock profile it is the compiled key
-        PROFILE_HOTKEY_LAYER stock = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::STOCK );
-
-        resolved = INTERACTION_PROFILE::ApplyHotKeyLayer( stock, name, { expectation.action->GetDefaultHotKey(), 0 },
-                                                          std::string(), false );
-
-        BOOST_CHECK_EQUAL( resolved.first, expectation.action->GetDefaultHotKey() );
     }
 }
 
@@ -222,17 +214,6 @@ BOOST_AUTO_TEST_CASE( TheTunerHasItsOwnKeysAndIdleThreeIsTheViewer )
                                                                   false )
                                    .first,
                            0 );
-    }
-
-    // The stock profile binds no alias key at all
-    PROFILE_HOTKEY_LAYER stock = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::STOCK );
-
-    for( const TOOL_ACTION* alias :
-         { &PCB_ACTIONS::amplDecreaseWhileTuning, &PCB_ACTIONS::amplIncreaseWhileTuning,
-           &PCB_ACTIONS::spacingDecreaseWhileTuning, &PCB_ACTIONS::spacingIncreaseWhileTuning } )
-    {
-        BOOST_CHECK( stock.m_bindings.find( alias->GetName() ) == stock.m_bindings.end() );
-        BOOST_CHECK_EQUAL( alias->GetDefaultHotKey(), 0 );
     }
 }
 

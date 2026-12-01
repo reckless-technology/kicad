@@ -23,7 +23,6 @@
 #include <layer_ids.h>
 #include <lset.h>
 #include <pcbnew_settings.h>
-#include <interaction_profile.h>
 #include <pgm_base.h>
 #include <router/pns_routing_settings.h>
 #include <settings/common_settings.h>
@@ -479,8 +478,7 @@ PCBNEW_SETTINGS::~PCBNEW_SETTINGS() = default;
 
 bool PCBNEW_SETTINGS::IsLive3DRefreshOn() const
 {
-    return INTERACTION_PROFILE::IsLive3DRefreshOn( m_Display.m_Live3DRefreshMode, m_Display.m_Live3DRefresh,
-                                                   INTERACTION_PROFILE::Active() );
+    return m_Display.m_Live3DRefreshMode != 0;
 }
 
 
