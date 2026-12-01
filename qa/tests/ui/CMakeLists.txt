@@ -56,6 +56,7 @@ kicad_add_ui_test( ui_positional_reannotate    case_positional_reannotate.py )
 kicad_add_ui_test( ui_rules_editor             case_rules_editor.py )
 # the rules editor case opens the editor twice and drives forty steps, one more than a case of one dialog does
 set_tests_properties( ui_rules_editor PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )
+kicad_add_ui_test( ui_clearance_matrix         case_clearance_matrix.py )
 kicad_add_ui_test( ui_annotate_schematic       case_annotate_schematic.py )
 kicad_add_ui_test( ui_altium_export            case_altium_export.py )
 kicad_add_ui_test( ui_3d_viewer_keys           case_3d_viewer.py )

@@ -38,7 +38,9 @@
 #include <wx/intl.h>
 
 #include "drc_re_loaded_rule.h"
+#include "drc_re_numeric_input_constraint_data.h"
 #include "drc_rule_document.h"
+#include "drc_rule_editor_utils.h"
 
 using KIND_ID = DRC_RULE_KIND_ID;
 
@@ -1417,4 +1419,405 @@ std::vector<DRC_FLOOR_CHANGE> DRC_RULE_VIEW::ApplyFloors( BOARD_DESIGN_SETTINGS&
     }
 
     return changes;
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The clearance matrix
+// ---------------------------------------------------------------------------------------------------------------------
+
+namespace
+{
+const wxChar* const CELL_RULE_MIDDLE = wxS( " (matrix " );
+
+/// Every pair, first kind never after the second, in matrix order
+std::vector<DRC_CLEARANCE_MATRIX::PAIR> allPairs()
+{
+    std::vector<DRC_CLEARANCE_MATRIX::PAIR> pairs;
+
+    for( int first = 0; first < DRC_CLEARANCE_MATRIX::OBJECT_COUNT; ++first )
+    {
+        for( int second = first; second < DRC_CLEARANCE_MATRIX::OBJECT_COUNT; ++second )
+            pairs.push_back( { static_cast<DRC_MATRIX_OBJECT>( first ), static_cast<DRC_MATRIX_OBJECT>( second ) } );
+    }
+
+    return pairs;
+}
+
+
+/// The rule's own condition as the left side of an `&&`: an `||` in it must not take the cell terms with it
+wxString scopeConditionOf( const wxString& aCondition )
+{
+    if( aCondition.Contains( wxS( "||" ) ) )
+        return wxS( "(" ) + aCondition + wxS( ")" );
+
+    return aCondition;
+}
+
+
+wxString cellRuleCondition( const wxString& aBaseCondition, const DRC_CLEARANCE_MATRIX::GROUP& aGroup )
+{
+    wxString cells = DRC_CLEARANCE_MATRIX::GroupCondition( aGroup );
+
+    if( aBaseCondition.IsEmpty() )
+        return cells;
+
+    return scopeConditionOf( aBaseCondition ) + wxS( " && " ) + cells;
+}
+
+
+/// The number in `<name> (matrix <n>)`, or 0 when aName is not that name for aBaseName
+int cellRuleNumber( const wxString& aName, const wxString& aBaseName )
+{
+    wxString prefix = aBaseName + CELL_RULE_MIDDLE;
+
+    if( !aName.StartsWith( prefix ) || !aName.EndsWith( wxS( ")" ) ) )
+        return 0;
+
+    wxString digits = aName.Mid( prefix.length(), aName.length() - prefix.length() - 1 );
+    long     number = 0;
+
+    if( digits.IsEmpty() || !digits.IsNumber() || !digits.ToLong( &number ) || number <= 0 )
+        return 0;
+
+    return (int) number;
+}
+
+
+int valueOf( const DRC_RE_LOADED_PANEL_ENTRY& aEntry )
+{
+    auto* numeric = dynamic_cast<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA*>( aEntry.constraintData.get() );
+
+    return numeric ? pcbIUScale.mmToIU( numeric->GetNumericInputValue() ) : 0;
+}
+
+
+/// The pairs of the cell rule of aBase held by aEntry, or nothing when it is not one
+std::optional<std::vector<DRC_CLEARANCE_MATRIX::PAIR>> cellRulePairs( const DRC_RE_LOADED_PANEL_ENTRY& aBase,
+                                                                      const DRC_RE_LOADED_PANEL_ENTRY& aEntry )
+{
+    if( aEntry.panelType != MINIMUM_CLEARANCE || !aEntry.constraintData
+        || !cellRuleNumber( aEntry.ruleName, aBase.ruleName ) || aEntry.layerSource != aBase.layerSource
+        || aEntry.layerCondition != aBase.layerCondition )
+    {
+        return std::nullopt;
+    }
+
+    wxString cells = aEntry.condition;
+
+    if( !aBase.condition.IsEmpty() )
+    {
+        wxString prefix = scopeConditionOf( aBase.condition ) + wxS( " && " );
+
+        if( !cells.StartsWith( prefix ) )
+            return std::nullopt;
+
+        cells = cells.Mid( prefix.length() );
+    }
+
+    return DRC_CLEARANCE_MATRIX::ParseGroupCondition( cells );
+}
+} // namespace
+
+
+DRC_CLEARANCE_MATRIX::DRC_CLEARANCE_MATRIX( int aValue )
+{
+    Fill( aValue );
+}
+
+
+int DRC_CLEARANCE_MATRIX::Get( DRC_MATRIX_OBJECT aFirst, DRC_MATRIX_OBJECT aSecond ) const
+{
+    return m_cells[static_cast<int>( aFirst )][static_cast<int>( aSecond )];
+}
+
+
+void DRC_CLEARANCE_MATRIX::Set( DRC_MATRIX_OBJECT aFirst, DRC_MATRIX_OBJECT aSecond, int aValue )
+{
+    m_cells[static_cast<int>( aFirst )][static_cast<int>( aSecond )] = aValue;
+    m_cells[static_cast<int>( aSecond )][static_cast<int>( aFirst )] = aValue;
+}
+
+
+void DRC_CLEARANCE_MATRIX::Fill( int aValue )
+{
+    for( auto& row : m_cells )
+    {
+        for( int& cell : row )
+            cell = aValue;
+    }
+}
+
+
+void DRC_CLEARANCE_MATRIX::Follow( int aOld, int aNew )
+{
+    for( auto& row : m_cells )
+    {
+        for( int& cell : row )
+        {
+            if( cell == aOld )
+                cell = aNew;
+        }
+    }
+}
+
+
+std::vector<DRC_CLEARANCE_MATRIX::GROUP> DRC_CLEARANCE_MATRIX::Groups( int aBase ) const
+{
+    std::vector<GROUP> groups;
+
+    for( const PAIR& pair : allPairs() )
+    {
+        int value = Get( pair.first, pair.second );
+
+        if( value == aBase )
+            continue;
+
+        auto it = std::find_if( groups.begin(), groups.end(),
+                                [&]( const GROUP& aGroup )
+                                {
+                                    return aGroup.m_value == value;
+                                } );
+
+        if( it == groups.end() )
+        {
+            groups.push_back( { value, {} } );
+            it = groups.end() - 1;
+        }
+
+        it->m_pairs.push_back( pair );
+    }
+
+    std::sort( groups.begin(), groups.end(),
+               []( const GROUP& aLeft, const GROUP& aRight )
+               {
+                   return aLeft.m_value < aRight.m_value;
+               } );
+
+    return groups;
+}
+
+
+wxString DRC_CLEARANCE_MATRIX::ObjectName( DRC_MATRIX_OBJECT aObject )
+{
+    switch( aObject )
+    {
+    case DRC_MATRIX_OBJECT::TRACK: return _( "Track" );
+    case DRC_MATRIX_OBJECT::SMD_PAD: return _( "SMD Pad" );
+    case DRC_MATRIX_OBJECT::TH_PAD: return _( "TH Pad" );
+    case DRC_MATRIX_OBJECT::VIA: return _( "Via" );
+    case DRC_MATRIX_OBJECT::COPPER: return _( "Copper" );
+    case DRC_MATRIX_OBJECT::TEXT: return _( "Text" );
+    }
+
+    return wxEmptyString;
+}
+
+
+wxString DRC_CLEARANCE_MATRIX::ObjectTerm( DRC_MATRIX_OBJECT aObject, const wxString& aVariable )
+{
+    switch( aObject )
+    {
+    case DRC_MATRIX_OBJECT::TRACK: return aVariable + wxS( ".Type == 'Track'" );
+    case DRC_MATRIX_OBJECT::SMD_PAD:
+        return wxString::Format( wxS( "(%s.Type == 'Pad' && %s.Pad_Type == 'SMD')" ), aVariable, aVariable );
+    case DRC_MATRIX_OBJECT::TH_PAD:
+        return wxString::Format( wxS( "(%s.Type == 'Pad' && %s.Pad_Type == 'Through-hole')" ), aVariable, aVariable );
+    case DRC_MATRIX_OBJECT::VIA: return aVariable + wxS( ".Type == 'Via'" );
+    case DRC_MATRIX_OBJECT::COPPER: return aVariable + wxS( ".Type == 'Zone'" );
+    case DRC_MATRIX_OBJECT::TEXT: return aVariable + wxS( ".Type == 'Text'" );
+    }
+
+    return wxEmptyString;
+}
+
+
+wxString DRC_CLEARANCE_MATRIX::PairTerm( const PAIR& aPair )
+{
+    return wxS( "(" ) + ObjectTerm( aPair.first, wxS( "A" ) ) + wxS( " && " ) + ObjectTerm( aPair.second, wxS( "B" ) )
+           + wxS( ")" );
+}
+
+
+wxString DRC_CLEARANCE_MATRIX::GroupCondition( const GROUP& aGroup )
+{
+    wxString condition;
+
+    for( const PAIR& pair : aGroup.m_pairs )
+        condition += ( condition.IsEmpty() ? wxS( "" ) : wxS( " || " ) ) + PairTerm( pair );
+
+    return wxS( "(" ) + condition + wxS( ")" );
+}
+
+
+std::optional<std::vector<DRC_CLEARANCE_MATRIX::PAIR>>
+DRC_CLEARANCE_MATRIX::ParseGroupCondition( const wxString& aCondition )
+{
+    if( !aCondition.StartsWith( wxS( "(" ) ) || !aCondition.EndsWith( wxS( ")" ) ) )
+        return std::nullopt;
+
+    wxString inner = aCondition.Mid( 1, aCondition.length() - 2 );
+
+    std::vector<PAIR> pairs;
+    wxString          rest = inner;
+
+    while( true )
+    {
+        size_t   separator = rest.find( wxS( " || " ) );
+        wxString term = separator == wxString::npos ? rest : rest.Left( separator );
+        bool     isKnown = false;
+
+        for( const PAIR& pair : allPairs() )
+        {
+            if( term == PairTerm( pair ) )
+            {
+                pairs.push_back( pair );
+                isKnown = true;
+                break;
+            }
+        }
+
+        if( !isKnown )
+            return std::nullopt;
+
+        if( separator == wxString::npos )
+            break;
+
+        rest = rest.Mid( separator + 4 );
+    }
+
+    return pairs;
+}
+
+
+std::vector<int> DRC_CLEARANCE_MATRIX::FindRules( const DRC_RULE_DOCUMENT& aDocument, int aBaseIndex )
+{
+    std::vector<int> found;
+
+    const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& entries = aDocument.Entries();
+
+    if( aBaseIndex < 0 || aBaseIndex >= (int) entries.size() || entries[aBaseIndex].panelType != MINIMUM_CLEARANCE )
+        return found;
+
+    for( size_t i = 0; i < entries.size(); ++i )
+    {
+        if( (int) i != aBaseIndex && cellRulePairs( entries[aBaseIndex], entries[i] ) )
+            found.push_back( (int) i );
+    }
+
+    return found;
+}
+
+
+DRC_CLEARANCE_MATRIX DRC_CLEARANCE_MATRIX::Read( const DRC_RULE_DOCUMENT& aDocument, int aBaseIndex, int aBaseValue,
+                                                 bool* aHasCellRules )
+{
+    DRC_CLEARANCE_MATRIX matrix( aBaseValue );
+    std::vector<int>     rules = FindRules( aDocument, aBaseIndex );
+
+    if( aHasCellRules )
+        *aHasCellRules = !rules.empty();
+
+    const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& entries = aDocument.Entries();
+
+    // Later in the file wins, as it does in the engine
+    for( int index : rules )
+    {
+        std::optional<std::vector<PAIR>> pairs = cellRulePairs( entries[aBaseIndex], entries[index] );
+
+        for( const PAIR& pair : *pairs )
+            matrix.Set( pair.first, pair.second, valueOf( entries[index] ) );
+    }
+
+    return matrix;
+}
+
+
+int DRC_CLEARANCE_MATRIX::Write( DRC_RULE_DOCUMENT& aDocument, int aBaseIndex, const std::vector<int>& aOldRules,
+                                 const DRC_CLEARANCE_MATRIX* aMatrix, int aBaseValue )
+{
+    if( aBaseIndex < 0 || aBaseIndex >= (int) aDocument.Entries().size() )
+        return aBaseIndex;
+
+    std::vector<int> removals = aOldRules;
+
+    std::sort( removals.begin(), removals.end(), std::greater<int>() );
+
+    for( int index : removals )
+    {
+        if( index < aBaseIndex )
+            --aBaseIndex;
+
+        aDocument.Remove( index );
+    }
+
+    if( !aMatrix )
+        return aBaseIndex;
+
+    const DRC_RE_LOADED_PANEL_ENTRY base = aDocument.Entries()[aBaseIndex];
+
+    int number = 0;
+    int at = aBaseIndex + 1;
+
+    for( const GROUP& group : aMatrix->Groups( aBaseValue ) )
+    {
+        wxString name = wxString::Format( wxS( "%s%s%d)" ), base.ruleName, CELL_RULE_MIDDLE, ++number );
+        wxString condition = cellRuleCondition( base.condition, group );
+
+        DRC_RE_BASE_CONSTRAINT_DATA                  identity( aDocument.NextId(), name );
+        std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> data =
+                DRC_RULE_EDITOR_UTILS::CreateConstraintData( MINIMUM_CLEARANCE, identity );
+
+        data->CopyFrom( *base.constraintData );
+        data->SetRuleName( name );
+        data->SetRuleCondition( condition );
+        data->SetComment( wxEmptyString );
+        data->SetIsNew( false );
+        data->SetGeneratedRule( wxEmptyString );
+
+        if( auto* numeric = dynamic_cast<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA*>( data.get() ) )
+            numeric->SetNumericInputValue( pcbIUScale.IUTomm( group.m_value ) );
+
+        DRC_RE_LOADED_PANEL_ENTRY entry( MINIMUM_CLEARANCE, data, name, condition, base.severity, base.layerCondition );
+
+        entry.layerSource = base.layerSource;
+        entry.wasEdited = true;
+        entry.enabled = base.enabled;
+
+        aDocument.Insert( at++, entry );
+    }
+
+    return aBaseIndex;
+}
+
+
+bool DRC_CLEARANCE_MATRIX::IsCellRuleName( const wxString& aName )
+{
+    size_t middle = aName.rfind( CELL_RULE_MIDDLE );
+
+    return middle != wxString::npos && middle > 0 && cellRuleNumber( aName, aName.Left( middle ) ) > 0;
+}
+
+
+int DRC_CLEARANCE_MATRIX::ValueOf( const DRC_RULE_DOCUMENT& aDocument, int aIndex )
+{
+    const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& entries = aDocument.Entries();
+
+    if( aIndex < 0 || aIndex >= (int) entries.size() || entries[aIndex].panelType != MINIMUM_CLEARANCE )
+        return 0;
+
+    return valueOf( entries[aIndex] );
+}
+
+
+int DRC_CLEARANCE_MATRIX::CopyCellRules( DRC_RULE_DOCUMENT& aDocument, int aSourceIndex, int aCopyIndex )
+{
+    bool                 hasCells = false;
+    int                  value = ValueOf( aDocument, aSourceIndex );
+    DRC_CLEARANCE_MATRIX matrix = Read( aDocument, aSourceIndex, value, &hasCells );
+
+    if( !hasCells )
+        return aCopyIndex;
+
+    return Write( aDocument, aCopyIndex, {}, &matrix, value );
 }

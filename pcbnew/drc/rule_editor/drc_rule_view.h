@@ -21,6 +21,7 @@
 #define DRC_RULE_VIEW_H
 
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include <eda_units.h>
@@ -116,6 +117,126 @@ struct DRC_RULE_SCOPES
      */
     static wxString Join( const DRC_RULE_SCOPES& aScopes, const wxString& aOriginal,
                           const wxString& aFirstLayer = wxEmptyString );
+};
+
+
+/// The kinds of object the clearance matrix names, in the order Altium lists them
+enum class DRC_MATRIX_OBJECT
+{
+    TRACK,
+    SMD_PAD,
+    TH_PAD,
+    VIA,
+    COPPER,
+    TEXT
+};
+
+
+/**
+ * The clearance matrix of a Clearance rule (design sections 3.2 and 6, decision 17): the clearance for each pair of
+ * object kinds. The matrix is symmetric, so a cell is a pair taken either way round.
+ *
+ * It is not stored. A cell that differs from the rule's own value is written as a rule of its own, placed straight
+ * after the rule so that it wins: named `<rule> (matrix <n>)`, with the rule's scope and layer, and a condition that
+ * adds the pairs of object kinds (`A.Type == 'Track' && B.Type == 'Via'`). Cells of equal value share one such rule,
+ * their pairs joined by `||`; cells of different values are different rules; a cell equal to the rule's value has no
+ * rule. Reading is the reverse, so a matrix reads back as the cells that were written.
+ */
+class DRC_CLEARANCE_MATRIX
+{
+public:
+    static constexpr int OBJECT_COUNT = 6;
+
+    /// One pair of object kinds, the first of which is never after the second in the list of kinds
+    using PAIR = std::pair<DRC_MATRIX_OBJECT, DRC_MATRIX_OBJECT>;
+
+    /// The cells that are equal, other than the rule's own value, and what they are set to
+    struct GROUP
+    {
+        int               m_value = 0;
+        std::vector<PAIR> m_pairs;
+    };
+
+    /// A matrix with every cell at aValue
+    explicit DRC_CLEARANCE_MATRIX( int aValue = 0 );
+
+    int  Get( DRC_MATRIX_OBJECT aFirst, DRC_MATRIX_OBJECT aSecond ) const;
+    void Set( DRC_MATRIX_OBJECT aFirst, DRC_MATRIX_OBJECT aSecond, int aValue );
+
+    /// Set every cell
+    void Fill( int aValue );
+
+    /// Every cell that is aOld becomes aNew: the cells that follow the rule's own value
+    void Follow( int aOld, int aNew );
+
+    bool operator==( const DRC_CLEARANCE_MATRIX& aOther ) const = default;
+
+    /// The cells that differ from aBase, grouped by value, smallest value first, each group's pairs in matrix order
+    std::vector<GROUP> Groups( int aBase ) const;
+
+    /// "Track", "SMD Pad", "TH Pad", "Via", "Copper" or "Text"
+    static wxString ObjectName( DRC_MATRIX_OBJECT aObject );
+
+    /// The term of a condition that selects one kind of object, aVariable being "A" or "B"
+    static wxString ObjectTerm( DRC_MATRIX_OBJECT aObject, const wxString& aVariable );
+
+    /// The term for a pair: the first kind as `A`, the second as `B`. The engine reads a condition both ways round.
+    static wxString PairTerm( const PAIR& aPair );
+
+    /// `(pair || pair ...)`
+    static wxString GroupCondition( const GROUP& aGroup );
+
+    /**
+     * The pairs a group condition names, or nothing when it is not one this class writes.
+     *
+     * @param aCondition is what GroupCondition() gives, with nothing else.
+     */
+    static std::optional<std::vector<PAIR>> ParseGroupCondition( const wxString& aCondition );
+
+    /// True when aName is a cell rule's name, `<rule> (matrix <n>)`: such a rule is edited through its rule's matrix
+    static bool IsCellRuleName( const wxString& aName );
+
+    /// The clearance of a Clearance rule of the document in internal units, 0 when it is not one
+    static int ValueOf( const DRC_RULE_DOCUMENT& aDocument, int aIndex );
+
+    /**
+     * Give the rule at aCopyIndex, a copy of the rule at aSourceIndex, the cell rules of the original.
+     *
+     * @return the index of the copy
+     */
+    static int CopyCellRules( DRC_RULE_DOCUMENT& aDocument, int aSourceIndex, int aCopyIndex );
+
+    /**
+     * The rules of the document that are the cells of the rule at aBaseIndex: its name, its scope and layer, and a
+     * condition of pairs. Indices into the document's entries, in file order.
+     */
+    static std::vector<int> FindRules( const DRC_RULE_DOCUMENT& aDocument, int aBaseIndex );
+
+    /**
+     * The matrix of the rule at aBaseIndex as the document holds it: every cell the rule's value, except those the
+     * cell rules set.
+     *
+     * @param aBaseValue is the rule's clearance in internal units.
+     * @param aHasCellRules is set to whether the document holds any cell rule for it.
+     */
+    static DRC_CLEARANCE_MATRIX Read( const DRC_RULE_DOCUMENT& aDocument, int aBaseIndex, int aBaseValue,
+                                      bool* aHasCellRules = nullptr );
+
+    /**
+     * Replace the cell rules of the rule at aBaseIndex with those of aMatrix, straight after the rule. Call it after
+     * the rule itself is written, with the indices FindRules() gave before: the rule may have been renamed or
+     * re-scoped since, which is why the old ones are named by index.
+     *
+     * @param aOldRules are the cell rules the document held, from FindRules() before the rule was written.
+     * @param aMatrix is the matrix to write, or nothing to leave the rule with no cell rules (Simple).
+     * @param aBaseValue is the rule's clearance in internal units.
+     * @return the index of the rule now: removing a cell rule above it moves it up.
+     */
+    static int Write( DRC_RULE_DOCUMENT& aDocument, int aBaseIndex, const std::vector<int>& aOldRules,
+                      const DRC_CLEARANCE_MATRIX* aMatrix, int aBaseValue );
+
+private:
+    int m_cells[OBJECT_COUNT][OBJECT_COUNT];
 };
 
 

@@ -32,6 +32,7 @@
 class BOARD_ITEM;
 class DRC_RE_BASE_CONSTRAINT_DATA;
 class DRC_RULE_DOCUMENT;
+class PANEL_CLEARANCE_MATRIX;
 class PANEL_DRC_RULE_EDITOR;
 class PANEL_RULE_SCOPE;
 class PCB_EDIT_FRAME;
@@ -101,6 +102,8 @@ private:
     void refreshUniqueId();
     void refreshNote();
     void markDirty();
+    void refreshMatrix();
+    int  draftClearance();
 
     void onTestQueries();
 
@@ -125,6 +128,8 @@ private:
     PANEL_RULE_SCOPE*      m_secondScope = nullptr;
     wxTextCtrl*            m_fullQuery = nullptr;
     PANEL_DRC_RULE_EDITOR* m_editor = nullptr;
+    PANEL_CLEARANCE_MATRIX* m_matrix = nullptr; ///< Only on a Clearance rule's page
+    int                     m_matrixValue = 0;  ///< The rule's clearance the matrix was last given
 
     std::vector<std::unique_ptr<UNIT_BINDER>> m_valueBinders;
     std::vector<wxTextCtrl*>                  m_valueCtrls;
