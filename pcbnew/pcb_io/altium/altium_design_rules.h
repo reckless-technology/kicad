@@ -46,6 +46,11 @@ struct ALTIUM_RULES_BOARD_CONTEXT
     std::set<wxString> m_References;     ///< footprint designators
     std::set<wxString> m_FootprintNames; ///< footprint names, without their library
 
+    /// Net classes and component classes the board defines, for scopes that name one when no Altium class records
+    /// are at hand (the Query Helper). Records passed to the constructor take precedence.
+    std::set<wxString> m_NetClassNames;
+    std::set<wxString> m_ComponentClassNames;
+
     /// Copper layers in stack order: the canonical layer name and the layer's type
     std::vector<std::pair<wxString, LAYER_T>> m_CopperLayers;
 
@@ -73,6 +78,25 @@ struct ALTIUM_RULE_OUTCOME
      */
     wxString m_Status;
     wxString m_Detail;
+};
+
+
+/**
+ * What became of one pasted Altium query (the Query Helper, design section 4.4).
+ */
+struct ALTIUM_QUERY_CONVERSION
+{
+    enum class STATUS
+    {
+        CONVERTED,  ///< m_Expression is the KiCad condition
+        ALWAYS,     ///< the query matches every object: no condition is needed
+        NEVER,      ///< the query can match nothing on this board
+        UNSUPPORTED ///< some part has no KiCad equivalent; m_Expression is empty
+    };
+
+    STATUS   m_Status = STATUS::UNSUPPORTED;
+    wxString m_Expression; ///< KiCad expression, only when m_Status is CONVERTED
+    wxString m_Message;    ///< why, for every status but a clean CONVERTED; notes on dropped terms otherwise
 };
 
 
@@ -132,6 +156,14 @@ public:
 
     /// A condition that never matches, one that always does, or the KiCad expression for it
     using CONDITION = std::variant<bool, wxString>;
+
+    /**
+     * Convert one Altium query, as pasted into the Query Helper, to a KiCad condition for object variable
+     * @p aVariable ("A" or "B"). This is TranslateScope without a rule set, and it never throws: a function with no
+     * KiCad equivalent comes back as UNSUPPORTED with a message naming it, and no expression.
+     */
+    static ALTIUM_QUERY_CONVERSION ConvertQuery( const wxString& aQuery, const wxString& aVariable,
+                                                 const ALTIUM_RULES_BOARD_CONTEXT& aBoard );
 
     /**
      * Parse and translate one Altium scope expression for object variable @p aVariable

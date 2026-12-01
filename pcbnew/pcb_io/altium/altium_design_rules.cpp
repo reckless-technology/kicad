@@ -31,9 +31,12 @@
 #include <base_units.h>
 #include <board_design_settings.h>
 #include <board_connected_item.h>
+#include <component_classes/component_class_manager.h>
 #include <footprint.h>
+#include <i18n_utility.h>
 #include <lset.h>
 #include <math/util.h>
+#include <project/net_settings.h>
 
 
 namespace
@@ -593,6 +596,15 @@ ALTIUM_RULES_BOARD_CONTEXT ALTIUM_RULES_BOARD_CONTEXT::FromBoard( BOARD& aBoard 
         context.m_FootprintNames.insert( footprint->GetFPID().GetLibItemName().wx_str() );
     }
 
+    if( std::shared_ptr<NET_SETTINGS> netSettings = aBoard.GetDesignSettings().m_NetSettings )
+    {
+        for( const auto& [name, netClass] : netSettings->GetNetclasses() )
+            context.m_NetClassNames.insert( name );
+    }
+
+    for( const wxString& name : aBoard.GetComponentClassManager().GetClassNames() )
+        context.m_ComponentClassNames.insert( name );
+
     for( PCB_LAYER_ID layer : aBoard.GetEnabledLayers().CuStack() )
         context.m_CopperLayers.emplace_back( LSET::Name( layer ), aBoard.GetLayerType( layer ) );
 
@@ -626,6 +638,24 @@ ALTIUM_DESIGN_RULES::ALTIUM_DESIGN_RULES( const std::vector<ARULE6>& aRules, con
             break;
 
         default: break;
+        }
+    }
+
+    // Classes the board itself defines, for a caller with no Altium class records
+    for( const wxString& name : aBoard.m_NetClassNames )
+    {
+        if( !m_netClasses.count( name.Lower() ) )
+            m_netClasses[name.Lower()] = { name, {}, false };
+    }
+
+    for( const wxString& name : aBoard.m_ComponentClassNames )
+    {
+        wxString key = name.Lower();
+
+        if( !m_componentClasses.count( key ) )
+        {
+            m_componentClassOrder.push_back( key );
+            m_componentClasses[key] = { name, {}, false };
         }
     }
 
@@ -936,6 +966,52 @@ ALTIUM_DESIGN_RULES::CONDITION ALTIUM_DESIGN_RULES::emit( const SCOPE_NODE& aNod
 ALTIUM_DESIGN_RULES::CONDITION ALTIUM_DESIGN_RULES::TranslateScope( const wxString& aScope, const wxString& aVariable )
 {
     return emit( ALTIUM_SCOPE_PARSER( aScope ).Parse(), aVariable );
+}
+
+
+ALTIUM_QUERY_CONVERSION ALTIUM_DESIGN_RULES::ConvertQuery( const wxString& aQuery, const wxString& aVariable,
+                                                           const ALTIUM_RULES_BOARD_CONTEXT& aBoard )
+{
+    ALTIUM_QUERY_CONVERSION result;
+    ALTIUM_DESIGN_RULES     converter( {}, {}, aBoard );
+
+    try
+    {
+        CONDITION condition = converter.TranslateScope( aQuery, aVariable );
+        wxString  notes;
+
+        for( const wxString& note : converter.m_scopeNotes )
+            notes += ( notes.IsEmpty() ? wxS( "" ) : wxS( "; " ) ) + note;
+
+        if( std::holds_alternative<wxString>( condition ) )
+        {
+            result.m_Status = ALTIUM_QUERY_CONVERSION::STATUS::CONVERTED;
+            result.m_Expression = std::get<wxString>( condition );
+
+            if( !notes.IsEmpty() )
+                result.m_Message = wxString::Format( _( "Left out, because it matches nothing: %s." ), notes );
+        }
+        else if( std::get<bool>( condition ) )
+        {
+            result.m_Status = ALTIUM_QUERY_CONVERSION::STATUS::ALWAYS;
+            result.m_Message = _( "This query matches every object, so the scope needs no condition." );
+        }
+        else
+        {
+            result.m_Status = ALTIUM_QUERY_CONVERSION::STATUS::NEVER;
+            result.m_Message =
+                    notes.IsEmpty() ? wxString( _( "This query matches nothing on this board." ) )
+                                    : wxString::Format( _( "This query matches nothing on this board: %s." ), notes );
+        }
+    }
+    catch( const std::runtime_error& error )
+    {
+        result.m_Status = ALTIUM_QUERY_CONVERSION::STATUS::UNSUPPORTED;
+        result.m_Message =
+                wxString::Format( _( "This query cannot be converted: %s." ), wxString::FromUTF8( error.what() ) );
+    }
+
+    return result;
 }
 
 
