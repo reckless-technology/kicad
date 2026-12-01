@@ -1127,7 +1127,8 @@ int SCH_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
             // Ctrl+drag is the other of move and drag, not an exclusive-or selection modifier. Ctrl+Shift is still
             // the subtractive box selection.
-            const bool isCtrlDragInversion = !m_isSymbolEditor && evt->Modifier( MD_CTRL ) && !evt->Modifier( MD_SHIFT );
+            const bool isCtrlDragInversion =
+                    !m_isSymbolEditor && evt->Modifier( MD_CTRL ) && !evt->Modifier( MD_SHIFT );
 
             // drag with LMB? Select multiple objects (or at least draw a selection box) or
             // drag them
