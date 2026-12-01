@@ -44,3 +44,5 @@ if( KICAD_HOUSE_FONTS )
 endif()
 
 kicad_add_boost_test( qa_kiplatform qa_kiplatform )
+
+setup_qa_dll_path( qa_kiplatform )

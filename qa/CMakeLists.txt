@@ -17,6 +17,36 @@
 
 include( KiCadQABuildUtils )
 
+# Puts the folders of the build's shared libraries (kicommon, kigal and the rest) on the PATH of a test, which is how a
+# Windows executable finds them: it is built in its own folder, away from the DLLs, and without this it fails to start
+# with 0xc0000135 and a modal "System Error" box that only a person can close. For the tests that need nothing else of
+# setup_qa_env (that macro does this too). Elsewhere it changes nothing but the library lookup, which is the RPATH's.
+function( setup_qa_dll_path )
+    foreach( test_name ${ARGN} )
+        set( dll_path_modification
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/kicad/"
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/common/"
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/api/"
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/common/gal/"
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/pcbnew/"
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/eeschema/"
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/cvpcb/" )
+
+        if( MSVC )
+            if( CMAKE_BUILD_TYPE STREQUAL "Debug" )
+                list( PREPEND dll_path_modification
+                    "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin" )
+            else()
+                list( PREPEND dll_path_modification
+                    "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin" )
+            endif()
+        endif()
+
+        set_property( TEST ${test_name} APPEND PROPERTY ENVIRONMENT_MODIFICATION ${dll_path_modification} )
+    endforeach()
+endfunction()
+
+
 macro(setup_qa_env target_name)
     set( MACOS_BIN "" )
     if( APPLE AND ${target_name} STREQUAL "qa_cli" )

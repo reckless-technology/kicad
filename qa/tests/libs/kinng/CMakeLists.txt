@@ -39,3 +39,5 @@ target_include_directories( qa_kinng PRIVATE
     )
 
 kicad_add_boost_test( qa_kinng qa_kinng )
+
+setup_qa_dll_path( qa_kinng )

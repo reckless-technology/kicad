@@ -127,3 +127,5 @@ set_tests_properties( drc_proto_missing_board PROPERTIES PASS_REGULAR_EXPRESSION
 add_test( NAME drc_proto_runs_to_completion
           COMMAND drc_proto ${CMAKE_SOURCE_DIR}/qa/data/pcbnew/issue18839.kicad_pcb )
 set_tests_properties( drc_proto_runs_to_completion PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_300} )
+
+setup_qa_dll_path( drc_proto_help drc_proto_missing_board drc_proto_runs_to_completion )

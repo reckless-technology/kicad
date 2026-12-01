@@ -602,6 +602,39 @@ public:
 
     wxString GetErrors() { return m_errors; }
 
+    /**
+     * The place in the destination of a file or directory below the source.
+     *
+     * The two are compared as directories, not as text: the traversal reports the paths with the platform's separator
+     * and the caller's may mix them (or differ in case on Windows), and a text replacement that does not match leaves
+     * the source path as it was, which copies the file onto itself.
+     */
+    wxFileName mapToDestination( const wxFileName& aSource, bool aIsDirectory ) const
+    {
+        wxFileName relative = aSource;
+
+        if( !relative.MakeRelativeTo( m_src ) || relative.GetDirs().Index( wxS( ".." ) ) != wxNOT_FOUND )
+        {
+            // Not below the source, which a traversal of it never reports: keep the text replacement
+            wxFileName fallback = aSource;
+            wxString   path = fallback.GetPath();
+
+            path.Replace( m_src, m_dest, false );
+            fallback.SetPath( path );
+            return fallback;
+        }
+
+        wxFileName destination = wxFileName::DirName( m_dest );
+
+        for( const wxString& directory : relative.GetDirs() )
+            destination.AppendDir( directory );
+
+        if( !aIsDirectory )
+            destination.SetFullName( relative.GetFullName() );
+
+        return destination;
+    }
+
     wxDirTraverseResult OnFile( const wxString& aSrcFilePath ) override
     {
         wxFileName file( aSrcFilePath );
@@ -621,10 +654,7 @@ public:
         if( file.GetExt() == wxT( "hotkeys" ) )
             return wxDIR_CONTINUE;
 
-        wxString path = file.GetPath();
-
-        path.Replace( m_src, m_dest, false );
-        file.SetPath( path );
+        file = mapToDestination( file, false );
 
         wxLogTrace( traceSettings, wxT( "Copying %s to %s" ), aSrcFilePath, file.GetFullPath() );
 
@@ -643,10 +673,7 @@ public:
             dir.GetName() == wxS( "3d" ) )
         {
 
-            wxString path = dir.GetPath();
-
-            path.Replace( m_src, m_dest, false );
-            dir.SetPath( path );
+            dir = mapToDestination( wxFileName::DirName( dirPath ), true );
 
             if( !wxDirExists( dir.GetPath() ) )
                 wxMkdir( dir.GetPath() );
