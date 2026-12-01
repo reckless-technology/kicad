@@ -41,6 +41,7 @@
 #include <view/view.h>
 
 #include <drc/drc_violation_text.h>
+#include <drc/rule_editor/drc_rule_kinds.h>
 
 
 namespace
@@ -127,7 +128,8 @@ std::vector<KIID> DRC_VIOLATION_OVERLAY::ViolatorsOf( const DRC_VIOLATION_INDEX&
     {
         std::shared_ptr<DRC_ITEM> record = DRC_VIOLATION_INDEX::RecordOf( marker );
 
-        if( !record )
+        // Only geometric violations are shown on the board; the others stay in the Messages panel and as the glyph
+        if( !record || !DRC_RULE_KINDS::IsGeometricViolation( record->GetErrorCode() ) )
             continue;
 
         for( const KIID& id : record->GetIDs() )

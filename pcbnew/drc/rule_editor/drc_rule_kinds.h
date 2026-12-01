@@ -208,6 +208,15 @@ public:
     /// The check row that holds a violation code, or nullptr
     static const DRC_CHECK_ROW* CheckRowForViolationCode( int aCode );
 
+    /**
+     * True when a violation code describes geometry on the board, so that the overlay shows its objects (recolor and
+     * pattern). Every code a kind reports is geometric, and so are the board outline, zone, pad and via checks and the
+     * courtyard overlap. The codes that do not are those of the library issues, the schematic parity, the footprint
+     * type and attribute checks, the net chain and tuning checks and the generic ones: they appear in the Messages panel
+     * and as the marker's own glyph, as Altium shows only rule violations on the board.
+     */
+    static bool IsGeometricViolation( int aCode );
+
     /// "Clearance Constraint Violation", the text the Messages panel puts on a violation of a kind
     static wxString ViolationClassText( const DRC_RULE_KIND& aKind );
 

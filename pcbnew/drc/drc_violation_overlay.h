@@ -85,7 +85,7 @@ public:
     /// The color the pattern is drawn in over \a aDrcColor on a canvas of \a aBackground, as described above
     static KIGFX::COLOR4D PatternColor( const KIGFX::COLOR4D& aDrcColor, const KIGFX::COLOR4D& aBackground );
 
-    /// Every board item some indexed violation names, once, in a stable order
+    /// Every board item some indexed geometric violation (DRC_RULE_KINDS::IsGeometricViolation) names, once, in a stable order
     static std::vector<KIID> ViolatorsOf( const DRC_VIOLATION_INDEX& aIndex );
 
     /**
