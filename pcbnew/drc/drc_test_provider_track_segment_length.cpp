@@ -126,6 +126,7 @@ bool DRC_TEST_PROVIDER_TRACK_SEGMENT_LENGTH::Run()
                                                             constraintName,
                                                             constraintLength,
                                                             actual ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( constraintLength, actual ) );
                     }
                     else
                     {
@@ -133,6 +134,7 @@ bool DRC_TEST_PROVIDER_TRACK_SEGMENT_LENGTH::Run()
                                                             constraintName,
                                                             constraintLength,
                                                             actual ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( constraintLength, actual ) );
                     }
 
                     drcItem->SetItems( item );

@@ -671,6 +671,7 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
                                                  key.uncoupledRuleName,
                                                  val.Max(),
                                                  totalUncoupled ) );
+                drce->SetMeasurement( DRC_MEASUREMENT( val.Max(), totalUncoupled ) );
 
                 BOARD_CONNECTED_ITEM* item = nullptr;
                 auto                  p_it = itemSet.itemsP.begin();
@@ -736,6 +737,7 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
                                                             key.gapRuleName,
                                                             val.Min(),
                                                             (double) dp.computedGap ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( val.Min(), (double) dp.computedGap ) );
                     }
                     else if( dp.couplingFailMax )
                     {
@@ -743,6 +745,7 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
                                                             key.gapRuleName,
                                                             val.Max(),
                                                             (double) dp.computedGap ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( val.Max(), (double) dp.computedGap ) );
                     }
 
                     drcItem->SetViolatingRule( key.gapRule );

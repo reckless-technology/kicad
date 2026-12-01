@@ -356,6 +356,7 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_I
                                                     constraint.GetName(),
                                                     clearance,
                                                     actual ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                 drcItem->SetItems( item, other );
                 drcItem->SetViolatingRule( constraint.GetParentRule() );
                 reportTwoShapeGeometry( drcItem, pos, itemShape, otherShape, layer, actual );
@@ -416,6 +417,7 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_I
                                                         constraint.GetName(),
                                                         clearance,
                                                         actual ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                     drcItem->SetItems( a[ii], b[ii] );
                     drcItem->SetViolatingRule( constraint.GetParentRule() );
                     reportTwoShapeGeometry( drcItem, pos, a_shape[ii], holeShape.get(), layer, actual );
@@ -529,6 +531,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testItemAgainstZone( BOARD_ITEM* aItem,
                                                 constraint.GetName(),
                                                 clearance,
                                                 actual ) );
+            drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
             drcItem->SetItems( aItem, aZone );
             drcItem->SetViolatingRule( constraint.GetParentRule() );
             reportTwoItemGeometry( drcItem, pos, aItem, aZone, aLayer, actual );
@@ -563,6 +566,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testItemAgainstZone( BOARD_ITEM* aItem,
                                                         constraint.GetName(),
                                                         clearance,
                                                         actual ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                     drcItem->SetItems( aItem, aZone );
                     drcItem->SetViolatingRule( constraint.GetParentRule() );
 
@@ -648,6 +652,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testKnockoutTextAgainstZone( BOARD_ITEM
                                                    constraint.GetName(),
                                                    clearance,
                                                    actual ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
             }
 
             drcItem->SetItems( aText, aZone );
@@ -999,6 +1004,7 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadAgainstItem( PAD* pad, const std
                                                         constraint.GetName(),
                                                         clearance,
                                                         actual ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                     drcItem->SetItems( pad, other );
                     drcItem->SetViolatingRule( constraint.GetParentRule() );
                     reportTwoItemGeometry( drcItem, pos, pad, other, aLayer, actual );
@@ -1019,6 +1025,7 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadAgainstItem( PAD* pad, const std
                     drcItem->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ),
                                              constraint.GetName(),
                                              aClearance, actual ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( aClearance, actual ) );
                     drcItem->SetItems( item, otherItem );
                     drcItem->SetViolatingRule( constraint.GetParentRule() );
                     reportTwoShapeGeometry( drcItem, pos, shape, aOtherShape.get(), aLayer, actual );
@@ -1390,6 +1397,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
                                                     constraint.GetName(),
                                                     constraint.GetValue().Min(),
                                                     std::max( actual, 0 ) ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( constraint.GetValue().Min(), std::max( actual, 0 ) ) );
                 drcItem->SetItems( zoneA, zoneB );
                 drcItem->SetViolatingRule( constraint.GetParentRule() );
                 reportTwoPointGeometry( drcItem, pt, pt, actual > 0 ? otherPt : pt, layer );

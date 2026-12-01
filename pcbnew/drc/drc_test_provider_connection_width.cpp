@@ -466,6 +466,7 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
                                 msg += wxS( " " ) + layerDesc( aLayer );
 
                                 drcItem->SetErrorDetail( msg );
+                                drcItem->SetMeasurement( DRC_MEASUREMENT( c.Value().Min(), dist ) );
                                 drcItem->SetViolatingRule( c.GetParentRule() );
 
                                 for( BOARD_ITEM* item : contributingItems )

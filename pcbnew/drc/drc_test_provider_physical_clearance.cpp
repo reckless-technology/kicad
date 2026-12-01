@@ -521,6 +521,7 @@ void DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testShapeLineChain( const SHAPE_LINE_
                                   collision.second );
 
         drcItem->SetErrorMessage( msg );
+        drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, collision.second ) );
         drcItem->SetItems( aParentItem );
         drcItem->SetViolatingRule( aConstraint.GetParentRule() );
 
@@ -568,6 +569,7 @@ void DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testZoneLayer( ZONE* aZone, PCB_LAYER
                                                         aConstraint.GetName(),
                                                         clearance,
                                                         actual ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                     drcItem->SetItems( aZone );
                     drcItem->SetViolatingRule( aConstraint.GetParentRule() );
                     reportViolation( drcItem, pos, aLayer );
@@ -631,6 +633,7 @@ int DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testItemAgainstItem( BOARD_ITEM* aItem
                                                 constraint.GetName(),
                                                 clearance,
                                                 actual ) );
+            drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
             drcItem->SetItems( aItem, aOther );
             drcItem->SetViolatingRule( constraint.GetParentRule() );
             reportTwoShapeGeometry( drcItem, pos, aItemShape, otherShape, aLayer, actual );
@@ -705,6 +708,7 @@ int DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testItemAgainstItem( BOARD_ITEM* aItem
                                                     constraint.GetName(),
                                                     clearance ,
                                                     actual ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                 drcItem->SetItems( aItem, aOther );
                 drcItem->SetViolatingRule( constraint.GetParentRule() );
                 reportTwoShapeGeometry( drcItem, pos, itemHoleShape.get(), otherShape, aLayer, actual );
@@ -718,6 +722,7 @@ int DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testItemAgainstItem( BOARD_ITEM* aItem
                                                     constraint.GetName(),
                                                     clearance,
                                                     actual ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                 drcItem->SetItems( aItem, aOther );
                 drcItem->SetViolatingRule( constraint.GetParentRule() );
                 reportTwoShapeGeometry( drcItem, pos, otherHoleShape.get(), aItemShape, aLayer, actual );
@@ -798,6 +803,7 @@ void DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testItemAgainstZones( BOARD_ITEM* aIt
                                                     constraint.GetName(),
                                                     clearance,
                                                     actual ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                 drcItem->SetItems( aItem, zone );
                 drcItem->SetViolatingRule( constraint.GetParentRule() );
                 reportTwoItemGeometry( drcItem, pos, aItem, zone, aLayer, actual );
@@ -848,6 +854,7 @@ void DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testItemAgainstZones( BOARD_ITEM* aIt
                                                             constraint.GetName(),
                                                             clearance,
                                                             actual ) );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                         drcItem->SetItems( aItem, zone );
                         drcItem->SetViolatingRule( constraint.GetParentRule() );
 

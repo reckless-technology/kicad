@@ -142,6 +142,8 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkLengths( const DRC_CONSTRAINT& aCons
         if( ( minViolation || maxViolation ) )
         {
             std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_LENGTH_OUT_OF_RANGE );
+            const double              actualLength =
+                    aConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN ) ? ent.totalDelay : ent.total;
 
             if( minViolation )
             {
@@ -152,6 +154,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkLengths( const DRC_CONSTRAINT& aCons
                                                             ? ent.totalDelay
                                                             : ent.total,
                                                     dataType ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( minLen, actualLength, dataType ) );
             }
             else if( maxViolation )
             {
@@ -162,6 +165,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkLengths( const DRC_CONSTRAINT& aCons
                                                             ? ent.totalDelay
                                                             : ent.total,
                                                     dataType ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( maxLen, actualLength, dataType ) );
             }
 
             for( auto offendingTrack : ent.items )

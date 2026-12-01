@@ -103,6 +103,17 @@ DRC_ENGINE::DRC_ENGINE( BOARD* aBoard, BOARD_DESIGN_SETTINGS *aSettings ) :
 }
 
 
+void DRC_ENGINE::SetViolationLimit( std::optional<int> aLimit )
+{
+    std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
+
+    m_violationLimit = aLimit;
+
+    for( int ii = DRCE_FIRST; ii <= DRCE_LAST; ++ii )
+        m_errorLimits[ii] = m_violationLimit.value_or( ERROR_LIMIT );
+}
+
+
 DRC_ENGINE::~DRC_ENGINE()
 {
     m_rules.clear();
@@ -849,7 +860,7 @@ void DRC_ENGINE::InitEngine( const std::shared_ptr<DRC_RULE>& rule )
     }
 
     for( int ii = DRCE_FIRST; ii <= DRCE_LAST; ++ii )
-        m_errorLimits[ii] = ERROR_LIMIT;
+        m_errorLimits[ii] = m_violationLimit.value_or( ERROR_LIMIT );
 
     m_rulesValid = true;
 }
@@ -927,7 +938,7 @@ void DRC_ENGINE::InitEngine( const wxFileName& aRulePath )
     }
 
     for( int ii = DRCE_FIRST; ii <= DRCE_LAST; ++ii )
-        m_errorLimits[ ii ] = ERROR_LIMIT;
+        m_errorLimits[ii] = m_violationLimit.value_or( ERROR_LIMIT );
 
     m_rulesValid = true;
 }
@@ -947,9 +958,9 @@ void DRC_ENGINE::RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aT
         if( m_designSettings->Ignore( ii ) )
             m_errorLimits[ ii ] = 0;
         else if( ii == DRCE_CLEARANCE || ii == DRCE_UNCONNECTED_ITEMS )
-            m_errorLimits[ ii ] = EXTENDED_ERROR_LIMIT;
+            m_errorLimits[ii] = m_violationLimit.value_or( EXTENDED_ERROR_LIMIT );
         else
-            m_errorLimits[ ii ] = ERROR_LIMIT;
+            m_errorLimits[ii] = m_violationLimit.value_or( ERROR_LIMIT );
     }
 
     DRC_TEST_PROVIDER::Init();

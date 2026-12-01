@@ -82,6 +82,7 @@ bool DRC_TEST_PROVIDER_LINE_WIDTH::Run()
                         {
                             std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_LINE_WIDTH );
                             drcItem->SetErrorDetail( formatMsg( aFormat, constraint.GetName(), aLimit, aWidth ) );
+                            drcItem->SetMeasurement( DRC_MEASUREMENT( aLimit, aWidth ) );
                             drcItem->SetItems( aItem );
                             drcItem->SetViolatingRule( constraint.GetParentRule() );
 
