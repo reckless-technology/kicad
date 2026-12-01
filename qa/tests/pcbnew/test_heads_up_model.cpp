@@ -429,24 +429,18 @@ BOOST_FIXTURE_TEST_CASE( ALayerTheViewDoesNotDrawIsNotHit, VIEWED_BOARD )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheDisplaySettingFollowsTheProfileUntilItIsToggled )
+BOOST_AUTO_TEST_CASE( TheDisplaySettingIsOnUntilItIsToggled )
 {
-    BOOST_CHECK( IsHeadsUpShown( HEADS_UP_FOLLOW_PROFILE, INTERACTION_PROFILE_ID::ALTIUM ) );
-    BOOST_CHECK( !IsHeadsUpShown( HEADS_UP_FOLLOW_PROFILE, INTERACTION_PROFILE_ID::STOCK ) );
+    BOOST_CHECK( IsHeadsUpShown( HEADS_UP_DEFAULT ) );
+    BOOST_CHECK( IsHeadsUpShown( HEADS_UP_ON ) );
+    BOOST_CHECK( !IsHeadsUpShown( HEADS_UP_OFF ) );
 
-    for( INTERACTION_PROFILE_ID profile : { INTERACTION_PROFILE_ID::STOCK, INTERACTION_PROFILE_ID::ALTIUM } )
-    {
-        BOOST_CHECK( IsHeadsUpShown( HEADS_UP_ON, profile ) );
-        BOOST_CHECK( !IsHeadsUpShown( HEADS_UP_OFF, profile ) );
+    // A value that is none of the three is the default
+    BOOST_CHECK_EQUAL( IsHeadsUpShown( 7 ), IsHeadsUpShown( HEADS_UP_DEFAULT ) );
 
-        // A value that is none of the three follows the profile
-        BOOST_CHECK_EQUAL( IsHeadsUpShown( 7, profile ), IsHeadsUpShown( HEADS_UP_FOLLOW_PROFILE, profile ) );
-    }
-
-    BOOST_CHECK_EQUAL( ToggledHeadsUpSetting( HEADS_UP_FOLLOW_PROFILE, INTERACTION_PROFILE_ID::ALTIUM ), HEADS_UP_OFF );
-    BOOST_CHECK_EQUAL( ToggledHeadsUpSetting( HEADS_UP_FOLLOW_PROFILE, INTERACTION_PROFILE_ID::STOCK ), HEADS_UP_ON );
-    BOOST_CHECK_EQUAL( ToggledHeadsUpSetting( HEADS_UP_ON, INTERACTION_PROFILE_ID::STOCK ), HEADS_UP_OFF );
-    BOOST_CHECK_EQUAL( ToggledHeadsUpSetting( HEADS_UP_OFF, INTERACTION_PROFILE_ID::ALTIUM ), HEADS_UP_ON );
+    BOOST_CHECK_EQUAL( ToggledHeadsUpSetting( HEADS_UP_DEFAULT ), HEADS_UP_OFF );
+    BOOST_CHECK_EQUAL( ToggledHeadsUpSetting( HEADS_UP_ON ), HEADS_UP_OFF );
+    BOOST_CHECK_EQUAL( ToggledHeadsUpSetting( HEADS_UP_OFF ), HEADS_UP_ON );
 }
 
 
@@ -454,8 +448,8 @@ BOOST_AUTO_TEST_CASE( TheDisplayAndFollowSettingsStartAtTheirDefaults )
 {
     PCBNEW_SETTINGS settings;
 
-    // An int that follows the profile and not a bool whose default would have to
-    BOOST_CHECK_EQUAL( settings.m_HeadsUpMode, HEADS_UP_FOLLOW_PROFILE );
+    // An int that stores the default apart from an explicit choice, not a bool
+    BOOST_CHECK_EQUAL( settings.m_HeadsUpMode, HEADS_UP_DEFAULT );
     BOOST_CHECK( !settings.m_IsHeadsUpFollowingCursor );
 
     // Both are stored under the viewer settings' aui section, the display as the int it is
@@ -494,10 +488,10 @@ std::vector<HEADS_UP_ACTION> headsUpActions()
 }
 
 
-int keyUnderProfile( INTERACTION_PROFILE_ID aProfile, const std::string& aName, std::pair<int, int> aCompiledKeys,
-                     const std::string& aEditorScope, bool aIsContextAction = false )
+int boundKey( const std::string& aName, std::pair<int, int> aCompiledKeys, const std::string& aEditorScope,
+              bool aIsContextAction = false )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( aProfile );
+    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
 
     return INTERACTION_PROFILE::ApplyHotKeyLayer( layer, aName, aCompiledKeys, aEditorScope, aIsContextAction ).first;
 }
@@ -520,19 +514,14 @@ BOOST_AUTO_TEST_CASE( EveryHeadsUpActionIsRegisteredAndNamedAsTheTableNamesIt )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheHeadsUpActionsAreBoundInTheAltiumProfileAndNotInStock )
+BOOST_AUTO_TEST_CASE( TheHeadsUpActionsAreBoundToTheirKeys )
 {
     for( const HEADS_UP_ACTION& entry : headsUpActions() )
     {
         const std::pair<int, int> compiled = { entry.m_action->GetHotKey(), entry.m_action->GetHotKeyAlt() };
 
-        BOOST_CHECK_MESSAGE( keyUnderProfile( INTERACTION_PROFILE_ID::ALTIUM, entry.m_name, compiled, "pcbnew." )
-                                     == entry.m_altiumKey,
-                             entry.m_name << " is not on its Altium-style key" );
-
-        // The stock profile is untouched: the new actions have no compiled key, so none is bound
-        BOOST_CHECK_MESSAGE( keyUnderProfile( INTERACTION_PROFILE_ID::STOCK, entry.m_name, compiled, "pcbnew." ) == 0,
-                             entry.m_name << " is bound in the stock profile" );
+        BOOST_CHECK_MESSAGE( boundKey( entry.m_name, compiled, "pcbnew." ) == entry.m_altiumKey,
+                             entry.m_name << " is not on its key" );
         BOOST_CHECK_EQUAL( entry.m_action->GetHotKey(), 0 );
     }
 }
@@ -567,25 +556,17 @@ BOOST_AUTO_TEST_CASE( InsertZeroesTheDeltaAndSpaceKeepsOnlyItsRoleInACommand )
 {
     PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
 
-    // Stock KiCad binds resetLocalCoords to Space, and the Altium-style profile has taken Space in both editors
+    // resetLocalCoords is compiled on Space, and the key table has taken Space in both editors
     BOOST_CHECK_EQUAL( ACTIONS::resetLocalCoords.GetHotKey(), ' ' );
-    BOOST_CHECK_EQUAL(
-            keyUnderProfile( INTERACTION_PROFILE_ID::STOCK, "common.Control.resetLocalCoords", { ' ', 0 }, "pcbnew." ),
-            ' ' );
-    BOOST_CHECK_EQUAL(
-            keyUnderProfile( INTERACTION_PROFILE_ID::ALTIUM, "common.Control.resetLocalCoords", { ' ', 0 }, "pcbnew." ),
-            0 );
-    BOOST_CHECK_EQUAL( keyUnderProfile( INTERACTION_PROFILE_ID::ALTIUM, "common.Control.resetLocalCoords", { ' ', 0 },
-                                        "eeschema." ),
-                       0 );
+    BOOST_CHECK_EQUAL( boundKey( "common.Control.resetLocalCoords", { ' ', 0 }, "pcbnew." ), 0 );
+    BOOST_CHECK_EQUAL( boundKey( "common.Control.resetLocalCoords", { ' ', 0 }, "eeschema." ), 0 );
 
     // Space is still what the move and placement loops take, as context aliases
     BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.rotateCcwWhileMoving" ).first == ' ' );
     BOOST_CHECK( PCB_ACTIONS::rotateCcwWhileMoving.GetScope() == AS_CONTEXT );
 
     // The new action is bound to Insert, in the PCB editors alone: the schematic's Repeat Last Item keeps its key
-    BOOST_CHECK_EQUAL( keyUnderProfile( INTERACTION_PROFILE_ID::ALTIUM, "eeschema.InteractiveEdit.repeatDrawItem",
-                                        { WXK_INSERT, 0 }, "eeschema." ),
+    BOOST_CHECK_EQUAL( boundKey( "eeschema.InteractiveEdit.repeatDrawItem", { WXK_INSERT, 0 }, "eeschema." ),
                        WXK_INSERT );
 
     // ... and Insert leaves the point editor's Create Corner in the PCB editors, which the table has no row for. Its
@@ -597,12 +578,8 @@ BOOST_AUTO_TEST_CASE( InsertZeroesTheDeltaAndSpaceKeepsOnlyItsRoleInACommand )
     const int stockAddCornerKey = WXK_INSERT;
 #endif
     BOOST_CHECK_EQUAL( PCB_ACTIONS::pointEditorAddCorner.GetHotKey(), stockAddCornerKey );
-    BOOST_CHECK_EQUAL( keyUnderProfile( INTERACTION_PROFILE_ID::ALTIUM, "pcbnew.PointEditor.addCorner",
-                                        { WXK_INSERT, 0 }, "pcbnew." ),
-                       0 );
-    BOOST_CHECK_EQUAL(
-            keyUnderProfile( INTERACTION_PROFILE_ID::ALTIUM, "pcbnew.PointEditor.addCorner", { WXK_F1, 0 }, "pcbnew." ),
-            WXK_F1 );
+    BOOST_CHECK_EQUAL( boundKey( "pcbnew.PointEditor.addCorner", { WXK_INSERT, 0 }, "pcbnew." ), 0 );
+    BOOST_CHECK_EQUAL( boundKey( "pcbnew.PointEditor.addCorner", { WXK_F1, 0 }, "pcbnew." ), WXK_F1 );
 }
 
 

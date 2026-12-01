@@ -58,21 +58,15 @@ std::vector<PCB_LAYER_ID> LayerTabOrder( const LSET& aVisible, const LSET& aEnab
 }
 
 
-bool IsLayerTabBarShown( int aSetting, INTERACTION_PROFILE_ID aProfile )
+bool IsLayerTabBarShown( int aSetting )
 {
-    if( aSetting == LAYER_TAB_BAR_OFF )
-        return false;
-
-    if( aSetting == LAYER_TAB_BAR_ON )
-        return true;
-
-    return aProfile == INTERACTION_PROFILE_ID::ALTIUM;
+    return aSetting != LAYER_TAB_BAR_OFF;
 }
 
 
-int ToggledLayerTabBarSetting( int aSetting, INTERACTION_PROFILE_ID aProfile )
+int ToggledLayerTabBarSetting( int aSetting )
 {
-    return IsLayerTabBarShown( aSetting, aProfile ) ? LAYER_TAB_BAR_OFF : LAYER_TAB_BAR_ON;
+    return IsLayerTabBarShown( aSetting ) ? LAYER_TAB_BAR_OFF : LAYER_TAB_BAR_ON;
 }
 
 

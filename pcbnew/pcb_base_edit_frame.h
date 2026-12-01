@@ -253,19 +253,19 @@ public:
      */
     void CreateLayerTabBar( int aDockLayer );
 
-    /// Show or hide the bar as the stored setting and the interaction profile say.
+    /// Show or hide the bar as the stored setting says.
     void ApplyLayerTabBarSetting( bool aUpdate = true );
 
     /// True when the bar is showing now.
     bool IsLayerTabBarShown();
 
-    /// The View menu item: store the opposite of what is showing, explicitly, so the profile no longer decides it.
+    /// The View menu item: store the opposite of what is showing, explicitly.
     void ToggleLayerTabBar();
 
     /// Make the heads-up display, a child window of the canvas, hidden. Call ApplyHeadsUpSetting() after it.
     void CreateHeadsUp();
 
-    /// Show or hide the display as the stored setting and the interaction profile say.
+    /// Show or hide the display as the stored setting says.
     void ApplyHeadsUpSetting();
 
     /// True when the display is showing now.
@@ -274,8 +274,7 @@ public:
     /// True when the display follows the cursor instead of sitting at the top left of the canvas.
     bool IsHeadsUpFollowing() const;
 
-    /// The View menu item and its key: store the opposite of what is showing, explicitly, so the profile no longer
-    /// decides it.
+    /// The View menu item and its key: store the opposite of what is showing, explicitly.
     void ToggleHeadsUp();
 
     /// Follow the cursor or go back to the top left, and store which.

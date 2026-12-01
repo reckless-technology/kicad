@@ -25,15 +25,9 @@
 #include <lset.h>
 
 
-bool IsStackDrawOrderOn( int aSetting, INTERACTION_PROFILE_ID aProfile )
+bool IsStackDrawOrderOn( int aSetting )
 {
-    if( aSetting == STACK_DRAW_ORDER_OFF )
-        return false;
-
-    if( aSetting == STACK_DRAW_ORDER_ON )
-        return true;
-
-    return aProfile == INTERACTION_PROFILE_ID::ALTIUM;
+    return aSetting != STACK_DRAW_ORDER_OFF;
 }
 
 
@@ -137,10 +131,9 @@ std::vector<int> StackLayerGroup( PCB_LAYER_ID aLayer )
 }
 
 
-std::vector<int> StackDrawOrder( int aCopperLayerCount, PCB_LAYER_ID aActiveLayer, bool aIsFlipped, int aSetting,
-                                 INTERACTION_PROFILE_ID aProfile )
+std::vector<int> StackDrawOrder( int aCopperLayerCount, PCB_LAYER_ID aActiveLayer, bool aIsFlipped, int aSetting )
 {
-    if( !IsStackDrawOrderOn( aSetting, aProfile ) )
+    if( !IsStackDrawOrderOn( aSetting ) )
         return {};
 
     std::vector<int> order;

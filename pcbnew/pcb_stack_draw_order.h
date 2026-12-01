@@ -22,7 +22,6 @@
 
 #include <vector>
 
-#include <interaction_profile.h>
 #include <layer_ids.h>
 #include <lseq.h>
 
@@ -32,19 +31,18 @@
  * from the side being viewed. It needs no window: it says which view layers go in which order, and the canvas applies it.
  */
 
-/// The values of the stack draw order setting: it follows the interaction profile, or it is off, or it is on.
+/// The values of the stack draw order setting: on by default, or explicitly off, or explicitly on.
 enum STACK_DRAW_ORDER_SETTING
 {
-    STACK_DRAW_ORDER_FOLLOW_PROFILE = -1,
+    STACK_DRAW_ORDER_DEFAULT = -1,
     STACK_DRAW_ORDER_OFF = 0,
     STACK_DRAW_ORDER_ON = 1
 };
 
 /**
- * Whether the stack draw order is used. A setting that follows the profile is on in the Altium-style profile and off in
- * stock KiCad. A stored 0 or 1 wins over the profile, and a value that is none of the three counts as following it.
+ * Whether the stack draw order is used: it is, unless the setting is stored as off.
  */
-bool IsStackDrawOrderOn( int aSetting, INTERACTION_PROFILE_ID aProfile );
+bool IsStackDrawOrderOn( int aSetting );
 
 /**
  * The board layers of the draw order, nearest the viewer first, from Altium's shipped Layer Drawing Order (read from
@@ -70,16 +68,14 @@ std::vector<int> StackLayerGroup( PCB_LAYER_ID aLayer );
  * The view layers of the stack in drawing order, nearest the viewer first, each board layer followed by its sub-layers.
  * The caller gives the slots these take in the view's layer table to them in this order.
  *
-Nothing is returned when the setting is off for the profile, so a caller that applies the result applies nothing and
+Nothing is returned when the setting is off, so a caller that applies the result applies nothing and
  * the canvas keeps KiCad's fixed order.
  *
  * @param aCopperLayerCount the board's copper layer count.
  * @param aActiveLayer the layer being edited.
  * @param aIsFlipped the board is viewed from the bottom.
  * @param aSetting the stored stack draw order setting.
- * @param aProfile the interaction profile.
  */
-std::vector<int> StackDrawOrder( int aCopperLayerCount, PCB_LAYER_ID aActiveLayer, bool aIsFlipped, int aSetting,
-                                 INTERACTION_PROFILE_ID aProfile );
+std::vector<int> StackDrawOrder( int aCopperLayerCount, PCB_LAYER_ID aActiveLayer, bool aIsFlipped, int aSetting );
 
 #endif // PCB_STACK_DRAW_ORDER_H

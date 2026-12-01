@@ -121,52 +121,39 @@ BOOST_AUTO_TEST_CASE( TwoLayerBoardHasOnlyTheOuterCopper )
 }
 
 
-BOOST_AUTO_TEST_CASE( SettingFollowsTheProfile )
+BOOST_AUTO_TEST_CASE( DefaultSettingIsShown )
 {
-    BOOST_CHECK( IsLayerTabBarShown( LAYER_TAB_BAR_FOLLOW_PROFILE, INTERACTION_PROFILE_ID::ALTIUM ) );
-    BOOST_CHECK( !IsLayerTabBarShown( LAYER_TAB_BAR_FOLLOW_PROFILE, INTERACTION_PROFILE_ID::STOCK ) );
+    BOOST_CHECK( IsLayerTabBarShown( LAYER_TAB_BAR_DEFAULT ) );
 }
 
 
-BOOST_AUTO_TEST_CASE( StoredSettingWinsOverTheProfile )
+BOOST_AUTO_TEST_CASE( StoredSettingWinsOverTheDefault )
 {
-    for( INTERACTION_PROFILE_ID profile : { INTERACTION_PROFILE_ID::STOCK, INTERACTION_PROFILE_ID::ALTIUM } )
-    {
-        BOOST_CHECK( IsLayerTabBarShown( LAYER_TAB_BAR_ON, profile ) );
-        BOOST_CHECK( !IsLayerTabBarShown( LAYER_TAB_BAR_OFF, profile ) );
-    }
+    BOOST_CHECK( IsLayerTabBarShown( LAYER_TAB_BAR_ON ) );
+    BOOST_CHECK( !IsLayerTabBarShown( LAYER_TAB_BAR_OFF ) );
 }
 
 
-BOOST_AUTO_TEST_CASE( UnknownSettingFollowsTheProfile )
+BOOST_AUTO_TEST_CASE( UnknownSettingIsShown )
 {
-    BOOST_CHECK( IsLayerTabBarShown( 7, INTERACTION_PROFILE_ID::ALTIUM ) );
-    BOOST_CHECK( !IsLayerTabBarShown( 7, INTERACTION_PROFILE_ID::STOCK ) );
+    BOOST_CHECK( IsLayerTabBarShown( 7 ) );
 }
 
 
-BOOST_AUTO_TEST_CASE( DefaultSettingIsToFollowTheProfile )
+BOOST_AUTO_TEST_CASE( DefaultSettingIsTheDefaultValue )
 {
     PCBNEW_SETTINGS settings;
 
-    BOOST_CHECK_EQUAL( settings.m_LayerTabBarMode, LAYER_TAB_BAR_FOLLOW_PROFILE );
+    BOOST_CHECK_EQUAL( settings.m_LayerTabBarMode, LAYER_TAB_BAR_DEFAULT );
 }
 
 
 BOOST_AUTO_TEST_CASE( ToggleStoresTheOppositeExplicitly )
 {
-    // On under the Altium-style profile by default, so the toggle stores off
-    BOOST_CHECK_EQUAL( ToggledLayerTabBarSetting( LAYER_TAB_BAR_FOLLOW_PROFILE, INTERACTION_PROFILE_ID::ALTIUM ),
-                       LAYER_TAB_BAR_OFF );
-
-    // Off under stock KiCad by default, so the toggle stores on
-    BOOST_CHECK_EQUAL( ToggledLayerTabBarSetting( LAYER_TAB_BAR_FOLLOW_PROFILE, INTERACTION_PROFILE_ID::STOCK ),
-                       LAYER_TAB_BAR_ON );
-
-    BOOST_CHECK_EQUAL( ToggledLayerTabBarSetting( LAYER_TAB_BAR_ON, INTERACTION_PROFILE_ID::STOCK ),
-                       LAYER_TAB_BAR_OFF );
-    BOOST_CHECK_EQUAL( ToggledLayerTabBarSetting( LAYER_TAB_BAR_OFF, INTERACTION_PROFILE_ID::ALTIUM ),
-                       LAYER_TAB_BAR_ON );
+    // On by default, so the toggle stores off
+    BOOST_CHECK_EQUAL( ToggledLayerTabBarSetting( LAYER_TAB_BAR_DEFAULT ), LAYER_TAB_BAR_OFF );
+    BOOST_CHECK_EQUAL( ToggledLayerTabBarSetting( LAYER_TAB_BAR_ON ), LAYER_TAB_BAR_OFF );
+    BOOST_CHECK_EQUAL( ToggledLayerTabBarSetting( LAYER_TAB_BAR_OFF ), LAYER_TAB_BAR_ON );
 }
 
 

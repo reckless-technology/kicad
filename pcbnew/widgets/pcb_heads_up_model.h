@@ -27,7 +27,6 @@
 
 #include <eda_units.h>
 #include <gal/color4d.h>
-#include <interaction_profile.h>
 #include <layer_ids.h>
 #include <math/vector2d.h>
 #include <tools/pcb_move_modes.h>
@@ -52,22 +51,21 @@ class SIZES_SETTINGS;
  * lines on a change of state and keeps nothing of the answers.
  */
 
-/// The values of the heads-up display setting: it follows the interaction profile, or it is off, or it is on.
+/// The values of the heads-up display setting: on by default, or explicitly off, or explicitly on.
 enum HEADS_UP_SETTING
 {
-    HEADS_UP_FOLLOW_PROFILE = -1,
+    HEADS_UP_DEFAULT = -1,
     HEADS_UP_OFF = 0,
     HEADS_UP_ON = 1
 };
 
 /**
- * Whether the display is shown. A setting that follows the profile is on in the Altium-style profile and off in stock
- * KiCad. A stored 0 or 1 wins over the profile, and a value that is none of the three counts as following it.
+ * Whether the display is shown: it is, unless the setting is stored as off.
  */
-bool IsHeadsUpShown( int aSetting, INTERACTION_PROFILE_ID aProfile );
+bool IsHeadsUpShown( int aSetting );
 
 /// The value to store when the display is toggled: the opposite of what is showing now, stored explicitly.
-int ToggledHeadsUpSetting( int aSetting, INTERACTION_PROFILE_ID aProfile );
+int ToggledHeadsUpSetting( int aSetting );
 
 /// The corner styles of a route. Free angle is a mode of its own in the router, apart from the four corner modes.
 enum class HEADS_UP_CORNER_MODE
