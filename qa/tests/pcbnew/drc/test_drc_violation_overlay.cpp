@@ -32,6 +32,7 @@
 #include <drc/drc_item.h>
 #include <drc/drc_violation_index.h>
 #include <drc/drc_violation_overlay.h>
+#include <drc/rule_editor/drc_rule_kinds.h>
 #include <layer_ids.h>
 #include <footprint.h>
 #include <pad.h>
@@ -235,11 +236,11 @@ BOOST_FIXTURE_TEST_CASE( AViolatingFootprintIsShownOnItsPads, OVERLAY_FIXTURE )
     FOOTPRINT* bare = new FOOTPRINT( &m_board );
     m_board.Add( bare );
 
-    std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_LIB_FOOTPRINT_ISSUES );
+    std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_PTH_IN_COURTYARD );
     item->SetItems( footprint );
     m_board.Add( new PCB_MARKER( item, VECTOR2I() ) );
 
-    std::shared_ptr<DRC_ITEM> bareItem = DRC_ITEM::Create( DRCE_LIB_FOOTPRINT_ISSUES );
+    std::shared_ptr<DRC_ITEM> bareItem = DRC_ITEM::Create( DRCE_PTH_IN_COURTYARD );
     bareItem->SetItems( bare );
     m_board.Add( new PCB_MARKER( bareItem, VECTOR2I() ) );
 
@@ -255,6 +256,39 @@ BOOST_FIXTURE_TEST_CASE( AViolatingFootprintIsShownOnItsPads, OVERLAY_FIXTURE )
     // A marker of a footprint that is shown has no glyph; one whose footprint shows nothing keeps its glyph
     BOOST_CHECK( overlay.ShownIds().contains( footprint->m_Uuid ) );
     BOOST_CHECK( !overlay.ShownIds().contains( bare->m_Uuid ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( OnlyGeometricViolationsAreShownOnTheBoard, OVERLAY_FIXTURE )
+{
+    // A kind's codes, the board outline, zone, pad and via checks and the courtyard checks are geometry
+    BOOST_CHECK( DRC_RULE_KINDS::IsGeometricViolation( DRCE_CLEARANCE ) );
+    BOOST_CHECK( DRC_RULE_KINDS::IsGeometricViolation( DRCE_TRACK_WIDTH ) );
+    BOOST_CHECK( DRC_RULE_KINDS::IsGeometricViolation( DRCE_COPPER_SLIVER ) );
+    BOOST_CHECK( DRC_RULE_KINDS::IsGeometricViolation( DRCE_OVERLAPPING_FOOTPRINTS ) );
+
+    // Library issues, parity and the footprint type and attribute checks are not
+    BOOST_CHECK( !DRC_RULE_KINDS::IsGeometricViolation( DRCE_LIB_FOOTPRINT_ISSUES ) );
+    BOOST_CHECK( !DRC_RULE_KINDS::IsGeometricViolation( DRCE_LIB_FOOTPRINT_MISMATCH ) );
+    BOOST_CHECK( !DRC_RULE_KINDS::IsGeometricViolation( DRCE_FOOTPRINT_TYPE_MISMATCH ) );
+    BOOST_CHECK( !DRC_RULE_KINDS::IsGeometricViolation( DRCE_SCHEMATIC_PARITY ) );
+    BOOST_CHECK( !DRC_RULE_KINDS::IsGeometricViolation( DRCE_MISSING_FOOTPRINT ) );
+
+    FOOTPRINT* footprint = new FOOTPRINT( &m_board );
+    PAD*       pad = new PAD( footprint );
+    footprint->Add( pad );
+    m_board.Add( footprint );
+
+    std::shared_ptr<DRC_ITEM> libraryIssue = DRC_ITEM::Create( DRCE_LIB_FOOTPRINT_ISSUES );
+    libraryIssue->SetItems( footprint );
+    m_board.Add( new PCB_MARKER( libraryIssue, VECTOR2I() ) );
+
+    DRC_VIOLATION_OVERLAY overlay;
+    overlay.Refresh( &m_board, true, EDA_UNITS::MILS, COLOR4D( 0.0, 1.0, 0.0, 1.0 ), COLOR4D::BLACK );
+
+    // No recolor, no pattern, and the marker keeps its glyph
+    BOOST_CHECK( overlay.Violators().empty() );
+    BOOST_CHECK( overlay.ShownIds().empty() );
 }
 
 
