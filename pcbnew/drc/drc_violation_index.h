@@ -1,0 +1,75 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation, either version 3 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef DRC_VIOLATION_INDEX_H
+#define DRC_VIOLATION_INDEX_H
+
+#include <map>
+#include <memory>
+#include <vector>
+
+#include <kiid.h>
+
+#include <drc/drc_item.h>
+
+class BOARD;
+class PCB_MARKER;
+class DRC_RULE_VIEW;
+
+
+/**
+ * Maps each board item to the violations it takes part in (design section 5.6).
+ *
+ * The overlay, the hover lines and the context menu read this; it holds no state of its own beyond the map, so it is
+ * rebuilt from the board's markers whenever they change. Excluded (waived) markers are left out unless asked for.
+ */
+class DRC_VIOLATION_INDEX
+{
+public:
+    /// Build the index of \a aBoard's markers, in the board's marker order
+    explicit DRC_VIOLATION_INDEX( const BOARD* aBoard = nullptr, bool aIncludeExcluded = false );
+
+    /// Forget the old contents and read \a aBoard's markers again; a null board empties the index
+    void Rebuild( const BOARD* aBoard, bool aIncludeExcluded = false );
+
+    /// Every indexed marker once, in the board's marker order
+    const std::vector<PCB_MARKER*>& Markers() const { return m_markers; }
+
+    /// The markers that name \a aItemId as the main or the auxiliary item; empty for an item with none
+    const std::vector<PCB_MARKER*>& MarkersFor( const KIID& aItemId ) const;
+
+    bool HasViolations( const KIID& aItemId ) const { return !MarkersFor( aItemId ).empty(); }
+
+    /// The DRC record behind a marker, or nullptr when the marker is not a DRC one
+    static std::shared_ptr<DRC_ITEM> RecordOf( const PCB_MARKER* aMarker );
+
+    /**
+     * The row of \a aView that decided a violation, or -1 when none did (a local override, a rule that is
+     * no longer there, a check with no kind). The row is looked up by identity, so it is the same row after the
+     * rules have been reloaded. A custom rule is found by name among every row of the document, a net class by its
+     * class in the rows of the violation's kind, and a board default as that kind's default row.
+     */
+    static int ResolveRuleRow( const DRC_RULE_IDENTITY& aIdentity, int aViolationCode, const DRC_RULE_VIEW& aView );
+
+private:
+    std::vector<PCB_MARKER*>                 m_markers;
+    std::map<KIID, std::vector<PCB_MARKER*>> m_byItem;
+};
+
+#endif // DRC_VIOLATION_INDEX_H
