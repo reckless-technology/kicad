@@ -1607,6 +1607,86 @@ static std::vector<double> textAnglesOf( const std::vector<uint8_t>& aData )
 }
 
 
+/// Where the last text record of a footprint's data has the center of its box: the box starts at the anchor and runs
+/// along the string's rotation for its width and across it for its height, in Altium's units and its y up
+static VECTOR2D lastTextCenter( const std::vector<uint8_t>& aData, double& aHeight )
+{
+    size_t   at = 4 + u32At( aData, 0 );
+    VECTOR2D center;
+
+    while( at < aData.size() )
+    {
+        const uint8_t type = aData[at++];
+        const int     blocks = type == 2 ? 6 : type == 5 ? 2 : 1;
+
+        for( int block = 0; block < blocks; block++ )
+        {
+            const uint32_t length = u32At( aData, at );
+
+            if( type == 5 && block == 0 )
+            {
+                const uint8_t* record = aData.data() + at + 4;
+                double         angle = 0;
+                std::memcpy( &angle, record + 27, sizeof( angle ) );
+
+                const double x = static_cast<int32_t>( u32At( aData, at + 4 + 13 ) );
+                const double y = static_cast<int32_t>( u32At( aData, at + 4 + 17 ) );
+                const double width = static_cast<int32_t>( u32At( aData, at + 4 + 124 ) );
+                aHeight = static_cast<int32_t>( u32At( aData, at + 4 + 128 ) );
+
+                const double radians = angle * M_PI / 180.0;
+                center = VECTOR2D( x + std::cos( radians ) * width / 2 - std::sin( radians ) * aHeight / 2,
+                                   y + std::sin( radians ) * width / 2 + std::cos( radians ) * aHeight / 2 );
+            }
+
+            at += 4 + length;
+        }
+    }
+
+    return center;
+}
+
+
+/// The half turn of a designator leaves the box of the string where it was: a text turned to 180 degrees and the same
+/// text at 0 are mirror images of each other about the anchor, whichever way the string is written
+BOOST_AUTO_TEST_CASE( HalfTurnOfADesignatorKeepsItsBox )
+{
+    const int mm = 1000000;
+
+    auto centerAt = [&]( double aDegrees, double& aHeight )
+    {
+        std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "BOXED" ) );
+        footprint->Reference().SetText( wxS( "R1" ) );
+        footprint->Value().SetVisible( false );
+        footprint->Reference().SetTextAngleDegrees( aDegrees );
+        footprint->Reference().SetTextPos( VECTOR2I( 2 * mm, -5 * mm ) );
+        footprint->Reference().SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+        footprint->Reference().SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+        footprint->Reference().SetVisible( true );
+        footprint->Reference().SetLayer( F_SilkS );
+
+        std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+        ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+        return lastTextCenter( streamOf( library, { "BOXED", "Data" } ), aHeight );
+    };
+
+    double   height = 0;
+    VECTOR2D upright = centerAt( 0, height );
+    VECTOR2D turned = centerAt( 180, height );
+    VECTOR2D quarter = centerAt( 270, height );
+    VECTOR2D quarterOpposite = centerAt( 90, height );
+
+    // Altium's units are 2.54 nm; the anchor is at (2, 5) mm with y up
+    const VECTOR2D anchor( 2 * mm / 2.54, 5 * mm / 2.54 );
+
+    BOOST_REQUIRE_GT( height, 1000 );
+    BOOST_CHECK_SMALL( upright.x + turned.x - 2 * anchor.x, 0.3 * height );
+    BOOST_CHECK_SMALL( upright.y + turned.y - 2 * anchor.y, 0.3 * height );
+    BOOST_CHECK_SMALL( quarter.x + quarterOpposite.x - 2 * anchor.x, 0.3 * height );
+    BOOST_CHECK_SMALL( quarter.y + quarterOpposite.y - 2 * anchor.y, 0.3 * height );
+}
+
+
 BOOST_AUTO_TEST_CASE( LibraryDesignatorReadsTheRightWayUp )
 {
     const int mm = 1000000;
