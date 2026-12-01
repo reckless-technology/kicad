@@ -30,6 +30,7 @@
 #include <wx/sizer.h>
 #include <wx/statbox.h>
 #include <wx/stattext.h>
+#include <wx/intl.h>
 
 
 namespace

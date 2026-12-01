@@ -31,6 +31,7 @@
 #include <wx/filename.h>
 #include <wx/regex.h>
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 
 namespace

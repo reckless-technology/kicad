@@ -535,8 +535,8 @@ private:
                     m_isShared ? symbol.GetField( FIELD_T::REFERENCE )->GetText() : symbol.GetRef( &m_path, false );
             placement.m_componentIndex = static_cast<int>( m_recordCount );
             placement.m_sheetHeight = m_sheetHeight;
-            placement.m_libraryNickname = symbol.GetLibId().GetLibNickname();
-            placement.m_libraryReference = symbol.GetLibId().GetLibItemName();
+            placement.m_libraryNickname = symbol.GetLibId().GetLibNickname().wx_str();
+            placement.m_libraryReference = symbol.GetLibId().GetLibItemName().wx_str();
 
             if( placement.m_libraryReference.IsEmpty() )
                 placement.m_libraryReference = symbol.GetLibSymbolRef()->GetName();

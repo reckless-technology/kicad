@@ -32,6 +32,7 @@
 
 #include <wx/filename.h>
 #include <wx/tokenzr.h>
+#include <wx/intl.h>
 
 
 namespace

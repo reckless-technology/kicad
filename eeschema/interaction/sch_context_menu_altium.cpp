@@ -31,6 +31,7 @@
 #include <tools/sch_line_wire_bus_tool.h>
 #include <tools/sch_selection_tool.h>
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 namespace
 {

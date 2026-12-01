@@ -35,6 +35,7 @@
 #include <widgets/panel_remote_symbol.h>
 #include <widgets/wx_menubar.h>
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 
 // On macOS, wxWidgets moves a Preferences item into the application menu, and the bar has two (Tools and Options). The

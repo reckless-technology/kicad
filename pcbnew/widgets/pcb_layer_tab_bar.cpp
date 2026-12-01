@@ -32,6 +32,7 @@
 #include <settings/color_settings.h>
 #include <widgets/appearance_controls.h>
 #include <widgets/pcb_layer_tab_bar_model.h>
+#include <wx/intl.h>
 
 
 namespace

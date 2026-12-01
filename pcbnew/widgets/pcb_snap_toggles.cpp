@@ -29,6 +29,7 @@
 #include <wx/gdicmn.h>
 #include <wx/sizer.h>
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 
 const std::vector<SNAP_TOGGLE>& SnapToggles()

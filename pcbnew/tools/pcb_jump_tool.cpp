@@ -32,6 +32,7 @@
 #include <wx/listbox.h>
 #include <wx/sizer.h>
 #include <wx/textctrl.h>
+#include <wx/intl.h>
 
 #include "pcb_jump_targets.h"
 

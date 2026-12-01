@@ -19,6 +19,7 @@
 
 #include <jobs/job_export_altium.h>
 #include <i18n_utility.h>
+#include <wx/intl.h>
 
 
 JOB_EXPORT_ALTIUM::JOB_EXPORT_ALTIUM( const std::string& aType ) :

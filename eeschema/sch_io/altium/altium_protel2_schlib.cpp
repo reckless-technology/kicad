@@ -28,6 +28,7 @@
 #include <ki_exception.h>
 #include <wx/arrstr.h>
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 
 namespace

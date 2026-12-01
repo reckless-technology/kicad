@@ -23,6 +23,7 @@
 #include <unordered_set>
 
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 
 bool SELECTION_MEMORY::IsValidSlot( int aSlot )
