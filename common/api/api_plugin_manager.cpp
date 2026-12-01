@@ -457,6 +457,23 @@ void API_PLUGIN_MANAGER::HandlePythonInterpreterChanged()
 }
 
 
+void API_PLUGIN_MANAGER::CancelAllJobs()
+{
+    m_jobs.clear();
+
+    for( const auto& [identifier, pid] : m_runningPids )
+    {
+        if( pid != 0 )
+            wxKill( pid, wxSIGTERM, nullptr, wxKILL_CHILDREN );
+    }
+
+    m_runningPids.clear();
+    m_cancelledPlugins.clear();
+    m_busyPlugins.clear();
+    m_reloadReporter.reset();
+}
+
+
 int API_PLUGIN_MANAGER::doInvokeAction( const wxString& aIdentifier,
                                         std::vector<wxString> aExtraArgs,
                                         bool aSync, wxString* aStdout, wxString* aStderr,
