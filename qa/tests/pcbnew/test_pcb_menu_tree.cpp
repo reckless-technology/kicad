@@ -104,7 +104,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "N H A", "pcbnew.Control.showRatsnest", true },
         { "N S N", "pcbnew.EditorControl.showNet", true },
         { "N H N", "pcbnew.EditorControl.hideNet", true },
-        { "D R", "pcbnew.EditorControl.boardSetup", true },
+        { "D R", "pcbnew.DRETool.rulesEditor", true },
         { "D K", "pcbnew.EditorControl.boardSetup", true },
         { "D C", "pcbnew.EditorControl.boardSetup", true },
         { "O K", "pcbnew.EditorControl.boardSetup", true },
