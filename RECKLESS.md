@@ -181,6 +181,22 @@ Overlay items drawn at one depth, as the measure tool draws its label and the sh
 OpenGL canvas gives them, nearer first and the one drawn first on top (#122): `GAL_MODERN::assignSlicesByOrder` gives
 each range beyond the retained layers a slice of its own, where they had all clamped to one and the last drawn won.
 
+### macOS: the Python environment comes before configuring
+
+The `qa_cli` suite runs the interpreter CMake found when the tree was configured, recorded in the cache as
+`PYTHON_EXECUTABLE`, and `ctest` invokes that exact path. What is on `PATH` when the tests run makes no difference.
+So create the Python environment the suite needs *before* configuring, as the `macos` CI job does:
+
+```
+python3 -m venv <venv>
+<venv>/bin/pip install -r qa/tests/requirements.txt pytest-xdist
+export PATH="<venv>/bin:$PATH"
+```
+
+Configure after that. A tree configured first picks up the system or Homebrew interpreter instead, and `qa_cli` then
+fails in hundredths of a second with `No module named pytest`, however the environment is set up afterwards. The way
+back from that is to reconfigure with `-DPYTHON_EXECUTABLE=<venv>/bin/python3`.
+
 ### Warnings are errors
 
 `KICAD_WERROR` (cmake/Warnings.cmake) makes every compiler warning in KiCad's own code an error, through CMake's

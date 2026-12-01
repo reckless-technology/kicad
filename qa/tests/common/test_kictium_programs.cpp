@@ -94,11 +94,21 @@ BOOST_AUTO_TEST_CASE( InstallDirectoryName )
     BOOST_CHECK_EQUAL( wxString( KICAD_INSTALL_DIR_NAME ).ToStdString(), "kictium" );
     BOOST_CHECK_EQUAL( wxString( KICAD_BUNDLE_NAME_STR ).ToStdString(), "Kictium" );
 
+#ifdef __WXMAC__
+    // On macOS the data goes inside the application bundle, so the bundle's name is what keeps a Kictium package
+    // apart from a KiCad one.  The documentation and demonstration paths are relative to the .dmg image, and
+    // KICAD_LIBRARY_DATA is not set for this platform at all (the APPLE branch of CMakeLists.txt), so none of the
+    // three ends in the install directory name.
+    const wxString bundle = wxString( KICAD_BUNDLE_NAME_STR ) + wxS( ".app" );
+
+    BOOST_CHECK_MESSAGE( wxString::FromUTF8( KICAD_DATA ).Contains( bundle ), KICAD_DATA );
+#else
     // and the data, documentation and plug-in directories the build was configured with end in it
     for( const char* path : { KICAD_DATA, KICAD_DOCS, KICAD_LIBRARY_DATA } )
     {
         BOOST_CHECK_MESSAGE( wxString::FromUTF8( path ).EndsWith( KICAD_INSTALL_DIR_NAME ), path );
     }
+#endif
 }
 
 
