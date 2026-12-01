@@ -82,6 +82,7 @@ slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limit
 | `ui_3d_viewer_keys` | `3` opens the 3D viewer, a Shift+right-button drag changes the 3D picture, `2` hides the viewer and shows the editor, and `3` shows the same orbited picture again. |
 | `ui_layer_tab_bar` | The tab bar is there under the profile, a click on the B.Cu tab makes it active (tab, toolbar layer box and heads-up display). |
 | `ui_heads_up_display` | `Shift+H` toggles the heads-up display, captured on, off and on again. |
+| `ui_drc_overlay` | After a Design Rules Checker run against a 100 mil clearance rule, the violating objects are in the DRC color with the background-color pattern, the gap text shows once zoomed close, and no marker glyph is drawn (zoomed to fit, nearer and close up). |
 | `ui_panel_keys` | `F12` hides and shows the selection filter, `F4` hides every pane and shows them again, the panel column captured each time. |
 | `ui_panel_focus` | `Shift+F12` opens Search; a click in its box, a click on the canvas, `Shift+F5` and "R1" fill the box. A second `Shift+F5` and `Q` toggle the units (the status bar) and leave the box reading "R1". |
 | `ui_schematic_wire_menu` | A right-click on a wire in `pic_programmer` selects it (Properties panel) and opens a context menu with Wire Actions, found as a new window at the pointer and captured. |

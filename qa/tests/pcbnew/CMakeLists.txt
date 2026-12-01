@@ -227,6 +227,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_courtyard_overlap.cpp
     drc/test_drc_error_limit.cpp
     drc/test_drc_violation_record.cpp
+    drc/test_drc_violation_overlay.cpp
     drc/test_drc_violation_text.cpp
     drc/test_footprint_courtyard_chaining.cpp
     drc/test_footprint_courtyard_index.cpp

@@ -21,6 +21,8 @@
 
 #include "pcb_draw_panel_gal.h"
 
+#include <algorithm>
+
 #include <settings/color_settings.h>
 #include <pcb_view.h>
 #include <view/wx_view_controls.h>
@@ -291,12 +293,25 @@ void PCB_DRAW_PANEL_GAL::SetPersistentItem( KIGFX::VIEW_ITEM* aItem )
 }
 
 
+void PCB_DRAW_PANEL_GAL::AddPersistentItem( KIGFX::VIEW_ITEM* aItem )
+{
+    if( !aItem || std::ranges::find( m_extraPersistentItems, aItem ) != m_extraPersistentItems.end() )
+        return;
+
+    m_extraPersistentItems.push_back( aItem );
+    m_view->Add( aItem );
+}
+
+
 void PCB_DRAW_PANEL_GAL::DisplayBoard( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
 {
     m_view->Clear();
 
     if( m_persistentItem )
         m_view->Add( m_persistentItem );
+
+    for( KIGFX::VIEW_ITEM* item : m_extraPersistentItems )
+        m_view->Add( item );
 
     aBoard->CacheTriangulation( aReporter );
 

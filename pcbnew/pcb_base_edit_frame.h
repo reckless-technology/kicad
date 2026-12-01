@@ -33,6 +33,7 @@
 class APPEARANCE_CONTROLS;
 class PCB_LAYER_TAB_BAR;
 class PCB_HEADS_UP;
+class DRC_VIOLATION_OVERLAY;
 class LAYER_PAIR_SETTINGS;
 class BOARD_ITEM_CONTAINER;
 class PANEL_SELECTION_FILTER;
@@ -265,6 +266,15 @@ public:
     /// Make the heads-up display, a child window of the canvas, hidden. Call ApplyHeadsUpSetting() after it.
     void CreateHeadsUp();
 
+    /// Make the violation overlay and put it in the canvas. CreateHeadsUp() calls it.
+    void CreateDrcOverlay();
+
+    /**
+     * Read the board's DRC markers again if they, the units or the colors changed, recolor the violating objects and
+     * redraw the overlay. It costs one pass over the markers when nothing changed, and is called when the frame is idle.
+     */
+    void UpdateDrcOverlay();
+
     /// Show or hide the display as the stored setting says.
     void ApplyHeadsUpSetting();
 
@@ -338,6 +348,7 @@ protected:
     APPEARANCE_CONTROLS*                 m_appearancePanel;
     PCB_LAYER_TAB_BAR*                   m_layerTabBar;
     std::unique_ptr<PCB_HEADS_UP>        m_headsUp;
+    std::unique_ptr<DRC_VIOLATION_OVERLAY> m_drcOverlay;
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
     std::optional<HEADS_UP_MOVE>         m_headsUpMove;
     NET_LINE_CONNECT_MODE                m_netLineConnectMode = NET_LINE_CONNECT_MODE::PAD_TO_PAD;

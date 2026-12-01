@@ -134,6 +134,24 @@ public:
         return wasActive;
     }
 
+    /**
+     * Draw the objects that take part in a DRC violation filled in the DRC color, and leave the markers' own glyphs
+     * undrawn for them (design section 5.3). The color alone is not the signal: DRC_VIOLATION_OVERLAY adds the pattern.
+     */
+    void SetDrcViolators( std::unordered_set<KIID> aViolators ) { m_drcViolators = std::move( aViolators ); }
+
+    bool IsDrcViolator( const KIID& aItemId ) const
+    {
+        return m_isDrcOverlayEnabled && m_drcViolators.contains( aItemId );
+    }
+
+    /// Turn the overlay off to get KiCad's marker glyphs and the objects' own colors back
+    void SetDrcOverlayEnabled( bool aIsEnabled ) { m_isDrcOverlayEnabled = aIsEnabled; }
+    bool IsDrcOverlayEnabled() const { return m_isDrcOverlayEnabled; }
+
+    /// The color of the violating objects: the DRC error color, opaque
+    COLOR4D GetDrcViolationColor() const;
+
     /// @copydoc RENDER_SETTINGS::GetColor()
     COLOR4D GetColor( const VIEW_ITEM* aItem, int aLayer ) const override;
 
@@ -288,6 +306,10 @@ protected:
     bool m_isItemMaskActive = false;
 
     std::unordered_set<KIID> m_maskedItems;
+
+    /// True when violating objects are recolored; the objects are in m_drcViolators
+    bool                     m_isDrcOverlayEnabled = true;
+    std::unordered_set<KIID> m_drcViolators;
 
     /** Layers the canvas fades for high contrast, see SetCanvasFadedLayers() */
     std::bitset<MAX_LAYERS_FOR_VIEW> m_canvasFadedLayers;
