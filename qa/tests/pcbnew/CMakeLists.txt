@@ -306,6 +306,8 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_prepared_candidates.cpp
     drc/test_drc_rule_document.cpp
     drc/test_drc_rule_editor.cpp
+    drc/test_drc_rule_kinds.cpp
+    drc/test_drc_rule_view.cpp
     drc/test_drc_violation_layers_issue24941.cpp
     drc/test_drc_net_chain_tuning_profiles.cpp
 
