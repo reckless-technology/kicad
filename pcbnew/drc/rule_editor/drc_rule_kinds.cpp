@@ -394,19 +394,27 @@ bool DRC_RULE_KINDS::IsGeometricViolation( int aCode )
 {
     // The check rows' codes that say nothing about where anything is on the board: the whole of Schematic Parity,
     // Net Chains and Tuning and Other, and the Footprints row but for its three courtyard geometry checks
-    static const std::set<int> nonGeometric = {
-        DRCE_MISSING_COURTYARD,       DRCE_FOOTPRINT,
-        DRCE_FOOTPRINT_SCALED_WITH_PADS, DRCE_FOOTPRINT_TYPE_MISMATCH,
-        DRCE_LIB_FOOTPRINT_ISSUES,    DRCE_LIB_FOOTPRINT_MISMATCH,
-        DRCE_MIRRORED_TEXT_ON_FRONT_LAYER, DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER,
-        DRCE_MISSING_FOOTPRINT,       DRCE_DUPLICATE_FOOTPRINT,
-        DRCE_EXTRA_FOOTPRINT,         DRCE_NET_CONFLICT,
-        DRCE_SCHEMATIC_PARITY,        DRCE_FOOTPRINT_FILTERS,
-        DRCE_SCHEMATIC_FIELDS_PARITY, DRCE_UNRESOLVED_VARIABLE,
-        DRCE_NET_CHAIN_TUNING_PROFILES, DRCE_MISSING_TUNING_PROFILE,
-        DRCE_TUNING_PROFILE_IMPLICIT_RULES, DRCE_GENERIC_WARNING,
-        DRCE_GENERIC_ERROR
-    };
+    static const std::set<int> nonGeometric = { DRCE_MISSING_COURTYARD,
+                                                DRCE_FOOTPRINT,
+                                                DRCE_FOOTPRINT_SCALED_WITH_PADS,
+                                                DRCE_FOOTPRINT_TYPE_MISMATCH,
+                                                DRCE_LIB_FOOTPRINT_ISSUES,
+                                                DRCE_LIB_FOOTPRINT_MISMATCH,
+                                                DRCE_MIRRORED_TEXT_ON_FRONT_LAYER,
+                                                DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER,
+                                                DRCE_MISSING_FOOTPRINT,
+                                                DRCE_DUPLICATE_FOOTPRINT,
+                                                DRCE_EXTRA_FOOTPRINT,
+                                                DRCE_NET_CONFLICT,
+                                                DRCE_SCHEMATIC_PARITY,
+                                                DRCE_FOOTPRINT_FILTERS,
+                                                DRCE_SCHEMATIC_FIELDS_PARITY,
+                                                DRCE_UNRESOLVED_VARIABLE,
+                                                DRCE_NET_CHAIN_TUNING_PROFILES,
+                                                DRCE_MISSING_TUNING_PROFILE,
+                                                DRCE_TUNING_PROFILE_IMPLICIT_RULES,
+                                                DRCE_GENERIC_WARNING,
+                                                DRCE_GENERIC_ERROR };
 
     return !nonGeometric.contains( aCode );
 }
