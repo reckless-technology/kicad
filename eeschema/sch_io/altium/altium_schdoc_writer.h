@@ -63,6 +63,12 @@ public:
          * where it is one, and the rest, the title block among it, as the records of a template.
          */
         bool m_isDrawingSheetWritten = false;
+
+        /**
+         * True where the editor shows its grid, which each sheet then says as its own visible grid. KiCad keeps no
+         * grid visibility in a schematic, so it is the editor's setting that stands for it.
+         */
+        bool m_isGridVisible = true;
     };
 
     /// What was left out of a document, by kind, with how many

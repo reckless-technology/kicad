@@ -685,10 +685,12 @@ public:
 
     void Build()
     {
+        // Altium draws in record order, so a filled body written after the pins hides their names: the graphics come
+        // first, as Altium writes them
         addComponent();
-        addPins();
         addShapes();
         addTexts();
+        addPins();
         addFields();
     }
 
@@ -788,6 +790,19 @@ private:
         bool isMirrored = false;
         quarterTurnsOf( *m_placement->m_symbol, turns, isMirrored );
         return turns != 0 || isMirrored;
+    }
+
+    /// True where the placement turns the symbol half a turn and does not mirror it: Altium turns its text upside
+    /// down with it, which KiCad cannot draw, so the stored text is upright and the file must say it is not
+    bool isHalfTurned() const
+    {
+        if( !m_placement )
+            return false;
+
+        int  turns = 0;
+        bool isMirrored = false;
+        quarterTurnsOf( *m_placement->m_symbol, turns, isMirrored );
+        return turns == 2 && !isMirrored;
     }
 
     /// True where the placement turns the symbol a quarter or three, which stands its text up or lays it down
@@ -1088,19 +1103,13 @@ private:
         {
             VECTOR2I center = place( aShape.GetCenter() );
             VECTOR2I arcStart = place( aShape.GetStart() );
-            VECTOR2I arcMiddle = place( aShape.GetArcMid() );
             VECTOR2I arcEnd = place( aShape.GetEnd() );
 
-            // Altium's arc runs counterclockwise (y up) from its start angle to its end angle; the importer makes a
-            // KiCad arc of it that runs clockwise, from Altium's end to its start. An arc placed mirrored comes
-            // out running the other way, so the way it runs, which the middle point says, picks the ends
-            double turn = static_cast<double>( arcMiddle.x - arcStart.x ) * ( arcMiddle.y - arcEnd.y )
-                          + static_cast<double>( arcMiddle.y - arcStart.y ) * ( arcEnd.x - arcMiddle.x );
-
-            if( turn > 0 )
-                std::swap( arcStart, arcEnd );
-
-            // the importer takes Altium's end angle for the arc's start
+            // A symbol's arc is drawn from its start to its end in one fixed direction about its centre, and a
+            // placement moves the ends and the centre, never the direction. A mirrored placement therefore draws
+            // the half of the circle that the mirror image of the arc does not, which is the half Altium keeps for
+            // it: the angles of the placed ends say it, with no regard for which way the arc ran before. The
+            // importer takes Altium's end angle for the arc's start.
             auto angleOf = [&]( const VECTOR2I& aPoint )
             {
                 double degrees = std::atan2( -static_cast<double>( aPoint.y - center.y ),
@@ -1236,6 +1245,8 @@ private:
 
                 if( isQuarterTurned() )
                     orientation = 1 - orientation;
+                else if( isHalfTurned() )
+                    orientation = ( orientation + 2 ) % 4; // Altium turns the text with the part and keeps it so
 
                 if( orientation )
                     record.AddInt( "Orientation", orientation );

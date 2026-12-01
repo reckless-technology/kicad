@@ -96,6 +96,18 @@ constexpr STANDARD_SHEET STANDARD_SHEETS[] = {
 /// The style Altium writes for a sheet of its own size, which for a custom one is the last it was based on
 constexpr int CUSTOM_SHEET_STYLE = 12;
 
+/// The face of Altium's system font, in which a text with no font of its own is drawn
+constexpr const char* SYSTEM_FONT_FACE = "Arial";
+
+/// The size of the hot-spot grid the sheets of Altium's own designs carry, in units of 10 mil
+constexpr int HOT_SPOT_GRID_SIZE = 4;
+
+/// The sheet's color: white, as the originals have it (Altium's own default is cream)
+constexpr int SHEET_COLOR = 16777215;
+
+/// The color the lines of Altium's own legacy templates (.dot) are drawn in: blue, as a BGR integer
+constexpr int LEGACY_TEMPLATE_LINE_COLOR = 16711680;
+
 /// The width of Altium's own sheet border, in units of 10 mil
 constexpr int BORDER_MARGIN = 20;
 
@@ -105,7 +117,8 @@ struct SHEET_PARAMETER
 {
     const char* m_name;
     const char* m_variable;
-    bool        m_isSystem; ///< Altium fills it in when the sheet has no value
+    bool        m_isSystem;              ///< Altium fills it in when the sheet has no value
+    bool        m_isProjectOnly = false; ///< the sheet's own value is never written, only "use the project's"
 };
 
 constexpr SHEET_PARAMETER SHEET_PARAMETERS[] = {
@@ -119,7 +132,7 @@ constexpr SHEET_PARAMETER SHEET_PARAMETERS[] = {
     { "ApprovedBy", "COMMENT8", true },
     { "CheckedBy", "COMMENT7", true },
     { "Author", "", true },
-    { "CompanyName", "COMPANY", true },
+    { "CompanyName", "COMPANY", true, true },
     { "DrawnBy", "COMMENT6", true },
     { "Engineer", "COMMENT9", true },
     { "Organization", "COMPANY", false },
@@ -194,16 +207,17 @@ public:
     SHEET_BUILDER( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                    const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, const wxString& aFontFace,
                    ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
-                   bool aDoesWriteDrawingSheet ) :
+                   bool aDoesWriteDrawingSheet, bool aIsGridVisible ) :
             m_screen( aScreen ),
             m_path( aPath ),
             m_schematic( aSchematic ),
             m_sheetFiles( aSheetFiles ),
-            m_fonts( aFontFace ),
+            m_fonts( aFontFace.IsEmpty() ? wxString( SYSTEM_FONT_FACE ) : aFontFace ),
             m_omissions( aOmissions ),
             m_isShared( aIsShared ),
             m_isFlat( aIsFlat ),
-            m_doesWriteDrawingSheet( aDoesWriteDrawingSheet )
+            m_doesWriteDrawingSheet( aDoesWriteDrawingSheet ),
+            m_isGridVisible( aIsGridVisible )
     {
         // The importer puts Altium's origin at the page's bottom edge, to a step of the connection grid
         int gridPitch = std::max( 1, aSchematic.Settings().m_ConnectionGridSize );
@@ -306,8 +320,8 @@ private:
 
             record.AddCoordinate( "Size" + number, font.m_cellHeight );
 
-            if( !font.m_face.IsEmpty() )
-                record.AddString( "FontName" + number, font.m_face );
+            // Every font is named: one with no face of its own is drawn in Altium's system font, Arial
+            record.AddString( "FontName" + number, font.m_face.IsEmpty() ? wxString( SYSTEM_FONT_FACE ) : font.m_face );
 
             record.AddBool( "Italic" + number, font.m_isItalic );
             record.AddBool( "Bold" + number, font.m_isBold );
@@ -316,6 +330,8 @@ private:
         record.AddInt( "SystemFont", 1 );
         record.AddRaw( "UseMBCS", "T" );
         record.AddRaw( "IsBOC", "T" );
+        record.AddRaw( "HotSpotGridOn", "T" );
+        record.AddInt( "HotSpotGridSize", HOT_SPOT_GRID_SIZE );
 
         record.AddInt( "SheetStyle", m_border.m_sheetStyle );
 
@@ -324,9 +340,12 @@ private:
 
         record.AddRaw( "SnapGridOn", "T" );
         record.AddInt( "SnapGridSize", m_snapGridUnits );
-        record.AddRaw( "VisibleGridOn", "T" );
+
+        if( m_isGridVisible )
+            record.AddRaw( "VisibleGridOn", "T" );
+
         record.AddRaw( "VisibleGridSize", "10" );
-        record.AddRaw( "AreaColor", "16317695" );
+        record.AddInt( "AreaColor", SHEET_COLOR );
 
         // A page of the size of one of Altium's sheets is that sheet; any other is a custom one of exactly its size
         if( m_border.m_isCustomSize )
@@ -371,6 +390,47 @@ private:
         addRecord( record );
     }
 
+    /// A page number that stands for none: KiCad's placeholder
+    static bool isUnnumbered( const wxString& aPageNumber ) { return aPageNumber == wxS( "#" ); }
+
+    /**
+     * The number the sheet is given: its page number, or for a sheet that has none the lowest number the other
+     * sheets leave free, the sheets without one taking them in the order of the hierarchy.
+     */
+    wxString sheetNumber() const
+    {
+        wxString number = m_path.GetPageNumber();
+
+        if( !isUnnumbered( number ) )
+            return number;
+
+        std::set<wxString>          taken;
+        std::vector<SCH_SHEET_PATH> unnumbered;
+
+        for( const SCH_SHEET_PATH& path : m_schematic.Hierarchy() )
+        {
+            if( isUnnumbered( path.GetPageNumber() ) )
+                unnumbered.push_back( path );
+            else
+                taken.insert( path.GetPageNumber() );
+        }
+
+        int candidate = 1;
+
+        for( const SCH_SHEET_PATH& path : unnumbered )
+        {
+            while( taken.count( wxString::Format( wxS( "%d" ), candidate ) ) )
+                candidate++;
+
+            if( path.Path() == m_path.Path() )
+                return wxString::Format( wxS( "%d" ), candidate );
+
+            candidate++;
+        }
+
+        return number;
+    }
+
     /// What a title block variable of KiCad's holds on this sheet
     wxString titleBlockValue( const std::string& aVariable ) const
     {
@@ -389,7 +449,7 @@ private:
             return titleBlock.GetCompany();
 
         if( aVariable == "#" )
-            return m_path.GetPageNumber();
+            return sheetNumber();
 
         if( aVariable == "##" )
             return wxString::Format( wxS( "%d" ), static_cast<int>( m_schematic.Hierarchy().size() ) );
@@ -409,9 +469,12 @@ private:
         {
             wxString name = wxString::FromUTF8( parameter.m_name );
             wxString value = titleBlockValue( parameter.m_variable );
+            value.Trim( true ).Trim( false );
 
-            // The ones Altium fills in itself say "*" until the sheet has a value of its own
-            if( value.IsEmpty() && parameter.m_isSystem )
+            // The ones Altium fills in itself say "*" ("use the project's value") until the sheet has a value of its
+            // own. The company is the sheet's Organization: the originals leave CompanyName at "*" even where
+            // Organization is set, so the name is written once, where the title block reads it from.
+            if( ( value.IsEmpty() || parameter.m_isProjectOnly ) && parameter.m_isSystem )
                 value = wxS( "*" );
 
             addSheetParameter( name, value );
@@ -463,7 +526,33 @@ private:
         };
 
         auto found = templates.find( name.Lower() );
-        return found == templates.end() ? wxString() : found->second;
+
+        if( found != templates.end() )
+            return found->second;
+
+        return wxString();
+    }
+
+    /**
+     * The template of an Altium sheet size: the drawing sheet of a design whose template Altium embedded under a
+     * temporary name of its own ("Pro3C.tmp") has lost the template's name, and the size of a sheet that is one of
+     * Altium's own says which it was.
+     */
+    static wxString templateOfPage( const wxString& aDrawingSheetName, int aSheetStyle )
+    {
+        wxString name = aDrawingSheetName.AfterLast( '/' ).AfterLast( '\\' );
+
+        if( !name.StartsWith( wxS( "protel-Pro" ) ) )
+            return wxString();
+
+        switch( aSheetStyle )
+        {
+        case 0: return wxS( "a4.dot" );
+        case 1: return wxS( "a3.dot" );
+        case 10: return wxS( "letter.SchDot" );
+        case 12: return wxS( "11x17.SchDot" );
+        default: return wxString();
+        }
     }
 
     /**
@@ -479,7 +568,7 @@ private:
             return;
 
         DS_DRAW_ITEM_LIST list( schIUScale );
-        list.SetPageNumber( m_path.GetPageNumber() );
+        list.SetPageNumber( sheetNumber() );
         list.SetSheetCount( static_cast<int>( m_schematic.Hierarchy().size() ) );
         list.SetFileName( m_screen.GetFileName() );
         list.SetIsFirstPage( m_path.GetVirtualPageNumber() == 1 );
@@ -585,6 +674,9 @@ private:
 
         wxString file = templateOf( m_schematic.Settings().m_SchDrawingSheetFileName );
 
+        if( file.IsEmpty() && !m_border.m_isCustomSize )
+            file = templateOfPage( m_schematic.Settings().m_SchDrawingSheetFileName, m_border.m_sheetStyle );
+
         if( templated.empty() )
         {
             m_border.m_templateFile = file;
@@ -615,6 +707,10 @@ private:
 
             if( int lineWidth = lineWidthIndex( aWidth ) )
                 record.AddInt( "LineWidth", lineWidth );
+
+            // Altium's legacy templates (.dot) draw their lines blue; its newer ones leave them the default
+            if( m_border.m_templateFile.Lower().EndsWith( wxS( ".dot" ) ) )
+                record.AddInt( "Color", LEGACY_TEMPLATE_LINE_COLOR );
 
             addVertices( record, aPoints );
             addRecord( record );
@@ -947,8 +1043,7 @@ private:
 
     void addPowerPort( const SCH_SYMBOL& aSymbol )
     {
-        const SCH_FIELD&  value = *aSymbol.GetField( FIELD_T::VALUE );
-        ALTIUM_TEXT_STYLE style = styleOf( value, m_fonts.DefaultFace() );
+        const SCH_FIELD& value = *aSymbol.GetField( FIELD_T::VALUE );
 
         int  turns = 0;
         bool isMirrored = false;
@@ -967,7 +1062,8 @@ private:
 
         addPoint( record, "Location.X", "Location.Y", aSymbol.GetPosition() );
         record.AddInt( "Color", 0x000080 );
-        record.AddInt( "FontID", m_fonts.IdFor( style ) );
+
+        // Altium's power ports carry no font: they are drawn in the sheet's system font
         record.AddSpecialText( "Text", overbarToAltium( value.GetText() ) );
         addRecord( record );
     }
@@ -1296,6 +1392,7 @@ private:
     bool                                         m_isShared;
     bool                                         m_isFlat;
     bool                                         m_doesWriteDrawingSheet;
+    bool                                         m_isGridVisible;
 
     BORDER m_border;
     int    m_snapGridUnits = 5;
@@ -1328,7 +1425,7 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
     }
 
     SHEET_BUILDER        builder( aScreen, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions, sharing > 1,
-                                  aIsFlat, m_options.m_isDrawingSheetWritten );
+                                  aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible );
     std::vector<uint8_t> records = builder.Finish();
 
     TEXT_RECORD header( 0 );

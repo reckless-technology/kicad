@@ -21,7 +21,10 @@
 
 #include <drawing_sheet/ds_data_model.h>
 #include <io/altium/altium_project_file.h>
+#include <eeschema_settings.h>
 #include <project.h>
+#include <settings/settings_manager.h>
+#include <pgm_base.h>
 #include <schematic_settings.h>
 #include <lib_symbol.h>
 #include <lib_id.h>
@@ -101,6 +104,10 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
 
     ALTIUM_SCHDOC_WRITER::OPTIONS options;
     options.m_isDrawingSheetWritten = true;
+
+    // KiCad keeps no grid visibility in a schematic: the editor's own setting is the nearest thing the source has
+    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+        options.m_isGridVisible = settings->m_Window.grid.show;
 
     ALTIUM_SCHDOC_WRITER::OMISSIONS omissions;
     std::vector<wxString>           written =
