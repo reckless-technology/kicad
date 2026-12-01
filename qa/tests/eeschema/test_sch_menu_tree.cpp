@@ -157,9 +157,8 @@ BOOST_AUTO_TEST_CASE( NothingTheNoteMarksAsExistingDisappears )
 
     BOOST_CHECK_GE( tableRows().size(), 20u );
     BOOST_CHECK( !SchMenuOmissions().empty() );
-    MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::DisappearanceProblems( bar, SchMenuOmissions(), tableRows() ),
-            "a row of the note's table is lost, or its keys do not select its action" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::DisappearanceProblems( bar, SchMenuOmissions(), tableRows() ),
+                                        "a row of the note's table is lost, or its keys do not select its action" );
 }
 
 
@@ -168,9 +167,8 @@ BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped 
     MENU_DEF bar = SchMenuBar();
 
     BOOST_CHECK_GE( tableRows().size(), 80u );
-    MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::SequenceProblems( bar, SchSequenceRoots(), tableRows() ),
-            "a sequence of the note's table 6.1 does not run the action the note names" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SequenceProblems( bar, SchSequenceRoots(), tableRows() ),
+                                        "a sequence of the note's table 6.1 does not run the action the note names" );
 }
 
 
