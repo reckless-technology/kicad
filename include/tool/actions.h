@@ -85,7 +85,7 @@ public:
     static TOOL_ACTION duplicate;
 
     /// Move the selection one grid step (or ten for the Fast ones) without starting a move. No stock key: the
-    /// Altium-style interaction profile binds them to Ctrl+arrows and Shift+Ctrl+arrows.
+    /// Altium-style binds them to Ctrl+arrows and Shift+Ctrl+arrows.
     static TOOL_ACTION nudgeUp;
     static TOOL_ACTION nudgeUpFast;
     static TOOL_ACTION nudgeDown;
@@ -275,7 +275,7 @@ public:
     static TOOL_ACTION selectionTool;
     static TOOL_ACTION measureTool;
 
-    // The roots of the Altium-style key sequences (interaction-profile note, 5.3). Each opens one menu of the frame's
+    // The roots of the Altium-style key sequences (Altium-style note, 5.3). Each opens one menu of the frame's
     // Altium-style menu tree; its key is the first letter of every sequence that goes through that menu.
     static TOOL_ACTION sequencePlace;
     static TOOL_ACTION sequenceEdit;

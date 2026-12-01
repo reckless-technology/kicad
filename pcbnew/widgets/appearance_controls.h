@@ -26,7 +26,7 @@
 
 #include <board.h>
 #include <gal/color4d.h>
-#include <interaction_profile.h>
+#include <view_presets.h>
 #include <layer_ids.h>
 #include <project/board_project_settings.h>
 #include <widgets/appearance_controls_base.h>

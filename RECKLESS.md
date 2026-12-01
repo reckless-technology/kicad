@@ -108,18 +108,16 @@ configuration under `KICAD_HOUSE_THEME`; Light, Dark and Automatic keep their me
 keeps the choice it names. An upstream build keeps the Reckless PNGs out of `images.tar.gz`, hides the Reckless
 choice, and is otherwise unchanged; the committed Light and Dark SVGs and PNGs are untouched.
 
-Kictium is Altium-style only (#133, #208): there is no interaction-profile switch. Step 1 of #208 removed the
-`input.interaction_profile` setting, its selector in Preferences > Hotkeys, the `KICAD_HOUSE_INTERACTION` option and the
-`INTERACTION_PROFILE_CHANGED` flag, and `INTERACTION_PROFILE::Active()` is always `ALTIUM`; the stock (`kicad`) branches
-behind it are deleted editor by editor in the later steps. The settings that followed the profile (a -1) default to
-their Altium-style value, and the Altium mouse preset is the default of a new configuration (an existing one that has
-not had it gets it once at startup, with an info bar). The design is `docs/reckless/interaction-profile.md`. Hotkeys
-resolve in layers: compiled default, then the legacy file, then the table, then the user's file. The table is
-`common/interaction/altium.hotkeys`, in the `user.hotkeys` format and embedded at build time like the color theme, and a
-key it binds is taken from every action it does not name, so a single-letter default never fights a table key. There is
-one user file, `user.altium.hotkeys`, and "Reset to defaults" in the hotkey editor means the table's defaults. The code
-is in `common/interaction/` and `include/interaction_profile.h`. The
-Altium-style table holds the roots of the key sequences and the direct keys of tables 6.2 and 6.4 for the actions that
+Kictium is Altium-style only (#133, #208): there is no switch between ways of working, and the KiCad-style branches
+are gone. The settings that once followed a choice (a -1) default to their Altium-style value, and the Altium mouse
+preset is the default of a new configuration (an existing one that has not had it gets it once at startup, with an info
+bar). The design is `docs/reckless/altium-style.md`. Hotkeys resolve in layers: compiled default, then the legacy file,
+then the table, then the user's file. The table is `common/interaction/altium.hotkeys`, in the `user.hotkeys` format and
+embedded at build time like the color theme, and a key it binds is taken from every action it does not name, so a
+single-letter default never fights a table key. There is one user file, `user.altium.hotkeys`, and "Reset to defaults"
+in the hotkey editor means the table's defaults. The code is `include/hotkey_defaults.h` and `common/hotkey_defaults.cpp`
+(the layer), `include/view_presets.h` (the 2D view presets and the dimming step), `include/slow_click.h` and
+`include/camera_drag_mode.h`. The Altium-style table holds the roots of the key sequences and the direct keys of tables 6.2 and 6.4 for the actions that
 exist (step 3, #136; what is left out is listed at the top of the file). A key is taken in the scope of the action that
 binds it: a `common.` action takes it in every editor, an `eeschema.` or `pcbnew.` one in its editor only, so the two
 editors can give a key different meanings. Menus are data (step 2, #135): `MENU_DEF`
@@ -129,20 +127,19 @@ same tree. `BuildMenuBar()` and `BuildActionMenu()` turn a tree into menus, and 
 whose entries follow the selection (for step 14's right-click menus). The schematic's and the PCB editor's trees are
 `SchMenuBar()` (`eeschema/interaction/sch_menus.cpp`) and `PcbAltiumMenuBar()`
 (`pcbnew/interaction/pcb_menus_altium.cpp`), from tables 6.1 and 6.3 of the note, each with a short list of deliberate
-omissions that the tests use. Each editor's `doReCreateMenuBar()` builds its bar from its tree (`createInteractionProfileMenuBar()`) and returns; the
-stock code after it is dead until the later steps of #208 delete it.
+omissions that the tests use. Each editor's `doReCreateMenuBar()` builds its bar from its tree (`createMenuBar()`).
 
 Key sequences (step 3, #136; `include/key_sequence.h`, `common/interaction/key_sequence.cpp`,
 `common/tool/key_sequence_controller.cpp`). A sequence is a path of mnemonics through the same trees, so the menu bar and
 the keys cannot drift: `P` `V` `N` is Place, Directives, No Connect Flag. `KEY_SEQUENCE` is the state machine (no wx
 widgets, no timer; it is tested without a GUI) and `KEY_SEQUENCE_CONTROLLER`, which the tool manager makes when the first
-root runs, owns the hint timer, the status bar and the popup. The roots are real `AS_GLOBAL` actions that the profile
+root runs, owns the hint timer, the status bar and the popup. The roots are real `AS_GLOBAL` actions that the default
 table binds to their letters: `common.Sequence.place`, `.edit`, `.move`, `.select`, `.deselect`, `.align`, `.jump`,
 `.view`, `.project`, `.design`, `.tools`, `.reports`, `.options` and `.file` in both editors, `eeschema.Sequence.zoom`
 (`Z`) and `pcbnew.Sequence.route` (`U`) and `.nets` (`N`). A root runs `TOOL_MANAGER::BeginKeySequence()`; a pending
 sequence reads the next key at the top of `TOOL_MANAGER::DispatchHotKey()` before any hotkey does (`Esc` arrives there
-as a cancel event, and a mouse button abandons the sequence), so with the stock profile, where no root has a key, no
-controller exists and dispatch is the stock path. An action of the active tool keeps its letter inside a command
+as a cancel event, and a mouse button abandons the sequence), so a root with no key never creates the
+controller. An action of the active tool keeps its letter inside a command
 through the ordinary rule that a context action beats a global one. `MENU_DEF` has two additions for the engine: an
 entry can be `KeyOnly()` (the menu builders skip it: the second way to type an action, or a popup such as `Z`) and a leaf
 can `ByKey()` run another action than its menu entry (View > Zoom In zooms about the window center, `V` `I` about the

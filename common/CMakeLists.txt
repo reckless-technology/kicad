@@ -503,7 +503,7 @@ add_custom_command(
     COMMENT "Creating kictium_transparent_2d_color_theme_json.h from settings/kictium_transparent_2d_color_theme.json"
     )
 
-# The Altium-style interaction profile's hotkey table, embedded the same way
+# The default hotkey table, embedded the same way
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/altium_hotkeys.h
     COMMAND ${CMAKE_COMMAND}
@@ -1061,8 +1061,8 @@ set( COMMON_SRCS
     gr_basic.cpp
     hotkey_store.cpp
     hotkeys_basic.cpp
+    hotkey_defaults.cpp
     inspectable.cpp
-    interaction/interaction_profile.cpp
     interaction/key_sequence.cpp
     interaction/key_sequence_rows.cpp
     interaction/menu_builder.cpp
@@ -1094,6 +1094,7 @@ set( COMMON_SRCS
     textentry_tricks.cpp
     undo_redo_container.cpp
     validators.cpp
+    view_presets.cpp
     drawing_sheet/ds_painter.cpp
     view/wx_view_controls.cpp
     )

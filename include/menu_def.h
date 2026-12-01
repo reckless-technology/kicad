@@ -40,7 +40,7 @@ class WX_MENUBAR;
 
 
 /**
- * One node of a declarative menu tree (interaction-profile note, 5.4).
+ * One node of a declarative menu tree (Altium-style note, 5.4).
  *
  * A node is a leaf (an action), a submenu (children), a separator, or a slot: a place where the frame puts what only
  * it can make at run time (the recent files, the language list). The tree holds no wx widgets, so the menu bar and
@@ -154,7 +154,7 @@ struct MENU_DEF
 /// A tree entry left out on purpose, so a test can tell a decision from a loss.
 struct MENU_OMISSION
 {
-    const char* m_sequence;   ///< the interaction-profile note's key sequence, or what the entry is
+    const char* m_sequence;   ///< the Altium-style note's key sequence, or what the entry is
     const char* m_actionName; ///< the registered name of an action that exists but has no entry, else nullptr
     const char* m_reason;
 };

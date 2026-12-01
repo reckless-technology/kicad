@@ -66,7 +66,7 @@ KEEP_BEFORE = re.compile(
             )$""", re.X )
 
 # Whole strings whose mentions all stay KiCad, for the cases the two rules above cannot say. The bare name is a
-# name, not a sentence: the KiCad file type of a library or design block, the stock interaction profile.
+# name, not a sentence: the KiCad file type of a library or design block, the KiCad-style behavior.
 KEEP_STRINGS = re.compile(
         r"""^(?:
               KiCad

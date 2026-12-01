@@ -67,7 +67,7 @@
 #include <wx/bmpbuttn.h>        // needed on wxMSW for OnSetFocus()
 #include <core/profile.h>
 #include <pgm_base.h>
-#include <interaction_profile.h>
+#include <view_presets.h>
 #include <settings/app_settings.h>
 #include <wx/choice.h>
 #include <wx/stattext.h>
@@ -546,8 +546,8 @@ APPEARANCE_CONTROLS::APPEARANCE_CONTROLS( PCB_BASE_FRAME* aParent, wxWindow* aFo
         presetsSizer->Add( m_viewPresetsLabel, 0, wxTOP | wxRIGHT | wxLEFT, 2 );
 
         m_cbViewPresets = new wxChoice( m_cbLayerPresets->GetParent(), wxID_ANY );
-        m_cbViewPresets->Append( INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::STANDARD_2D ) );
-        m_cbViewPresets->Append( INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::TRANSPARENT_2D ) );
+        m_cbViewPresets->Append( ViewPresetName( VIEW_PRESET_2D::STANDARD_2D ) );
+        m_cbViewPresets->Append( ViewPresetName( VIEW_PRESET_2D::TRANSPARENT_2D ) );
         m_cbViewPresets->SetToolTip( _( "Set the color theme and the opacity of tracks, vias, pads, zones and "
                                         "filled shapes in one step." ) );
         m_cbViewPresets->Bind( wxEVT_CHOICE, &APPEARANCE_CONTROLS::onViewPresetChanged, this );
@@ -1330,9 +1330,9 @@ void APPEARANCE_CONTROLS::syncViewPresetSelection()
     APP_SETTINGS_BASE* cfg = m_frame->config();
     const wxString     theme = cfg ? COLOR_SETTINGS::MigratedThemeId( cfg->m_ColorTheme ) : wxString();
 
-    if( theme == INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D::STANDARD_2D ) )
+    if( theme == ViewPresetThemeId( VIEW_PRESET_2D::STANDARD_2D ) )
         m_cbViewPresets->SetSelection( 0 );
-    else if( theme == INTERACTION_PROFILE::ViewPresetThemeId( VIEW_PRESET_2D::TRANSPARENT_2D ) )
+    else if( theme == ViewPresetThemeId( VIEW_PRESET_2D::TRANSPARENT_2D ) )
         m_cbViewPresets->SetSelection( 1 );
     else
         m_cbViewPresets->SetSelection( wxNOT_FOUND );
@@ -1355,7 +1355,7 @@ void APPEARANCE_CONTROLS::ApplyViewPreset( VIEW_PRESET_2D aPreset )
 
     PCB_DISPLAY_OPTIONS options = m_frame->GetDisplayOptions();
 
-    options.SetOpacities( INTERACTION_PROFILE::ApplyViewPreset( *cfg, aPreset ) );
+    options.SetOpacities( ::ApplyViewPreset( *cfg, aPreset ) );
     Pgm().GetSettingsManager().Save( cfg );
 
     // The options first, so that the sliders the settings change refreshes show the preset's opacities

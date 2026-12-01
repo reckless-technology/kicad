@@ -165,7 +165,7 @@ void PANEL_HOTKEYS_EDITOR::installButtons( wxSizer* aSizer )
 
 bool PANEL_HOTKEYS_EDITOR::TransferDataToWindow()
 {
-    // The keys the profile takes are an editor's own, so the defaults are those of the editor this is opened from
+    // The keys the default table takes are an editor's own, so the defaults are those of the editor this is opened from
     std::string editorScope = m_frame ? ACTION_MANAGER::EditorScopeOf( m_frame->GetFrameType() ) : std::string();
 
     m_hotkeyStore.SetEditorScope( editorScope );
@@ -188,10 +188,10 @@ bool PANEL_HOTKEYS_EDITOR::TransferDataFromWindow()
         return false;
 
     // Only what differs from the Altium-style defaults is written, to the one user hotkey file
-    PROFILE_HOTKEY_LAYER profileLayer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE::Active() );
+    DEFAULT_HOTKEY_LAYER defaultLayer = BuildDefaultHotKeyLayer();
 
-    WriteProfileHotKeyConfig( m_actions, profileLayer, ReadLegacyHotkeyMaps(),
-                              INTERACTION_PROFILE::UserHotKeyFilePath(), m_hotkeyStore.GetEditorScope() );
+    WriteUserHotKeyConfig( m_actions, defaultLayer, ReadLegacyHotkeyMaps(), UserHotKeyFilePath(),
+                           m_hotkeyStore.GetEditorScope() );
 
     return true;
 }

@@ -70,7 +70,7 @@
 #include <view/view_controls.h>
 #include <wx/log.h>
 #include <wx/settings.h>
-#include <interaction_profile.h>
+#include <slow_click.h>
 #include <interaction/sch_context_menu.h>
 #include <menu_def.h>
 
@@ -1843,8 +1843,8 @@ void SCH_SELECTION_TOOL::startInPlaceEditOnSlowClick( const VECTOR2I& aPosition,
     EESCHEMA_SETTINGS* settings = m_frame->eeconfig();
 
     if( settings && settings->IsInPlaceEditingEnabled()
-        && INTERACTION_PROFILE::IsSlowSecondClick( millisecondsSinceLastClick, doubleClickMilliseconds, motionPixels,
-                                                   dragThresholdPixels, state ) )
+        && IsSlowSecondClick( millisecondsSinceLastClick, doubleClickMilliseconds, motionPixels, dragThresholdPixels,
+                              state ) )
     {
         // This click has been used: the next one starts the wait again
         m_hasLastClick = false;

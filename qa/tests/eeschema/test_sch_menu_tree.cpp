@@ -20,13 +20,13 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <interaction/sch_menus.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <kiface_base.h>
 #include <key_sequence.h>
 
 #include "../common/menu_tree_checks.h"
 
-// The schematic editor's menu tree for the Altium-style profile (interaction-profile note, 5.4 and 6.1). The rows are
+// The schematic editor's menu tree for the Altium-style profile (Altium-style note, 5.4 and 6.1). The rows are
 // the note's table 6.1 rows marked "=", carried by hand: the names are the registered names the table gives.
 
 namespace
@@ -178,9 +178,7 @@ BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuAndIsBoundToItsLetterInTheProfileTable 
 
     BOOST_CHECK_EQUAL( SchSequenceRoots().size(), 15u );
     MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::RootProblems( bar, SchSequenceRoots(),
-                                            INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ),
-                                            tableRows() ),
+            MENU_TREE_CHECKS::RootProblems( bar, SchSequenceRoots(), BuildDefaultHotKeyLayer(), tableRows() ),
             "a root is not registered, opens no menu, or is not bound to its letter" );
 }
 

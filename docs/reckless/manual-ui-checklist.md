@@ -6,7 +6,7 @@ operating system's own key handling, high-DPI placement, first-run flows and pac
 repeated here; they belong to the automated UI smoke suite (#195) and to the unit tests.
 
 Issue: #196, part of #133 (the Altium-style behavior) and #173 (the Kictium release). The behavior being checked is
-specified in [`interaction-profile.md`](interaction-profile.md) and [`kictium-release.md`](kictium-release.md).
+specified in [`altium-style.md`](altium-style.md) and [`kictium-release.md`](kictium-release.md).
 
 ## Before you start
 
@@ -14,7 +14,7 @@ specified in [`interaction-profile.md`](interaction-profile.md) and [`kictium-re
   whose input, menu, window or packaging code changed since the last pass.
 - **Fresh configuration.** Start from a scratch user configuration, or move the real one aside, so the first-run items
   see a first run. Never delete the real one.
-- **Altium-style only.** Kictium has one way of working, the Altium-style one (#208): there is no profile to choose, and
+- **Altium-style only.** Kictium has one way of working, the Altium-style one (#208): there is nothing to choose, and
   nothing to switch back to. A fresh configuration starts in it.
 - **Demo files:** `demos/pic_programmer` (2 copper layers) and `demos/video` (4 copper layers, thousands of tracks,
   for anything about speed). Use a copy, not the checkout, and do not save over the originals.
@@ -51,7 +51,7 @@ Build: <package name and version, commit>   Tester: <name>   Date: <YYYY-MM-DD>
      anything until you choose it.
 1.4. *Kictium.* Choose a KiCad directory and import → the settings arrive (a changed grid or color you set in KiCad is
      present) and KiCad's directory is unchanged (check modification times).
-1.5. Open Preferences > Hotkeys → there is no interaction profile selector; the list shows the Altium-style keys, and
+1.5. Open Preferences > Hotkeys → there is no selector for a way of working; the list shows the Altium-style keys, and
      the Mouse and Touchpad page already shows wheel scroll, `Ctrl`+wheel zoom and middle-drag zoom, with no info bar
      on the first start.
 1.6. With a configuration from before the preset existed (`input.altium_mouse_preset_applied` false in
@@ -101,7 +101,7 @@ Use a real mouse on every platform, and a trackpad on macOS and on any laptop.
 
 ## 4. Key sequences
 
-The profile's sequences are typed one key after the other (`P` then `T` for a track, `T` then `G` then `A` for refilling
+The key sequences are typed one key after the other (`P` then `T` for a track, `T` then `G` then `A` for refilling
 all zones). After a short pause the hint shows the next keys.
 
 4.1. PCB editor: `P`, `T` quickly → Route Single Track starts at once, with no hint shown.
@@ -153,7 +153,7 @@ Use only the keyboard and the mouse button, no menus and no toolbar.
 6.2. Choose "Kictium Transparent 2D" → the copper beneath a pour shows through, and the board outline and silkscreen
      are slightly translucent. *Altium:* open the same board and view configuration in Altium; the colors and the
      look of the pours match closely. Differences in text rendering or antialiasing are expected.
-6.3. A new project under the profile opens in Transparent 2D, and an existing project that stores opacities keeps its
+6.3. A new project opens in Transparent 2D, and an existing project that stores opacities keeps its
      own.
 6.4. Stack draw order, viewed from above: set the active layer to the bottom copper → it draws on top of the others,
      and the rest keep their stack order, front technical layers over copper top to bottom over the back ones.
@@ -216,9 +216,9 @@ second display with a different scale, repeat 9.1 to 9.3 on each.
 10.1. *Altium.* With the same board in both, compare the sequence keys for Place, Tools and Route → the same letters
       reach the same commands; differences listed in the design note's mapping tables are by design.
 10.2. The toolbars' drawing group in each editor follows the Active Bar's order as drop-downs, and every action
-      the stock toolbar had is still reachable.
+      KiCad's own toolbar had is still reachable.
 
-*By design (do not report):* the stock editors' bare letters are given up to the sequences; Properties with nothing
+*By design (do not report):* KiCad's bare letters are given up to the sequences; Properties with nothing
 selected is not built; differential-pair keys are not built.
 
 ## 11. Packaging and installing beside KiCad (*Kictium*)

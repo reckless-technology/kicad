@@ -46,7 +46,7 @@ class SIZES_SETTINGS;
 } // namespace PNS
 
 /**
- * The decisions behind the heads-up display that need no window (interaction-profile note, 5.7): what the display says
+ * The decisions behind the heads-up display that need no window (Altium-style note, 5.7): what the display says
  * for a given state of the editor, whether it is shown, and which item is under the cursor. The window asks for the
  * lines on a change of state and keeps nothing of the answers.
  */

@@ -403,7 +403,7 @@ private:
 private:
     /**
      * Start editing the text of the one selected item in place if the click that has just selected at \a aPosition is
-     * the slow second click on it (INTERACTION_PROFILE::IsSlowSecondClick), and remember the click for the next one.
+     * the slow second click on it (IsSlowSecondClick), and remember the click for the next one.
      *
      * @param aSoleSelectedBefore is the one item that was selected before the click, or null.
      */

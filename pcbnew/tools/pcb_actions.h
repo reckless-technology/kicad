@@ -181,7 +181,7 @@ public:
     /// Activation of the edit tool
     static TOOL_ACTION properties;
 
-    /// Context aliases of the interaction profile (note 5.5), as in SCH_ACTIONS: keys for the move and placement loops
+    /// Context aliases of the Altium-style behavior (note 5.5), as in SCH_ACTIONS: keys for the move and placement loops
     static TOOL_ACTION rotateCcwWhileMoving;
     static TOOL_ACTION rotateCwWhileMoving;
     static TOOL_ACTION flipWhileMoving;
@@ -555,7 +555,7 @@ public:
 
     static TOOL_ACTION runDRC;
 
-    /// Roots of the Altium-style key sequences that only the PCB editor has (interaction-profile note, 5.3)
+    /// Roots of the Altium-style key sequences that only the PCB editor has (Altium-style note, 5.3)
     static TOOL_ACTION sequenceRoute;
     static TOOL_ACTION sequenceNets;
     static TOOL_ACTION drcRuleEditor;
@@ -570,7 +570,7 @@ public:
     static TOOL_ACTION showLayersManager;
     static TOOL_ACTION showLayerTabBar;
 
-    // Heads-up display (interaction profile, 5.7). resetHeadsUpDelta gives the Altium-style profile a key of its own
+    // Heads-up display (Altium-style note, 5.7). resetHeadsUpDelta gives the Altium-style profile a key of its own
     // for common.Control.resetLocalCoords, which is common and would take the key in every editor
     static TOOL_ACTION toggleHeadsUp;
     static TOOL_ACTION toggleHeadsUpFollow;

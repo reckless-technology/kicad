@@ -34,7 +34,7 @@ class wxActivateEvent;
 
 
 /**
- * Runs the key sequences of one tool manager (interaction-profile note, 5.3): the state machine, the hint timer, the
+ * Runs the key sequences of one tool manager (Altium-style note, 5.3): the state machine, the hint timer, the
  * keys shown in the status bar and the hint popup.
  *
  * The tool manager makes one the first time a root action runs, so with the stock profile (no root has a key) none

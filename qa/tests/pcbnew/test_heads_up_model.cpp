@@ -19,7 +19,7 @@
 
 /**
  * @file test_heads_up_model.cpp
- * The heads-up display of the Altium-style interaction profile (design note, 5.7) without a window: what it says for a
+ * The heads-up display of the Altium-style (design note, 5.7) without a window: what it says for a
  * state, in each unit; its routing line from the router's own settings; the delta after a local origin reset; the item
  * under a point; its setting; and the actions and keys behind Shift+H, Shift+G and Insert.
  */
@@ -39,7 +39,7 @@
 #include <base_units.h>
 #include <board.h>
 #include <footprint.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <io/io_mgr.h>
 #include <netinfo.h>
 #include <pad.h>
@@ -491,9 +491,9 @@ std::vector<HEADS_UP_ACTION> headsUpActions()
 int boundKey( const std::string& aName, std::pair<int, int> aCompiledKeys, const std::string& aEditorScope,
               bool aIsContextAction = false )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-    return INTERACTION_PROFILE::ApplyHotKeyLayer( layer, aName, aCompiledKeys, aEditorScope, aIsContextAction ).first;
+    return ApplyHotKeyLayer( layer, aName, aCompiledKeys, aEditorScope, aIsContextAction ).first;
 }
 } // namespace
 
@@ -529,7 +529,7 @@ BOOST_AUTO_TEST_CASE( TheHeadsUpActionsAreBoundToTheirKeys )
 
 BOOST_AUTO_TEST_CASE( ShiftGFollowsTheCursorInThePcbEditorsAndStillStepsTheGridInTheSchematicEditor )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     // The table holds Shift+G for the previous grid, which the schematic editor keeps, and for the display following
     // the cursor, a pcbnew. action ...
@@ -554,7 +554,7 @@ BOOST_AUTO_TEST_CASE( ShiftGFollowsTheCursorInThePcbEditorsAndStillStepsTheGridI
 
 BOOST_AUTO_TEST_CASE( InsertZeroesTheDeltaAndSpaceKeepsOnlyItsRoleInACommand )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     // resetLocalCoords is compiled on Space, and the key table has taken Space in both editors
     BOOST_CHECK_EQUAL( ACTIONS::resetLocalCoords.GetHotKey(), ' ' );

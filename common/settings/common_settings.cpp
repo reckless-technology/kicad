@@ -295,7 +295,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "input.zoom_speed_auto",
             &m_Input.zoom_speed_auto, true ) );
 
-    // The defaults of the input settings are the Altium-style mouse preset (INTERACTION_PROFILE::ApplyMousePresetOnce)
+    // The defaults of the input settings are the Altium-style mouse preset (ApplyMousePresetOnce)
     m_params.emplace_back( new PARAM_ENUM<TOUCHPAD_MODE>(
             "input.touchpad_mode", &m_Input.touchpad_mode, TOUCHPAD_MODE::SCROLL_GESTURES,
             TOUCHPAD_MODE::NATIVE_GESTURES, TOUCHPAD_MODE::SCROLL_GESTURES ) );
@@ -1199,6 +1199,39 @@ bool COMMON_SETTINGS::getLegacy3DHollerith( const std::string& aString, size_t& 
 
     aIndex = i2 + 1;
     return true;
+}
+
+
+bool COMMON_SETTINGS::ApplyMousePresetOnce()
+{
+    INPUT& input = m_Input;
+
+    if( input.altium_mouse_preset_applied )
+        return false;
+
+    const INPUT before = input;
+
+    // KiCad's "trackpad defaults" mapping of the wheel
+    input.touchpad_mode = TOUCHPAD_MODE::SCROLL_GESTURES;
+    input.scroll_modifier_zoom = WXK_CONTROL;
+    input.scroll_modifier_pan_h = WXK_SHIFT;
+    input.scroll_modifier_pan_v = 0;
+    input.reverse_scroll_zoom = false;
+    input.reverse_scroll_pan_h = false;
+    input.horizontal_pan = true;
+
+    input.drag_right = MOUSE_DRAG_ACTION::PAN;
+    input.drag_middle = MOUSE_DRAG_ACTION::ZOOM;
+
+    input.altium_mouse_preset_applied = true;
+
+    // A new configuration already starts with the preset's values: it is marked, and there is nothing to tell
+    return input.touchpad_mode != before.touchpad_mode || input.scroll_modifier_zoom != before.scroll_modifier_zoom
+           || input.scroll_modifier_pan_h != before.scroll_modifier_pan_h
+           || input.scroll_modifier_pan_v != before.scroll_modifier_pan_v
+           || input.reverse_scroll_zoom != before.reverse_scroll_zoom
+           || input.reverse_scroll_pan_h != before.reverse_scroll_pan_h || input.horizontal_pan != before.horizontal_pan
+           || input.drag_right != before.drag_right || input.drag_middle != before.drag_middle;
 }
 
 

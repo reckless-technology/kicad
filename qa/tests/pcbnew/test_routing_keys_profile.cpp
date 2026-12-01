@@ -28,7 +28,7 @@
 #include <wx/defs.h>
 
 #include <hotkeys_basic.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <router/pns_routing_settings.h>
 #include <tool/action_manager.h>
 #include <tool/actions.h>
@@ -36,7 +36,7 @@
 #include <tool/tool_event.h>
 #include <tools/pcb_actions.h>
 
-// The routing keys of the Altium-style profile (docs/reckless/interaction-profile.md, 5.8, step 5): the actions that are
+// The routing keys of the Altium-style profile (docs/reckless/altium-style.md, 5.8, step 5): the actions that are
 // new, the keys they and the router's and the length tuner's own actions have under each profile, which action a key
 // reaches with the router or the tuner on the tool stack and which with none, and the look-ahead that is a session's
 // choice and not a stored setting.
@@ -62,19 +62,19 @@ const TOOL_ACTION* findRegistered( const std::string& aName )
 
 /// The actions each key holds in the PCB editor under a profile's table: what the action manager builds when it
 /// updates the hotkeys.
-std::map<int, std::list<TOOL_ACTION*>> keysOfPcbEditor( const PROFILE_HOTKEY_LAYER& aLayer )
+std::map<int, std::list<TOOL_ACTION*>> keysOfPcbEditor( const DEFAULT_HOTKEY_LAYER& aLayer )
 {
     std::map<int, std::list<TOOL_ACTION*>> byKey;
 
     for( TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
     {
-        const std::string actionScope = INTERACTION_PROFILE::ScopeOf( action->GetName() );
+        const std::string actionScope = HotKeyScopeOf( action->GetName() );
 
         if( actionScope != "common." && actionScope != SCOPE )
             continue;
 
         const std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), aLayer,
-                                                                        PROFILE_HOTKEY_MAP(), SCOPE );
+                                                                        HOTKEY_BINDING_MAP(), SCOPE );
 
         for( int key : { keys.first, keys.second } )
         {
@@ -137,7 +137,7 @@ BOOST_AUTO_TEST_SUITE( RoutingKeysProfile )
 
 BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundInStock )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
     struct EXPECTED
     {
@@ -173,7 +173,7 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
             BOOST_CHECK( findRegistered( name ) == &entry.action );
 
             const std::pair<int, int> profile = ACTION_MANAGER::ResolveHotKey(
-                    entry.action, std::map<std::string, int>(), altium, PROFILE_HOTKEY_MAP(), SCOPE );
+                    entry.action, std::map<std::string, int>(), altium, HOTKEY_BINDING_MAP(), SCOPE );
 
             BOOST_CHECK_EQUAL( profile.first, entry.key );
             BOOST_CHECK_EQUAL( profile.second, entry.alternate );
@@ -194,7 +194,7 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
 
 BOOST_AUTO_TEST_CASE( TheRoutersOwnActionsHaveTheirKeysUnderTheProfile )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
     struct EXPECTED
     {
@@ -219,7 +219,7 @@ BOOST_AUTO_TEST_CASE( TheRoutersOwnActionsHaveTheirKeysUnderTheProfile )
         BOOST_CHECK( action->GetScope() == AS_CONTEXT );
         BOOST_CHECK_EQUAL( action->GetToolName(), ROUTER );
         BOOST_CHECK_EQUAL( ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), altium,
-                                                          PROFILE_HOTKEY_MAP(), SCOPE )
+                                                          HOTKEY_BINDING_MAP(), SCOPE )
                                    .first,
                            entry.key );
     }
@@ -242,7 +242,7 @@ BOOST_AUTO_TEST_CASE( TheRoutersOwnActionsHaveTheirKeysUnderTheProfile )
 
 BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
 {
-    const auto byKey = keysOfPcbEditor( INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ) );
+    const auto byKey = keysOfPcbEditor( BuildDefaultHotKeyLayer() );
 
     struct EXPECTED
     {
@@ -290,7 +290,7 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
 
 BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
 {
-    const auto byKey = keysOfPcbEditor( INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ) );
+    const auto byKey = keysOfPcbEditor( BuildDefaultHotKeyLayer() );
 
     auto idleGlobals = [&]( int aKey )
     {
@@ -342,7 +342,7 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
 
 BOOST_AUTO_TEST_CASE( TheLengthTunerKeysReachTheTunerWhileTheDrawingToolIsOnTheStack )
 {
-    const auto byKey = keysOfPcbEditor( INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ) );
+    const auto byKey = keysOfPcbEditor( BuildDefaultHotKeyLayer() );
 
     struct EXPECTED
     {
@@ -377,8 +377,7 @@ BOOST_AUTO_TEST_CASE( TheLengthTunerKeysReachTheTunerWhileTheDrawingToolIsOnTheS
         BOOST_CHECK_MESSAGE( stockAction->GetDefaultHotKey() > 0, stockAction->GetName() << " has a stock key" );
 
         const std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey(
-                *stockAction, std::map<std::string, int>(),
-                INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ), PROFILE_HOTKEY_MAP(), SCOPE );
+                *stockAction, std::map<std::string, int>(), BuildDefaultHotKeyLayer(), HOTKEY_BINDING_MAP(), SCOPE );
 
         BOOST_CHECK_MESSAGE( keys.first == 0 && keys.second == 0, stockAction->GetName() << " keeps a key" );
     }

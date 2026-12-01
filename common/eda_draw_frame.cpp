@@ -41,7 +41,7 @@
 #include <math/vector2wx.h>
 #include <page_info.h>
 #include <paths.h>
-#include <interaction_profile.h>
+#include <view_presets.h>
 #include <pgm_base.h>
 #include <reporter.h>
 #include <render_settings.h>
@@ -175,7 +175,7 @@ EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrame
               aEvent.Skip();
           } );
 
-    // The panel focus key and the tracking of the panel last used (interaction-profile note, 5.11)
+    // The panel focus key and the tracking of the panel last used (Altium-style note, 5.11)
     Bind( wxEVT_CHAR_HOOK, &EDA_DRAW_FRAME::onPanelFocusKey, this );
     Bind( wxEVT_CHILD_FOCUS, &EDA_DRAW_FRAME::onChildFocus, this );
 }
@@ -338,7 +338,7 @@ void EDA_DRAW_FRAME::ApplyMousePresetOnce()
     if( !settings )
         return;
 
-    const bool isCommonApplied = INTERACTION_PROFILE::ApplyMousePresetOnce( *settings );
+    const bool isCommonApplied = settings->ApplyMousePresetOnce();
     const bool isEditorApplied = applyEditorMousePresetOnce();
 
     if( !isCommonApplied && !isEditorApplied )
@@ -362,7 +362,7 @@ bool EDA_DRAW_FRAME::ApplyColorThemeOnce( bool aReloadColors )
 {
     APP_SETTINGS_BASE* settings = config();
 
-    if( !settings || !INTERACTION_PROFILE::ApplyColorThemeOnce( *settings ) )
+    if( !settings || !ApplyDefaultColorThemeOnce( *settings ) )
         return false;
 
     Pgm().GetSettingsManager().Save( settings );

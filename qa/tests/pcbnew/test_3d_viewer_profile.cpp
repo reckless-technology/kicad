@@ -28,7 +28,7 @@
 #include <3d_enums.h>
 #include <3d_rendering/track_ball.h>
 #include <3d_viewer/tools/eda_3d_actions.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <pcbnew_settings.h>
 #include <settings/json_settings_internals.h>
 #include <tool/action_manager.h>
@@ -36,7 +36,7 @@
 #include <tool/actions.h>
 #include <tool/tool_action.h>
 
-// The 3D viewer's part of the Altium-style profile (docs/reckless/interaction-profile.md, 5.10, step 10): its actions,
+// The 3D viewer's part of the Altium-style profile (docs/reckless/altium-style.md, 5.10, step 10): its actions,
 // their keys under each profile, the camera's two new presets, and the live refresh setting.
 
 namespace
@@ -113,7 +113,7 @@ BOOST_AUTO_TEST_CASE( TheNewActionsAreRegisteredAndUnboundInStock )
 
 BOOST_AUTO_TEST_CASE( TheKeyTableBindsThem )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
     struct EXPECTATION
     {
@@ -137,8 +137,8 @@ BOOST_AUTO_TEST_CASE( TheKeyTableBindsThem )
         BOOST_CHECK_EQUAL( binding->second.first, expectation.key );
 
         // Resolved the way the action manager does, in the viewer (no editor scope) under the profile
-        std::pair<int, int> resolved = INTERACTION_PROFILE::ApplyHotKeyLayer(
-                altium, name, { expectation.action->GetDefaultHotKey(), 0 }, std::string(), false );
+        std::pair<int, int> resolved =
+                ApplyHotKeyLayer( altium, name, { expectation.action->GetDefaultHotKey(), 0 }, std::string(), false );
 
         BOOST_CHECK_EQUAL( resolved.first, expectation.key );
     }
@@ -147,17 +147,15 @@ BOOST_AUTO_TEST_CASE( TheKeyTableBindsThem )
 
 BOOST_AUTO_TEST_CASE( PageUpAndPageDownZoomTheViewerUnderTheProfile )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
     // The viewer runs the common zoom actions, which the table gives PgUp and PgDn in every editor
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::ApplyHotKeyLayer( altium, ACTIONS::zoomIn.GetName(),
-                                                              { ACTIONS::zoomIn.GetDefaultHotKey(), 0 }, std::string(),
-                                                              false )
+    BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, ACTIONS::zoomIn.GetName(), { ACTIONS::zoomIn.GetDefaultHotKey(), 0 },
+                                         std::string(), false )
                                .first,
                        static_cast<int>( WXK_PAGEUP ) );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::ApplyHotKeyLayer( altium, ACTIONS::zoomOut.GetName(),
-                                                              { ACTIONS::zoomOut.GetDefaultHotKey(), 0 }, std::string(),
-                                                              false )
+    BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, ACTIONS::zoomOut.GetName(), { ACTIONS::zoomOut.GetDefaultHotKey(), 0 },
+                                         std::string(), false )
                                .first,
                        static_cast<int>( WXK_PAGEDOWN ) );
 }
@@ -165,7 +163,7 @@ BOOST_AUTO_TEST_CASE( PageUpAndPageDownZoomTheViewerUnderTheProfile )
 
 BOOST_AUTO_TEST_CASE( TheTunerHasItsOwnKeysAndIdleThreeIsTheViewer )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
     // Idle, 3 is the show-3D-viewer action, a global one
     BOOST_CHECK_EQUAL( altium.m_bindings.at( ACTIONS::show3DViewer.GetName() ).first, '3' );
@@ -194,10 +192,8 @@ BOOST_AUTO_TEST_CASE( TheTunerHasItsOwnKeysAndIdleThreeIsTheViewer )
             BOOST_CHECK_EQUAL( altium.m_bindings.at( entry.alias.GetName() ).first, entry.key );
 
             // A context alias is never stripped of its key
-            BOOST_CHECK_EQUAL(
-                    INTERACTION_PROFILE::ApplyHotKeyLayer( altium, entry.alias.GetName(), { 0, 0 }, "pcbnew.", true )
-                            .first,
-                    entry.key );
+            BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, entry.alias.GetName(), { 0, 0 }, "pcbnew.", true ).first,
+                               entry.key );
         }
     }
 
@@ -209,9 +205,8 @@ BOOST_AUTO_TEST_CASE( TheTunerHasItsOwnKeysAndIdleThreeIsTheViewer )
     for( const TOOL_ACTION* stockAction : { &PCB_ACTIONS::spacingIncrease, &PCB_ACTIONS::spacingDecrease,
                                             &PCB_ACTIONS::amplIncrease, &PCB_ACTIONS::amplDecrease } )
     {
-        BOOST_CHECK_EQUAL( INTERACTION_PROFILE::ApplyHotKeyLayer( altium, stockAction->GetName(),
-                                                                  { stockAction->GetDefaultHotKey(), 0 }, "pcbnew.",
-                                                                  false )
+        BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, stockAction->GetName(), { stockAction->GetDefaultHotKey(), 0 },
+                                             "pcbnew.", false )
                                    .first,
                            0 );
     }

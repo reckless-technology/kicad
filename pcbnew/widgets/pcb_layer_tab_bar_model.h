@@ -27,7 +27,7 @@
 #include <lset.h>
 
 /**
- * The decisions behind the layer tab bar that need no window (interaction-profile note, 5.7): which tabs there are and
+ * The decisions behind the layer tab bar that need no window (Altium-style note, 5.7): which tabs there are and
  * in what order, whether the bar is shown, and what each right-click command does to the visible layers. The widget
  * asks these on every repaint and keeps nothing of the answers.
  */

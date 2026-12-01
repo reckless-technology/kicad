@@ -22,7 +22,7 @@
 
 #include <hotkey_store.h>
 #include <hotkeys_basic.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <settings/common_settings.h>
 #include <tool/action_manager.h>
 #include <tool/selection_tool.h>
@@ -35,14 +35,14 @@
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
 
-// The interaction profile (docs/reckless/interaction-profile.md, 5.1 and 5.2): the setting, the profile layer of hotkey
-// resolution, and a user hotkey file for each profile. The tests use the Altium-style table as checked in, which for
+// The default layer of hotkey resolution (docs/reckless/altium-style.md, 5.1 and 5.2) and the one user hotkey file.
+// The tests use the Altium-style table as checked in, which for
 // step 1 binds Q to toggleUnits, Home to zoomCenter and Shift+S to highContrastModeCycle.
 
 namespace
 {
 /// Actions with the names and compiled keys of real ones the table binds or takes keys from, and one it never touches.
-struct PROFILE_TEST_ACTIONS
+struct DEFAULTS_TEST_ACTIONS
 {
     TOOL_ACTION toggleUnits = TOOL_ACTION( TOOL_ACTION_ARGS()
                                                    .Name( "common.Control.toggleUnits" )
@@ -59,19 +59,19 @@ struct PROFILE_TEST_ACTIONS
                                                              .FriendlyName( "Inactive Layer View Mode" )
                                                              .Scope( AS_GLOBAL )
                                                              .DefaultHotkey( 'H' ) );
-    /// Compiled with Q, which the profile takes for toggleUnits
+    /// Compiled with Q, which the table takes for toggleUnits
     TOOL_ACTION customTrackViaSize = TOOL_ACTION( TOOL_ACTION_ARGS()
                                                           .Name( "pcbnew.InteractiveRouter.CustomTrackViaSize" )
                                                           .FriendlyName( "Custom Track/Via Size" )
                                                           .Scope( AS_GLOBAL )
                                                           .DefaultHotkey( 'Q' ) );
-    /// Compiled with Shift+S, which the profile takes for highContrastModeCycle
+    /// Compiled with Shift+S, which the table takes for highContrastModeCycle
     TOOL_ACTION magneticSnapToggle = TOOL_ACTION( TOOL_ACTION_ARGS()
                                                           .Name( "common.test.snap" )
                                                           .FriendlyName( "Snap" )
                                                           .Scope( AS_GLOBAL )
                                                           .DefaultHotkey( MD_SHIFT + 'S' ) );
-    /// Compiled with Home as its alternate, which the profile takes for zoomCenter; Ctrl+PgDn is a key it leaves free
+    /// Compiled with Home as its alternate, which the table takes for zoomCenter; Ctrl+PgDn is a key it leaves free
     TOOL_ACTION zoomFitScreen = TOOL_ACTION( TOOL_ACTION_ARGS()
                                                      .Name( "common.Control.zoomFitScreen" )
                                                      .FriendlyName( "Zoom to Fit" )
@@ -94,12 +94,10 @@ struct PROFILE_TEST_ACTIONS
 
 using KEYS = std::pair<int, int>;
 
-/// What the keys of an action resolve to with a profile and a user file, as ACTION_MANAGER::UpdateHotKeys does.
-KEYS resolve( const TOOL_ACTION& aAction, INTERACTION_PROFILE_ID aProfile,
-              const PROFILE_HOTKEY_MAP& aUserKeys = PROFILE_HOTKEY_MAP() )
+/// What the keys of an action resolve to with a user file, as ACTION_MANAGER::UpdateHotKeys does.
+KEYS resolve( const TOOL_ACTION& aAction, const HOTKEY_BINDING_MAP& aUserKeys = HOTKEY_BINDING_MAP() )
 {
-    return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(),
-                                          INTERACTION_PROFILE::BuildHotKeyLayer( aProfile ), aUserKeys );
+    return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), BuildDefaultHotKeyLayer(), aUserKeys );
 }
 
 /// A new directory for the user files of a test, removed with it
@@ -107,7 +105,7 @@ struct TEMP_DIRECTORY
 {
     TEMP_DIRECTORY()
     {
-        wxFileName fileName( wxFileName::CreateTempFileName( wxS( "interaction_profile" ) ) );
+        wxFileName fileName( wxFileName::CreateTempFileName( wxS( "hotkey_defaults" ) ) );
         wxRemoveFile( fileName.GetFullPath() );
         m_path = fileName.GetFullPath();
         wxFileName::Mkdir( m_path );
@@ -131,26 +129,20 @@ wxString readWholeFile( const wxString& aPath )
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( InteractionProfile )
-
-BOOST_AUTO_TEST_CASE( TheProfileIsAlwaysTheAltiumStyleOne )
-{
-    BOOST_CHECK( INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM );
-}
+BOOST_AUTO_TEST_SUITE( HotkeyDefaults )
 
 
 BOOST_AUTO_TEST_CASE( TableParsing )
 {
-    PROFILE_HOTKEY_MAP bindings;
+    HOTKEY_BINDING_MAP bindings;
 
-    INTERACTION_PROFILE::ParseHotKeyTable( "# a comment\n\ncommon.a\tQ\tShift+W\r\ncommon.b\tHome\n", bindings );
+    ParseHotKeyTable( "# a comment\n\ncommon.a\tQ\tShift+W\r\ncommon.b\tHome\n", bindings );
 
     BOOST_CHECK_EQUAL( bindings.size(), 2u );
     BOOST_CHECK( bindings["common.a"] == KEYS( 'Q', MD_SHIFT + 'W' ) );
     BOOST_CHECK( bindings["common.b"] == KEYS( WXK_HOME, 0 ) );
 
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayerFromText( "common.a\tQ\tShift+W\n" );
-    BOOST_CHECK( layer.m_isActive );
+    DEFAULT_HOTKEY_LAYER layer = BuildHotKeyLayerFromText( "common.a\tQ\tShift+W\n" );
     BOOST_CHECK( layer.m_takenKeys == std::set<int>( { 'Q', MD_SHIFT + 'W' } ) );
 }
 
@@ -158,25 +150,23 @@ BOOST_AUTO_TEST_CASE( TableParsing )
 BOOST_AUTO_TEST_CASE( TableKeysTakeTheMacSpelling )
 {
     // macOS's hotkey file says Cmd and Option, and its parser reads no Alt: the tables are rewritten before parsing
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::MacKeyNames( "pcbnew.A\tCtrl+Alt+G\npcbnew.B\tAlt+F\tCtrl+Shift+G\n" ),
+    BOOST_CHECK_EQUAL( MacKeyNames( "pcbnew.A\tCtrl+Alt+G\npcbnew.B\tAlt+F\tCtrl+Shift+G\n" ),
                        "pcbnew.A\tCmd+Option+G\npcbnew.B\tOption+F\tCmd+Shift+G\n" );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::MacKeyNames( "common.C\tShift+S\tAltGr+X\n" ),
-                       "common.C\tShift+S\tAltGr+X\n" );
+    BOOST_CHECK_EQUAL( MacKeyNames( "common.C\tShift+S\tAltGr+X\n" ), "common.C\tShift+S\tAltGr+X\n" );
 
 #ifdef __WXMAC__
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::PlatformKeyNames( "Ctrl+Alt+G" ), "Cmd+Option+G" );
+    BOOST_CHECK_EQUAL( PlatformKeyNames( "Ctrl+Alt+G" ), "Cmd+Option+G" );
     BOOST_CHECK_GT( KeyCodeFromKeyName( wxS( "Cmd+Option+G" ) ), 0 );
 #else
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::PlatformKeyNames( "Ctrl+Alt+G" ), "Ctrl+Alt+G" );
+    BOOST_CHECK_EQUAL( PlatformKeyNames( "Ctrl+Alt+G" ), "Ctrl+Alt+G" );
 #endif
 }
 
 
 BOOST_AUTO_TEST_CASE( EmbeddedTables )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
-    BOOST_CHECK( altium.m_isActive );
     BOOST_CHECK( altium.m_bindings.count( "common.Control.toggleUnits" ) );
     BOOST_CHECK( altium.m_takenKeys.count( 'Q' ) );
 }
@@ -184,46 +174,44 @@ BOOST_AUTO_TEST_CASE( EmbeddedTables )
 
 BOOST_AUTO_TEST_CASE( TheTableBindsTheAltiumStyleKeys )
 {
-    PROFILE_TEST_ACTIONS actions;
+    DEFAULTS_TEST_ACTIONS actions;
 
-    BOOST_CHECK( resolve( actions.toggleUnits, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( 'Q', 0 ) );
-    BOOST_CHECK( resolve( actions.zoomCenter, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( WXK_HOME, 0 ) );
-    BOOST_CHECK( resolve( actions.highContrastModeCycle, INTERACTION_PROFILE_ID::ALTIUM )
-                 == KEYS( MD_SHIFT + 'S', 0 ) );
+    BOOST_CHECK( resolve( actions.toggleUnits ) == KEYS( 'Q', 0 ) );
+    BOOST_CHECK( resolve( actions.zoomCenter ) == KEYS( WXK_HOME, 0 ) );
+    BOOST_CHECK( resolve( actions.highContrastModeCycle ) == KEYS( MD_SHIFT + 'S', 0 ) );
 }
 
 
-BOOST_AUTO_TEST_CASE( AKeyTheProfileTakesDropsOutOfTheCompiledDefaults )
+BOOST_AUTO_TEST_CASE( AKeyTheTableTakesDropsOutOfTheCompiledDefaults )
 {
-    PROFILE_TEST_ACTIONS actions;
+    DEFAULTS_TEST_ACTIONS actions;
 
-    // Q was CustomTrackViaSize's; the profile binds it to toggleUnits and gives CustomTrackViaSize Tab (step 4)
-    BOOST_CHECK( resolve( actions.customTrackViaSize, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( WXK_TAB, 0 ) );
+    // Q was CustomTrackViaSize's; the table binds it to toggleUnits and gives CustomTrackViaSize Tab (step 4)
+    BOOST_CHECK( resolve( actions.customTrackViaSize ) == KEYS( WXK_TAB, 0 ) );
 
     // Shift+S likewise
-    BOOST_CHECK( resolve( actions.magneticSnapToggle, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( 0, 0 ) );
+    BOOST_CHECK( resolve( actions.magneticSnapToggle ) == KEYS( 0, 0 ) );
 
     // A taken key is removed from the slot that held it only: the primary stays, the alternate goes
-    BOOST_CHECK( resolve( actions.zoomFitScreen, INTERACTION_PROFILE_ID::ALTIUM )
-                 == KEYS( int( MD_CTRL ) + int( WXK_PAGEDOWN ), 0 ) );
+    BOOST_CHECK( resolve( actions.zoomFitScreen ) == KEYS( int( MD_CTRL ) + int( WXK_PAGEDOWN ), 0 ) );
 
     // An action no key of which is taken keeps its keys, alternate included
-    BOOST_CHECK( resolve( actions.untouched, INTERACTION_PROFILE_ID::ALTIUM ) == KEYS( 'K', 'B' ) );
+    BOOST_CHECK( resolve( actions.untouched ) == KEYS( 'K', 'B' ) );
 }
 
 
-BOOST_AUTO_TEST_CASE( TheUserFileWinsOverTheProfile )
+BOOST_AUTO_TEST_CASE( TheUserFileWinsOverTheTable )
 {
-    PROFILE_TEST_ACTIONS actions;
-    PROFILE_HOTKEY_MAP   userKeys;
+    DEFAULTS_TEST_ACTIONS actions;
+    HOTKEY_BINDING_MAP    userKeys;
 
     userKeys["common.Control.toggleUnits"] = KEYS( 'X', 0 );
     userKeys["pcbnew.InteractiveRouter.CustomTrackViaSize"] = KEYS( 'Q', 0 );
 
-    BOOST_CHECK( resolve( actions.toggleUnits, INTERACTION_PROFILE_ID::ALTIUM, userKeys ) == KEYS( 'X', 0 ) );
+    BOOST_CHECK( resolve( actions.toggleUnits, userKeys ) == KEYS( 'X', 0 ) );
 
-    // The user may bind a key the profile took, for an action the profile left alone
-    BOOST_CHECK( resolve( actions.customTrackViaSize, INTERACTION_PROFILE_ID::ALTIUM, userKeys ) == KEYS( 'Q', 0 ) );
+    // The user may bind a key the table took, for an action the table left alone
+    BOOST_CHECK( resolve( actions.customTrackViaSize, userKeys ) == KEYS( 'Q', 0 ) );
 }
 
 
@@ -231,32 +219,32 @@ BOOST_AUTO_TEST_CASE( TheOneUserFileHoldsTheUsersKeysOverTheDefaults )
 {
     TEMP_DIRECTORY directory;
 
-    wxString altiumFile = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
+    wxString altiumFile = UserHotKeyFilePath( directory.m_path );
 
     BOOST_CHECK_EQUAL( wxFileName( altiumFile ).GetFullName(), "user.altium.hotkeys" );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::UserHotKeyFileName(), "user.altium.hotkeys" );
+    BOOST_CHECK_EQUAL( UserHotKeyFileName(), "user.altium.hotkeys" );
 
-    PROFILE_TEST_ACTIONS      actions;
+    DEFAULTS_TEST_ACTIONS     actions;
     std::vector<TOOL_ACTION*> list = actions.List();
 
     // The user's overrides are written to it and read back from it
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     // (the editor starts every action from the table's defaults)
     for( TOOL_ACTION* action : list )
     {
-        KEYS defaults = ResolveProfileDefaultKeys( *action, layer, LEGACY_HOTKEY_MAPS() );
+        KEYS defaults = ResolveDefaultHotKeys( *action, layer, LEGACY_HOTKEY_MAPS() );
         action->SetHotKey( defaults.first, defaults.second );
     }
 
     actions.untouched.SetHotKey( 'A', 'B' );
-    WriteProfileHotKeyConfig( list, layer, LEGACY_HOTKEY_MAPS(), altiumFile );
+    WriteUserHotKeyConfig( list, layer, LEGACY_HOTKEY_MAPS(), altiumFile );
 
-    PROFILE_HOTKEY_MAP altiumKeys;
+    HOTKEY_BINDING_MAP altiumKeys;
     ReadHotKeyConfig( altiumFile, altiumKeys );
     BOOST_CHECK( altiumKeys["common.test.untouched"] == KEYS( 'A', 'B' ) );
 
-    // Loading the file into actions reads it over the profile's defaults: the override wins, the rest is the table's
+    // Loading the file into actions reads it over the default table's defaults: the override wins, the rest is the table's
     ReadHotKeyConfigIntoActions( altiumFile, list );
     BOOST_CHECK_EQUAL( actions.untouched.GetHotKey(), 'A' );
     BOOST_CHECK_EQUAL( actions.untouched.GetHotKeyAlt(), 'B' );
@@ -264,35 +252,35 @@ BOOST_AUTO_TEST_CASE( TheOneUserFileHoldsTheUsersKeysOverTheDefaults )
 }
 
 
-/// Set every action to the profile's defaults, as the editor does when it loads a profile
-void setToProfileDefaults( PROFILE_TEST_ACTIONS& aActions, const PROFILE_HOTKEY_LAYER& aLayer )
+/// Set every action to the default table's defaults, as the editor does when it loads the defaults
+void setToDefaults( DEFAULTS_TEST_ACTIONS& aActions, const DEFAULT_HOTKEY_LAYER& aLayer )
 {
     for( TOOL_ACTION* action : aActions.List() )
     {
-        KEYS keys = ResolveProfileDefaultKeys( *action, aLayer, LEGACY_HOTKEY_MAPS() );
+        KEYS keys = ResolveDefaultHotKeys( *action, aLayer, LEGACY_HOTKEY_MAPS() );
         action->SetHotKey( keys.first, keys.second );
     }
 }
 
 
-BOOST_AUTO_TEST_CASE( AProfileFileHoldsOnlyWhatTheUserChanged )
+BOOST_AUTO_TEST_CASE( TheUserFileHoldsOnlyWhatTheUserChanged )
 {
-    TEMP_DIRECTORY directory;
-    wxString             file = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
-    PROFILE_TEST_ACTIONS actions;
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    TEMP_DIRECTORY        directory;
+    wxString              file = UserHotKeyFilePath( directory.m_path );
+    DEFAULTS_TEST_ACTIONS actions;
+    DEFAULT_HOTKEY_LAYER  layer = BuildDefaultHotKeyLayer();
 
     // Saved with nothing changed, the file holds nothing
-    setToProfileDefaults( actions, layer );
-    WriteProfileHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
+    setToDefaults( actions, layer );
+    WriteUserHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
 
-    PROFILE_HOTKEY_MAP written;
+    HOTKEY_BINDING_MAP written;
     ReadHotKeyConfig( file, written );
     BOOST_CHECK( written.empty() );
 
     // One action changed: only it is written
     actions.untouched.SetHotKey( 'K', 0 );
-    WriteProfileHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
+    WriteUserHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
 
     ReadHotKeyConfig( file, written );
     BOOST_CHECK_EQUAL( written.size(), 1u );
@@ -302,44 +290,44 @@ BOOST_AUTO_TEST_CASE( AProfileFileHoldsOnlyWhatTheUserChanged )
 
 BOOST_AUTO_TEST_CASE( ADeliberatelyUnboundActionIsWrittenWithEmptyKeys )
 {
-    TEMP_DIRECTORY directory;
-    wxString             file = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
-    PROFILE_TEST_ACTIONS actions;
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    TEMP_DIRECTORY        directory;
+    wxString              file = UserHotKeyFilePath( directory.m_path );
+    DEFAULTS_TEST_ACTIONS actions;
+    DEFAULT_HOTKEY_LAYER  layer = BuildDefaultHotKeyLayer();
 
-    setToProfileDefaults( actions, layer );
+    setToDefaults( actions, layer );
     actions.toggleUnits.SetHotKey( 0, 0 );
-    WriteProfileHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
+    WriteUserHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
 
     BOOST_CHECK( readWholeFile( file ).Contains( wxS( "common.Control.toggleUnits\t\t" ) ) );
 
-    // Read back, it overrides the profile's binding: the action stays unbound
-    PROFILE_HOTKEY_MAP written;
+    // Read back, it overrides the default table's binding: the action stays unbound
+    HOTKEY_BINDING_MAP written;
     ReadHotKeyConfig( file, written );
     BOOST_REQUIRE( written.count( "common.Control.toggleUnits" ) );
-    BOOST_CHECK( resolve( actions.toggleUnits, INTERACTION_PROFILE_ID::ALTIUM, written ) == KEYS( 0, 0 ) );
+    BOOST_CHECK( resolve( actions.toggleUnits, written ) == KEYS( 0, 0 ) );
 }
 
 
-BOOST_AUTO_TEST_CASE( AnActionSetBackToTheProfileDefaultDropsOutOfTheFile )
+BOOST_AUTO_TEST_CASE( AnActionSetBackToTheDefaultDropsOutOfTheFile )
 {
-    TEMP_DIRECTORY directory;
-    wxString             file = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
-    PROFILE_TEST_ACTIONS actions;
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    TEMP_DIRECTORY        directory;
+    wxString              file = UserHotKeyFilePath( directory.m_path );
+    DEFAULTS_TEST_ACTIONS actions;
+    DEFAULT_HOTKEY_LAYER  layer = BuildDefaultHotKeyLayer();
 
-    setToProfileDefaults( actions, layer );
+    setToDefaults( actions, layer );
     actions.toggleUnits.SetHotKey( 'X', 0 );
     actions.untouched.SetHotKey( 'K', 0 );
-    WriteProfileHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
+    WriteUserHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
 
-    PROFILE_HOTKEY_MAP written;
+    HOTKEY_BINDING_MAP written;
     ReadHotKeyConfig( file, written );
     BOOST_CHECK_EQUAL( written.size(), 2u );
 
-    // toggleUnits goes back to the profile's Q
+    // toggleUnits goes back to the default table's Q
     actions.toggleUnits.SetHotKey( 'Q', 0 );
-    WriteProfileHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
+    WriteUserHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), file );
 
     written.clear();
     ReadHotKeyConfig( file, written );
@@ -351,26 +339,24 @@ BOOST_AUTO_TEST_CASE( AnActionSetBackToTheProfileDefaultDropsOutOfTheFile )
 
 BOOST_AUTO_TEST_CASE( ChangingTheTableAfterASaveReachesWhatTheUserNeverTouched )
 {
-    TEMP_DIRECTORY directory;
-    wxString             file = INTERACTION_PROFILE::UserHotKeyFilePath( directory.m_path );
-    PROFILE_TEST_ACTIONS actions;
+    TEMP_DIRECTORY        directory;
+    wxString              file = UserHotKeyFilePath( directory.m_path );
+    DEFAULTS_TEST_ACTIONS actions;
 
-    // A first version of the profile's table, and a save in which the user changed one action only
-    PROFILE_HOTKEY_LAYER firstTable =
-            INTERACTION_PROFILE::BuildHotKeyLayerFromText( "common.Control.toggleUnits\tQ\n" );
+    // A first version of the default table, and a save in which the user changed one action only
+    DEFAULT_HOTKEY_LAYER firstTable = BuildHotKeyLayerFromText( "common.Control.toggleUnits\tQ\n" );
 
-    setToProfileDefaults( actions, firstTable );
+    setToDefaults( actions, firstTable );
     actions.untouched.SetHotKey( 'K', 0 );
-    WriteProfileHotKeyConfig( actions.List(), firstTable, LEGACY_HOTKEY_MAPS(), file );
+    WriteUserHotKeyConfig( actions.List(), firstTable, LEGACY_HOTKEY_MAPS(), file );
 
     // The table then changes, as it does when step 3 fills it in
-    PROFILE_HOTKEY_LAYER laterTable =
-            INTERACTION_PROFILE::BuildHotKeyLayerFromText( "common.Control.toggleUnits\tT\n" );
+    DEFAULT_HOTKEY_LAYER laterTable = BuildHotKeyLayerFromText( "common.Control.toggleUnits\tT\n" );
 
-    PROFILE_HOTKEY_MAP userKeys;
+    HOTKEY_BINDING_MAP userKeys;
     ReadHotKeyConfig( file, userKeys );
 
-    auto resolveWith = [&]( const TOOL_ACTION& aAction, const PROFILE_HOTKEY_LAYER& aLayer )
+    auto resolveWith = [&]( const TOOL_ACTION& aAction, const DEFAULT_HOTKEY_LAYER& aLayer )
     {
         return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), aLayer, userKeys );
     };
@@ -381,9 +367,9 @@ BOOST_AUTO_TEST_CASE( ChangingTheTableAfterASaveReachesWhatTheUserNeverTouched )
 }
 
 
-BOOST_AUTO_TEST_CASE( ResetGivesTheProfilesDefaults )
+BOOST_AUTO_TEST_CASE( ResetGivesTheTablesDefaults )
 {
-    PROFILE_TEST_ACTIONS actions;
+    DEFAULTS_TEST_ACTIONS actions;
 
     HOTKEY_STORE store;
     store.Init( actions.List(), false );
@@ -417,7 +403,7 @@ BOOST_AUTO_TEST_CASE( ResetGivesTheProfilesDefaults )
 
 BOOST_AUTO_TEST_CASE( ConflictChecksRunOnTheResolvedSet )
 {
-    PROFILE_TEST_ACTIONS actions;
+    DEFAULTS_TEST_ACTIONS actions;
 
     HOTKEY_STORE store;
     store.Init( actions.List(), false );
@@ -433,12 +419,11 @@ BOOST_AUTO_TEST_CASE( ConflictChecksRunOnTheResolvedSet )
 
 BOOST_AUTO_TEST_CASE( ActionNamesInATableAreChecked )
 {
-    PROFILE_TEST_ACTIONS actions;
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayerFromText(
+    DEFAULTS_TEST_ACTIONS actions;
+    DEFAULT_HOTKEY_LAYER  layer = BuildHotKeyLayerFromText(
             "common.Control.toggleUnits\tQ\ncommon.Control.noSuchAction\tW\npcbnew.other.noSuchAction\tE\n" );
 
-    std::vector<std::string> unregistered =
-            INTERACTION_PROFILE::UnregisteredActionNames( layer, actions.List(), { "common." } );
+    std::vector<std::string> unregistered = UnregisteredActionNames( layer, actions.List(), { "common." } );
 
     // Only the prefix asked for is checked, and only a name nothing registers is reported
     BOOST_CHECK( unregistered == std::vector<std::string>( { "common.Control.noSuchAction" } ) );
@@ -448,8 +433,8 @@ BOOST_AUTO_TEST_CASE( ActionNamesInATableAreChecked )
 BOOST_AUTO_TEST_CASE( AKeyIsTakenInTheScopeOfTheActionThatBindsIt )
 {
     // common binds Q, the schematic editor W, the PCB editor W and E
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayerFromText(
-            "common.test.a\tQ\neeschema.test.b\tW\npcbnew.test.c\tW\npcbnew.test.d\tE\n" );
+    DEFAULT_HOTKEY_LAYER layer =
+            BuildHotKeyLayerFromText( "common.test.a\tQ\neeschema.test.b\tW\npcbnew.test.c\tW\npcbnew.test.d\tE\n" );
 
     BOOST_CHECK( layer.m_takenKeysByScope.at( "common." ) == std::set<int>( { 'Q' } ) );
     BOOST_CHECK( layer.m_takenKeysByScope.at( "eeschema." ) == std::set<int>( { 'W' } ) );
@@ -458,7 +443,7 @@ BOOST_AUTO_TEST_CASE( AKeyIsTakenInTheScopeOfTheActionThatBindsIt )
 
     auto keyOf = [&]( const char* aName, int aKey, const char* aEditor )
     {
-        return INTERACTION_PROFILE::ApplyHotKeyLayer( layer, aName, KEYS( aKey, 0 ), aEditor ).first;
+        return ApplyHotKeyLayer( layer, aName, KEYS( aKey, 0 ), aEditor ).first;
     };
 
     // A key a common action binds is taken in every editor, from every action
@@ -487,23 +472,19 @@ BOOST_AUTO_TEST_CASE( AKeyIsTakenInTheScopeOfTheActionThatBindsIt )
     BOOST_CHECK_EQUAL( keyOf( "kicad.test.x", 'Q', "" ), 0 );
 
     // The table's own binding wins over all of it, and a key nobody binds is untouched
-    BOOST_CHECK( INTERACTION_PROFILE::ApplyHotKeyLayer( layer, "pcbnew.test.c", KEYS( 'Q', 0 ), "pcbnew." )
-                 == KEYS( 'W', 0 ) );
+    BOOST_CHECK( ApplyHotKeyLayer( layer, "pcbnew.test.c", KEYS( 'Q', 0 ), "pcbnew." ) == KEYS( 'W', 0 ) );
     BOOST_CHECK_EQUAL( keyOf( "pcbnew.test.x", 'K', "pcbnew." ), 'K' );
 
     // The alternate key is scoped the same way
-    BOOST_CHECK( INTERACTION_PROFILE::ApplyHotKeyLayer( layer, "eeschema.test.x", KEYS( 'W', 'E' ), "eeschema." )
-                 == KEYS( 0, 'E' ) );
-    BOOST_CHECK( INTERACTION_PROFILE::ApplyHotKeyLayer( layer, "pcbnew.test.x", KEYS( 'E', 'W' ), "pcbnew." )
-                 == KEYS( 0, 0 ) );
+    BOOST_CHECK( ApplyHotKeyLayer( layer, "eeschema.test.x", KEYS( 'W', 'E' ), "eeschema." ) == KEYS( 0, 'E' ) );
+    BOOST_CHECK( ApplyHotKeyLayer( layer, "pcbnew.test.x", KEYS( 'E', 'W' ), "pcbnew." ) == KEYS( 0, 0 ) );
 
     // The scope of a name
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::ScopeOf( "eeschema.Sequence.zoom" ), "eeschema." );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::ScopeOf( "nodots" ), "" );
+    BOOST_CHECK_EQUAL( HotKeyScopeOf( "eeschema.Sequence.zoom" ), "eeschema." );
+    BOOST_CHECK_EQUAL( HotKeyScopeOf( "nodots" ), "" );
 
     // An inactive layer changes nothing in any scope
-    BOOST_CHECK( INTERACTION_PROFILE::ApplyHotKeyLayer( PROFILE_HOTKEY_LAYER(), "pcbnew.test.x", KEYS( 'E', 'W' ),
-                                                        "pcbnew." )
+    BOOST_CHECK( ApplyHotKeyLayer( DEFAULT_HOTKEY_LAYER(), "pcbnew.test.x", KEYS( 'E', 'W' ), "pcbnew." )
                  == KEYS( 'E', 'W' ) );
 }
 
@@ -511,8 +492,7 @@ BOOST_AUTO_TEST_CASE( AKeyIsTakenInTheScopeOfTheActionThatBindsIt )
 BOOST_AUTO_TEST_CASE( TheEditorsOwnKeysAreResolvedPerEditorByTheActionManager )
 {
     // The same key means a different action in each editor, because two editor-prefixed actions bind it
-    PROFILE_HOTKEY_LAYER layer =
-            INTERACTION_PROFILE::BuildHotKeyLayerFromText( "eeschema.test.wire\tCtrl+W\npcbnew.test.track\tCtrl+W\n" );
+    DEFAULT_HOTKEY_LAYER layer = BuildHotKeyLayerFromText( "eeschema.test.wire\tCtrl+W\npcbnew.test.track\tCtrl+W\n" );
 
     TOOL_ACTION stockWire = TOOL_ACTION( TOOL_ACTION_ARGS()
                                                  .Name( "common.test.closeWindow" )
@@ -524,7 +504,7 @@ BOOST_AUTO_TEST_CASE( TheEditorsOwnKeysAreResolvedPerEditorByTheActionManager )
 
     auto keys = [&]( const TOOL_ACTION& aAction, const char* aEditor )
     {
-        return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), layer, PROFILE_HOTKEY_MAP(),
+        return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), layer, HOTKEY_BINDING_MAP(),
                                               aEditor );
     };
 
@@ -607,15 +587,6 @@ BOOST_AUTO_TEST_CASE( TheRightClickSettingIsOnUnlessSetExplicitly )
     // A configuration with no such key cancels the command on a right-click, as does -1 from an older file
     BOOST_CHECK_EQUAL( settings.m_Input.right_click_cancels, 1 );
 
-    const INTERACTION_PROFILE_ID altium = INTERACTION_PROFILE_ID::ALTIUM;
-
-    BOOST_CHECK( INTERACTION_PROFILE::DoesRightClickCancel( settings.m_Input.right_click_cancels, altium ) );
-    BOOST_CHECK( INTERACTION_PROFILE::DoesRightClickCancel( -1, INTERACTION_PROFILE::Active() ) );
-
-    // An explicit 0 or 1 wins
-    BOOST_CHECK( !INTERACTION_PROFILE::DoesRightClickCancel( 0, altium ) );
-    BOOST_CHECK( INTERACTION_PROFILE::DoesRightClickCancel( 1, altium ) );
-
     // Round trip, and a file from before the setting has no key
     for( int value : { 0, 1, -1 } )
     {
@@ -628,9 +599,9 @@ BOOST_AUTO_TEST_CASE( TheRightClickSettingIsOnUnlessSetExplicitly )
 }
 
 
-BOOST_AUTO_TEST_CASE( ShiftCtrlClickAddsANetToTheHighlightOnlyInTheAltiumProfile )
+BOOST_AUTO_TEST_CASE( ShiftCtrlClickAddsANetToTheHighlight )
 {
-    // Ctrl+click highlighting on, as the profile's preset sets it
+    // Ctrl+click highlighting on, as the default table's preset sets it
     BOOST_CHECK( SELECTION_TOOL::IsHighlightAddModifier( true, true, true, true ) );
 
     // Stock KiCad keeps the subtractive selection Shift+Ctrl+click always gave, with the setting on or off
@@ -664,7 +635,7 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationGetsTheMousePresetOnceAndNeverAgain
 
     // The wheel scrolls, Shift+wheel scrolls sideways, Ctrl+wheel zooms, right-drag pans and middle-drag zooms, and
     // the user is told, which is what a true result means
-    BOOST_CHECK( INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
+    BOOST_CHECK( settings.ApplyMousePresetOnce() );
     BOOST_CHECK( input.touchpad_mode == TOUCHPAD_MODE::SCROLL_GESTURES );
     BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, (int) WXK_CONTROL );
     BOOST_CHECK_EQUAL( input.scroll_modifier_pan_h, (int) WXK_SHIFT );
@@ -677,7 +648,7 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationGetsTheMousePresetOnceAndNeverAgain
     // Never again, and what the user changes afterwards stays changed
     input.scroll_modifier_zoom = 0;
     input.drag_middle = MOUSE_DRAG_ACTION::PAN;
-    BOOST_CHECK( !INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
+    BOOST_CHECK( !settings.ApplyMousePresetOnce() );
     BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, 0 );
     BOOST_CHECK( input.drag_middle == MOUSE_DRAG_ACTION::PAN );
 
@@ -686,7 +657,7 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationGetsTheMousePresetOnceAndNeverAgain
     input.altium_mouse_preset_applied = false;
     settings.Load();
     BOOST_CHECK( input.altium_mouse_preset_applied );
-    BOOST_CHECK( !INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
+    BOOST_CHECK( !settings.ApplyMousePresetOnce() );
     BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, 0 );
 }
 
@@ -709,7 +680,7 @@ BOOST_AUTO_TEST_CASE( AFreshConfigurationStartsWithTheMousePresetAndSaysNothing 
     BOOST_CHECK( input.drag_middle == MOUSE_DRAG_ACTION::ZOOM );
 
     BOOST_CHECK( !input.altium_mouse_preset_applied );
-    BOOST_CHECK( !INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
+    BOOST_CHECK( !settings.ApplyMousePresetOnce() );
     BOOST_CHECK( input.altium_mouse_preset_applied );
 }
 
@@ -728,7 +699,7 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationThatHadThePresetIsLeftAlone )
     input.scroll_modifier_zoom = 0;
     input.drag_middle = MOUSE_DRAG_ACTION::NONE;
 
-    BOOST_CHECK( !INTERACTION_PROFILE::ApplyMousePresetOnce( settings ) );
+    BOOST_CHECK( !settings.ApplyMousePresetOnce() );
     BOOST_CHECK( input.touchpad_mode == TOUCHPAD_MODE::NATIVE_GESTURES );
     BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, 0 );
     BOOST_CHECK( input.drag_middle == MOUSE_DRAG_ACTION::NONE );
@@ -739,7 +710,7 @@ BOOST_AUTO_TEST_CASE( AContextActionKeepsItsKeyWhereARootTakesItAndAGlobalOneLos
 {
     // F is the root of the File sequences. In a command it is still the router's "finish": a context action of the
     // active tool wins its letter, which is Altium's rule that in-command keys win (note, 5.3)
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayerFromText( "common.Sequence.file\tF\n" );
+    DEFAULT_HOTKEY_LAYER layer = BuildHotKeyLayerFromText( "common.Sequence.file\tF\n" );
 
     TOOL_ACTION finish = TOOL_ACTION( TOOL_ACTION_ARGS()
                                               .Name( "pcbnew.InteractiveRouter.AttemptFinish" )
@@ -753,7 +724,7 @@ BOOST_AUTO_TEST_CASE( AContextActionKeepsItsKeyWhereARootTakesItAndAGlobalOneLos
 
     auto keys = [&]( const TOOL_ACTION& aAction )
     {
-        return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), layer, PROFILE_HOTKEY_MAP(),
+        return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), layer, HOTKEY_BINDING_MAP(),
                                               "pcbnew." );
     };
 
@@ -761,10 +732,10 @@ BOOST_AUTO_TEST_CASE( AContextActionKeepsItsKeyWhereARootTakesItAndAGlobalOneLos
     BOOST_CHECK( keys( flip ) == KEYS( 0, 0 ) );
 
     // The user's own file still wins over both, and a context action the table names gets the table's key
-    PROFILE_HOTKEY_LAYER named = INTERACTION_PROFILE::BuildHotKeyLayerFromText(
-            "common.Sequence.file\tF\npcbnew.InteractiveRouter.AttemptFinish\tShift+F\n" );
+    DEFAULT_HOTKEY_LAYER named =
+            BuildHotKeyLayerFromText( "common.Sequence.file\tF\npcbnew.InteractiveRouter.AttemptFinish\tShift+F\n" );
 
-    BOOST_CHECK( ACTION_MANAGER::ResolveHotKey( finish, std::map<std::string, int>(), named, PROFILE_HOTKEY_MAP(),
+    BOOST_CHECK( ACTION_MANAGER::ResolveHotKey( finish, std::map<std::string, int>(), named, HOTKEY_BINDING_MAP(),
                                                 "pcbnew." )
                  == KEYS( MD_SHIFT + 'F', 0 ) );
 }

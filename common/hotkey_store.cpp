@@ -180,25 +180,20 @@ void HOTKEY_STORE::SaveAllHotkeys()
 
 void HOTKEY_STORE::ResetAllHotkeysToDefault()
 {
-    PROFILE_HOTKEY_LAYER profileLayer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE::Active() );
-    LEGACY_HOTKEY_MAPS   legacyMaps;
-
-    if( profileLayer.m_isActive )
-        legacyMaps = ReadLegacyHotkeyMaps();
+    DEFAULT_HOTKEY_LAYER defaultLayer = BuildDefaultHotKeyLayer();
+    LEGACY_HOTKEY_MAPS   legacyMaps = ReadLegacyHotkeyMaps();
 
     for( HOTKEY_SECTION& section : m_hk_sections )
     {
         for( HOTKEY& hotkey : section.m_HotKeys )
         {
-            // The profile's defaults: the compiled ones under the profile's table. For KiCad's own, they are the
-            // compiled ones.
+            // The defaults: the compiled ones under the legacy file and the default table
             TOOL_ACTION* action = hotkey.m_Actions[0];
 
             std::pair<int, int> defaults( action->GetDefaultHotKey(), action->GetDefaultHotKeyAlt() );
 
-            // The stock profile's defaults are the compiled ones; another's include the legacy file and its table
-            if( profileLayer.m_isActive && !action->GetName().empty() )
-                defaults = ResolveProfileDefaultKeys( *action, profileLayer, legacyMaps, m_editorScope );
+            if( !action->GetName().empty() )
+                defaults = ResolveDefaultHotKeys( *action, defaultLayer, legacyMaps, m_editorScope );
 
             hotkey.m_EditKeycode = defaults.first;
             hotkey.m_EditKeycodeAlt = defaults.second;

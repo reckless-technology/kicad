@@ -422,7 +422,7 @@ public:
     TOOL_ACTION_SCOPE GetScope() const { return m_scope; }
 
     /**
-     * The action a hotkey that reaches this one runs instead (the interaction profile's context aliases), or nullptr
+     * The action a hotkey that reaches this one runs instead (the Altium-style behavior's context aliases), or nullptr
      * for an ordinary action.
      */
     const TOOL_ACTION* GetForwardTarget() const { return m_forwardTarget; }

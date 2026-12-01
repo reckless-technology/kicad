@@ -39,7 +39,7 @@
 #include <kiway.h>
 #include <board_design_settings.h>
 #include <settings/color_settings.h>
-#include <interaction_profile.h>
+#include <view_presets.h>
 #include <pgm_base.h>
 #include <executable_names.h>
 #include <pcb_edit_frame.h>
@@ -1432,7 +1432,7 @@ void PCB_EDIT_FRAME::setupUIConditions()
                 return [this, aPreset]( const SELECTION& )
                        {
                            APP_SETTINGS_BASE* cfg = config();
-                           return cfg && INTERACTION_PROFILE::IsViewPresetActive( *cfg, aPreset );
+                           return cfg && IsViewPresetActive( *cfg, aPreset );
                        };
             };
 

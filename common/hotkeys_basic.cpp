@@ -21,7 +21,8 @@
 
 #include <kiface_base.h>
 #include <hotkeys_basic.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
+#include <tool/tool_event.h>
 #include <id.h>
 #include <string_utils.h>
 #include <eda_base_frame.h>
@@ -397,7 +398,7 @@ void ReadHotKeyConfig( const wxString& aFileName, std::map<std::string, std::pai
 
     // The default file is the one user hotkey file
     if( fileName.IsEmpty() )
-        fileName = INTERACTION_PROFILE::UserHotKeyFilePath();
+        fileName = UserHotKeyFilePath();
 
     if( !wxFile::Exists( fileName ) )
         return;
@@ -419,23 +420,17 @@ void ReadHotKeyConfigIntoActions( const wxString& aFileName, std::vector<TOOL_AC
     std::map<std::string, std::pair<int, int>> hotkeys;
 
     // Read the existing config (all hotkeys): the file named, or the user file
-    ReadHotKeyConfig( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath() : aFileName, hotkeys );
+    ReadHotKeyConfig( aFileName.IsEmpty() ? UserHotKeyFilePath() : aFileName, hotkeys );
 
-    // Every action starts from the profile's defaults, not the compiled ones
-    PROFILE_HOTKEY_LAYER profileLayer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE::Active() );
-    LEGACY_HOTKEY_MAPS   legacyMaps;
-
-    if( profileLayer.m_isActive )
-        legacyMaps = ReadLegacyHotkeyMaps();
+    // Every action starts from the defaults, not the compiled ones
+    DEFAULT_HOTKEY_LAYER defaultLayer = BuildDefaultHotKeyLayer();
+    LEGACY_HOTKEY_MAPS   legacyMaps = ReadLegacyHotkeyMaps();
 
     // Set each tool action hotkey to the config file hotkey if present
     for( TOOL_ACTION* action : aActions )
     {
-        if( profileLayer.m_isActive )
-        {
-            std::pair<int, int> defaults = ResolveProfileDefaultKeys( *action, profileLayer, legacyMaps, aEditorScope );
-            action->SetHotKey( defaults.first, defaults.second );
-        }
+        std::pair<int, int> defaults = ResolveDefaultHotKeys( *action, defaultLayer, legacyMaps, aEditorScope );
+        action->SetHotKey( defaults.first, defaults.second );
 
         if( hotkeys.find( action->GetName() ) != hotkeys.end() )
         {
@@ -457,8 +452,8 @@ LEGACY_HOTKEY_MAPS ReadLegacyHotkeyMaps()
 }
 
 
-std::pair<int, int> ResolveProfileDefaultKeys( const TOOL_ACTION& aAction, const PROFILE_HOTKEY_LAYER& aLayer,
-                                               const LEGACY_HOTKEY_MAPS& aLegacyMaps, const std::string& aEditorScope )
+std::pair<int, int> ResolveDefaultHotKeys( const TOOL_ACTION& aAction, const DEFAULT_HOTKEY_LAYER& aLayer,
+                                           const LEGACY_HOTKEY_MAPS& aLegacyMaps, const std::string& aEditorScope )
 {
     static const std::map<std::string, int> noLegacyKeys;
 
@@ -476,16 +471,12 @@ std::pair<int, int> ResolveProfileDefaultKeys( const TOOL_ACTION& aAction, const
 }
 
 
-int WriteProfileHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const PROFILE_HOTKEY_LAYER& aLayer,
-                              const LEGACY_HOTKEY_MAPS& aLegacyMaps, const wxString& aFileName,
-                              const std::string& aEditorScope )
+int WriteUserHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const DEFAULT_HOTKEY_LAYER& aLayer,
+                           const LEGACY_HOTKEY_MAPS& aLegacyMaps, const wxString& aFileName,
+                           const std::string& aEditorScope )
 {
-    // KiCad's own profile keeps upstream's way: the whole set
-    if( !aLayer.m_isActive )
-        return WriteHotKeyConfig( aActions, aFileName );
-
     std::map<std::string, std::pair<int, int>> hotkeys;
-    wxFileName fn( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath() : aFileName );
+    wxFileName                                 fn( aFileName.IsEmpty() ? UserHotKeyFilePath() : aFileName );
 
     ReadHotKeyConfig( fn.GetFullPath(), hotkeys );
 
@@ -493,9 +484,9 @@ int WriteProfileHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const P
     {
         std::pair<int, int> keys( action->GetHotKey(), action->GetHotKeyAlt() );
 
-        // Only a difference from the profile's defaults is the user's: an unbound action is written with empty keys,
+        // Only a difference from the defaults is the user's: an unbound action is written with empty keys,
         // and one set back to its default drops out of the file
-        if( keys == ResolveProfileDefaultKeys( *action, aLayer, aLegacyMaps, aEditorScope ) )
+        if( keys == ResolveDefaultHotKeys( *action, aLayer, aLegacyMaps, aEditorScope ) )
             hotkeys.erase( action->GetName() );
         else
             hotkeys[action->GetName()] = keys;
@@ -520,7 +511,7 @@ int WriteProfileHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const P
 int WriteHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const wxString& aFileName )
 {
     std::map<std::string, std::pair<int, int>> hotkeys;
-    wxFileName fn( aFileName.IsEmpty() ? INTERACTION_PROFILE::UserHotKeyFilePath() : aFileName );
+    wxFileName                                 fn( aFileName.IsEmpty() ? UserHotKeyFilePath() : aFileName );
 
     // Read the existing config (all hotkeys)
     ReadHotKeyConfig( fn.GetFullPath(), hotkeys );
@@ -632,3 +623,24 @@ int ReadLegacyHotkeyConfigFile( const wxString& aFilename, std::map<std::string,
 }
 
 
+wxString MenuLabelWithKeyText( const wxString& aPlainLabel, const wxString& aKeyName )
+{
+    const wxString label = aPlainLabel.BeforeFirst( '\t' );
+
+    if( aKeyName.IsEmpty() )
+        return label;
+
+    return label + wxS( " (" ) + aKeyName + wxS( ")" );
+}
+
+
+bool IsNativeMenuAccelerator( int aHotKey, bool aIsMacOS )
+{
+    if( !aIsMacOS )
+        return true;
+
+    // Shift is not enough to keep a key from being typed in the middle of a command
+    constexpr int nonBareModifiers = MD_CTRL | MD_ALT | MD_SUPER | MD_META | MD_ALTGR;
+
+    return ( aHotKey & nonBareModifiers ) != 0;
+}

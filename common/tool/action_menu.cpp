@@ -22,7 +22,8 @@
 
 #include "tool/action_menu.h"
 
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
+#include <hotkeys_basic.h>
 #include <wx/grid.h>
 #include <wx/listctrl.h>
 #include <wx/log.h>
@@ -381,10 +382,8 @@ void ACTION_MENU::updateHotKeys()
 #endif
 
         // On macOS a bare key's native accelerator would run the action without asking RunHotKey (see
-        // INTERACTION_PROFILE::IsNativeMenuAccelerator), so such an item keeps the key in its label only
-        if( key > 0
-            && INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE::Active(),
-                                                             toolMgr->GetHotKey( action ), isMacOS ) )
+        // IsNativeMenuAccelerator), so such an item keeps the key in its label only
+        if( key > 0 && IsNativeMenuAccelerator( toolMgr->GetHotKey( action ), isMacOS ) )
         {
             int mod = toolMgr->GetHotKey( action ) & MD_MODIFIER_MASK;
             int flags = 0;
@@ -411,7 +410,7 @@ void ACTION_MENU::updateHotKeys()
             {
                 auto [it, isNew] = m_plainLabels.try_emplace( id, item->GetItemLabel().BeforeFirst( '\t' ) );
                 const wxString keyName = key > 0 ? KeyNameFromKeyCode( toolMgr->GetHotKey( action ) ) : wxString();
-                const wxString label = INTERACTION_PROFILE::MenuLabelWithKeyText( it->second, keyName );
+                const wxString label = MenuLabelWithKeyText( it->second, keyName );
 
                 if( item->GetItemLabel() != label )
                     item->SetItemLabel( label );

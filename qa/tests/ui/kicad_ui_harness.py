@@ -379,7 +379,7 @@ gtk-xft-dpi=98304
         return match.group( 1 )
 
     # The one table of screen positions the cases depend on. It assumes the Altium-style layout of the 1600x1000 window
-    # (docs/reckless/interaction-profile.md): the Properties panel docked on the right edge (and the Appearance panel
+    # (docs/reckless/altium-style.md): the Properties panel docked on the right edge (and the Appearance panel
     # beside it in pcbnew, the Schematic Hierarchy on the left in eeschema), the toolbars along the top, and the
     # "created by an older version of KiCad" bar across the top of the canvas, because the demo files are in an older
     # format. The child widgets are not X windows, so their geometry cannot be asked of the server; what can follow

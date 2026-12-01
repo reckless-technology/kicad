@@ -27,14 +27,14 @@
 #include <string>
 #include <vector>
 
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <key_sequence.h>
 #include <menu_def.h>
 #include <tool/action_manager.h>
 #include <tool/tool_action.h>
 
 
-/// A row of the interaction-profile note's mapping table that is marked "=": the action exists.
+/// A row of the Altium-style note's mapping table that is marked "=": the action exists.
 struct MENU_TREE_ROW
 {
     const char* m_sequence;   ///< the keys, as the note writes them: "P V N"
@@ -303,7 +303,7 @@ inline std::vector<std::string> SequenceProblems( const MENU_DEF& aBar, const SE
  * it opens (so the key the user types is the one the tree reads). Every letter that starts a row has a root.
  */
 inline std::vector<std::string> RootProblems( const MENU_DEF& aBar, const SEQUENCE_ROOTS& aRoots,
-                                              const PROFILE_HOTKEY_LAYER&       aTable,
+                                              const DEFAULT_HOTKEY_LAYER&       aTable,
                                               const std::vector<MENU_TREE_ROW>& aRows )
 {
     std::vector<std::string> problems;

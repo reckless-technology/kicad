@@ -109,7 +109,7 @@ private:
 
 
 /**
- * The key-sequence hint drawn by the program instead of by the toolkit's native menu (interaction-profile note, 5.3),
+ * The key-sequence hint drawn by the program instead of by the toolkit's native menu (Altium-style note, 5.3),
  * for macOS, whose native menus run a modal loop that gives the key-sequence engine no keys and fire a bare-letter key
  * equivalent anywhere in the menu tree.
  *

@@ -66,7 +66,7 @@ struct KEY_SEQUENCE_SPEC
 
 
 /**
- * The state machine behind the Altium-style key sequences (interaction-profile note, 5.3).
+ * The state machine behind the Altium-style key sequences (Altium-style note, 5.3).
  *
  * A root action enters the pending state at a menu of the tree. The next key selects a child of that menu by its
  * mnemonic: a leaf's action runs and the state clears, a submenu becomes the new menu. Escape clears the state, and any

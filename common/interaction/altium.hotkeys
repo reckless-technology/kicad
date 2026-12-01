@@ -1,5 +1,5 @@
-# The Altium-style interaction profile's hotkeys, in the format of a user.hotkeys file: action name, key, alternate
-# key, separated by tabs. A line that starts with # is a comment. See docs/reckless/interaction-profile.md, 5.2, 5.3
+# The Altium-style's hotkeys, in the format of a user.hotkeys file: action name, key, alternate
+# key, separated by tabs. A line that starts with # is a comment. See docs/reckless/altium-style.md, 5.2, 5.3
 # and 6. Names are registered action names.
 #
 # A key bound here is taken: an action not named here loses it as a compiled default. It is taken in the scope of the
@@ -19,7 +19,7 @@
 #     differential pair's via pattern and sources), the length gauge and the accordions (5.8, as built).
 #   - Anything that needs a new action and is not built yet: in-place editing.
 #   - Ctrl+Space, the flip of the corner of the wires being dragged: the drag builds its corners as the pointer moves and
-#     keeps no posture to flip (docs/reckless/interaction-profile.md, 5.9, as built).
+#     keeps no posture to flip (docs/reckless/altium-style.md, 5.9, as built).
 #
 # Roots of the key sequences: the letter is typed first, then the letters of the entries it leads to (6.1 and 6.3).
 common.Sequence.place	P
@@ -200,7 +200,7 @@ pcbnew.InteractiveRouter.SwitchRounding45
 # 3D viewer (5.10, step 10; 6.5). 3 shows the viewer from the PCB and the footprint editors, and 2 raises the editor
 # from the viewer. 3 is common.* because the show-3D-viewer action is, so it is taken in every editor, and the router
 # and the length tuner have their own 3 above. The key runs only with no command running
-# (INTERACTION_PROFILE::MayRunIdleKey), so routing and tuning keep theirs. The viewer's own keys are in its own scope,
+# (the idle-key condition), so routing and tuning keep theirs. The viewer's own keys are in its own scope,
 # 3DViewer., and are taken there only: 0 top, 9 a quarter turn about Z, 8 isometric, Ctrl+F flip. PgUp and PgDn zoom the
 # viewer too, through common.Control.zoomIn and zoomOut above. Alt+3, the stock key of the 3D viewer, is gone in this
 # profile.

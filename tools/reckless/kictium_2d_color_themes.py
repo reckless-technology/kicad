@@ -18,7 +18,7 @@
 
 """Make the Kictium Standard 2D and Kictium Transparent 2D color themes.
 
-The two built-in themes of the interaction profile that mirrors Altium Designer's keys and views. Both use Altium's
+The two built-in themes of the Altium-style behavior that mirrors Altium Designer's keys and views. Both use Altium's
 default 2D layer palette on a black canvas: top copper red, bottom copper blue, the overlay yellow, the keep-out and
 the first mechanical layer magenta, and so on. They differ in two places only: the Transparent theme draws the
 silkscreen at Altium's overlay transparency (alpha 0.85) and the board outline at its keep-out transparency (0.80),
@@ -27,7 +27,7 @@ and shapes) are not part of a theme; they are set beside it when the preset is c
 of the classic sheet (a white sheet, dark-blue wires, blue parts and dark-red labels). Any other theme stays selectable
 in Preferences > Colors.
 
-The mapping of each Altium layer onto KiCad's layers is in docs/reckless/interaction-profile.md, section 5.7, "As
+The mapping of each Altium layer onto KiCad's layers is in docs/reckless/altium-style.md, section 5.7, "As
 built (Kictium 2D presets, #178)", with the places where KiCad has no counterpart.
 
     kictium_2d_color_themes.py --json-dir common/settings   # write both themes
