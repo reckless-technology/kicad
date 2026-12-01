@@ -387,7 +387,7 @@ void PCB_BASE_EDIT_FRAME::UpdateDrcOverlay()
         return;
     }
 
-    settings->SetDrcViolators( m_drcOverlay->Violators() );
+    settings->SetDrcViolators( m_drcOverlay->Violators(), m_drcOverlay->ShownIds() );
 
     // The objects' colors depend on the set, and the markers' glyphs on whether they are in it
     view->UpdateAllLayersColor();

@@ -138,7 +138,14 @@ public:
      * Draw the objects that take part in a DRC violation filled in the DRC color, and leave the markers' own glyphs
      * undrawn for them (design section 5.3). The color alone is not the signal: DRC_VIOLATION_OVERLAY adds the pattern.
      */
-    void SetDrcViolators( std::unordered_set<KIID> aViolators ) { m_drcViolators = std::move( aViolators ); }
+    void SetDrcViolators( std::unordered_set<KIID> aViolators, std::unordered_set<KIID> aShownIds )
+    {
+        m_drcViolators = std::move( aViolators );
+        m_drcShownIds = std::move( aShownIds );
+    }
+
+    /// True when a marker naming \a aItemId has its objects drawn in the overlay, so it draws no glyph of its own
+    bool IsDrcShown( const KIID& aItemId ) const { return m_isDrcOverlayEnabled && m_drcShownIds.contains( aItemId ); }
 
     bool IsDrcViolator( const KIID& aItemId ) const
     {
@@ -310,6 +317,7 @@ protected:
     /// True when violating objects are recolored; the objects are in m_drcViolators
     bool                     m_isDrcOverlayEnabled = true;
     std::unordered_set<KIID> m_drcViolators;
+    std::unordered_set<KIID> m_drcShownIds;
 
     /** Layers the canvas fades for high contrast, see SetCanvasFadedLayers() */
     std::bitset<MAX_LAYERS_FOR_VIEW> m_canvasFadedLayers;
