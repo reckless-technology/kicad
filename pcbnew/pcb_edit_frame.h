@@ -746,9 +746,6 @@ protected:
 
     void doReCreateMenuBar() override;
 
-    /// The menu bar of the Altium-style interaction profile, built from the tree in pcb_menus_altium.cpp.
-    WX_MENUBAR* createInteractionProfileMenuBar( TOOL_INTERACTIVE* aTool );
-
     void configureToolbars() override;
 
     void ReCreateAuxiliaryToolbar() override;

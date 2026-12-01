@@ -17,9 +17,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "pcb_context_menu_altium.h"
+#include "pcb_context_menu.h"
 
-#include "pcb_menus_altium.h"
+#include "pcb_menus.h"
 
 #include <board_connected_item.h>
 #include <pcb_edit_frame.h>
@@ -56,7 +56,7 @@ M slotOf( const char* aTitle, const SELECTION_CONDITION& aCondition )
 } // namespace
 
 
-MENU_DEF PcbAltiumContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionTool )
+MENU_DEF PcbContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionTool )
 {
     const SELECTION_CONDITION toolActive = [aFrame]( const SELECTION& )
     {
@@ -102,11 +102,11 @@ MENU_DEF PcbAltiumContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSele
     const SELECTION_CONDITION graphics = S::HasTypes( graphicTypes );
     const SELECTION_CONDITION twoItems = S::MoreThan( 1 );
 
-    M place = PcbAltiumPlaceMenu();
+    M place = PcbPlaceMenu();
     place.m_label = _( "Place" );
 
     // Align works on two items or more, so the entries of the shared tree wait for them while the submenu keeps its place
-    M align = PcbAltiumAlignMenu();
+    M align = PcbAlignMenu();
     align.m_label = _( "Align" );
     align.m_show = anything;
 

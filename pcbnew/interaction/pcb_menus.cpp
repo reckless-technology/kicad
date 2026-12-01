@@ -17,7 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "pcb_menus_altium.h"
+#include "pcb_menus.h"
 
 #include <memory>
 
@@ -59,7 +59,7 @@ static MENU_DEF keyOnlyOnMacOS( const MENU_DEF& aEntry )
 }
 
 
-MENU_DEF PcbAltiumPlaceMenu()
+MENU_DEF PcbPlaceMenu()
 {
     using M = MENU_DEF;
 
@@ -128,7 +128,7 @@ MENU_DEF PcbAltiumPlaceMenu()
 }
 
 
-MENU_DEF PcbAltiumAlignMenu()
+MENU_DEF PcbAlignMenu()
 {
     using M = MENU_DEF;
 
@@ -143,7 +143,7 @@ MENU_DEF PcbAltiumAlignMenu()
 }
 
 
-MENU_DEF PcbAltiumMenuBar()
+MENU_DEF PcbMenuBar()
 {
     using M = MENU_DEF;
 
@@ -251,7 +251,7 @@ MENU_DEF PcbAltiumMenuBar()
                             M::Item( _( "&Inside Area" ), ACTIONS::selectSetRect ),
                             M::Item( _( "Lasso S&elect" ), ACTIONS::selectSetLasso ) } ),
               M::Submenu( _( "DeSelect (&X)" ), { M::Item( _( "&All" ), ACTIONS::unselectAll ) } ),
-              PcbAltiumAlignMenu(),
+              PcbAlignMenu(),
               M::Submenu( _( "&Jump" ),
                           { M::Item( _( "&Absolute Origin" ), PCB_ACTIONS::jumpToAbsoluteOrigin ),
                             M::Item( _( "Current &Origin" ), PCB_ACTIONS::jumpToCurrentOrigin ), M::Separator(),
@@ -340,7 +340,7 @@ MENU_DEF PcbAltiumMenuBar()
                                                M::Item( _( "&Exclude Marker" ), ACTIONS::excludeMarker ) } );
 
     // The constraints submenu is the list the context menu uses, so the two cannot drift
-    M place = PcbAltiumPlaceMenu();
+    M place = PcbPlaceMenu();
 
     M design = M::Submenu( _( "&Design" ),
                            { M::Item( _( "&Rules (Board Setup)..." ), PCB_ACTIONS::boardSetup ),
@@ -456,7 +456,7 @@ MENU_DEF PcbAltiumMenuBar()
 }
 
 
-const std::vector<MENU_OMISSION>& PcbAltiumMenuOmissions()
+const std::vector<MENU_OMISSION>& PcbMenuOmissions()
 {
     static const std::vector<MENU_OMISSION> omissions = {
         { "P P", "pcbnew.PadTool.placePad", "Pad: placed in the footprint editor only" },
@@ -471,93 +471,7 @@ const std::vector<MENU_OMISSION>& PcbAltiumMenuOmissions()
 }
 
 
-WX_MENUBAR* PCB_EDIT_FRAME::createInteractionProfileMenuBar( TOOL_INTERACTIVE* aTool )
-{
-    // Open Recent is made once and cloned into each new bar, as the stock bar does
-    static ACTION_MENU* openRecentMenu = nullptr;
-
-    MENU_SLOT_FILLER fillSlot = [&]( const std::string& aSlot, const MENU_DEF& aNode, ACTION_MENU& aParent )
-    {
-        if( aSlot == PCB_MENU_SLOT::OPEN_RECENT )
-        {
-            if( !Kiface().IsSingle() )
-                return;
-
-            FILE_HISTORY& fileHistory = GetFileHistory();
-
-            if( !openRecentMenu )
-            {
-                openRecentMenu = new ACTION_MENU( false, aTool );
-                openRecentMenu->SetIcon( BITMAPS::recent );
-
-                fileHistory.UseMenu( openRecentMenu );
-                fileHistory.AddFilesToMenu( openRecentMenu );
-            }
-
-            openRecentMenu->SetTitle( aNode.m_label );
-            fileHistory.UpdateClearText( openRecentMenu, _( "Clear Recent Files" ) );
-
-            wxMenuItem*       item = aParent.Add( openRecentMenu->Clone() );
-            ACTION_CONDITIONS cond;
-            cond.Enable( FILE_HISTORY::FileHistoryNotEmpty( fileHistory ) );
-            RegisterUIUpdateHandler( item->GetId(), cond );
-        }
-        else if( aSlot == PCB_MENU_SLOT::EXPORT_NETLIST )
-        {
-            if( ADVANCED_CFG::GetCfg().m_ShowPcbnewExportNetlist && m_exportNetlistAction )
-                aParent.Add( *m_exportNetlistAction, false, aNode.m_label );
-        }
-        else if( aSlot == PCB_MENU_SLOT::EXIT )
-        {
-            aParent.AddQuitOrClose( &Kiface(), _( "PCB Editor" ) );
-        }
-        else if( aSlot == PCB_MENU_SLOT::PLUGINS )
-        {
-            ACTION_MENU* plugins = new ACTION_MENU( false, aTool );
-            plugins->SetTitle( aNode.m_label );
-            plugins->SetIcon( BITMAPS::puzzle_piece );
-
-            if( Pgm().GetCommonSettings()->m_Api.enable_server && AddApiPluginMenuItems( plugins ) > 0 )
-                plugins->AppendSeparator();
-
-            plugins->Add( ACTIONS::pluginsReload );
-            plugins->Add( ACTIONS::pluginsShowFolder );
-            aParent.Add( plugins );
-        }
-        else if( aSlot == PCB_MENU_SLOT::LANGUAGES )
-        {
-            AddMenuLanguageList( &aParent, aTool );
-        }
-    };
-
-    WX_MENUBAR* menuBar = BuildMenuBar( PcbAltiumMenuBar(), aTool, fillSlot );
-
-    // Entries that exist under a project manager only, or that depend on a setting read when the bar is shown
-    if( wxMenuItem* item = menuBar->FindItem( ACTIONS::updatePcbFromSchematic.GetUIId() ) )
-        item->Enable( !Kiface().IsSingle() );
-
-    if( wxMenuItem* item = menuBar->FindItem( ACTIONS::updateSchematicFromPcb.GetUIId() ) )
-        item->Enable( !Kiface().IsSingle() );
-
-    if( wxMenuItem* item = menuBar->FindItem( PCB_ACTIONS::compareBoardWithHistory.GetUIId() ) )
-    {
-        ACTION_CONDITIONS historyCond;
-        historyCond.Enable(
-                []( const SELECTION& )
-                {
-                    COMMON_SETTINGS* cs = Pgm().GetCommonSettings();
-                    return cs && cs->AutosaveUsesLocalHistory();
-                } );
-        RegisterUIUpdateHandler( item->GetId(), historyCond );
-    }
-
-    AddStandardHelpMenu( menuBar );
-
-    return menuBar;
-}
-
-
-const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& PcbAltiumSequenceRoots()
+const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& PcbSequenceRoots()
 {
     static const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>> roots = {
         { &ACTIONS::sequencePlace, 'P' },   { &ACTIONS::sequenceEdit, 'E' },     { &ACTIONS::sequenceMove, 'M' },
@@ -574,7 +488,7 @@ const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& PcbAltiumSequenceRo
 
 bool PCB_EDIT_FRAME::GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const
 {
-    aSpec.m_tree = std::make_shared<const MENU_DEF>( PcbAltiumMenuBar() );
-    aSpec.m_roots = PcbAltiumSequenceRoots();
+    aSpec.m_tree = std::make_shared<const MENU_DEF>( PcbMenuBar() );
+    aSpec.m_roots = PcbSequenceRoots();
     return true;
 }

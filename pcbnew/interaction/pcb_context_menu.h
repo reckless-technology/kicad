@@ -17,8 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef PCB_CONTEXT_MENU_ALTIUM_H
-#define PCB_CONTEXT_MENU_ALTIUM_H
+#ifndef PCB_CONTEXT_MENU_H
+#define PCB_CONTEXT_MENU_H
 
 #include <menu_def.h>
 
@@ -26,17 +26,16 @@ class PCB_EDIT_FRAME;
 class PCB_SELECTION_TOOL;
 
 /**
- * The PCB editor's idle right-click menu for the Altium-style interaction profile, as a tree (interaction-profile note,
+ * The PCB editor's idle right-click menu, as a tree (interaction-profile note,
  * 5.4 and 6.6, as Altium's own menu was captured). It has two forms, told apart by the selection: with nothing under
  * the cursor, routing, Place and the clipboard; over an object, a fixed order of submenus whose entries come and go
  * with the kind of object. Each node's condition is the one KiCad's own menu uses for the same action. A slot names a
- * submenu that KiCad's tools build at run time: the selection tool fills it with that menu, so the two profiles
- * share it.
+ * submenu that the tools build at run time: the selection tool fills it with that menu.
  *
  * Built on each call, so the labels follow the language. Both arguments may be null, as in a test: conditions that read
  * the frame or the tool then answer false.
  */
-MENU_DEF PcbAltiumContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionTool );
+MENU_DEF PcbContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionTool );
 
 /// The titles of the submenus KiCad's tools build at run time that the tree's slots show, which are the slots' names.
 namespace PCB_CONTEXT_SLOT
@@ -44,4 +43,4 @@ namespace PCB_CONTEXT_SLOT
 constexpr const char* NET_CHAINS = "Net Chains...";
 } // namespace PCB_CONTEXT_SLOT
 
-#endif // PCB_CONTEXT_MENU_ALTIUM_H
+#endif // PCB_CONTEXT_MENU_H
