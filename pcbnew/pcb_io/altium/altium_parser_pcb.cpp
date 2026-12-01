@@ -1804,6 +1804,11 @@ AREGION6::AREGION6( ALTIUM_BINARY_PARSER& aReader, bool aExtendedVertices )
 
     layer = altium_versioned_layer( layer_v6, layer_v7 );
 
+    // A region on the Keep-Out layer keeps everything out whether or not it carries the keep-out flag, as the
+    // tracks, arcs and fills of that layer do
+    if( layer == ALTIUM_LAYER::KEEP_OUT_LAYER )
+        is_keepout = true;
+
     aReader.SkipSubrecord();
 
     if( aReader.HasParsingError() )

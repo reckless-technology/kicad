@@ -1321,7 +1321,11 @@ void WRITER::writeRuleArea( const ZONE& aZone )
 
     if( restrictions == 0x1F && ( copper & boardCopper ) == boardCopper )
     {
-        writeRegion( outline, ALTIUM_KEEP_OUT_LAYER, nullptr, 0 );
+        // Not flagged as a keep-out object: the keep-out tracks of a board made in Altium are plain primitives of that
+        // layer, and Altium's checks hold those, but not a primitive with the keep-out flag, against the pads beside
+        // them (a board edge keep-out against the shield pads of a jack: four Clearance violations in each original,
+        // none in an export that wrote the flag). The reader takes the layer alone for "keep everything out"
+        writeRegion( outline, ALTIUM_KEEP_OUT_LAYER, nullptr, -1 );
         return;
     }
 
@@ -3227,14 +3231,38 @@ std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int 
                                "|DIMENSIONLAYER="
                              + layer + "|DIMENSIONLOCKED=FALSE|DIMENSIONKIND=" + kind;
 
+    const VECTOR2I text = aDimension.GetTextPos();
+    const VECTOR2I secondArrow = arrow + ( aDimension.GetEnd() - aDimension.GetStart() );
+
+    // The bounds of what the dimension draws, as Altium keeps them
+    BOX2I bounds( aDimension.GetStart() );
+    bounds.Merge( aDimension.GetEnd() );
+    bounds.Merge( arrow );
+    bounds.Merge( secondArrow );
+    bounds.Merge( text );
+
+    properties += "|PRIMITIVELOCK=FALSE|OBJECTID=13|DRCERROR=FALSE|VINDEXFORSAVE=0";
+    properties += "|LX=" + milText( shiftedX( bounds.GetLeft() ) ) + "|LY=" + milText( -shiftedY( bounds.GetBottom() ) )
+                  + "|HX=" + milText( shiftedX( bounds.GetRight() ) )
+                  + "|HY=" + milText( -shiftedY( bounds.GetTop() ) );
     properties += "|X1=" + milText( shiftedX( arrow.x ) ) + "|Y1=" + milText( -shiftedY( arrow.y ) );
+    properties += "|X2=" + milText( shiftedX( secondArrow.x ) ) + "|Y2=" + milText( -shiftedY( secondArrow.y ) );
+    properties += "|TEXTX=" + milText( shiftedX( text.x ) ) + "|TEXTY=" + milText( -shiftedY( text.y ) );
     properties += "|HEIGHT=" + milText( KiROUND( height ) ) + "|ANGLE=" + degreesText( angle );
     properties += "|LINEWIDTH=" + milText( aDimension.GetLineThickness() );
     properties += "|TEXTHEIGHT=" + milText( aDimension.GetTextSize().y );
+    properties += "|TEXTWIDTH=" + milText( aDimension.GetTextSize().x );
+    properties += "|FONT=SANSSERIF|STYLE=None";
     properties += "|TEXTLINEWIDTH=" + milText( aDimension.GetTextThickness() );
+    properties += "|TEXTPOSITION=Auto|TEXTFORMAT=10";
     properties += "|TEXTPRECISION=" + std::to_string( static_cast<int>( aDimension.GetPrecision() ) );
     properties += aDimension.IsItalic() ? "|ITALIC=TRUE" : "|ITALIC=FALSE";
-    properties += "|BOLD=FALSE|TEXTGAP=" + milText( 0 ) + "|ARROWSIZE=" + milText( aDimension.GetArrowLength() );
+    properties += "|BOLD=FALSE|USETTFONTS=FALSE|FONTNAME=Arial|TEXTGAP=" + milText( 0 )
+                  + "|ARROWSIZE=" + milText( aDimension.GetArrowLength() ) + "|ARROWLINEWIDTH="
+                  + milText( aDimension.GetLineThickness() ) + "|ARROWLENGTH=" + milText( aDimension.GetArrowLength() )
+                  + "|ARROWPOSITION=Inside|EXTENSIONOFFSET=" + milText( aDimension.GetExtensionOffset() )
+                  + "|EXTENSIONLINEWIDTH=" + milText( aDimension.GetLineThickness() )
+                  + "|EXTENSIONPICKGAP=" + milText( aDimension.GetExtensionOffset() );
 
     const char* unitName = "Millimeters";
     const char* unitSuffix = "mm";
@@ -3262,6 +3290,8 @@ std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int 
     else
         properties += std::string( "|TEXTSUFFIX=" ) + unitSuffix;
 
+    // Every reference is a point with no object behind it, as the ones of a dimension of a board made in Altium
+    // are: -1 for the primitive, the object and the anchor, and the string Altium writes for none
     properties += "|REFERENCES_COUNT=" + std::to_string( referenceCount );
 
     if( referenceCount == 2 )
@@ -3270,16 +3300,19 @@ std::vector<uint8_t> dimensionRecord( const PCB_DIMENSION_BASE& aDimension, int 
 
         for( int i = 0; i < 2; i++ )
         {
-            const std::string prefix = "|REFERENCE" + std::to_string( i ) + "POINT";
-            properties += prefix + "X=" + milText( shiftedX( points[i].x ) ) + prefix
-                          + "Y=" + milText( -shiftedY( points[i].y ) );
+            const std::string prefix = "|REFERENCE" + std::to_string( i );
+            properties += prefix + "PRIM=-1" + prefix + "OBJECTID=-1" + prefix + "OBJECTSTRING=NoObject" + prefix
+                          + "POINTX=" + milText( shiftedX( points[i].x ) ) + prefix
+                          + "POINTY=" + milText( -shiftedY( points[i].y ) ) + prefix + "ANCHOR=-1";
         }
     }
 
-    const VECTOR2I text = aDimension.GetTextPos();
-    properties += "|TEXT1X=" + milText( shiftedX( text.x ) ) + "|TEXT1Y=" + milText( -shiftedY( text.y ) );
+    properties += "|TEXT1X=" + milText( shiftedX( text.x ) ) + "|TEXT1Y=" + milText( -shiftedY( text.y ) )
+                  + "|TEXT1ANGLE=" + degreesText( aDimension.GetTextAngleDegrees() ) + "|TEXT1MIRROR=FALSE";
 
-    return BYTES().U16( 0 ).Raw( propertyBlock( properties ) ).Data();
+    // The first byte of a record is the kind of dimension, by which Altium makes the object to read it into: a zero
+    // there made it read into no object, and ADVPCB.DLL faulted on loading the section
+    return BYTES().U8( static_cast<uint8_t>( std::stoi( kind ) ) ).U8( 0 ).Raw( propertyBlock( properties ) ).Data();
 }
 
 

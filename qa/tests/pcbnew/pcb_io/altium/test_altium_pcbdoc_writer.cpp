@@ -2218,6 +2218,103 @@ BOOST_AUTO_TEST_CASE( CopperGraphicsCarryTheirNet )
 }
 
 
+/// Every kind of KiCad dimension, written and read back. Altium reads the first byte of each Dimensions6 record as the
+/// kind of dimension to make and faults when it is zero (an access violation in ADVPCB.DLL on loading), so the kinds
+/// written are checked here; the two kinds Altium's reader has no counterpart for are counted losses, never records
+BOOST_AUTO_TEST_CASE( DimensionKindsHaveTheirKindByte )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    PCB_DIM_ALIGNED* aligned = new PCB_DIM_ALIGNED( board.get(), PCB_DIM_ALIGNED_T );
+    aligned->SetLayer( User_1 );
+    aligned->SetStart( VECTOR2I( 5 * MM, 6 * MM ) );
+    aligned->SetEnd( VECTOR2I( 15 * MM, 6 * MM ) );
+    aligned->SetHeight( -2 * MM );
+    board->Add( aligned );
+
+    PCB_DIM_ORTHOGONAL* orthogonal = new PCB_DIM_ORTHOGONAL( board.get() );
+    orthogonal->SetLayer( User_1 );
+    orthogonal->SetStart( VECTOR2I( 5 * MM, 10 * MM ) );
+    orthogonal->SetEnd( VECTOR2I( 12 * MM, 14 * MM ) );
+    orthogonal->SetHeight( 2 * MM );
+    board->Add( orthogonal );
+
+    PCB_DIM_RADIAL* radial = new PCB_DIM_RADIAL( board.get() );
+    radial->SetLayer( User_1 );
+    radial->SetStart( VECTOR2I( 30 * MM, 20 * MM ) );
+    radial->SetEnd( VECTOR2I( 32 * MM, 20 * MM ) );
+    radial->SetTextPos( VECTOR2I( 34 * MM, 22 * MM ) );
+    board->Add( radial );
+
+    PCB_DIM_LEADER* leader = new PCB_DIM_LEADER( board.get() );
+    leader->SetLayer( User_1 );
+    leader->SetStart( VECTOR2I( 20 * MM, 20 * MM ) );
+    leader->SetEnd( VECTOR2I( 24 * MM, 24 * MM ) );
+    leader->SetTextPos( VECTOR2I( 25 * MM, 25 * MM ) );
+    board->Add( leader );
+
+    PCB_DIM_CENTER* center = new PCB_DIM_CENTER( board.get() );
+    center->SetLayer( User_1 );
+    center->SetStart( VECTOR2I( 30 * MM, 10 * MM ) );
+    center->SetEnd( VECTOR2I( 33 * MM, 10 * MM ) );
+    board->Add( center );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    // Records are a kind byte, a zero byte, a length and the properties, one after another
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "Dimensions6", "Data" );
+    std::vector<int>           kinds;
+
+    for( size_t at = 0; at + 6 <= data.size(); )
+    {
+        const uint32_t length = u32At( data, at + 2 );
+        BOOST_REQUIRE_LE( at + 6 + length, data.size() );
+
+        const std::string properties( data.begin() + at + 6, data.begin() + at + 6 + length );
+        const size_t      kindAt = properties.find( "|DIMENSIONKIND=" );
+        BOOST_REQUIRE( kindAt != std::string::npos );
+        BOOST_CHECK_EQUAL( static_cast<int>( data[at] ), std::stoi( properties.substr( kindAt + 15 ) ) );
+        BOOST_CHECK_EQUAL( static_cast<int>( data[at + 1] ), 0 );
+        BOOST_CHECK( properties.find( "|REFERENCES_COUNT=" ) != std::string::npos );
+        kinds.push_back( data[at] );
+        at += 6 + length;
+    }
+
+    std::sort( kinds.begin(), kinds.end() );
+    BOOST_CHECK( kinds == std::vector<int>( { 1, 3, 7 } ) );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Dimensions6", "Header" ), 0 ), 3u );
+
+    // The orthogonal and the leader dimension are counted, not written
+    int lostDimensions = 0;
+
+    for( const auto& [reason, count] : writer.GetLosses() )
+    {
+        if( reason.Contains( wxS( "orthogonal or leader dimension" ) ) )
+            lostDimensions += count;
+    }
+
+    BOOST_CHECK_EQUAL( lostDimensions, 2 );
+
+    // And the importer reads back the three that were written
+    int readBack = 0;
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_dimensions" ), nullptr, &back );
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        if( dynamic_cast<const PCB_DIMENSION_BASE*>( item ) )
+            readBack++;
+    }
+
+    BOOST_CHECK_EQUAL( readBack, 3 );
+}
+
+
 /// KiCad names the net of a pin nothing else joins "unconnected-(...)": two pads of one number on it are a net that
 /// Altium wants joined by copper, and the original design has no net on either
 BOOST_AUTO_TEST_CASE( UnconnectedPinsHaveNoNet )
