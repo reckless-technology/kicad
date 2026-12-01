@@ -109,7 +109,7 @@ public:
 
     /**
      * Set the high-contrast dimming factor (0 dims nothing, 1 dims the inactive layers out) and recompute the colors
-     * that follow it. Net highlight fades by the same factor under the Altium-style profile.
+     * that follow it. Net highlight keeps a fixed share of the brightness instead.
      */
     void SetHighContrastDimming( double aDimmingFactor );
 
@@ -156,8 +156,7 @@ public:
 
     /**
      * Whether high contrast leaves \a aItem undimmed and shown for being a through-hole pad or a through via, which
-     * the Altium-style profile keeps fully visible in the dimmed and hidden single-layer modes, as Altium does (5.7).
-     * Always false in the stock profile.
+     * stays fully visible in the dimmed and hidden single-layer modes, as in Altium (5.7).
      */
     bool IsThroughHoleKept( const BOARD_ITEM* aItem ) const;
 
@@ -242,8 +241,8 @@ public:
 
     PAD*               m_PadEditModePad;       // Pad currently in Pad Edit Mode (if any)
 
-    /// The share of its brightness an item a net highlight does not highlight keeps under the Altium-style profile
-    static constexpr float ALTIUM_HIGHLIGHT_KEPT_BRIGHTNESS = 0.6f;
+    /// The share of its brightness an item a net highlight does not highlight keeps
+    static constexpr float HIGHLIGHT_KEPT_BRIGHTNESS = 0.6f;
 
 protected:
     /// Set the high-contrast factor and what follows it, without recomputing the colors
@@ -289,9 +288,6 @@ protected:
     bool m_isItemMaskActive = false;
 
     std::unordered_set<KIID> m_maskedItems;
-
-    /// Through-hole pads and through vias stay visible in the dimmed and hidden modes, see IsThroughHoleKept()
-    bool m_keepThroughHolesVisible = false;
 
     /** Layers the canvas fades for high contrast, see SetCanvasFadedLayers() */
     std::bitset<MAX_LAYERS_FOR_VIEW> m_canvasFadedLayers;

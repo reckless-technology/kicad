@@ -32,7 +32,6 @@
 #include <widgets/pcb_layer_tab_bar_model.h>
 #include <widgets/pcb_heads_up.h>
 #include <widgets/pcb_heads_up_model.h>
-#include <interaction_profile.h>
 #include <pgm_base.h>
 #include <board.h>
 #include <board_design_settings.h>
@@ -318,7 +317,7 @@ void PCB_BASE_EDIT_FRAME::ApplyLayerTabBarSetting( bool aUpdate )
     if( !m_layerTabBar || !settings )
         return;
 
-    const bool isShown = ::IsLayerTabBarShown( settings->m_LayerTabBarMode, INTERACTION_PROFILE::Active() );
+    const bool isShown = ::IsLayerTabBarShown( settings->m_LayerTabBarMode );
 
     m_auimgr.GetPane( LayerTabBarPaneName() ).Show( isShown );
 
@@ -340,8 +339,7 @@ void PCB_BASE_EDIT_FRAME::ToggleLayerTabBar()
     if( !settings )
         return;
 
-    settings->m_LayerTabBarMode =
-            ToggledLayerTabBarSetting( settings->m_LayerTabBarMode, INTERACTION_PROFILE::Active() );
+    settings->m_LayerTabBarMode = ToggledLayerTabBarSetting( settings->m_LayerTabBarMode );
     ApplyLayerTabBarSetting();
 }
 
@@ -362,7 +360,7 @@ void PCB_BASE_EDIT_FRAME::ApplyHeadsUpSetting()
     if( !m_headsUp || !settings )
         return;
 
-    const bool isShown = ::IsHeadsUpShown( settings->m_HeadsUpMode, INTERACTION_PROFILE::Active() );
+    const bool isShown = ::IsHeadsUpShown( settings->m_HeadsUpMode );
 
     m_headsUp->SetShown( isShown );
     m_isHeadsUpLookupValid = false;
@@ -394,7 +392,7 @@ void PCB_BASE_EDIT_FRAME::ToggleHeadsUp()
     if( !settings )
         return;
 
-    settings->m_HeadsUpMode = ToggledHeadsUpSetting( settings->m_HeadsUpMode, INTERACTION_PROFILE::Active() );
+    settings->m_HeadsUpMode = ToggledHeadsUpSetting( settings->m_HeadsUpMode );
     ApplyHeadsUpSetting();
 }
 
