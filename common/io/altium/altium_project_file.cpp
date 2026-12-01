@@ -93,12 +93,17 @@ static std::string headerText()
  * the level of each violation (0 no report, 1 warning, 2 error, 3 fatal) and the connection matrix of pin types.
  * A project that lacks them is compiled by other rules than the original's: pins that go unconnected, outputs that
  * share a net and nets of one pin were reported by the original and not by the export, or the other way round.
+ *
+ * Type59 (a net of one pin) and Type69 (an unconnected pin) are written at 2, an error, as the newer originals have
+ * them: Altium's own default for a project with no section is an error too, and the six older originals that turn
+ * them off turn off checks KiCad keeps no level for, so no export can say whether a design meant it. A design that
+ * has a net of one pin is therefore reported, which is safer than a silence the original never asked for.
  */
 static std::string rulesText()
 {
     static const int levels[100] = { 1, 1, 2, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2,
                                      2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 2, 1, 2, 2, 2, 0, 2, 1, 1, 2, 1, 2, 2, 1, 2,
-                                     1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 2, 2, 1, 0, 2, 3, 2, 2, 1, 2, 2, 2, 2, 1, 2,
+                                     1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 2, 2, 1, 0, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 2,
                                      1, 1, 1, 1, 2, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1, 3, 3, 2, 2, 2, 2, 2, 0, 1, 2 };
     static const char* const matrix[17] = { "NNNNNNNNNNNWNNNWW", "NNWNNNNWWWNWNWNWN", "NWEENEEEENEWNEEWN",
                                             "NNENNNWEENNWNENWN", "NNNNNNNNNNNNNNNNN", "NNENNNNEENNWNENWN",

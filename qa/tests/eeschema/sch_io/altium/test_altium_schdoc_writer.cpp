@@ -2132,4 +2132,365 @@ BOOST_AUTO_TEST_CASE( ProjectsInADirectory )
 }
 
 
+namespace
+{
+
+/// Turns and mirrors the first unit of every integrated circuit the synthetic design places
+std::function<void( SCHEMATIC& )> placeCircuitAs( int aOrientation )
+{
+    return [aOrientation]( SCHEMATIC& aSchematic )
+    {
+        for( SCH_ITEM* item : aSchematic.GetTopLevelSheets()[0]->GetScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->GetLibId().GetLibItemName().wx_str() == wxS( "IC" ) )
+                symbol->SetOrientation( aOrientation );
+        }
+    };
+}
+
+
+} // namespace
+
+
+/// A symbol's graphics are written before its pins, because Altium draws in record order and a filled body drawn
+/// over a pin hides its name
+BOOST_AUTO_TEST_CASE( SymbolGraphicsAreWrittenBeforeTheirPins )
+{
+    WRITTEN_DESIGN             written;
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    int pinsChecked = 0;
+
+    for( size_t component = 0; component < records.size(); component++ )
+    {
+        if( valueOf( records[component], wxS( "RECORD" ) ) != wxS( "1" ) )
+            continue;
+
+        int lastGraphic = -1;
+        int firstPin = static_cast<int>( records.size() );
+
+        for( size_t i = 0; i < records.size(); i++ )
+        {
+            // the header is the first of the records, and Altium's indices start at the sheet
+            if( valueOf( records[i], wxS( "OWNERINDEX" ) ) != wxString::Format( wxS( "%zu" ), component - 1 ) )
+                continue;
+
+            wxString kind = valueOf( records[i], wxS( "RECORD" ) );
+
+            if( kind == wxS( "2" ) )
+                firstPin = std::min( firstPin, static_cast<int>( i ) ), pinsChecked++;
+            else if( kind == wxS( "14" ) || kind == wxS( "12" ) || kind == wxS( "8" ) || kind == wxS( "6" )
+                     || kind == wxS( "7" ) || kind == wxS( "13" ) || kind == wxS( "4" ) )
+                lastGraphic = std::max( lastGraphic, static_cast<int>( i ) );
+        }
+
+        if( lastGraphic >= 0 )
+            BOOST_CHECK_MESSAGE( lastGraphic < firstPin, "a graphic of component " << component << " follows a pin" );
+    }
+
+    BOOST_CHECK_GT( pinsChecked, 0 );
+}
+
+
+/// An arc is written with the angles of the half circle the placed symbol draws, for each of the four turns, mirrored
+/// or not: the half is the one the placed middle point is on, and on a mirrored placement the other one, because a
+/// symbol's arc keeps its direction about its centre when the placement mirrors its ends
+BOOST_AUTO_TEST_CASE( ArcsKeepTheirHalfOnEveryPlacement )
+{
+    const int turns[4] = { SYM_ORIENT_0, SYM_ORIENT_90, SYM_ORIENT_180, SYM_ORIENT_270 };
+    int       checked = 0;
+
+    for( int mirror = 0; mirror < 2; mirror++ )
+    {
+        for( int turn : turns )
+        {
+            int            orientation = turn + ( mirror ? SYM_MIRROR_Y : 0 );
+            WRITTEN_DESIGN written( {}, wxEmptyString, placeCircuitAs( orientation ) );
+
+            std::vector<SCHDOC_RECORD> arcs = recordsOfKind( written.Records( wxS( "synthetic.SchDoc" ) ), 12 );
+            BOOST_REQUIRE_GT( arcs.size(), 0u );
+
+            // The symbol the arc belongs to, as placed
+            SCH_SYMBOL* symbol = nullptr;
+
+            for( SCH_ITEM* item : written.RootScreen().Items().OfType( SCH_SYMBOL_T ) )
+            {
+                SCH_SYMBOL* candidate = static_cast<SCH_SYMBOL*>( item );
+
+                if( candidate->GetLibId().GetLibItemName().wx_str() == wxS( "IC" ) && candidate->GetUnit() == 1 )
+                    symbol = candidate;
+            }
+
+            BOOST_REQUIRE( symbol );
+
+            const SCH_SHAPE* arc = nullptr;
+
+            for( const SCH_ITEM& item : symbol->GetLibSymbolRef()->GetDrawItems()[SCH_SHAPE_T] )
+            {
+                if( static_cast<const SCH_SHAPE&>( item ).GetShape() == SHAPE_T::ARC )
+                    arc = static_cast<const SCH_SHAPE*>( &item );
+            }
+
+            BOOST_REQUIRE( arc );
+
+            // Where the middle of the arc is, from the centre, as the placement puts it
+            const TRANSFORM& placement = symbol->GetTransform();
+            VECTOR2D         toMiddle = placement.TransformCoordinate( arc->GetArcMid() )
+                                        - placement.TransformCoordinate( arc->GetCenter() );
+            double           wanted = std::atan2( -toMiddle.y, toMiddle.x ) * 180.0 / M_PI + ( mirror ? 180.0 : 0.0 );
+
+            double start = 0;
+            double end = 0;
+            valueOf( arcs[0], wxS( "STARTANGLE" ) ).ToDouble( &start );
+            valueOf( arcs[0], wxS( "ENDANGLE" ) ).ToDouble( &end );
+
+            // The arc runs counterclockwise from the start angle to the end angle, so its middle is half way
+            double span = std::fmod( end - start + 720.0, 360.0 );
+            double middle = start + span / 2.0;
+            double difference = std::fmod( middle - wanted + 1080.0, 360.0 );
+
+            BOOST_CHECK_MESSAGE( difference < 0.5 || difference > 359.5,
+                                 "orientation " << orientation << ": arc " << start << " to " << end << ", middle "
+                                                << middle << ", wanted " << wanted );
+            BOOST_CHECK_CLOSE( span, 180.0, 0.1 );
+            checked++;
+        }
+    }
+
+    BOOST_CHECK_EQUAL( checked, 8 );
+}
+
+
+/// Altium turns a symbol's text with it and keeps it turned: text of a half-turned part is written with its real
+/// orientation, at the anchor the placement gives it
+BOOST_AUTO_TEST_CASE( TextOfAHalfTurnedPartKeepsItsOrientationAndAnchor )
+{
+    auto textOf = [&]( int aOrientation, int& aOrientationWritten, double& aX )
+    {
+        WRITTEN_DESIGN             written( {}, wxEmptyString, placeCircuitAs( aOrientation ) );
+        std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+        SCH_SYMBOL* symbol = nullptr;
+
+        for( SCH_ITEM* item : written.RootScreen().Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* candidate = static_cast<SCH_SYMBOL*>( item );
+
+            if( candidate->GetLibId().GetLibItemName().wx_str() == wxS( "IC" ) && candidate->GetUnit() == 1 )
+                symbol = candidate;
+        }
+
+        BOOST_REQUIRE( symbol );
+
+        // The label the symbol holds, "IC", as the placement puts it on the sheet (Altium's x: 10 mil units)
+        VECTOR2I libraryPosition( -2 * SYNTHETIC_DESIGN::GRID, 2 * SYNTHETIC_DESIGN::GRID );
+        VECTOR2I onSheet = symbol->GetTransform().TransformCoordinate( libraryPosition ) + symbol->GetPosition();
+        aX = onSheet.x / 2540.0;
+
+        int found = 0;
+
+        for( const SCHDOC_RECORD& record : recordsOfKind( records, 4 ) )
+        {
+            if( valueOf( record, wxS( "TEXT" ) ) != wxS( "IC" )
+                || valueOf( record, wxS( "OWNERINDEX" ) ) == wxS( "<none>" ) )
+                continue;
+
+            long orientation = 0;
+
+            if( valueOf( record, wxS( "ORIENTATION" ) ) != wxS( "<none>" ) )
+                valueOf( record, wxS( "ORIENTATION" ) ).ToLong( &orientation );
+
+            aOrientationWritten = static_cast<int>( orientation );
+            double x = 0;
+            valueOf( record, wxS( "LOCATION.X" ) ).ToDouble( &x );
+            BOOST_CHECK_SMALL( x - aX, 1.01 );
+            found++;
+        }
+
+        BOOST_CHECK_GE( found, 1 );
+    };
+
+    int    orientation = -1;
+    double x = 0;
+
+    textOf( SYM_ORIENT_0, orientation, x );
+    BOOST_CHECK_EQUAL( orientation, 0 );
+
+    textOf( SYM_ORIENT_180, orientation, x );
+    BOOST_CHECK_EQUAL( orientation, 2 );
+
+    // a quarter turn is vertical text, as before
+    textOf( SYM_ORIENT_90, orientation, x );
+    BOOST_CHECK_EQUAL( orientation, 1 );
+}
+
+
+/// Altium's power ports carry no font, so that they are drawn in the sheet's system font, and every font of the table
+/// has a name
+BOOST_AUTO_TEST_CASE( PowerPortsHaveNoFontAndEveryFontHasAName )
+{
+    WRITTEN_DESIGN             written;
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    std::vector<SCHDOC_RECORD> powerPorts = recordsOfKind( records, 17 );
+    BOOST_REQUIRE_GT( powerPorts.size(), 0u );
+
+    for( const SCHDOC_RECORD& port : powerPorts )
+        BOOST_CHECK_EQUAL( valueOf( port, wxS( "FONTID" ) ), wxS( "<none>" ) );
+
+    // the sheet record is the second, after the header
+    const SCHDOC_RECORD& sheet = records[1];
+    long                 fontCount = 0;
+    valueOf( sheet, wxS( "FONTIDCOUNT" ) ).ToLong( &fontCount );
+    BOOST_REQUIRE_GT( fontCount, 0 );
+
+    for( long font = 1; font <= fontCount; font++ )
+    {
+        BOOST_CHECK_MESSAGE( valueOf( sheet, wxString::Format( wxS( "FONTNAME%ld" ), font ) ) != wxS( "<none>" ),
+                             "font " << font << " has no name" );
+    }
+
+    // the system font is the first, which is Arial
+    BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "SYSTEMFONT" ) ), wxS( "1" ) );
+    BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "FONTNAME1" ) ), wxS( "Arial" ) );
+}
+
+
+/// The sheet is white, has its hot-spot grid on, and shows its grid as the editor does
+BOOST_AUTO_TEST_CASE( SheetSettingsAreTheOriginalsAndTheGridFollowsTheEditor )
+{
+    {
+        WRITTEN_DESIGN written;
+        SCHDOC_RECORD  sheet = written.Records( wxS( "synthetic.SchDoc" ) )[1];
+
+        BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "AREACOLOR" ) ), wxS( "16777215" ) );
+        BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "HOTSPOTGRIDON" ) ), wxS( "T" ) );
+        BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "HOTSPOTGRIDSIZE" ) ), wxS( "4" ) );
+        BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "VISIBLEGRIDON" ) ), wxS( "T" ) );
+    }
+
+    ALTIUM_SCHDOC_WRITER::OPTIONS options;
+    options.m_isGridVisible = false;
+
+    WRITTEN_DESIGN hidden( options );
+    SCHDOC_RECORD  sheet = hidden.Records( wxS( "synthetic.SchDoc" ) )[1];
+
+    BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "VISIBLEGRIDON" ) ), wxS( "<none>" ) );
+    BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "HOTSPOTGRIDON" ) ), wxS( "T" ) );
+}
+
+
+/// A date that is set is written, and one that is not is "*", the project's own; the company is the Organization and
+/// CompanyName stays "*", as in the originals; a sheet whose page number is KiCad's placeholder is given the number
+/// the others leave free
+BOOST_AUTO_TEST_CASE( DateCompanyAndSheetNumberParameters )
+{
+    WRITTEN_DESIGN written( {}, wxEmptyString,
+                            []( SCHEMATIC& aSchematic )
+                            {
+                                SCH_SHEET_PATH subPath;
+
+                                for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
+                                {
+                                    if( path.size() == 2 )
+                                        subPath = path;
+                                }
+
+                                subPath.SetPageNumber( wxS( "#" ) );
+                            } );
+
+    auto parametersOf = [&]( const wxString& aFile )
+    {
+        std::map<wxString, wxString> parameters;
+
+        for( const SCHDOC_RECORD& record : recordsOfKind( written.Records( aFile ), 41 ) )
+        {
+            if( valueOf( record, wxS( "OWNERINDEX" ) ) == wxS( "<none>" ) )
+                parameters[valueOf( record, wxS( "NAME" ) )] = valueOf( record, wxS( "TEXT" ) );
+        }
+
+        return parameters;
+    };
+
+    std::map<wxString, wxString> root = parametersOf( wxS( "synthetic.SchDoc" ) );
+
+    BOOST_CHECK_EQUAL( root[wxS( "Date" )], wxS( "2026-11-30" ) );
+    BOOST_CHECK_EQUAL( root[wxS( "Organization" )], wxS( "Example Co" ) );
+    BOOST_CHECK_EQUAL( root[wxS( "CompanyName" )], wxS( "*" ) );
+
+    // The other sheets have no title block of their own
+    BOOST_REQUIRE_GE( written.m_written.size(), 3u );
+    std::map<wxString, wxString> sub = parametersOf( wxFileName( written.m_written[1] ).GetFullName() );
+
+    BOOST_CHECK_EQUAL( sub[wxS( "Date" )], wxS( "*" ) );
+    BOOST_CHECK_EQUAL( sub[wxS( "CompanyName" )], wxS( "*" ) );
+
+    // pages 1 and 3 are taken: the sheet with "#" is 2
+    BOOST_CHECK_EQUAL( root[wxS( "SheetNumber" )], wxS( "1" ) );
+    BOOST_CHECK_EQUAL( sub[wxS( "SheetNumber" )], wxS( "2" ) );
+    BOOST_CHECK_EQUAL( parametersOf( wxFileName( written.m_written[2] ).GetFullName() )[wxS( "SheetNumber" )],
+                       wxS( "3" ) );
+}
+
+
+/// A drawing sheet of an Altium legacy template is drawn in blue, and one that lost its template's name keeps the
+/// template its sheet size says
+BOOST_AUTO_TEST_CASE( LegacyTemplateLinesAreBlueAndATemporaryNameIsRecovered )
+{
+    DRAWING_SHEET_GUARD guard;
+    DS_DATA_MODEL::GetTheInstance().SetPageLayout(
+            "(kicad_wks (version 20231118) (generator \"altium_import\")"
+            "(setup(textsize 1.5 1.5)(linewidth 0)(textlinewidth 0)(left_margin 0)(right_margin 0)(top_margin 0)"
+            "(bottom_margin 0))"
+            "(line(name \"\")(start 150 150 ltcorner)(end 290 150 ltcorner)(linewidth 0.0254)))" );
+
+    ALTIUM_SCHDOC_WRITER::OPTIONS options;
+    options.m_isDrawingSheetWritten = true;
+
+    // 1550 by 1110 is Altium's A3
+    WRITTEN_DESIGN written( options, wxEmptyString,
+                            []( SCHEMATIC& aSchematic )
+                            {
+                                aSchematic.Settings().m_SchDrawingSheetFileName = wxS( "protel-Pro3C.kicad_wks" );
+
+                                SCH_SCREEN* screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+                                PAGE_INFO   page = screen->GetPageSettings();
+                                page.SetWidthMils( 15500 );
+                                page.SetHeightMils( 11100 );
+                                screen->SetPageSettings( page );
+                            } );
+
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    BOOST_CHECK_EQUAL( valueOf( records[1], wxS( "TEMPLATEFILENAME" ) ), wxS( "a3.dot" ) );
+
+    int blue = 0;
+
+    for( const SCHDOC_RECORD& line : recordsOfKind( records, 6 ) )
+    {
+        if( valueOf( line, wxS( "OWNERINDEX" ) ) != wxS( "<none>" )
+            && valueOf( line, wxS( "COLOR" ) ) == wxS( "16711680" ) )
+        {
+            blue++;
+        }
+    }
+
+    BOOST_CHECK_GT( blue, 0 );
+}
+
+
+/// The project's rules report a net of one pin and a pin left unconnected as errors, as Altium's own default does
+BOOST_AUTO_TEST_CASE( ProjectReportsSinglePinNetsAndUnconnectedPinsAsErrors )
+{
+    std::string text = ALTIUM_SCHDOC_WRITER::ProjectText( { wxS( "a.SchDoc" ) } );
+
+    BOOST_CHECK( text.find( "Type59=2\r\n" ) != std::string::npos );
+    BOOST_CHECK( text.find( "Type69=2\r\n" ) != std::string::npos );
+    BOOST_CHECK( text.find( "Type58=1\r\n" ) != std::string::npos );
+    BOOST_CHECK( text.find( "Type70=2\r\n" ) != std::string::npos );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
