@@ -35,6 +35,9 @@ BOARD_REGION = ( 36, 205, 984, 600 )
 U4_POINT = ( 293, 335 )
 CARRIED_TO = ( 600, 520 )
 LINES_REGION = ( 250, 330, 700, 470 )
+# the pointer's crosshair through U4's centre: the first capture holds it bright and a later one dim or gone,
+# depending on how soon after the pointer stopped the frame is read, and a slower machine changes that
+POINTER_CROSS = [ ( 340, 0, 18, 140 ), ( 0, 184, 450, 12 ) ]
 # the Selection Filter's "All items" and "Footprints" boxes, to leave only footprints selectable
 FILTER_ALL_ITEMS = ( 1076, 783 )
 FILTER_FOOTPRINTS = ( 1076, 804 )
@@ -85,7 +88,8 @@ def case( session, arguments ):
     session.key( 'n' )
     session.wait_idle( BOARD_REGION )
     round_again = session.capture( 'round_again_board_taken', LINES_REGION )
-    session.check( not session.pictures_differ( pad_to_pad, round_again, fuzz = 4.0, threshold = 100 ),
+    session.check( not session.pictures_differ( pad_to_pad, round_again, fuzz = 4.0, threshold = 100,
+                                                masks = POINTER_CROSS ),
                    'a third N did not come back to Pad To Pad' )
 
     session.key( 'Escape' )
