@@ -127,7 +127,7 @@ editors can give a key different meanings. Menus are data (step 2, #135): `MENU_
 submenus, separators and named slots, with no wx widgets in it, so the key-sequence engine of step 3 can read the
 same tree. `BuildMenuBar()` and `BuildActionMenu()` turn a tree into menus, and `BuildConditionalMenu()` into one
 whose entries follow the selection (for step 14's right-click menus). The schematic's and the PCB editor's trees are
-`SchAltiumMenuBar()` (`eeschema/interaction/sch_menus_altium.cpp`) and `PcbAltiumMenuBar()`
+`SchMenuBar()` (`eeschema/interaction/sch_menus.cpp`) and `PcbAltiumMenuBar()`
 (`pcbnew/interaction/pcb_menus_altium.cpp`), from tables 6.1 and 6.3 of the note, each with a short list of deliberate
 omissions that the tests use. Each editor's `doReCreateMenuBar()` builds its bar from its tree (`createInteractionProfileMenuBar()`) and returns; the
 stock code after it is dead until the later steps of #208 delete it.

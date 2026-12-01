@@ -470,16 +470,14 @@ set( EESCHEMA_SRCS
     gfx_import_utils.cpp
     import_local_symbol_libs.cpp
     import_net_map.cpp
-    interaction/sch_context_menu_altium.cpp
+    interaction/sch_context_menu.cpp
     interaction/sch_in_place_editor.cpp
     interaction/sch_in_place_text.cpp
-    interaction/sch_menus_altium.cpp
-    interaction/sch_toolbar_altium.cpp
+    interaction/sch_menus.cpp
     junction_helpers.cpp
     lib_fields_data_model.cpp
     lib_symbol.cpp
     link_imported_footprints.cpp
-    menubar.cpp
     net_navigator.cpp
     picksymbol.cpp
     pin_layout_cache.cpp

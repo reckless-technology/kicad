@@ -1093,8 +1093,8 @@ protected:
 
     void doReCreateMenuBar() override;
 
-    /// The menu bar of the Altium-style interaction profile, built from the tree in sch_menus_altium.cpp.
-    WX_MENUBAR* createInteractionProfileMenuBar( TOOL_INTERACTIVE* aTool );
+    /// The menu bar, built from the tree in sch_menus.cpp.
+    WX_MENUBAR* createMenuBar( TOOL_INTERACTIVE* aTool );
 
     /**
      * Send the KiCad netlist over to CVPCB.

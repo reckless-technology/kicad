@@ -19,8 +19,8 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
-#include <interaction/sch_context_menu_altium.h>
-#include <interaction/sch_menus_altium.h>
+#include <interaction/sch_context_menu.h>
+#include <interaction/sch_menus.h>
 #include <sch_line.h>
 #include <sch_sheet.h>
 #include <sch_symbol.h>
@@ -117,12 +117,12 @@ private:
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( SchAltiumContextMenuTree )
+BOOST_AUTO_TEST_SUITE( SchContextMenuTree )
 
 
 BOOST_AUTO_TEST_CASE( TheTreeBuildsAndEveryActionIsRegistered )
 {
-    MENU_DEF tree = SchAltiumContextMenu( nullptr, nullptr );
+    MENU_DEF tree = SchContextMenu( nullptr, nullptr );
 
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::ActionProblems( tree, 100 ),
                                         "every action of the schematic right-click tree is registered" );
@@ -131,7 +131,7 @@ BOOST_AUTO_TEST_CASE( TheTreeBuildsAndEveryActionIsRegistered )
 
 BOOST_AUTO_TEST_CASE( TheTopLevelFollowsTheNote )
 {
-    MENU_DEF tree = SchAltiumContextMenu( nullptr, nullptr );
+    MENU_DEF tree = SchContextMenu( nullptr, nullptr );
 
     BOOST_REQUIRE_GT( tree.m_children.size(), 10u );
 
@@ -181,7 +181,7 @@ BOOST_AUTO_TEST_CASE( TheSubmenusAppearForTheirKindOfObject )
 
     ACTION_MANAGER actionManager( nullptr ); // gives every action its id, which a menu entry needs
 
-    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( SchAltiumContextMenu( nullptr, nullptr ), nullptr ) );
+    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( SchContextMenu( nullptr, nullptr ), nullptr ) );
 
     SCH_SYMBOL symbol;
     SCH_SYMBOL otherSymbol;
@@ -275,7 +275,7 @@ BOOST_AUTO_TEST_CASE( UnfoldFromBusIsUpdatedForABusAndNeverForAWire )
     };
 
     std::unique_ptr<CONDITIONAL_MENU> menu(
-            BuildConditionalMenu( SchAltiumContextMenu( nullptr, nullptr ), nullptr, fillSlot ) );
+            BuildConditionalMenu( SchContextMenu( nullptr, nullptr ), nullptr, fillSlot ) );
 
     SCH_LINE wire( VECTOR2I( 0, 0 ), LAYER_WIRE );
     SCH_LINE bus( VECTOR2I( 0, 0 ), LAYER_BUS );
@@ -305,7 +305,7 @@ BOOST_AUTO_TEST_CASE( NothingKiCadsOwnRightClickOffersIsLost )
     BOOST_REQUIRE_GT( names.size(), 300u );
 
     std::set<std::string> stock = StockIdentifiers( stockSources(), names );
-    std::set<std::string> altium = TreeIdentifiers( SchAltiumContextMenu( nullptr, nullptr ), names );
+    std::set<std::string> altium = TreeIdentifiers( SchContextMenu( nullptr, nullptr ), names );
 
     BOOST_REQUIRE_GT( stock.size(), 50u );
 

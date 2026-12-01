@@ -299,7 +299,7 @@ common/interaction/interaction_profile.cpp       its code, in the static `common
 common/interaction/altium.hotkeys                the checked-in profile table, embedded at build time (step 1: three bindings)
 common/interaction/key_sequence.{h,cpp}          the sequence state machine (no wx, unit-testable)
 common/interaction/menu_def.{h,cpp}              declarative menu trees and their builders
-eeschema/interaction/sch_menus_altium.cpp        the schematic trees
+eeschema/interaction/sch_menus.cpp        the schematic trees
 pcbnew/interaction/pcb_menus_altium.cpp          the PCB trees
 ```
 
