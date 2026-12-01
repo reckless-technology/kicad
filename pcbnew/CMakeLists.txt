@@ -369,6 +369,8 @@ set( PCBNEW_DRC_SRCS
     drc/rule_editor/drc_re_rule_saver.cpp
     drc/rule_editor/drc_rule_document.cpp
     drc/rule_editor/drc_rule_kinds.cpp
+    drc/drc_violation_index.cpp
+    drc/drc_violation_text.cpp
     drc/rule_editor/drc_rule_view.cpp
     drc/rule_editor/panel_drc_rule_editor_base.cpp
     drc/rule_editor/panel_drc_rule_editor.cpp
