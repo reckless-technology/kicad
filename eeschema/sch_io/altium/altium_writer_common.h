@@ -110,6 +110,61 @@ inline SPLIT_COORDINATE splitCoordinate( int aInternalUnits )
 }
 
 
+/**
+ * The importer reduces every coordinate it reads to a multiple of this many internal units
+ * (Altium2KiCadUnit, in altium_parser_sch.cpp), so a coordinate written off that grid does not come
+ * back as it was written.  Everything written is put on the grid first, which makes an export
+ * exactly re-readable.  Ten internal units is a hundredth of a micrometre.
+ */
+constexpr int IMPORT_GRID = 10;
+
+
+/// A coordinate on the grid the importer reads, rounded away from zero at a half step as it rounds
+inline int onImportGrid( int aInternalUnits )
+{
+    return static_cast<int>( std::lround( aInternalUnits / static_cast<double>( IMPORT_GRID ) ) ) * IMPORT_GRID;
+}
+
+
+/**
+ * The anchor to write for a text, so that the importer puts the text back where it is now.
+ *
+ * The importer reduces the anchor it reads to IMPORT_GRID and then adds the offset of the face's
+ * metrics, which it does not reduce.  So writing position - offset comes back up to half a step
+ * out, and a text whose position sits near a step boundary moves a whole step: that is what made a
+ * Cambria label's round trip differ on macOS and not on Linux (#311), where the same half step fell
+ * clear of the boundary.  The anchor is therefore solved for, not rounded into: it is the grid point
+ * which, once the importer has added the offset back, reduces to the grid point the position reduces
+ * to now.  One step either side of the first guess always holds such a point, because a value
+ * halfway between two steps rounds away from zero rather than towards the point we want.
+ *
+ * Exact where the file is read on the machine that wrote it, which is what the round-trip test does.
+ * A reader whose face metrics differ measures a different offset and can still land a step away; no
+ * single anchor can serve metrics that are not knowable when writing.
+ */
+inline int anchorOnGrid( int aPosition, int aOffset )
+{
+    const int target = onImportGrid( aPosition );
+    const int guess = onImportGrid( target - aOffset );
+
+    for( int step = 0; step <= 2; step = ( step > 0 ? -step : -step + 1 ) )
+    {
+        const int anchor = guess + step * IMPORT_GRID;
+
+        if( onImportGrid( anchor + aOffset ) == target )
+            return anchor;
+    }
+
+    return guess;
+}
+
+
+inline VECTOR2I anchorOnGrid( const VECTOR2I& aPosition, const VECTOR2I& aOffset )
+{
+    return VECTOR2I( anchorOnGrid( aPosition.x, aOffset.x ), anchorOnGrid( aPosition.y, aOffset.y ) );
+}
+
+
 inline int colorToAltium( const KIGFX::COLOR4D& aColor )
 {
     if( aColor == KIGFX::COLOR4D::UNSPECIFIED )
@@ -323,7 +378,7 @@ public:
     /// A length: the whole part, and the fraction when there is one
     void AddCoordinate( const std::string& aKey, int aInternalUnits )
     {
-        SPLIT_COORDINATE split = splitCoordinate( aInternalUnits );
+        SPLIT_COORDINATE split = splitCoordinate( onImportGrid( aInternalUnits ) );
 
         AddInt( aKey, split.m_whole );
 
@@ -1291,7 +1346,7 @@ private:
                     static_cast<ASCH_LABEL_JUSTIFICATION>( aLayout.m_justification ),
                     static_cast<ASCH_RECORD_ORIENTATION>( aLayout.m_orientation ), offset ) )
         {
-            return textPosition( aText ) - offset;
+            return anchorOnGrid( textPosition( aText ), offset );
         }
 
         return textPosition( aText );

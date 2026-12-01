@@ -1246,7 +1246,8 @@ private:
                             static_cast<ASCH_LABEL_JUSTIFICATION>( altiumJustification( text ) ),
                             static_cast<ASCH_RECORD_ORIENTATION>( altiumOrientation( text ) ), offset ) )
                 {
-                    anchor -= offset;
+                    // solved for rather than subtracted: the importer adds the offset back unreduced
+                    anchor = anchorOnGrid( anchor, offset );
                 }
             }
 
