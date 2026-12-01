@@ -2112,6 +2112,260 @@ BOOST_AUTO_TEST_CASE( RuleAreasOnTheKeepOutLayer )
 }
 
 
+/// The records of Fills6 and of the stream of shape-based regions, as the reader sees them
+void readFillsAndRegions( const std::vector<uint8_t>& aBytes, std::vector<AFILL6>& aFills,
+                          std::vector<AREGION6>& aRegions )
+{
+    ALTIUM_PCB_COMPOUND_FILE file( aBytes.data(), aBytes.size() );
+
+    if( const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Fills6", "Data" } ) )
+    {
+        ALTIUM_BINARY_PARSER reader( file, entry );
+
+        while( reader.GetRemainingBytes() >= 4 )
+            aFills.emplace_back( reader );
+    }
+
+    if( const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "ShapeBasedRegions6", "Data" } ) )
+    {
+        ALTIUM_BINARY_PARSER reader( file, entry );
+
+        while( reader.GetRemainingBytes() >= 4 )
+            aRegions.emplace_back( reader, true );
+    }
+}
+
+
+/// A rectangular board outline of 60 x 40 mm
+void addRectangleOutline( BOARD& aBoard )
+{
+    const VECTOR2I corners[4] = { VECTOR2I( -10 * MM, -10 * MM ), VECTOR2I( 50 * MM, -10 * MM ),
+                                  VECTOR2I( 50 * MM, 30 * MM ), VECTOR2I( -10 * MM, 30 * MM ) };
+
+    for( int i = 0; i < 4; i++ )
+    {
+        PCB_SHAPE* edge = new PCB_SHAPE( &aBoard, SHAPE_T::SEGMENT );
+        edge->SetLayer( Edge_Cuts );
+        edge->SetStart( corners[i] );
+        edge->SetEnd( corners[( i + 1 ) % 4] );
+        edge->SetWidth( 100000 );
+        aBoard.Add( edge );
+    }
+}
+
+
+/// Copper that KiCad holds on a net as a graphic (a filled rectangle, a filled polygon) is a Fill or a Region of that
+/// net in Altium, not copper of no net that shorts against every pad and via it covers
+BOOST_AUTO_TEST_CASE( CopperGraphicsCarryTheirNet )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+    NETINFO_ITEM* vcc = addNet( *board, wxS( "VCC" ) );
+
+    auto addGraphic = [&]( SHAPE_T aShape, PCB_LAYER_ID aLayer, NETINFO_ITEM* aNet, const VECTOR2I& aAt )
+    {
+        PCB_SHAPE* shape = new PCB_SHAPE( board.get(), aShape );
+        shape->SetLayer( aLayer );
+        shape->SetFilled( true );
+        shape->SetWidth( 0 );
+
+        if( aShape == SHAPE_T::RECTANGLE )
+        {
+            shape->SetStart( aAt );
+            shape->SetEnd( aAt + VECTOR2I( 5 * MM, 3 * MM ) );
+        }
+        else
+        {
+            shape->SetPolyPoints( { aAt, aAt + VECTOR2I( 5 * MM, 0 ), aAt + VECTOR2I( 5 * MM, 4 * MM ),
+                                    aAt + VECTOR2I( 0, 6 * MM ) } );
+        }
+
+        if( aNet )
+            shape->SetNet( aNet );
+
+        board->Add( shape );
+    };
+
+    addGraphic( SHAPE_T::RECTANGLE, F_Cu, gnd, VECTOR2I( 0, 0 ) );
+    addGraphic( SHAPE_T::RECTANGLE, F_Cu, nullptr, VECTOR2I( 10 * MM, 0 ) );
+    addGraphic( SHAPE_T::POLY, B_Cu, vcc, VECTOR2I( 0, 10 * MM ) );
+    addGraphic( SHAPE_T::POLY, B_Cu, nullptr, VECTOR2I( 10 * MM, 10 * MM ) );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    std::vector<AFILL6>   fills;
+    std::vector<AREGION6> regions;
+    readFillsAndRegions( bytes, fills, regions );
+
+    BOOST_REQUIRE_EQUAL( fills.size(), 2u );
+    BOOST_REQUIRE_EQUAL( regions.size(), 2u );
+
+    // GND is the first net written, VCC the second; the graphics of no net stay of none
+    std::multiset<int> fillNets;
+    std::multiset<int> regionNets;
+
+    for( const AFILL6& fill : fills )
+        fillNets.insert( fill.net );
+
+    for( const AREGION6& region : regions )
+        regionNets.insert( region.net );
+
+    BOOST_CHECK( fillNets == std::multiset<int>( { 0, 0xFFFF } ) );
+    BOOST_CHECK( regionNets == std::multiset<int>( { 1, 0xFFFF } ) );
+}
+
+
+/// KiCad names the net of a pin nothing else joins "unconnected-(...)": two pads of one number on it are a net that
+/// Altium wants joined by copper, and the original design has no net on either
+BOOST_AUTO_TEST_CASE( UnconnectedPinsHaveNoNet )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+    NETINFO_ITEM* unconnected = addNet( *board, wxS( "unconnected-(J1-PadSHLD)" ) );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+
+    FOOTPRINT* footprint = addFootprint( *board, wxS( "J1" ), wxS( "Jack" ), VECTOR2I( 10 * MM, 10 * MM ) );
+    addPad( *footprint, wxS( "SHLD" ), VECTOR2I( 10 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), unconnected );
+    addPad( *footprint, wxS( "SHLD" ), VECTOR2I( 14 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), unconnected );
+    addPad( *footprint, wxS( "1" ), VECTOR2I( 10 * MM, 14 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), gnd );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    // The net table holds GND alone
+    const std::vector<uint8_t> nets = streamBytes( file, "Nets6", "Data" );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Nets6", "Header" ), 0 ), 1u );
+    BOOST_CHECK( std::search( nets.begin(), nets.end(), std::string( "unconnected" ).begin(),
+                              std::string( "unconnected" ).end() )
+                 == nets.end() );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_unconnected" ), nullptr, &back );
+    BOOST_REQUIRE_EQUAL( back->Footprints().size(), 1u );
+
+    int padsWithoutNet = 0;
+    int padsOnGround = 0;
+
+    for( const PAD* pad : back->Footprints().front()->Pads() )
+    {
+        padsWithoutNet += pad->GetNetCode() == 0;
+        padsOnGround += pad->GetNetname() == wxS( "GND" );
+    }
+
+    BOOST_CHECK_EQUAL( padsWithoutNet, 2 );
+    BOOST_CHECK_EQUAL( padsOnGround, 1 );
+}
+
+
+/// A rule area that only keeps the pour out is a polygon cutout (a region of kind 1), which the pours on its layer go
+/// around; as a keep-out region it clashed with its own plane
+BOOST_AUTO_TEST_CASE( PourOnlyRuleAreaIsAPolygonCutout )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 4 );
+    addRectangleOutline( *board );
+
+    ZONE* pourOnly = addRuleArea( *board, nullptr, LSET( { In1_Cu, In2_Cu } ), true, VECTOR2I( 0, 0 ) );
+    pourOnly->SetDoNotAllowTracks( false );
+    pourOnly->SetDoNotAllowVias( false );
+    pourOnly->SetDoNotAllowPads( false );
+
+    addRuleArea( *board, nullptr, LSET( { F_Cu } ), true, VECTOR2I( 20 * MM, 0 ) );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    std::vector<AFILL6>   fills;
+    std::vector<AREGION6> regions;
+    readFillsAndRegions( bytes, fills, regions );
+
+    int cutouts = 0;
+    int keepOuts = 0;
+
+    for( const AREGION6& region : regions )
+    {
+        cutouts += region.kind == ALTIUM_REGION_KIND::POLYGON_CUTOUT && !region.is_keepout;
+        keepOuts += region.is_keepout;
+    }
+
+    BOOST_CHECK_EQUAL( cutouts, 2 );
+    BOOST_CHECK_EQUAL( keepOuts, 1 );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pourcutout" ), nullptr, &back );
+
+    int pourOnlyAreas = 0;
+
+    for( const ZONE* zone : back->Zones() )
+    {
+        if( zone->GetIsRuleArea() && zone->GetDoNotAllowZoneFills() && !zone->GetDoNotAllowTracks()
+            && !zone->GetDoNotAllowVias() )
+        {
+            pourOnlyAreas++;
+        }
+    }
+
+    BOOST_CHECK_GE( pourOnlyAreas, 1 );
+}
+
+
+/// A clearance rule of a whole component (a star point, whose pads lie against each other on purpose) is written as
+/// the rule of that component, so Altium holds the pads of the part to it and not to the board's clearance
+BOOST_AUTO_TEST_CASE( ComponentClearanceRule )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_componentrule" ) );
+    board->SetFileName( path.GetFullPath() );
+
+    wxFileName rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+
+    {
+        FILE* file = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+        BOOST_REQUIRE( file );
+        const std::string text =
+                "(version 1)\n(rule \"Altium Clearance Star point\"\n    (constraint clearance (min 0mm))\n"
+                "    (condition \"A.Reference == 'SP1' && B.Reference == 'SP1'\"))\n"
+                "(rule \"Altium Clearance Mounting\"\n    (constraint clearance (min 0.1mm))\n"
+                "    (condition \"A.Reference == 'MH1'\"))\n";
+        fwrite( text.data(), 1, text.size(), file );
+        fclose( file );
+    }
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "Rules6", "Data" );
+
+    std::map<std::string, std::string> secondScopeOf;
+
+    for( size_t at = 0; at < data.size(); )
+    {
+        const uint32_t length = u32At( data, at + 2 );
+        const auto     properties = propertiesAt( data, at + 6, length );
+
+        if( properties.at( "RULEKIND" ) == "Clearance" )
+            secondScopeOf[properties.at( "SCOPE1EXPRESSION" )] = properties.at( "SCOPE2EXPRESSION" );
+
+        at += 6 + length;
+    }
+
+    BOOST_CHECK_EQUAL( secondScopeOf["InComponent('SP1')"], "InComponent('SP1')" );
+    BOOST_CHECK_EQUAL( secondScopeOf["InComponent('MH1')"], "All" );
+}
+
+
 /**
  * A footprint's rule area is held in the footprint's frame, so a board writes it at the footprint's place; a ring (an
  * outline joined to its hole by a seam, which is how a keep-out drawn as a wide arc is held) is written as an outline

@@ -810,7 +810,7 @@ public:
     void writeArcShape( const SHAPE_ARC& aArc, int aWidth, int aLayer );
     void writeRuleArea( const ZONE& aZone );
     void writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD* aAnchorPad = nullptr,
-                      int aKeepoutRestrictions = -1, bool aIsBoardCutout = false );
+                      int aKeepoutRestrictions = -1, bool aIsBoardCutout = false, int aRegionKind = 0 );
     void loss( const wxString& aReason, int aCount = 1 ) { m_losses[aReason] += aCount; }
 
 private:
@@ -1075,7 +1075,7 @@ int WRITER::startVertex( const SHAPE_LINE_CHAIN& aOutline, const PAD& aPad ) con
 
 
 void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD* aAnchorPad, int aKeepoutRestrictions,
-                          bool aIsBoardCutout )
+                          bool aIsBoardCutout, int aRegionKind )
 {
     for( int outlineIndex = 0; outlineIndex < aPolygons.OutlineCount(); outlineIndex++ )
     {
@@ -1093,8 +1093,8 @@ void WRITER::writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD
         body.U8( 0 ).U8( 0 );
 
         std::string properties = "V7_LAYER=" + altiumLayerName( aLayer )
-                                 + "|NAME= |KIND=0|SUBPOLYINDEX=65535"
-                                   "|UNIONINDEX=0|ARCRESOLUTION=0.5mil|CAVITYHEIGHT=0mil";
+                                 + "|NAME= |KIND=" + std::to_string( aRegionKind )
+                                 + "|SUBPOLYINDEX=65535|UNIONINDEX=0|ARCRESOLUTION=0.5mil|CAVITYHEIGHT=0mil";
 
         // A board keeps its regions in the stream of shape-based regions, whose outline vertices carry arcs
         properties += m_isBoard && !m_isPour ? "|ISSHAPEBASED=TRUE" : "|ISSHAPEBASED=FALSE";
@@ -1322,6 +1322,17 @@ void WRITER::writeRuleArea( const ZONE& aZone )
     if( restrictions == 0x1F && ( copper & boardCopper ) == boardCopper )
     {
         writeRegion( outline, ALTIUM_KEEP_OUT_LAYER, nullptr, 0 );
+        return;
+    }
+
+    // A rule area that only keeps the pour out is what Altium calls a polygon cutout, a region of kind 1 that the
+    // pours on its layer go around and that is no copper of its own: written as a keep-out region it is an object of
+    // no net on a plane layer, which Altium's clearance rule holds against that layer's own pour
+    if( restrictions == 0x04 )
+    {
+        for( PCB_LAYER_ID layer : copper )
+            writeRegion( outline, m_plan.Altium( layer ), nullptr, -1, false, 1 );
+
         return;
     }
 
@@ -1670,6 +1681,18 @@ void WRITER::writePad( const PAD& aPad )
 
 void WRITER::writeShape( const PCB_SHAPE& aShape )
 {
+    // A graphic on copper that KiCad holds on a net is copper of that net: the Fill or Region it becomes carries the net,
+    // or Altium takes it for copper of no net and shorts it against every pad and via it covers
+    struct NET_RESTORE
+    {
+        uint16_t& m_target;
+        uint16_t  m_saved;
+        ~NET_RESTORE() { m_target = m_saved; }
+    } netRestore{ m_net, m_net };
+
+    if( aShape.IsOnCopperLayer() && aShape.GetNetCode() > 0 )
+        m_net = NetOf( aShape.GetNetCode() );
+
     int layer = m_plan.Altium( aShape.GetLayer() );
 
     if( layer == 0 )
@@ -2891,6 +2914,10 @@ struct PAD_CLEARANCE_RULE
     std::string              name;
     int                      clearance = 0; ///< nanometers
     std::vector<std::string> members;       ///< "designator-pad number", as Altium names the members of a pad class
+
+    /// For a rule of components rather than pads (a star point), the scopes it is written with and no pad class
+    std::string firstScope;
+    std::string secondScope;
 };
 
 
@@ -2931,7 +2958,35 @@ std::vector<PAD_CLEARANCE_RULE> padClearanceRules( const BOARD& aBoard )
         if( !std::regex_search( block, gap, clearance ) || !std::regex_search( block, test, condition ) )
             continue;
 
-        const std::string     expression = test[1].str();
+        const std::string expression = test[1].str();
+
+        // The rule of a whole component (the star point of a grounding scheme, whose pads lie against each other on
+        // purpose): "A.Reference == 'SP1' && B.Reference == 'SP1'", or the first alone for the rest of the board
+        {
+            static const std::regex component(
+                    "^\\s*A\\.Reference == '([^']*)'\\s*(?:&&\\s*B\\.Reference == '([^']*)'\\s*)?$" );
+            std::smatch found;
+
+            if( std::regex_match( expression, found, component ) && ( !found[2].matched || found[2] == found[1] ) )
+            {
+                double            componentMillimeters = 0.0;
+                const std::string componentValue = gap[1].str();
+                const auto        componentParsed = std::from_chars(
+                        componentValue.data(), componentValue.data() + componentValue.size(), componentMillimeters );
+
+                if( componentParsed.ec != std::errc() )
+                    continue;
+
+                PAD_CLEARANCE_RULE rule;
+                rule.name = starts[i].second;
+                rule.clearance = pcbIUScale.mmToIU( componentMillimeters );
+                rule.firstScope = "InComponent('" + found[1].str() + "')";
+                rule.secondScope = found[2].matched ? rule.firstScope : "All";
+                result.push_back( rule );
+                continue;
+            }
+        }
+
         std::set<std::string> sideA, sideB;
         std::string           rest = expression;
 
@@ -3821,6 +3876,12 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         if( net->GetNetCode() <= 0 )
             continue;
 
+        // KiCad names the net of a pin that nothing else joins "unconnected-(...)". Altium gives such a pad no net,
+        // and a net on pads of one number in one footprint (a shield pad on two legs) is a net Altium wants joined by
+        // copper, as it does not join pads that share a name
+        if( net->GetShortNetname().StartsWith( wxS( "unconnected-(" ) ) )
+            continue;
+
         if( netNames.size() >= 0xFFFE )
         {
             m_losses[wxS( "net beyond the 65534 a file holds" )]++;
@@ -4449,6 +4510,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     for( const PAD_CLEARANCE_RULE& padRule : padRules )
     {
+        if( padRule.members.empty() )
+            continue;
+
         CLASS_RECORD record;
         record.name = wxString::FromUTF8( padRule.name );
         record.kind = 3;
@@ -4493,7 +4557,16 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         for( const PAD_CLEARANCE_RULE& padRule : padRules )
         {
             const std::string scope = "InPadClass('" + padRule.name + "')";
-            rules.Add( "Clearance", scope, clearanceProperties( padRule.clearance ), "DifferentNets", true, scope );
+
+            if( padRule.members.empty() )
+            {
+                rules.Add( "Clearance", padRule.firstScope, clearanceProperties( padRule.clearance ), "DifferentNets",
+                           true, padRule.secondScope );
+            }
+            else
+            {
+                rules.Add( "Clearance", scope, clearanceProperties( padRule.clearance ), "DifferentNets", true, scope );
+            }
         }
 
         for( const auto& [name, netclass] : namedClasses )
