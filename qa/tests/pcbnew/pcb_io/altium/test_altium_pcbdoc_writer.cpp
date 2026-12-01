@@ -2178,8 +2178,8 @@ BOOST_AUTO_TEST_CASE( FootprintRuleAreaRingAtTheFootprintsPlace )
     const std::vector<uint8_t> data = streamBytes( file, "ShapeBasedRegions6", "Data" );
 
     BOOST_REQUIRE_GT( data.size(), 24u );
-    BOOST_CHECK_EQUAL( data[5], 56 );          // on the Keep-Out layer
-    BOOST_CHECK_EQUAL( data[5 + 13 + 1], 1 );  // with one hole, the low byte of the hole count
+    BOOST_CHECK_EQUAL( data[5], 56 );         // on the Keep-Out layer
+    BOOST_CHECK_EQUAL( data[5 + 13 + 1], 1 ); // with one hole, the low byte of the hole count
     BOOST_CHECK_EQUAL( regionLayers( bytes ).size(), 1u );
 
     std::unique_ptr<BOARD> back;

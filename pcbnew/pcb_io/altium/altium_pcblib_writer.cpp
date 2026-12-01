@@ -4095,16 +4095,16 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 const uint16_t    net = writer.NetOf( zone->GetNetCode() );
                 const std::string layerName = altiumLayerName( altiumLayer );
 
-                std::string properties = "|SELECTION=FALSE|LAYER=" + layerName + "|LAYER_V7=" + layerName
-                                         + std::string( "|LOCKED=" ) + ( zone->IsLocked() ? "TRUE" : "FALSE" )
-                                         + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0|NET="
-                                         + std::to_string( net ) + "|POLYGONTYPE=Polygon|POURINDEX="
-                                         + std::to_string( highestPriority - zone->GetAssignedPriority() )
-                                         + "|REMOVEDEAD="
-                                         + ( zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::ALWAYS ? "TRUE" : "FALSE" )
-                                         + "|REMOVENECKS=TRUE|NECKWIDTHTHRESHOLD=" + milText( zone->GetMinThickness() )
-                                         + "|USEOCTAGONS=FALSE|MINPRIMLENGTH=3.0000mil"
-                                           "|AVOIDOBSTACLES=TRUE|POUROVER=SameNet";
+                std::string properties =
+                        "|SELECTION=FALSE|LAYER=" + layerName + "|LAYER_V7=" + layerName + std::string( "|LOCKED=" )
+                        + ( zone->IsLocked() ? "TRUE" : "FALSE" )
+                        + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0|NET="
+                        + std::to_string( net ) + "|POLYGONTYPE=Polygon|POURINDEX="
+                        + std::to_string( highestPriority - zone->GetAssignedPriority() ) + "|REMOVEDEAD="
+                        + ( zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::ALWAYS ? "TRUE" : "FALSE" )
+                        + "|REMOVENECKS=TRUE|NECKWIDTHTHRESHOLD=" + milText( zone->GetMinThickness() )
+                        + "|USEOCTAGONS=FALSE|MINPRIMLENGTH=3.0000mil"
+                          "|AVOIDOBSTACLES=TRUE|POUROVER=SameNet";
 
                 if( isHatched )
                 {
