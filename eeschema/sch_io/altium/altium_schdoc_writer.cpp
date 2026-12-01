@@ -35,6 +35,7 @@
 #include <lib_id.h>
 #include <project.h>
 #include <page_info.h>
+#include <erc/erc_settings.h>
 #include <schematic.h>
 #include <schematic_settings.h>
 #include <sch_bus_entry.h>
@@ -99,11 +100,8 @@ constexpr int CUSTOM_SHEET_STYLE = 12;
 /// The face of Altium's system font, in which a text with no font of its own is drawn
 constexpr const char* SYSTEM_FONT_FACE = "Arial";
 
-/// The size of the hot-spot grid the sheets of Altium's own designs carry, in units of 10 mil
-constexpr int HOT_SPOT_GRID_SIZE = 4;
-
-/// The sheet's color: white, as the originals have it (Altium's own default is cream)
-constexpr int SHEET_COLOR = 16777215;
+/// The number of the sheet's system font, the first of its table
+constexpr int SYSTEM_FONT_ID = 1;
 
 /// The color the lines of Altium's own legacy templates (.dot) are drawn in: blue, as a BGR integer
 constexpr int LEGACY_TEMPLATE_LINE_COLOR = 16711680;
@@ -207,7 +205,7 @@ public:
     SHEET_BUILDER( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                    const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, const wxString& aFontFace,
                    ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
-                   bool aDoesWriteDrawingSheet, bool aIsGridVisible ) :
+                   bool aDoesWriteDrawingSheet, bool aIsGridVisible, int aSheetColor, int aHotSpotGridSize ) :
             m_screen( aScreen ),
             m_path( aPath ),
             m_schematic( aSchematic ),
@@ -217,7 +215,9 @@ public:
             m_isShared( aIsShared ),
             m_isFlat( aIsFlat ),
             m_doesWriteDrawingSheet( aDoesWriteDrawingSheet ),
-            m_isGridVisible( aIsGridVisible )
+            m_isGridVisible( aIsGridVisible ),
+            m_sheetColor( aSheetColor ),
+            m_hotSpotGridSize( aHotSpotGridSize )
     {
         // The importer puts Altium's origin at the page's bottom edge, to a step of the connection grid
         int gridPitch = std::max( 1, aSchematic.Settings().m_ConnectionGridSize );
@@ -331,7 +331,7 @@ private:
         record.AddRaw( "UseMBCS", "T" );
         record.AddRaw( "IsBOC", "T" );
         record.AddRaw( "HotSpotGridOn", "T" );
-        record.AddInt( "HotSpotGridSize", HOT_SPOT_GRID_SIZE );
+        record.AddInt( "HotSpotGridSize", m_hotSpotGridSize );
 
         record.AddInt( "SheetStyle", m_border.m_sheetStyle );
 
@@ -345,7 +345,7 @@ private:
             record.AddRaw( "VisibleGridOn", "T" );
 
         record.AddRaw( "VisibleGridSize", "10" );
-        record.AddInt( "AreaColor", SHEET_COLOR );
+        record.AddInt( "AreaColor", m_sheetColor );
 
         // A page of the size of one of Altium's sheets is that sheet; any other is a custom one of exactly its size
         if( m_border.m_isCustomSize )
@@ -1063,7 +1063,14 @@ private:
         addPoint( record, "Location.X", "Location.Y", aSymbol.GetPosition() );
         record.AddInt( "Color", 0x000080 );
 
-        // Altium's power ports carry no font: they are drawn in the sheet's system font
+        // A power port is drawn in the font the sheet's system font names unless it says otherwise, so a text in
+        // that font carries no number and one in any other font (a larger value text, say) carries its own
+        ALTIUM_TEXT_STYLE style = styleOf( value, m_fonts.DefaultFace() );
+        int               fontId = m_fonts.IdFor( style );
+
+        if( fontId != SYSTEM_FONT_ID )
+            record.AddInt( "FontID", fontId );
+
         record.AddSpecialText( "Text", overbarToAltium( value.GetText() ) );
         addRecord( record );
     }
@@ -1393,6 +1400,8 @@ private:
     bool                                         m_isFlat;
     bool                                         m_doesWriteDrawingSheet;
     bool                                         m_isGridVisible;
+    int                                          m_sheetColor;
+    int                                          m_hotSpotGridSize;
 
     BORDER m_border;
     int    m_snapGridUnits = 5;
@@ -1425,7 +1434,8 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
     }
 
     SHEET_BUILDER        builder( aScreen, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions, sharing > 1,
-                                  aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible );
+                                  aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible,
+                                  m_options.m_sheetColor, m_options.m_hotSpotGridSize );
     std::vector<uint8_t> records = builder.Finish();
 
     TEXT_RECORD header( 0 );
@@ -1479,9 +1489,21 @@ static wxString documentNameOf( const wxString& aSheetName )
 }
 
 
-std::string ALTIUM_SCHDOC_WRITER::ProjectText( const std::vector<wxString>& aDocuments )
+ALTIUM_PROJECT_FILE::ERC_LEVELS ALTIUM_SCHDOC_WRITER::ErcLevelsOf( const SCHEMATIC& aSchematic )
 {
-    return ALTIUM_PROJECT_FILE::Text( aDocuments );
+    // Only the rules KiCad has a counterpart of are mapped: a net of one pin and the others have none, so they keep
+    // Altium's own level
+    ALTIUM_PROJECT_FILE::ERC_LEVELS levels;
+    levels[ALTIUM_PROJECT_FILE::ERC_UNCONNECTED_PIN] =
+            ALTIUM_PROJECT_FILE::ErcLevelOf( aSchematic.ErcSettings().GetSeverity( ERCE_PIN_NOT_CONNECTED ) );
+    return levels;
+}
+
+
+std::string ALTIUM_SCHDOC_WRITER::ProjectText( const std::vector<wxString>&           aDocuments,
+                                               const ALTIUM_PROJECT_FILE::ERC_LEVELS& aLevels )
+{
+    return ALTIUM_PROJECT_FILE::Text( aDocuments, aLevels );
 }
 
 
@@ -1582,7 +1604,7 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     wxFileName project( root );
     project.SetExt( wxS( "PrjPcb" ) );
 
-    std::string text = ProjectText( documentNames );
+    std::string text = ProjectText( documentNames, ErcLevelsOf( aSchematic ) );
     FILE*       output = wxFopen( project.GetFullPath(), wxS( "wb" ) );
 
     if( !output )

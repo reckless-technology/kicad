@@ -19,10 +19,13 @@
 
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 
 #include <wx/string.h>
+
+#include <widgets/report_severity.h>
 
 
 /**
@@ -35,8 +38,19 @@
 class ALTIUM_PROJECT_FILE
 {
 public:
+    /// The level of each electrical rule the project sets, by the number Altium gives the rule (Type<n>): 0 reports
+    /// nothing, 1 a warning, 2 an error. A rule not listed keeps Altium's own default level.
+    using ERC_LEVELS = std::map<int, int>;
+
+    /// The number of Altium's "unconnected pin" rule, which KiCad's "pin not connected" is
+    static constexpr int ERC_UNCONNECTED_PIN = 69;
+
+    /// The level Altium gives a violation that KiCad reports at \a aSeverity: 2 for an error, 1 for a warning, 0 for
+    /// an ignored rule. Anything else KiCad reports is an error as far as Altium is concerned.
+    static int ErcLevelOf( SEVERITY aSeverity );
+
     /// A project that lists \a aDocuments, the names of the documents beside it (relative paths).
-    static std::string Text( const std::vector<wxString>& aDocuments );
+    static std::string Text( const std::vector<wxString>& aDocuments, const ERC_LEVELS& aLevels = ERC_LEVELS() );
 
     /// The documents a project file lists, as written in it; empty if the file does not exist.
     static std::vector<wxString> ReadDocuments( const wxString& aProjectPath );
@@ -47,7 +61,8 @@ public:
      *
      * @throw IO_ERROR if the file cannot be written.
      */
-    static void AddDocuments( const wxString& aProjectPath, const std::vector<wxString>& aDocuments );
+    static void AddDocuments( const wxString& aProjectPath, const std::vector<wxString>& aDocuments,
+                              const ERC_LEVELS& aLevels = ERC_LEVELS() );
 
     /// A stable eight-letter identifier made from \a aSeed, in the form Altium gives its unique identifiers.
     static std::string UniqueId( const std::string& aSeed );
