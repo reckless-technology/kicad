@@ -2112,6 +2112,100 @@ BOOST_AUTO_TEST_CASE( RuleAreasOnTheKeepOutLayer )
 }
 
 
+/**
+ * A footprint's rule area is held in the footprint's frame, so a board writes it at the footprint's place; a ring (an
+ * outline joined to its hole by a seam, which is how a keep-out drawn as a wide arc is held) is written as an outline
+ * with a hole and no seam
+ */
+BOOST_AUTO_TEST_CASE( FootprintRuleAreaRingAtTheFootprintsPlace )
+{
+    constexpr int OUTER_RADIUS = 5 * MM;
+    constexpr int INNER_RADIUS = 5 * MM - 200000;
+
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+
+    const VECTOR2I corners[4] = { VECTOR2I( -10 * MM, -10 * MM ), VECTOR2I( 60 * MM, -10 * MM ),
+                                  VECTOR2I( 60 * MM, 40 * MM ), VECTOR2I( -10 * MM, 40 * MM ) };
+
+    for( int i = 0; i < 4; i++ )
+    {
+        PCB_SHAPE* edge = new PCB_SHAPE( board.get(), SHAPE_T::SEGMENT );
+        edge->SetLayer( Edge_Cuts );
+        edge->SetStart( corners[i] );
+        edge->SetEnd( corners[( i + 1 ) % 4] );
+        edge->SetWidth( 100000 );
+        board->Add( edge );
+    }
+
+    const VECTOR2I place( 30 * MM, 20 * MM );
+    FOOTPRINT*     footprint = addFootprint( *board, wxS( "U1" ), wxS( "Part" ), place );
+
+    ZONE* zone = new ZONE( footprint );
+    zone->SetIsRuleArea( true );
+    zone->SetLayerSet( LSET::AllCuMask( 2 ) );
+    zone->SetDoNotAllowTracks( true );
+    zone->SetDoNotAllowVias( true );
+    zone->SetDoNotAllowZoneFills( true );
+    zone->SetDoNotAllowPads( true );
+    zone->SetDoNotAllowFootprints( false );
+
+    SHAPE_POLY_SET ring;
+    ring.NewOutline();
+
+    for( int i = 0; i < 90; i++ )
+        ring.Append( KiROUND( OUTER_RADIUS * std::cos( 2 * M_PI * i / 90 ) ),
+                     KiROUND( OUTER_RADIUS * std::sin( 2 * M_PI * i / 90 ) ) );
+
+    const int hole = ring.NewHole();
+
+    for( int i = 0; i < 90; i++ )
+        ring.Append( KiROUND( INNER_RADIUS * std::cos( 2 * M_PI * i / 90 ) ),
+                     KiROUND( INNER_RADIUS * std::sin( 2 * M_PI * i / 90 ) ), 0, hole );
+
+    ring.Fracture();
+    BOOST_REQUIRE_EQUAL( ring.HoleCount( 0 ), 0 ); // a seam and no hole, as KiCad holds it
+    *zone->Outline() = ring;
+    footprint->Add( zone );
+
+    // The footprint's place is the footprint's own transform, which the zone's outline is relative to
+    BOOST_REQUIRE( zone->GetBoardOutline().BBox().Centre() == place );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "ShapeBasedRegions6", "Data" );
+
+    BOOST_REQUIRE_GT( data.size(), 24u );
+    BOOST_CHECK_EQUAL( data[5], 56 );          // on the Keep-Out layer
+    BOOST_CHECK_EQUAL( data[5 + 13 + 1], 1 );  // with one hole, the low byte of the hole count
+    BOOST_CHECK_EQUAL( regionLayers( bytes ).size(), 1u );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_keepout_ring" ), nullptr, &back );
+
+    int found = 0;
+
+    for( const FOOTPRINT* backFootprint : back->Footprints() )
+    {
+        for( const ZONE* backZone : backFootprint->Zones() )
+        {
+            if( !backZone->GetIsRuleArea() )
+                continue;
+
+            found++;
+            const BOX2I box = backZone->GetBoardOutline().BBox();
+            BOOST_CHECK_LT( std::abs( box.Centre().x - backFootprint->GetPosition().x ), 1000 );
+            BOOST_CHECK_LT( std::abs( box.Centre().y - backFootprint->GetPosition().y ), 1000 );
+            BOOST_CHECK_LT( std::abs( box.GetWidth() - 2 * OUTER_RADIUS ), 1000 );
+        }
+    }
+
+    BOOST_CHECK_GE( found, 1 );
+}
+
+
 /// The same of the boards of the test data
 BOOST_AUTO_TEST_CASE( StreamStructureOfTheTestData )
 {
