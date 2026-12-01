@@ -148,7 +148,9 @@
 #include <widgets/appearance_controls.h>
 #include <widgets/pcb_design_block_pane.h>
 #include <widgets/pcb_search_pane.h>
+#include <widgets/messages_pane.h>
 #include <widgets/panel_constraints.h>
+#include <widgets/pcb_messages_source.h>
 #include <widgets/wx_infobar.h>
 #include <widgets/panel_selection_filter.h>
 #include <widgets/pcb_properties_panel.h>
@@ -321,6 +323,8 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_netInspectorPanel = new PCB_NET_INSPECTOR_PANEL( this, this );
     m_designBlocksPane = new PCB_DESIGN_BLOCK_PANE( this, nullptr, m_designBlockHistoryList );
     m_constraintsPanel = new PANEL_CONSTRAINTS( this );
+    m_messagesPane = new MESSAGES_PANE( this );
+    m_messagesSource = std::make_unique<PCB_MESSAGES_SOURCE>( this, m_messagesPane );
     m_gitCommitPane = new GIT_COMMIT_PANE( this );
 
     m_auimgr.SetManagedWindow( this );
@@ -435,6 +439,19 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                       .DestroyOnClose( false )
                       .CloseButton( true )
                       .Hide() );
+
+    m_auimgr.AddPane( m_messagesPane, EDA_PANE()
+                                              .Name( MessagesPaneName() )
+                                              .Bottom()
+                                              .Layer( 1 )
+                                              .Caption( _( "Messages" ) )
+                                              .PaneBorder( false )
+                                              .MinSize( FromDIP( wxSize( 360, 120 ) ) )
+                                              .BestSize( FromDIP( wxSize( 900, 300 ) ) )
+                                              .FloatingSize( FromDIP( wxSize( 900, 260 ) ) )
+                                              .DestroyOnClose( false )
+                                              .CloseButton( true )
+                                              .Hide() );
 
     m_auimgr.AddPane( m_gitCommitPane,
                       EDA_PANE()
@@ -884,6 +901,23 @@ void PCB_EDIT_FRAME::ToggleConstraintsPanel()
 }
 
 
+void PCB_EDIT_FRAME::ToggleMessagesPanel()
+{
+    wxAuiPaneInfo& pane = m_auimgr.GetPane( MessagesPaneName() );
+
+    if( !pane.IsOk() )
+        return;
+
+    bool show = !pane.IsShown();
+    pane.Show( show );
+
+    if( show && m_messagesSource )
+        m_messagesSource->Refresh();
+
+    m_auimgr.Update();
+}
+
+
 void PCB_EDIT_FRAME::detachTextVarTracker()
 {
     if( GetCanvas() )
@@ -915,6 +949,9 @@ void PCB_EDIT_FRAME::SetBoard( BOARD* aBoard, bool aBuildConnectivity, PROGRESS_
 
     aBoard->AddListener( this );
     aBoard->SetProject( &Prj() );
+
+    if( m_messagesSource )
+        m_messagesSource->ScheduleRefresh();
 
     if( aBuildConnectivity )
         aBoard->BuildConnectivity();
@@ -1367,6 +1404,12 @@ void PCB_EDIT_FRAME::setupUIConditions()
                 return m_auimgr.GetPane( ConstraintsPaneName() ).IsShown();
             };
 
+    auto messagesPaneCond =
+            [this] ( const SELECTION& )
+            {
+                return m_auimgr.GetPane( MessagesPaneName() ).IsShown();
+            };
+
     auto designBlockCond =
             [ this ] (const SELECTION& aSel [[maybe_unused]] )
             {
@@ -1452,6 +1495,7 @@ void PCB_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( PCB_ACTIONS::showNetInspector,     CHECK( netInspectorCond ) );
     mgr->SetConditions( PCB_ACTIONS::showSearch,           CHECK( searchPaneCond ) );
     mgr->SetConditions( PCB_ACTIONS::showConstraintsPanel, CHECK( constraintsPaneCond ) );
+    mgr->SetConditions( PCB_ACTIONS::showMessagesPanel,    CHECK( messagesPaneCond ) );
     mgr->SetConditions( PCB_ACTIONS::showDesignBlockPanel, CHECK( designBlockCond ) );
     mgr->SetConditions( ACTIONS::showGitCommitPane,        CHECK( gitCommitPaneCond ) );
 
@@ -2534,6 +2578,56 @@ void PCB_EDIT_FRAME::OnModify()
 
     if( !GetTitle().StartsWith( wxT( "*" ) ) )
         UpdateTitle();
+}
+
+
+namespace
+{
+bool anyMarker( const std::vector<BOARD_ITEM*>& aItems )
+{
+    return std::any_of( aItems.begin(), aItems.end(),
+                        []( const BOARD_ITEM* aItem )
+                        {
+                            return aItem && aItem->Type() == PCB_MARKER_T;
+                        } );
+}
+} // namespace
+
+
+void PCB_EDIT_FRAME::OnBoardItemAdded( BOARD&, BOARD_ITEM* aBoardItem )
+{
+    if( m_messagesSource && aBoardItem && aBoardItem->Type() == PCB_MARKER_T )
+        m_messagesSource->ScheduleRefresh();
+}
+
+
+void PCB_EDIT_FRAME::OnBoardItemsAdded( BOARD&, std::vector<BOARD_ITEM*>& aBoardItems )
+{
+    if( m_messagesSource && anyMarker( aBoardItems ) )
+        m_messagesSource->ScheduleRefresh();
+}
+
+
+void PCB_EDIT_FRAME::OnBoardItemRemoved( BOARD&, BOARD_ITEM* aBoardItem )
+{
+    if( m_messagesSource && aBoardItem && aBoardItem->Type() == PCB_MARKER_T )
+        m_messagesSource->ScheduleRefresh();
+}
+
+
+void PCB_EDIT_FRAME::OnBoardItemsRemoved( BOARD&, std::vector<BOARD_ITEM*>& aBoardItems )
+{
+    if( m_messagesSource && anyMarker( aBoardItems ) )
+        m_messagesSource->ScheduleRefresh();
+}
+
+
+void PCB_EDIT_FRAME::OnBoardCompositeUpdate( BOARD&, std::vector<BOARD_ITEM*>& aAddedItems,
+                                             std::vector<BOARD_ITEM*>& aRemovedItems,
+                                             std::vector<BOARD_ITEM*>& aChangedItems )
+{
+    if( m_messagesSource && ( anyMarker( aAddedItems ) || anyMarker( aRemovedItems ) || anyMarker( aChangedItems ) ) )
+        m_messagesSource->ScheduleRefresh();
 }
 
 

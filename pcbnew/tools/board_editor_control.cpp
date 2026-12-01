@@ -1117,6 +1117,13 @@ int BOARD_EDITOR_CONTROL::ToggleSearch( const TOOL_EVENT& aEvent [[maybe_unused]
 }
 
 
+int BOARD_EDITOR_CONTROL::ToggleMessagesPanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    getEditFrame<PCB_EDIT_FRAME>()->ToggleMessagesPanel();
+    return 0;
+}
+
+
 int BOARD_EDITOR_CONTROL::ToggleConstraintsPanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     getEditFrame<PCB_EDIT_FRAME>()->ToggleConstraintsPanel();
@@ -2645,6 +2652,7 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::ToggleGitCommitPane, ACTIONS::showGitCommitPane.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ToggleLibraryTree,      PCB_ACTIONS::showDesignBlockPanel.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ToggleSearch,           PCB_ACTIONS::showSearch.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::ToggleMessagesPanel, PCB_ACTIONS::showMessagesPanel.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ToggleConstraintsPanel, PCB_ACTIONS::showConstraintsPanel.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::RepairBoard,            PCB_ACTIONS::repairBoard.MakeEvent() );
     // Line modes: explicit, next, and notification

@@ -850,6 +850,7 @@ set( COMMON_WIDGET_SRCS
     widgets/lib_tree.cpp
     widgets/listbox_tricks.cpp
     widgets/mathplot.cpp
+    widgets/messages_pane.cpp
     widgets/msgpanel.cpp
     widgets/paged_dialog.cpp
     widgets/panel_design_block_chooser.cpp
