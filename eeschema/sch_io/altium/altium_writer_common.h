@@ -429,8 +429,11 @@ inline int altiumElectricalType( ELECTRICAL_PINTYPE aType )
     case ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR: return 3;
     case ELECTRICAL_PINTYPE::PT_TRISTATE: return 5;
     case ELECTRICAL_PINTYPE::PT_OPENEMITTER: return 6;
-    case ELECTRICAL_PINTYPE::PT_POWER_IN:
-    case ELECTRICAL_PINTYPE::PT_POWER_OUT: return 7;
+    case ELECTRICAL_PINTYPE::PT_POWER_IN: return 7;
+
+    // A power output drives its net, which Altium's power type does not: that one is a supply's input. As an output
+    // it is counted with the other outputs of the net, as KiCad counts it
+    case ELECTRICAL_PINTYPE::PT_POWER_OUT: return 2;
     default: return 4; // passive, which is also the closest of Altium's to "free", "no connection" and "unspecified"
     }
 }
@@ -537,12 +540,12 @@ private:
 };
 
 
-/// Altium's justification of a text's anchor, 0 bottom left to 8 top right, from KiCad's alignment
-inline int altiumJustification( const EDA_TEXT& aText )
+/// Altium's justification of a text's anchor, 0 bottom left to 8 top right, from an alignment
+inline int altiumJustificationOf( GR_TEXT_H_ALIGN_T aHorizontal, GR_TEXT_V_ALIGN_T aVertical )
 {
     int vertical = 0;
 
-    switch( aText.GetVertJustify() )
+    switch( aVertical )
     {
     case GR_TEXT_V_ALIGN_CENTER: vertical = 1; break;
     case GR_TEXT_V_ALIGN_TOP: vertical = 2; break;
@@ -551,7 +554,7 @@ inline int altiumJustification( const EDA_TEXT& aText )
 
     int horizontal = 0;
 
-    switch( aText.GetHorizJustify() )
+    switch( aHorizontal )
     {
     case GR_TEXT_H_ALIGN_CENTER: horizontal = 1; break;
     case GR_TEXT_H_ALIGN_RIGHT: horizontal = 2; break;
@@ -562,10 +565,36 @@ inline int altiumJustification( const EDA_TEXT& aText )
 }
 
 
+/// Altium's justification of a text's anchor, 0 bottom left to 8 top right, from KiCad's alignment
+inline int altiumJustification( const EDA_TEXT& aText )
+{
+    return altiumJustificationOf( aText.GetHorizJustify(), aText.GetVertJustify() );
+}
+
+
 /// Text turned a quarter reads upwards; KiCad draws no text upside down, so there is no 180 or 270
 inline int altiumOrientation( const EDA_TEXT& aText )
 {
     return aText.GetTextAngle().IsVertical() ? 1 : 0;
+}
+
+
+/**
+ * How a field of a placed symbol reads on the sheet. KiCad stores a field's angle and alignment relative to its
+ * symbol and derives what it draws from the symbol's turn and mirror, so the stored values are not the drawn ones:
+ * the drawn ones are what Altium, whose text is in sheet coordinates, is told.
+ */
+struct FIELD_LAYOUT
+{
+    int m_orientation;   ///< 0 reads rightwards, 1 upwards
+    int m_justification; ///< 0 bottom left to 8 top right
+};
+
+
+inline FIELD_LAYOUT drawnLayoutOf( const SCH_FIELD& aField )
+{
+    return { aField.GetDrawRotation().IsVertical() ? 1 : 0,
+             altiumJustificationOf( aField.GetEffectiveHorizJustify(), aField.GetEffectiveVertJustify() ) };
 }
 
 
@@ -929,10 +958,14 @@ private:
         if( !aPin.IsVisible() )
             conglomerate |= 0x04;
 
-        if( aPin.GetNameTextSize() > 0 )
+        // The symbol says whether its pins show names and numbers; a pin with no text size or no name shows none
+        if( m_symbol.GetShowPinNames() && aPin.GetNameTextSize() > 0 && !aPin.GetName().IsEmpty()
+            && aPin.GetName() != wxS( "~" ) )
+        {
             conglomerate |= 0x08;
+        }
 
-        if( aPin.GetNumberTextSize() > 0 )
+        if( m_symbol.GetShowPinNumbers() && aPin.GetNumberTextSize() > 0 && !aPin.GetNumber().IsEmpty() )
             conglomerate |= 0x10;
 
         if( m_placement )
@@ -1233,18 +1266,33 @@ private:
 
     VECTOR2I anchorFor( SCH_IO_ALTIUM::TEXT_KIND aKind, const EDA_TEXT& aText, const ALTIUM_TEXT_STYLE& aStyle ) const
     {
+        return anchorFor( aKind, aText, aStyle, { altiumOrientation( aText ), altiumJustification( aText ) } );
+    }
+
+    VECTOR2I anchorFor( SCH_IO_ALTIUM::TEXT_KIND aKind, const EDA_TEXT& aText, const ALTIUM_TEXT_STYLE& aStyle,
+                        const FIELD_LAYOUT& aLayout ) const
+    {
         VECTOR2I offset;
 
         if( !aStyle.m_face.IsEmpty()
             && SCH_IO_ALTIUM::AltiumTextPosition(
                     aKind, VECTOR2I( 0, 0 ), aStyle.m_face, aStyle.m_cellHeight, aStyle.m_isBold, aStyle.m_isItalic,
-                    static_cast<ASCH_LABEL_JUSTIFICATION>( altiumJustification( aText ) ),
-                    static_cast<ASCH_RECORD_ORIENTATION>( altiumOrientation( aText ) ), offset ) )
+                    static_cast<ASCH_LABEL_JUSTIFICATION>( aLayout.m_justification ),
+                    static_cast<ASCH_RECORD_ORIENTATION>( aLayout.m_orientation ), offset ) )
         {
             return textPosition( aText ) - offset;
         }
 
         return textPosition( aText );
+    }
+
+    /// How a field reads on the sheet: as drawn for a placed symbol, as stored for a library symbol's
+    FIELD_LAYOUT layoutOf( const SCH_FIELD& aField ) const
+    {
+        if( m_placement )
+            return drawnLayoutOf( aField );
+
+        return { altiumOrientation( aField ), altiumJustification( aField ) };
     }
 
     void addFieldPlacement( TEXT_RECORD& aRecord, const SCH_FIELD& aField )
@@ -1254,7 +1302,7 @@ private:
         aRecord.AddInt( "IndexInSheet", -1 );
         aRecord.AddInt( "OwnerPartId", -1 );
 
-        VECTOR2I anchor = anchorFor( SCH_IO_ALTIUM::TEXT_KIND::SYMBOL_FIELD, aField, style );
+        VECTOR2I anchor = anchorFor( SCH_IO_ALTIUM::TEXT_KIND::SYMBOL_FIELD, aField, style, layoutOf( aField ) );
 
         if( m_placement )
         {
@@ -1270,11 +1318,13 @@ private:
 
     void addFieldStyle( TEXT_RECORD& aRecord, const SCH_FIELD& aField ) const
     {
-        if( altiumOrientation( aField ) )
-            aRecord.AddInt( "Orientation", altiumOrientation( aField ) );
+        FIELD_LAYOUT layout = layoutOf( aField );
 
-        if( altiumJustification( aField ) )
-            aRecord.AddInt( "Justification", altiumJustification( aField ) );
+        if( layout.m_orientation )
+            aRecord.AddInt( "Orientation", layout.m_orientation );
+
+        if( layout.m_justification )
+            aRecord.AddInt( "Justification", layout.m_justification );
     }
 
     void addParameter( const wxString& aName, const SCH_FIELD& aField )
@@ -1329,7 +1379,25 @@ private:
         wxString footprint =
                 placed ? placed->GetField( FIELD_T::FOOTPRINT )->GetText() : m_symbol.GetFootprintField().GetText();
 
-        if( !footprint.IsEmpty() )
+        if( footprint.IsEmpty() && placed )
+        {
+            // A part with no footprint carries an implementation of type PCBLIB that names none, as Altium writes
+            // it; with no implementation at all Altium's validation reports the footprint as one it cannot find
+            int listIndex = static_cast<int>( m_recordCount );
+
+            TEXT_RECORD list( RECORD_IMPLEMENTATION_LIST );
+            list.AddInt( "OwnerIndex", m_placement->m_componentIndex );
+            addRecord( list );
+
+            TEXT_RECORD implementation( RECORD_IMPLEMENTATION );
+            implementation.AddInt( "OwnerIndex", listIndex );
+            implementation.AddRaw( "ModelType", "PCBLIB" );
+            implementation.AddInt( "DatafileCount", 1 );
+            implementation.AddRaw( "ModelDatafileKind0", "PCBLib" );
+            implementation.AddBool( "IsCurrent", true );
+            addRecord( implementation );
+        }
+        else if( !footprint.IsEmpty() )
         {
             // Altium keeps a footprint as an implementation list owning an implementation of type PCBLIB
             int listIndex = static_cast<int>( m_recordCount );

@@ -57,6 +57,12 @@ public:
          * exactly. Altium's own files always name a face.
          */
         wxString m_fontFace;
+
+        /**
+         * True to write the drawing sheet, as KiCad has it loaded, into every document: its border as Altium's own
+         * where it is one, and the rest, the title block among it, as the records of a template.
+         */
+        bool m_isDrawingSheetWritten = false;
     };
 
     /// What was left out of a document, by kind, with how many

@@ -48,6 +48,9 @@ std::string ALTIUM_PROJECT_FILE::UniqueId( const std::string& aSeed )
 }
 
 
+static std::string rulesText();
+
+
 static std::string headerText()
 {
     std::string text;
@@ -81,7 +84,40 @@ static std::string headerText()
     line( "PrefsVaultGUID=" );
     line( "PrefsRevisionGUID=" );
     line( "" );
-    return text;
+    return text + rulesText();
+}
+
+
+/**
+ * The project's electrical rules as Altium writes them when it saves a project it has not been told otherwise about:
+ * the level of each violation (0 no report, 1 warning, 2 error, 3 fatal) and the connection matrix of pin types.
+ * A project that lacks them is compiled by other rules than the original's: pins that go unconnected, outputs that
+ * share a net and nets of one pin were reported by the original and not by the export, or the other way round.
+ */
+static std::string rulesText()
+{
+    static const int levels[100] = { 1, 1, 2, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2,
+                                     2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 2, 1, 2, 2, 2, 0, 2, 1, 1, 2, 1, 2, 2, 1, 2,
+                                     1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 2, 2, 1, 0, 2, 3, 2, 2, 1, 2, 2, 2, 2, 1, 2,
+                                     1, 1, 1, 1, 2, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1, 3, 3, 2, 2, 2, 2, 2, 0, 1, 2 };
+    static const char* const matrix[17] = { "NNNNNNNNNNNWNNNWW", "NNWNNNNWWWNWNWNWN", "NWEENEEEENEWNEEWN",
+                                            "NNENNNWEENNWNENWN", "NNNNNNNNNNNNNNNNN", "NNENNNNEENNWNENWN",
+                                            "NNEWNNWEENNWNENWN", "NWEENEENEEENNEENN", "NWEENEEEENEWNEEWW",
+                                            "NWNNNNNENNEWNNEWN", "NNENNNNEEENWNENWN", "WWWWNWWNWWWNWWWNN",
+                                            "NNNNNNNNNNNWNNNWW", "NWEENEEEENEWNEEWW", "NNENNNNEEENWNENWW",
+                                            "WWWWNWWNWWWNWWWNW", "WNNNNNNNWNNNWWWWN" };
+
+    std::string text = "[Electrical Rules Check]\r\n";
+
+    for( int i = 0; i < 100; i++ )
+        text += "Type" + std::to_string( i + 1 ) + "=" + std::to_string( levels[i] ) + "\r\n";
+
+    text += "\r\n[ERC Connection Matrix]\r\n";
+
+    for( int i = 0; i < 17; i++ )
+        text += "L" + std::to_string( i + 1 ) + "=" + matrix[i] + "\r\n";
+
+    return text + "\r\n";
 }
 
 
@@ -176,6 +212,9 @@ void ALTIUM_PROJECT_FILE::AddDocuments( const wxString& aProjectPath, const std:
 
     if( !readFile( aProjectPath, text ) )
         text = headerText();
+
+    if( text.find( "[Electrical Rules Check]" ) == std::string::npos )
+        text += rulesText();
 
     std::vector<wxString> present = ReadDocuments( aProjectPath );
     std::set<wxString>    names;

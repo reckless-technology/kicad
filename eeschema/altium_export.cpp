@@ -19,7 +19,10 @@
 
 #include "altium_export.h"
 
+#include <drawing_sheet/ds_data_model.h>
 #include <io/altium/altium_project_file.h>
+#include <project.h>
+#include <schematic_settings.h>
 #include <lib_symbol.h>
 #include <lib_id.h>
 #include <ki_exception.h>
@@ -48,7 +51,8 @@ static wxString omissionName( const std::string& aKind )
         { "ruleArea", wxS( "rule areas (not written)" ) },
         { "busToBusEntry", wxS( "bus to bus entries (not written)" ) },
         { "directiveLabel", wxS( "directive labels (not written)" ) },
-        { "titleBlock.comment", wxS( "title block comments (not written)" ) },
+        { "drawingSheet.image", wxS( "drawing sheet images, such as a logo (not written)" ) },
+        { "drawingSheet.shape", wxS( "drawing sheet shapes (not written)" ) },
         { "symbol.withoutLibrarySymbol", wxS( "symbols with no library symbol (not written)" ) },
     };
 
@@ -83,9 +87,24 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
             keptDocuments.push_back( document );
     }
 
+    // The drawing sheet the design is set up with is what its documents get as their border and title block
+    {
+        wxString message;
+
+        if( !DS_DATA_MODEL::GetTheInstance().LoadFromName( aSchematic.Settings().m_SchDrawingSheetFileName,
+                                                           aSchematic.Project().GetProjectPath(), &aSchematic.Project(),
+                                                           { aSchematic.GetEmbeddedFiles() }, &message ) )
+        {
+            report.AddLosses( std::map<wxString, int>{ { message, 1 } }, wxS( "SchDoc" ) );
+        }
+    }
+
+    ALTIUM_SCHDOC_WRITER::OPTIONS options;
+    options.m_isDrawingSheetWritten = true;
+
     ALTIUM_SCHDOC_WRITER::OMISSIONS omissions;
     std::vector<wxString>           written =
-            ALTIUM_SCHDOC_WRITER().WriteHierarchy( rootFile.GetFullPath(), root, aSchematic, &omissions );
+            ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy( rootFile.GetFullPath(), root, aSchematic, &omissions );
 
     for( const wxString& file : written )
         report.AddFile( file );
