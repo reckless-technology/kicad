@@ -33,6 +33,9 @@
 
 find_package( Git )
 
+# A checkout owned by another user (a CI workspace, a Windows build tree) makes git refuse with "dubious ownership"
+# and every call below fail, leaving the version "unknown"; safe.directory=* on the command line lets it answer.
+
 set( KICTIUM_VERSION_MAJOR 0 )
 set( KICTIUM_VERSION_MINOR 0 )
 set( KICTIUM_VERSION_BUILD 0 )
@@ -43,7 +46,7 @@ if( GIT_FOUND )
     set( ENV{LC_ALL} C )
 
     execute_process(
-        COMMAND ${GIT_EXECUTABLE} describe --tags --long --match "v[0-9]*.[0-9]*" --exclude "v*.*.*"
+        COMMAND ${GIT_EXECUTABLE} -c safe.directory=* describe --tags --long --match "v[0-9]*.[0-9]*" --exclude "v*.*.*"
         WORKING_DIRECTORY ${SRC_PATH}
         OUTPUT_VARIABLE _kictium_describe
         ERROR_VARIABLE _kictium_describe_error
@@ -51,7 +54,7 @@ if( GIT_FOUND )
         OUTPUT_STRIP_TRAILING_WHITESPACE )
 
     execute_process(
-        COMMAND ${GIT_EXECUTABLE} rev-list --count HEAD
+        COMMAND ${GIT_EXECUTABLE} -c safe.directory=* rev-list --count HEAD
         WORKING_DIRECTORY ${SRC_PATH}
         OUTPUT_VARIABLE _kictium_commit_count
         ERROR_QUIET

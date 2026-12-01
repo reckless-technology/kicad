@@ -37,8 +37,6 @@
 
 using namespace KIGFX;
 
-static const wxString productName = wxT( "KiCad E.D.A." );
-
 DS_RENDER_SETTINGS::DS_RENDER_SETTINGS()
 {
     m_backgroundColor = COLOR4D( 1.0, 1.0, 1.0, 1.0 );
@@ -118,7 +116,7 @@ wxString DS_DRAW_ITEM_LIST::BuildFullText( const wxString& aTextbase )
 
                 if( token->IsSameAs( wxT( "KICAD_VERSION" ) ) && PgmOrNull() )
                 {
-                    *token = wxString::Format( wxT( "%s %s" ), productName, GetBaseVersion() );
+                    *token = wxString::Format( wxT( "%s %s" ), GetProductName(), GetKictiumVersion() );
                     tokenUpdated = true;
                 }
                 else if( token->IsSameAs( wxT( "#" ) ) )

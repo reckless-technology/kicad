@@ -18,6 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+
 #include <build_version.h>
 #include <confirm.h>
 #include <eda_base_frame.h>
@@ -110,7 +112,7 @@ public:
                         "{product} is starting for the first time, or some of its configuration files are missing.\n\n"
                         "Let's take a moment to configure some basic settings.  You can always modify these "
                         "settings later by opening the Preferences dialog." ) );
-        m_mainSizer->Add( m_welcomeText, 0, wxEXPAND | wxALL, 5 );
+        m_mainSizer->Add( m_welcomeText, 0, wxEXPAND | wxALL, WELCOME_TEXT_BORDER );
 
         wxBoxSizer* helpSizer = new wxBoxSizer( wxHORIZONTAL );
         wxStaticText*    helpLabel = new wxStaticText( this, -1, _( "For help, see KiCad's documentation at " ) );
@@ -123,12 +125,25 @@ public:
         SetSizerAndFit( m_mainSizer );
     }
 
-    void SetWrap( int aWidth ) const
+    /**
+     * Wrap the welcome text to fit a page of the given width, and let the page grow to hold every wrapped line.
+     *
+     * @param aPageWidth is the width the wizard gives this page.
+     * @return the page height the wrapped text needs, which the caller must not make smaller.
+     */
+    int WrapToPageWidth( int aPageWidth )
     {
-        m_welcomeText->Wrap( aWidth );
+        // The text sits in a sizer cell with a border on each side, so it has less room than the page
+        m_welcomeText->Wrap( aPageWidth - 2 * WELCOME_TEXT_BORDER );
+        m_welcomeText->InvalidateBestSize();
+        m_mainSizer->SetMinSize( wxSize( aPageWidth, -1 ) );
+        Layout();
+        return GetBestSize().y;
     }
 
 private:
+    static constexpr int WELCOME_TEXT_BORDER = 5;
+
     wxBoxSizer* m_mainSizer;
     wxStaticText* m_welcomeText;
 };
@@ -244,8 +259,13 @@ void STARTWIZARD::CheckAndRun( wxWindow* aParent )
     if( maxPageHeight > 0 && pageSize.y > maxPageHeight )
         pageSize.y = maxPageHeight;
 
+    // Wrap the welcome text before the size is fixed, so a page that needs another line is made taller
+    pageSize.y = std::max( pageSize.y, firstPage->WrapToPageWidth( pageSize.x ) );
+
+    if( maxPageHeight > 0 && pageSize.y > maxPageHeight )
+        pageSize.y = maxPageHeight;
+
     m_wizard->SetPageSize( pageSize );
-    firstPage->SetWrap( pageSize.x );
 
     m_wizard->Bind( wxEVT_WIZARD_CANCEL,
                     [&]( wxWizardEvent& aEvt )
