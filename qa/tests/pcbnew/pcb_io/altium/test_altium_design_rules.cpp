@@ -293,6 +293,11 @@ BOOST_AUTO_TEST_CASE( KindsAndDisabledRules )
     BOOST_CHECK( text.Contains( wxT( "(constraint zone_connection thermal_reliefs)" ) ) );
     BOOST_CHECK( text.Contains( wxT( "# (rule \"Altium ComponentClearance\"" ) ) );
 
+    // the disabled rule carries the marker the rules editor reads, directly above its commented block
+    BOOST_CHECK( text.Contains( wxT( "#@kictium disabled\n# (rule \"Altium ComponentClearance\"" ) ) );
+    BOOST_CHECK_EQUAL( static_cast<size_t>( text.Find( wxT( "#@kictium disabled" ) ) ),
+                       text.rfind( wxT( "#@kictium disabled" ) ) );
+
     BOOST_CHECK_EQUAL( statusOf( converter, wxT( "ComponentClearance" ) ), wxT( "ported-disabled" ) );
     BOOST_CHECK_EQUAL( statusOf( converter, wxT( "Fanout_BGA" ) ), wxT( "omitted" ) );
 

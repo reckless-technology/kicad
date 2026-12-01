@@ -57,6 +57,9 @@ struct DRC_RE_LOADED_PANEL_ENTRY
     /// Shared by entries split out of one rule. Zero when the entry stands alone.
     int ruleGroupId = 0;
 
+    /// False for a rule kept in the file as a marked comment block: the engine never sees it
+    bool enabled = true;
+
     DRC_RE_LOADED_PANEL_ENTRY() = default;
 
     DRC_RE_LOADED_PANEL_ENTRY( DRC_RULE_EDITOR_CONSTRAINT_NAME              aPanel,
@@ -74,6 +77,10 @@ struct DRC_RE_LOADED_PANEL_ENTRY
     {
     }
 };
+
+
+/// The line that marks the comment block after it as a disabled rule. To a stock reader it is a comment.
+inline const wxChar* const DRC_RE_DISABLED_MARKER = wxT( "#@kictium disabled" );
 
 
 /**

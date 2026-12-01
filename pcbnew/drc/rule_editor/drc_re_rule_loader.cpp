@@ -1002,6 +1002,64 @@ std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadRule( const DRC_RULE
 }
 
 
+wxString DRC_RULE_LOADER::UncommentDisabledRules( const wxString& aRulesText, std::set<size_t>* aRuleStarts )
+{
+    wxString result;
+    bool     inBlock = false;
+    bool     firstBodyLine = false;
+    size_t   lineStart = 0;
+
+    while( lineStart < aRulesText.length() )
+    {
+        size_t lineEnd = aRulesText.find( '\n', lineStart );
+        bool   hasNewline = lineEnd != wxString::npos;
+
+        if( !hasNewline )
+            lineEnd = aRulesText.length();
+
+        wxString line = aRulesText.Mid( lineStart, lineEnd - lineStart );
+        wxString trimmed = line;
+        trimmed.Trim( false ).Trim( true );
+        lineStart = lineEnd + 1;
+
+        if( trimmed == DRC_RE_DISABLED_MARKER )
+        {
+            inBlock = true;
+            firstBodyLine = true;
+            continue;
+        }
+
+        if( inBlock && !line.StartsWith( wxS( "#" ) ) )
+            inBlock = false;
+
+        if( inBlock )
+        {
+            // "# " is what the saver writes; a bare "#" stands for an empty line
+            line = line.Mid( line.StartsWith( wxS( "# " ) ) ? 2 : 1 );
+
+            if( firstBodyLine && aRuleStarts )
+            {
+                size_t firstChar = 0;
+
+                while( firstChar < line.length() && ( line[firstChar] == ' ' || line[firstChar] == '\t' ) )
+                    firstChar++;
+
+                aRuleStarts->insert( result.length() + firstChar );
+            }
+
+            firstBodyLine = false;
+        }
+
+        result += line;
+
+        if( hasNewline )
+            result += wxS( "\n" );
+    }
+
+    return result;
+}
+
+
 std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadFromString( const wxString& aRulesText, bool* aParsed )
 {
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> allEntries;
@@ -1009,30 +1067,63 @@ std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadFromString( const wx
 
     m_fileTrivia = DRC_RE_FILE_TRIVIA();
 
-    wxString rulesText = aRulesText;
-    auto [start, end] = findNextExpression( rulesText, 0 );
+    // A disabled rule is a comment to the parser, so it is read from its uncommented text. A block
+    // that does not parse stays a comment instead of making the whole file unreadable.
+    std::set<size_t> disabledStarts;
+    wxString         rulesText = UncommentDisabledRules( aRulesText, &disabledStarts );
+    bool             uncommented = !disabledStarts.empty();
 
-    if( start == wxString::npos || !isVersionExpression( rulesText, start ) )
+    for( int attempt = 0; attempt < 2; ++attempt )
     {
-        rulesText.Prepend( "(version 2)\n" );
-        std::tie( start, end ) = findNextExpression( rulesText, 0 );
-    }
+        if( attempt == 1 )
+        {
+            rulesText = aRulesText;
+            disabledStarts.clear();
+            parsedRules.clear();
+        }
 
-    try
-    {
-        DRC_RULES_PARSER parser( rulesText, "Rule Loader" );
-        parser.Parse( parsedRules, nullptr );
-    }
-    catch( const IO_ERROR& )
-    {
-        if( aParsed )
-            *aParsed = false;
+        size_t prefix = 0;
+        auto [start, end] = findNextExpression( rulesText, 0 );
 
-        return allEntries;
+        if( start == wxString::npos || !isVersionExpression( rulesText, start ) )
+        {
+            rulesText.Prepend( "(version 2)\n" );
+            prefix = wxString( "(version 2)\n" ).length();
+            std::tie( start, end ) = findNextExpression( rulesText, 0 );
+        }
+
+        if( prefix )
+        {
+            std::set<size_t> shifted;
+
+            for( size_t offset : disabledStarts )
+                shifted.insert( offset + prefix );
+
+            disabledStarts = std::move( shifted );
+        }
+
+        try
+        {
+            DRC_RULES_PARSER parser( rulesText, "Rule Loader" );
+            parser.Parse( parsedRules, nullptr );
+            break;
+        }
+        catch( const IO_ERROR& )
+        {
+            if( attempt == 0 && uncommented )
+                continue;
+
+            if( aParsed )
+                *aParsed = false;
+
+            return allEntries;
+        }
     }
 
     if( aParsed )
         *aParsed = true;
+
+    auto [start, end] = findNextExpression( rulesText, 0 );
 
     // The parser accepted the text, so its non-version expressions are the rules in parse order
     // and everything between them is kept verbatim for the saver
@@ -1058,9 +1149,11 @@ std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadFromString( const wx
         m_fileTrivia.leadingTrivia.push_back( leadingTrivia );
 
         std::vector<DRC_RE_LOADED_PANEL_ENTRY> ruleEntries = LoadRule( *rule, originalText );
+        bool                                   disabled = start != wxString::npos && disabledStarts.count( start );
 
         for( auto& entry : ruleEntries )
         {
+            entry.enabled = !disabled;
             entry.sourceRule = ruleIndex;
             entry.ruleGroupId = ruleIndex + 1;
             allEntries.push_back( std::move( entry ) );

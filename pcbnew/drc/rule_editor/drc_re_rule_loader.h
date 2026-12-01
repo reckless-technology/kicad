@@ -75,6 +75,17 @@ public:
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> LoadFromString( const wxString& aRulesText, bool* aParsed = nullptr );
 
     /**
+     * Turn each disabled-rule block (the marker line, then the rule with "# " before each line)
+     * back into plain rule text, so the rules parser reads it.
+     *
+     * @param aRulesText The text of a rules file.
+     * @param aRuleStarts Receives the offset in the returned text of each uncommented rule's first
+     *                    non-blank character.
+     * @return The text with every disabled block uncommented and its marker line removed.
+     */
+    static wxString UncommentDisabledRules( const wxString& aRulesText, std::set<size_t>* aRuleStarts );
+
+    /**
      * @return The text outside the rules of the last loaded file, for DRC_RULE_SAVER.
      */
     const DRC_RE_FILE_TRIVIA& GetFileTrivia() const { return m_fileTrivia; }
