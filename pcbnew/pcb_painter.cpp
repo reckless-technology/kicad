@@ -765,8 +765,25 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
     if( aItem->GetForcedTransparency() > 0.0 )
         color = color.WithAlpha( color.a * ( 1.0 - aItem->GetForcedTransparency() ) );
 
+    // A violating object is filled in the DRC color, whatever the layer it is on and however dimmed. What is not the
+    // object's body (its hole, its net name, its clearance outline, a shadow) keeps its own color.
+    if( IsDrcViolator( aItem->m_Uuid ) && aItem->Type() != PCB_MARKER_T && color.a > 0.0
+        && !IsHoleLayer( originalLayer ) && !IsNetnameLayer( originalLayer ) && !IsClearanceLayer( originalLayer )
+        && originalLayer != LAYER_PAD_HOLEWALLS )
+    {
+        return GetDrcViolationColor();
+    }
+
     // No special modifiers enabled
     return color;
+}
+
+
+COLOR4D PCB_RENDER_SETTINGS::GetDrcViolationColor() const
+{
+    auto it = m_layerColors.find( LAYER_DRC_ERROR );
+
+    return ( it == m_layerColors.end() ? COLOR4D( 0.0, 1.0, 0.0, 1.0 ) : it->second ).WithAlpha( 1.0 );
 }
 
 
@@ -4290,6 +4307,18 @@ void PCB_PAINTER::draw( const PCB_MARKER* aMarker, int aLayer )
     // neighbouring inactive markers
     if( aLayer == LAYER_DRC_HIGHLIGHTED && !aMarker->IsBrightened() && !aMarker->IsSelected() )
         return;
+
+    // The objects of the violation are recolored and patterned instead (design section 5.3), so the glyph is not drawn.
+    // The marker stays the record: waivers, reports and Next / Previous Marker still use it. A marker that names no
+    // object on the board has nothing to recolor, so it keeps its glyph.
+    if( m_pcbSettings.IsDrcOverlayEnabled() && aMarker->GetRCItem() )
+    {
+        for( const KIID& id : aMarker->GetRCItem()->GetIDs() )
+        {
+            if( m_pcbSettings.IsDrcViolator( id ) )
+                return;
+        }
+    }
 
     bool             isShadow = aLayer == LAYER_MARKER_SHADOWS;
     COLOR4D          color = m_pcbSettings.GetColor( aMarker, aMarker->GetColorLayer() );

@@ -30,6 +30,7 @@
 #include <widgets/panel_selection_filter.h>
 #include <widgets/pcb_layer_tab_bar.h>
 #include <widgets/pcb_layer_tab_bar_model.h>
+#include <drc/drc_violation_overlay.h>
 #include <widgets/pcb_heads_up.h>
 #include <widgets/pcb_heads_up_model.h>
 #include <pgm_base.h>
@@ -39,6 +40,8 @@
 #include <tool/action_toolbar.h>
 #include <gal/graphics_abstraction_layer.h>
 #include <view/view.h>
+#include <pcb_painter.h>
+#include <pcb_marker.h>
 #include <view/view_controls.h>
 #include <pcb_draw_panel_gal.h>
 #include <math/util.h>
@@ -92,6 +95,8 @@ PCB_BASE_EDIT_FRAME::PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAM
                   if( selTool )
                       selTool->OnIdle( aEvent );
               }
+
+              UpdateDrcOverlay();
           } );
 
     Bind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( PCB_BASE_EDIT_FRAME::onDarkModeToggle ), this );
@@ -350,6 +355,52 @@ void PCB_BASE_EDIT_FRAME::CreateHeadsUp()
 
     m_headsUp = std::make_unique<PCB_HEADS_UP>();
     GetCanvas()->SetPersistentItem( m_headsUp.get() );
+
+    CreateDrcOverlay();
+}
+
+
+void PCB_BASE_EDIT_FRAME::CreateDrcOverlay()
+{
+    wxCHECK( GetCanvas() && !m_drcOverlay, /* void */ );
+
+    m_drcOverlay = std::make_unique<DRC_VIOLATION_OVERLAY>();
+    GetCanvas()->AddPersistentItem( m_drcOverlay.get() );
+}
+
+
+void PCB_BASE_EDIT_FRAME::UpdateDrcOverlay()
+{
+    if( !m_drcOverlay || IsClosing() || !GetCanvas() || !GetCanvas()->GetView() )
+        return;
+
+    KIGFX::VIEW*                view = GetCanvas()->GetView();
+    KIGFX::PCB_RENDER_SETTINGS* settings =
+            static_cast<KIGFX::PCB_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
+    const BOARD* board = GetBoard();
+
+    const bool isVisible = board && board->IsElementVisible( LAYER_DRC_ERROR );
+
+    if( !m_drcOverlay->Refresh( board, isVisible, GetUserUnits(), settings->GetDrcViolationColor(),
+                                settings->GetBackgroundColor() ) )
+    {
+        return;
+    }
+
+    settings->SetDrcViolators( m_drcOverlay->Violators() );
+
+    // The objects' colors depend on the set, and the markers' glyphs on whether they are in it
+    view->UpdateAllLayersColor();
+
+    if( board )
+    {
+        for( PCB_MARKER* marker : board->Markers() )
+            view->Update( marker, KIGFX::REPAINT );
+    }
+
+    view->MarkTargetDirty( KIGFX::TARGET_NONCACHED );
+    view->Update( m_drcOverlay.get(), KIGFX::REPAINT );
+    GetCanvas()->Refresh();
 }
 
 

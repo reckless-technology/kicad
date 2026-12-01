@@ -65,6 +65,9 @@ public:
      */
     void SetPersistentItem( KIGFX::VIEW_ITEM* aItem );
 
+    /// Keep one more item in the view across #DisplayBoard, as #SetPersistentItem does; the caller owns it.
+    void AddPersistentItem( KIGFX::VIEW_ITEM* aItem );
+
     /**
      * Set or update drawing-sheet used by the draw panel.
      *
@@ -231,6 +234,8 @@ protected:
     int m_stackDrawOrderCopperCount = 0;
 
     KIGFX::VIEW_ITEM* m_persistentItem = nullptr; ///< see SetPersistentItem()
+
+    std::vector<KIGFX::VIEW_ITEM*> m_extraPersistentItems; ///< see AddPersistentItem()
 
     std::unique_ptr<RATSNEST_VIEW_ITEM> m_ratsnest;      ///< Ratsnest view item
     std::unique_ptr<RATSNEST_VIEW_ITEM> m_localRatsnest; /**< Moving items' part, when split off */
