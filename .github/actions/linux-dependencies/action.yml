@@ -5,6 +5,9 @@ description: Install KiCad's build and test dependencies on an Ubuntu 24.04 runn
 runs:
   using: composite
   steps:
+  # adwaita-icon-theme and librsvg2-common are Recommends of GTK, which --no-install-recommends skips. Without them the
+  # hosted runner has no icon theme (GTK falls back to a tiny built-in icon: dialogs lose their 48 px icons) and cannot
+  # load the theme's symbolic SVGs (tree arrows, checkboxes), so the UI smoke suite's pictures differ from a desktop's.
   - name: Install dependencies
     shell: bash
     run: |
@@ -19,7 +22,8 @@ runs:
         libocct-modeling-data-dev libocct-ocaf-dev libocct-visualization-dev libpixman-1-dev libpng-dev \
         libprotobuf-dev libpython3-dev libsecret-1-dev libspnav-dev libsqlite3-dev libssl-dev libvulkan-dev \
         libpoppler-glib-dev libwxgtk3.2-dev libwxgtk-webview3.2-dev libegl-dev libwayland-dev libxkbcommon-dev libdbus-1-dev libxtst-dev libepoxy-dev libxml2-dev libzstd-dev python3-dev python3-venv unixodbc-dev \
-        zlib1g-dev xvfb xdotool imagemagick
+        zlib1g-dev xvfb xdotool imagemagick \
+        adwaita-icon-theme librsvg2-common
 
   - name: Python environment for qa_cli
     shell: bash

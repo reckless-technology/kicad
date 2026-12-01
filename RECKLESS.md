@@ -219,9 +219,11 @@ Policy (the owner's decisions of 2026-11-30):
 
 - **A pull request runs `linux` only.** `windows` and `macos` run on `reckless/main`, so a platform break shows up after
   the merge. Windows and macOS work is deferred; the Windows tests do not block.
-- **A report-only step does not block.** The UI smoke suite is report-only until its pictures match on the runner
-  (#262). A `checks` job (#263: wxLogDebug and wxASSERT-on-null guards, formatting of the pull request's changed lines
-  with clang-format 22.1.8, and Linux metadata validation) runs beside `linux`; its metadata step is report-only.
+- **The UI smoke suite gates `linux`.** Its pictures match on the runner because the dependencies action installs
+  `adwaita-icon-theme` and `librsvg2-common` (GTK Recommends, skipped by `--no-install-recommends`; without them the
+  runner had no icon theme and no SVG loader). A `checks` job (#263: wxLogDebug and wxASSERT-on-null guards,
+  formatting of the pull request's changed lines with clang-format 22.1.8, and Linux metadata validation) runs beside
+  `linux`; its metadata step is report-only, and a report-only step does not block.
 - **A push run on `reckless/main` is never cancelled once it runs**, so it finishes and saves the caches. The
   concurrency group holds one running and one pending run, though: a newer push replaces a pending one, which ends as
   `cancelled` without starting a job (run 46381682307, for `0a158b5725`, was replaced by the run for `255a935cbf`
