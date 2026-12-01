@@ -565,7 +565,7 @@ std::unique_ptr<LIB_SYMBOL> makeSymbol( const wxString& aName )
     {
         SCH_PIN* pin = new SCH_PIN( symbol.get() );
         pin->SetNumber( wxString::Format( wxS( "%d" ), i + 1 ) );
-        pin->SetName( i == 3 ? wxS( "~{OE}" ) : wxString::Format( wxS( "P%d" ), i ) );
+        pin->SetName( i == 3 ? wxString( wxS( "~{OE}" ) ) : wxString::Format( wxS( "P%d" ), i ) );
         pin->SetOrientation( orientations[i % 4] );
         pin->SetType( types[i] );
         pin->SetShape( shapes[i % 7] );

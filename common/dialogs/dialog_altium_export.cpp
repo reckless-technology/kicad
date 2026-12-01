@@ -36,6 +36,7 @@
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
+#include <wx/intl.h>
 
 
 DIALOG_ALTIUM_EXPORT::DIALOG_ALTIUM_EXPORT( wxWindow* aParent, const wxString& aTitle, const wxString& aPrompt,

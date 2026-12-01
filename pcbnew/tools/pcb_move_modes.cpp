@@ -22,6 +22,7 @@
 #include <limits>
 
 #include <i18n_utility.h>
+#include <wx/intl.h>
 
 
 NET_LINE_CONNECT_MODE NextNetLineConnectMode( NET_LINE_CONNECT_MODE aMode )

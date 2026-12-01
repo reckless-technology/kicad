@@ -36,6 +36,7 @@
 #include <sch_symbol.h>
 #include <sch_text.h>
 #include <schematic.h>
+#include <wx/intl.h>
 
 
 namespace

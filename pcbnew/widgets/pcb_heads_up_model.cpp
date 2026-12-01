@@ -40,6 +40,7 @@
 
 #include <router/pns_routing_settings.h>
 #include <router/pns_sizes_settings.h>
+#include <wx/intl.h>
 
 
 bool IsHeadsUpShown( int aSetting, INTERACTION_PROFILE_ID aProfile )

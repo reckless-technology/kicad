@@ -23,6 +23,7 @@
 #include <tool/actions.h>
 #include <tool/ui/toolbar_group_collapse.h>
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 
 TOOLBAR_CONFIGURATION SchAltiumDrawingToolbar()

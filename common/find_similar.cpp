@@ -31,6 +31,7 @@
 #include <properties/property_mgr.h>
 
 #include <set>
+#include <wx/intl.h>
 
 
 namespace

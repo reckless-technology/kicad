@@ -31,6 +31,7 @@
 
 #include <confirm.h>
 #include <i18n_utility.h>
+#include <wx/intl.h>
 
 namespace
 {

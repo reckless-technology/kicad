@@ -31,6 +31,7 @@
 #include <tool/tool_manager.h>
 #include <tools/pcb_actions.h>
 #include <view/view_controls.h>
+#include <wx/intl.h>
 
 
 namespace
@@ -93,7 +94,7 @@ void ShowForwardChangeOrder( PCB_EDIT_FRAME* aFrame, NETLIST& aNetlist )
         wxString reference = aChange.GetReference();
 
         if( FOOTPRINT* footprint = aFrame->GetBoard()->FindFootprintByReference( reference ) )
-            aFrame->FocusOnItem( footprint );
+            aFrame->FocusOnItem( static_cast<BOARD_ITEM*>( footprint ) );
     };
 
     callbacks.m_logPath =

@@ -3536,7 +3536,11 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             char      date[32];
             char      clock[32];
 
+#ifdef _WIN32
+            gmtime_s( &parts, &now );
+#else
             gmtime_r( &now, &parts );
+#endif
             snprintf( date, sizeof( date ), "%d/%d/%d", parts.tm_mday, parts.tm_mon + 1, parts.tm_year + 1900 );
             snprintf( clock, sizeof( clock ), "%02d:%02d:%02d", parts.tm_hour, parts.tm_min, parts.tm_sec );
 
@@ -4275,7 +4279,11 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         char      date[32];
         char      clock[32];
 
+#ifdef _WIN32
+        gmtime_s( &parts, &now );
+#else
         gmtime_r( &now, &parts );
+#endif
         snprintf( date, sizeof( date ), "%d/%d/%d", parts.tm_mday, parts.tm_mon + 1, parts.tm_year + 1900 );
         snprintf( clock, sizeof( clock ), "%d:%02d:%02d", parts.tm_hour, parts.tm_min, parts.tm_sec );
         board += std::string( "|DATE=" ) + date + "|TIME=" + clock;

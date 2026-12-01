@@ -26,6 +26,7 @@
 #include <limits>
 
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 
 COMPONENT_PUSH_MODE NextComponentPushMode( COMPONENT_PUSH_MODE aMode )

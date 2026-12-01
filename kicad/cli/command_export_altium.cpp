@@ -28,6 +28,7 @@
 
 #include <wx/crt.h>
 #include <wx/filename.h>
+#include <wx/intl.h>
 
 
 CLI::EXPORT_ALTIUM_COMMAND::EXPORT_ALTIUM_COMMAND( SCOPE aScope ) :

@@ -29,6 +29,7 @@
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 #include <wx/utils.h>
+#include <wx/intl.h>
 
 
 DIALOG_SELECTION_MEMORY::DIALOG_SELECTION_MEMORY( wxWindow* aParent, SELECTION_TOOL& aTool ) :

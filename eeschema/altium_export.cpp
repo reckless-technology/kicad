@@ -35,6 +35,7 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <wx/intl.h>
 
 
 /// What an omission of the sheet writer is called in the report
@@ -115,7 +116,7 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
 
             if( !names.insert( name.Lower() ).second )
             {
-                name = symbol->GetLibId().GetLibNickname() + wxS( "_" ) + name;
+                name = symbol->GetLibId().GetLibNickname().wx_str() + wxS( "_" ) + name;
                 names.insert( name.Lower() );
             }
 

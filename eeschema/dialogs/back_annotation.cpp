@@ -31,6 +31,7 @@
 #include <tool/tool_manager.h>
 
 #include <wx/msgdlg.h>
+#include <wx/intl.h>
 
 
 namespace

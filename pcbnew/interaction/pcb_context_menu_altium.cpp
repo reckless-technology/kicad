@@ -29,6 +29,7 @@
 #include <tools/pcb_selection_conditions.h>
 #include <tools/pcb_selection_tool.h>
 #include <wx/translation.h>
+#include <wx/intl.h>
 
 namespace
 {
