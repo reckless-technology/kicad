@@ -4315,7 +4315,7 @@ void PCB_PAINTER::draw( const PCB_MARKER* aMarker, int aLayer )
     {
         for( const KIID& id : aMarker->GetRCItem()->GetIDs() )
         {
-            if( m_pcbSettings.IsDrcViolator( id ) )
+            if( m_pcbSettings.IsDrcShown( id ) )
                 return;
         }
     }

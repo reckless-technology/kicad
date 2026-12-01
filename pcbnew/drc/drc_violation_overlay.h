@@ -116,8 +116,14 @@ public:
     bool Refresh( const BOARD* aBoard, bool aIsVisible, EDA_UNITS aUnits, const KIGFX::COLOR4D& aDrcColor,
                   const KIGFX::COLOR4D& aBackground );
 
-    /// The objects to recolor
+    /**
+     * The objects to recolor and pattern, and no others: the objects some violation names, with a violating footprint
+     * stood for by its pads. The overlay draws the pattern on exactly these.
+     */
     const std::unordered_set<KIID>& Violators() const { return m_violators; }
+
+    /// The ids a violation names that are shown on the board, so that a marker naming one has no glyph of its own
+    const std::unordered_set<KIID>& ShownIds() const { return m_shownIds; }
 
     // VIEW_ITEM
     wxString         GetClass() const override { return wxS( "DRC_VIOLATION_OVERLAY" ); }
@@ -137,6 +143,7 @@ private:
     DRC_VIOLATION_INDEX      m_index;
     std::vector<KIID>        m_violatorList;
     std::unordered_set<KIID> m_violators;
+    std::unordered_set<KIID> m_shownIds;
     size_t                   m_signature;
 };
 

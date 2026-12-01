@@ -27,6 +27,7 @@
 #include <board.h>
 #include <board_item.h>
 #include <convert_basic_shapes_to_polygon.h>
+#include <footprint.h>
 #include <font/text_attributes.h>
 #include <gal/graphics_abstraction_layer.h>
 #include <geometry/eda_angle.h>
@@ -34,6 +35,7 @@
 #include <geometry/shape_poly_set.h>
 #include <layer_ids.h>
 #include <math/util.h>
+#include <pad.h>
 #include <pcb_marker.h>
 #include <zone.h>
 #include <view/view.h>
@@ -220,7 +222,40 @@ bool DRC_VIOLATION_OVERLAY::Refresh( const BOARD* aBoard, bool aIsVisible, EDA_U
     m_background = aBackground;
 
     m_index.Rebuild( aIsVisible ? aBoard : nullptr );
-    m_violatorList = ViolatorsOf( m_index );
+    m_violatorList.clear();
+    m_violators.clear();
+    m_shownIds.clear();
+
+    std::set<KIID> seen;
+
+    for( const KIID& id : ViolatorsOf( m_index ) )
+    {
+        const BOARD_ITEM* item = aBoard ? aBoard->ResolveItem( id, true ) : nullptr;
+
+        if( !item || item->Type() == PCB_MARKER_T )
+            continue;
+
+        // A violation of a whole footprint (a library issue, say) is shown on the footprint's pads, the copper it is
+        // made of: the same recolor and pattern as any copper object, and no box of dots over its courtyard
+        if( item->Type() == PCB_FOOTPRINT_T )
+        {
+            for( const PAD* pad : static_cast<const FOOTPRINT*>( item )->Pads() )
+            {
+                if( seen.insert( pad->m_Uuid ).second )
+                    m_violatorList.push_back( pad->m_Uuid );
+
+                m_shownIds.insert( id );
+            }
+        }
+        else
+        {
+            if( seen.insert( id ).second )
+                m_violatorList.push_back( id );
+
+            m_shownIds.insert( id );
+        }
+    }
+
     m_violators = std::unordered_set<KIID>( m_violatorList.begin(), m_violatorList.end() );
 
     return true;

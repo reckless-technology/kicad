@@ -33,6 +33,8 @@
 #include <drc/drc_violation_index.h>
 #include <drc/drc_violation_overlay.h>
 #include <layer_ids.h>
+#include <footprint.h>
+#include <pad.h>
 #include <pcb_marker.h>
 #include <pcb_painter.h>
 #include <pcb_track.h>
@@ -221,6 +223,41 @@ BOOST_FIXTURE_TEST_CASE( OnlyTheObjectsOfViolationsAreViolators, OVERLAY_FIXTURE
 }
 
 
+BOOST_FIXTURE_TEST_CASE( AViolatingFootprintIsShownOnItsPads, OVERLAY_FIXTURE )
+{
+    FOOTPRINT* footprint = new FOOTPRINT( &m_board );
+    PAD*       padOne = new PAD( footprint );
+    PAD*       padTwo = new PAD( footprint );
+    footprint->Add( padOne );
+    footprint->Add( padTwo );
+    m_board.Add( footprint );
+
+    FOOTPRINT* bare = new FOOTPRINT( &m_board );
+    m_board.Add( bare );
+
+    std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_LIB_FOOTPRINT_ISSUES );
+    item->SetItems( footprint );
+    m_board.Add( new PCB_MARKER( item, VECTOR2I() ) );
+
+    std::shared_ptr<DRC_ITEM> bareItem = DRC_ITEM::Create( DRCE_LIB_FOOTPRINT_ISSUES );
+    bareItem->SetItems( bare );
+    m_board.Add( new PCB_MARKER( bareItem, VECTOR2I() ) );
+
+    DRC_VIOLATION_OVERLAY overlay;
+    overlay.Refresh( &m_board, true, EDA_UNITS::MILS, COLOR4D( 0.0, 1.0, 0.0, 1.0 ), COLOR4D::BLACK );
+
+    // The pads are recolored and patterned, the footprint itself (a box over its courtyard) is not
+    BOOST_CHECK_EQUAL( overlay.Violators().size(), 2u );
+    BOOST_CHECK( overlay.Violators().contains( padOne->m_Uuid ) );
+    BOOST_CHECK( overlay.Violators().contains( padTwo->m_Uuid ) );
+    BOOST_CHECK( !overlay.Violators().contains( footprint->m_Uuid ) );
+
+    // A marker of a footprint that is shown has no glyph; one whose footprint shows nothing keeps its glyph
+    BOOST_CHECK( overlay.ShownIds().contains( footprint->m_Uuid ) );
+    BOOST_CHECK( !overlay.ShownIds().contains( bare->m_Uuid ) );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( ViolatingObjectsAreDrawnInTheDrcColor, OVERLAY_FIXTURE )
 {
     KIGFX::PCB_RENDER_SETTINGS settings;
@@ -235,7 +272,7 @@ BOOST_FIXTURE_TEST_CASE( ViolatingObjectsAreDrawnInTheDrcColor, OVERLAY_FIXTURE 
     const COLOR4D copper = settings.GetColor( m_track, F_Cu );
     BOOST_CHECK( copper == COLOR4D( 0.8, 0.2, 0.2, 1.0 ) );
 
-    settings.SetDrcViolators( { m_track->m_Uuid } );
+    settings.SetDrcViolators( { m_track->m_Uuid }, { m_track->m_Uuid } );
 
     // The object is filled in the DRC color, opaque, and its neighbor is not
     BOOST_CHECK( settings.GetColor( m_track, F_Cu ) == COLOR4D( 0.0, 1.0, 0.0, 1.0 ) );
