@@ -198,7 +198,7 @@ set( QA_PCBNEW_SRCS
     test_pcb_move_modes.cpp
     test_pcb_move_placement.cpp
     test_pcb_menu_tree.cpp
-    test_pcb_toolbar_altium.cpp
+    test_pcb_toolbar.cpp
     test_altium_views.cpp
     test_poly_simplify.cpp
     test_pcb_dynamic_properties.cpp

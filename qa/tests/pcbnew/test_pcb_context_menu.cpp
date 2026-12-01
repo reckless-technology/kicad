@@ -21,8 +21,8 @@
 
 #include <board.h>
 #include <footprint.h>
-#include <interaction/pcb_context_menu_altium.h>
-#include <interaction/pcb_menus_altium.h>
+#include <interaction/pcb_context_menu.h>
+#include <interaction/pcb_menus.h>
 #include <netinfo.h>
 #include <pad.h>
 #include <pcb_track.h>
@@ -100,12 +100,12 @@ const std::vector<MENU_DROP>& reachedByShared()
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( PcbAltiumContextMenuTree )
+BOOST_AUTO_TEST_SUITE( PcbContextMenuTree )
 
 
 BOOST_AUTO_TEST_CASE( TheTreeBuildsAndEveryActionIsRegistered )
 {
-    MENU_DEF tree = PcbAltiumContextMenu( nullptr, nullptr );
+    MENU_DEF tree = PcbContextMenu( nullptr, nullptr );
 
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::ActionProblems( tree, 100 ),
                                         "every action of the PCB right-click tree is registered" );
@@ -114,7 +114,7 @@ BOOST_AUTO_TEST_CASE( TheTreeBuildsAndEveryActionIsRegistered )
 
 BOOST_AUTO_TEST_CASE( TheTopLevelFollowsTheNote )
 {
-    MENU_DEF tree = PcbAltiumContextMenu( nullptr, nullptr );
+    MENU_DEF tree = PcbContextMenu( nullptr, nullptr );
 
     // The note's first entries, past a Cancel that shows only while a tool is active
     std::vector<const MENU_DEF*> entries;
@@ -168,7 +168,7 @@ BOOST_AUTO_TEST_CASE( TheFormFollowsWhatIsUnderTheCursor )
 
     ACTION_MANAGER actionManager( nullptr ); // gives every action its id, which a menu entry needs
 
-    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( PcbAltiumContextMenu( nullptr, nullptr ), nullptr ) );
+    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( PcbContextMenu( nullptr, nullptr ), nullptr ) );
 
     BOARD     board;
     PCB_TRACK track( &board );
@@ -269,7 +269,7 @@ BOOST_AUTO_TEST_CASE( NothingKiCadsOwnRightClickOffersIsLost )
     BOOST_REQUIRE_GT( names.size(), 300u );
 
     std::set<std::string> stock = StockIdentifiers( stockSources(), names );
-    std::set<std::string> altium = TreeIdentifiers( PcbAltiumContextMenu( nullptr, nullptr ), names );
+    std::set<std::string> altium = TreeIdentifiers( PcbContextMenu( nullptr, nullptr ), names );
 
     BOOST_REQUIRE_GT( stock.size(), 50u );
 

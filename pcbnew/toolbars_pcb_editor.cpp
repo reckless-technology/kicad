@@ -31,11 +31,9 @@
 #include <eda_text.h>
 #include <footprint.h>
 #include <pcb_field.h>
-#include <interaction_profile.h>
 #include <kiface_base.h>
 #include <kiplatform/ui.h>
 #include <macros.h>
-#include <interaction/pcb_toolbar_altium.h>
 #include <pcb_edit_frame.h>
 #include <pcb_field.h>
 #include <pcb_layer_box_selector.h>
@@ -54,6 +52,7 @@
 #include <tool/common_tools.h>
 #include <tool/tool_manager.h>
 #include <tool/ui/toolbar_context_menu_registry.h>
+#include <tool/ui/toolbar_group_collapse.h>
 #include <tools/pcb_actions.h>
 #include <tools/pcb_selection_tool.h>
 #include <widgets/appearance_controls.h>
@@ -64,6 +63,7 @@
 #include <widgets/net_inspector_panel.h>
 #include <widgets/pcb_search_pane.h>
 #include <widgets/wx_aui_utils.h>
+#include <wx/intl.h>
 #include <wx/wupdlock.h>
 #include <wx/combobox.h>
 #include <toolbars_pcb_editor.h>
@@ -136,12 +136,19 @@ ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::currentVariant( "control.PCB
                                                                     { FRAME_PCB_EDITOR } );
 
 
+namespace
+{
+std::unique_ptr<ACTION_MENU> newToolbarMenu( TOOL_MANAGER* aToolManager )
+{
+    PCB_SELECTION_TOOL* selectionTool = aToolManager->GetTool<PCB_SELECTION_TOOL>();
+
+    return std::make_unique<ACTION_MENU>( false, selectionTool );
+}
+} // namespace
+
+
 std::optional<TOOLBAR_CONFIGURATION> PCB_EDIT_TOOLBAR_SETTINGS::DefaultToolbarConfig( TOOLBAR_LOC aToolbar )
 {
-    // The Altium-style profile has its own order for the drawing toolbar; a toolbar the user customized wins over it
-    if( aToolbar == TOOLBAR_LOC::RIGHT && INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM )
-        return PcbAltiumDrawingToolbar();
-
     TOOLBAR_CONFIGURATION config;
 
     // clang-format off
@@ -213,22 +220,50 @@ std::optional<TOOLBAR_CONFIGURATION> PCB_EDIT_TOOLBAR_SETTINGS::DefaultToolbarCo
         break;
 
     case TOOLBAR_LOC::RIGHT:
-        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Selection modes" ) )
+    {
+        // The selection filter, which KiCad has as a panel. Altium's snap-objects button has no counterpart with an icon.
+        config.AppendAction( ACTIONS::showSelectionFilter );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Move" ) )
+                            .AddAction( PCB_ACTIONS::move )
+                            .AddAction( PCB_ACTIONS::drag45Degree )
+                            .AddAction( PCB_ACTIONS::dragFreeAngle )
+                            .AddAction( PCB_ACTIONS::breakTrack )
+                            .AddAction( PCB_ACTIONS::moveExact )
+                            .AddAction( PCB_ACTIONS::moveWithReference )
+                            .AddAction( PCB_ACTIONS::rotateCcw )
+                            .AddAction( PCB_ACTIONS::rotateCw )
+                            .AddAction( PCB_ACTIONS::flip ) );
+
+        // The selection modes, and the local ratsnest
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Select" ) )
                             .AddAction( ACTIONS::selectSetRect )
-                            .AddAction( ACTIONS::selectSetLasso ) )
-              .AppendAction( PCB_ACTIONS::localRatsnestTool );
+                            .AddAction( ACTIONS::selectSetLasso )
+                            .AddAction( PCB_ACTIONS::selectConnection )
+                            .AddAction( PCB_ACTIONS::localRatsnestTool ) );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Align" ) )
+                            .AddAction( PCB_ACTIONS::alignLeft )
+                            .AddAction( PCB_ACTIONS::alignRight )
+                            .AddAction( PCB_ACTIONS::alignCenterX )
+                            .AddAction( PCB_ACTIONS::distributeHorizontallyCenters )
+                            .AddAction( PCB_ACTIONS::distributeHorizontallyGaps )
+                            .AddAction( PCB_ACTIONS::alignTop )
+                            .AddAction( PCB_ACTIONS::alignBottom )
+                            .AddAction( PCB_ACTIONS::alignCenterY )
+                            .AddAction( PCB_ACTIONS::distributeVerticallyCenters )
+                            .AddAction( PCB_ACTIONS::distributeVerticallyGaps ) );
 
         config.AppendSeparator()
-              .AppendAction( PCB_ACTIONS::placeFootprint )
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Track routing tools" ) )
+              .AppendAction( PCB_ACTIONS::placeFootprint );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Routing" ) )
                             .AddAction( PCB_ACTIONS::routeSingleTrack )
                             .AddAction( PCB_ACTIONS::routeDiffPair )
                             .AddContextMenu(
                                 []( TOOL_MANAGER* aMgr ) -> std::unique_ptr<ACTION_MENU>
                                 {
-                                    PCB_SELECTION_TOOL* selTool = aMgr->GetTool<PCB_SELECTION_TOOL>();
-                                    std::unique_ptr<ACTION_MENU> menu =
-                                            std::make_unique<ACTION_MENU>( false, selTool );
+                                    std::unique_ptr<ACTION_MENU> menu = newToolbarMenu( aMgr );
 
                                     menu->Add( PCB_ACTIONS::routerHighlightMode, ACTION_MENU::CHECK );
                                     menu->Add( PCB_ACTIONS::routerShoveMode, ACTION_MENU::CHECK );
@@ -237,23 +272,24 @@ std::optional<TOOLBAR_CONFIGURATION> PCB_EDIT_TOOLBAR_SETTINGS::DefaultToolbarCo
                                     menu->Add( PCB_ACTIONS::routerSettingsDialog );
 
                                     return menu;
-                                } ) )
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Track tuning tools" ) )
+                                } ) );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Length tuning" ) )
                             .AddAction( PCB_ACTIONS::tuneSingleTrack )
                             .AddAction( PCB_ACTIONS::tuneDiffPair )
-                            .AddAction( PCB_ACTIONS::tuneSkew ) )
-              .AppendAction( PCB_ACTIONS::showDiffPhaseSkew )
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Via tools" ) )
+                            .AddAction( PCB_ACTIONS::tuneSkew )
+                            .AddAction( PCB_ACTIONS::showDiffPhaseSkew ) );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Via tools" ) )
                             .AddAction( PCB_ACTIONS::drawVia )
                             .AddAction( PCB_ACTIONS::placeViaStack )
-                            .AddAction( PCB_ACTIONS::drawViaStitchArea ) )
-              .AppendAction( PCB_ACTIONS::drawZone )
+                            .AddAction( PCB_ACTIONS::drawViaStitchArea ) );
+
+        config.AppendAction( PCB_ACTIONS::drawZone )
               .WithContextMenu(
                   []( TOOL_MANAGER* aMgr ) -> std::unique_ptr<ACTION_MENU>
                   {
-                      PCB_SELECTION_TOOL* selTool = aMgr->GetTool<PCB_SELECTION_TOOL>();
-                      std::unique_ptr<ACTION_MENU> menu =
-                              std::make_unique<ACTION_MENU>( false, selTool );
+                      std::unique_ptr<ACTION_MENU> menu = newToolbarMenu( aMgr );
 
                       menu->Add( PCB_ACTIONS::zoneFillAll );
                       menu->Add( PCB_ACTIONS::zoneUnfillAll );
@@ -261,11 +297,24 @@ std::optional<TOOLBAR_CONFIGURATION> PCB_EDIT_TOOLBAR_SETTINGS::DefaultToolbarCo
                       menu->Add( PCB_ACTIONS::zonesManager );
 
                       return menu;
-                  } )
-              .AppendAction( PCB_ACTIONS::drawRuleArea );
+                  } );
 
-        config.AppendSeparator()
-              .AppendAction( PCB_ACTIONS::drawLine )
+        config.AppendAction( PCB_ACTIONS::drawRuleArea );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Dimension objects" ) )
+                            .AddAction( PCB_ACTIONS::drawAlignedDimension )
+                            .AddAction( PCB_ACTIONS::drawOrthogonalDimension )
+                            .AddAction( PCB_ACTIONS::drawRadialDimension )
+                            .AddAction( PCB_ACTIONS::drawLeader )
+                            .AddAction( PCB_ACTIONS::drawCenterDimension ) );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Text objects" ) )
+                            .AddAction( PCB_ACTIONS::placeText )
+                            .AddAction( PCB_ACTIONS::drawTextBox )
+                            .AddAction( PCB_ACTIONS::drawTable )
+                            .AddAction( PCB_ACTIONS::placeBarcode ) );
+
+        config.AppendAction( PCB_ACTIONS::drawLine )
               .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Arc" ) )
                             .AddAction( PCB_ACTIONS::drawArcCenter )
                             .AddAction( PCB_ACTIONS::drawArcStartEndMid )
@@ -276,9 +325,7 @@ std::optional<TOOLBAR_CONFIGURATION> PCB_EDIT_TOOLBAR_SETTINGS::DefaultToolbarCo
                             .AddContextMenu(
                                 []( TOOL_MANAGER* aMgr ) -> std::unique_ptr<ACTION_MENU>
                                 {
-                                    PCB_SELECTION_TOOL* selTool = aMgr->GetTool<PCB_SELECTION_TOOL>();
-                                    std::unique_ptr<ACTION_MENU> menu =
-                                            std::make_unique<ACTION_MENU>( false, selTool );
+                                    std::unique_ptr<ACTION_MENU> menu = newToolbarMenu( aMgr );
 
                                     menu->Add( ACTIONS::pointEditorArcKeepCenter, ACTION_MENU::CHECK );
                                     menu->Add( ACTIONS::pointEditorArcKeepEndpoint, ACTION_MENU::CHECK );
@@ -286,54 +333,34 @@ std::optional<TOOLBAR_CONFIGURATION> PCB_EDIT_TOOLBAR_SETTINGS::DefaultToolbarCo
 
                                     return menu;
                                 } ) )
-              .AppendAction( PCB_ACTIONS::drawRectangle )
               .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Circle" ) )
                             .AddAction( PCB_ACTIONS::drawCircle )
                             .AddAction( PCB_ACTIONS::drawEllipse ) )
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Constraints" ) )
-                            .AddAction( PCB_ACTIONS::addConstraintCoincident )
-                            .AddAction( PCB_ACTIONS::addConstraintPointOnLine )
-                            .AddAction( PCB_ACTIONS::addConstraintMidpoint )
-                            .AddAction( PCB_ACTIONS::addConstraintSymmetric )
-                            .AddAction( PCB_ACTIONS::addConstraintFixedPosition )
-                            .AddAction( PCB_ACTIONS::addConstraintParallel )
-                            .AddAction( PCB_ACTIONS::addConstraintPerpendicular )
-                            .AddAction( PCB_ACTIONS::addConstraintCollinear )
-                            .AddAction( PCB_ACTIONS::addConstraintHorizontal )
-                            .AddAction( PCB_ACTIONS::addConstraintVertical )
-                            .AddAction( PCB_ACTIONS::addConstraintTangent )
-                            .AddAction( PCB_ACTIONS::addConstraintEqualLength )
-                            .AddAction( PCB_ACTIONS::addConstraintEqualRadius )
-                            .AddAction( PCB_ACTIONS::addConstraintConcentric )
-                            .AddAction( PCB_ACTIONS::addConstraintFixedLength )
-                            .AddAction( PCB_ACTIONS::addConstraintFixedRadius )
-                            .AddAction( PCB_ACTIONS::addConstraintArcAngle )
-                            .AddAction( PCB_ACTIONS::addConstraintAngular ) )
+              .AppendAction( PCB_ACTIONS::drawRectangle )
               .AppendAction( PCB_ACTIONS::drawPolygon )
               .AppendAction( PCB_ACTIONS::drawBezier )
-              .AppendAction( PCB_ACTIONS::placeReferenceImage )
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Text objects" ) )
-                            .AddAction( PCB_ACTIONS::placeText )
-                            .AddAction( PCB_ACTIONS::drawTextBox ) )
-              .AppendAction( PCB_ACTIONS::drawTable )
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Dimension objects" ) )
-                            .AddAction( PCB_ACTIONS::drawOrthogonalDimension )
-                            .AddAction( PCB_ACTIONS::drawAlignedDimension )
-                            .AddAction( PCB_ACTIONS::drawCenterDimension )
-                            .AddAction( PCB_ACTIONS::drawRadialDimension )
-                            .AddAction( PCB_ACTIONS::drawLeader ) )
-              .AppendAction( PCB_ACTIONS::placeBarcode )
+              .AppendAction( PCB_ACTIONS::placeReferenceImage );
+
+        TOOLBAR_GROUP_CONFIG constraints( _( "Constraints" ) );
+
+        for( const TOOL_ACTION* action : PCB_ACTIONS::ConstraintAddActions() )
+            constraints.AddAction( *action );
+
+        config.AppendGroup( constraints )
               .AppendAction( ACTIONS::deleteTool );
 
         config.AppendSeparator()
               .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "PCB origins and points" ) )
                             .AddAction( ACTIONS::gridSetOrigin )
                             .AddAction( PCB_ACTIONS::drillOrigin ) )
-                            .AppendAction( PCB_ACTIONS::placePoint )
+              .AppendAction( PCB_ACTIONS::placePoint )
               .AppendAction( PCB_ACTIONS::placeSubGrid )
               .AppendAction( ACTIONS::measureTool );
 
+        // A group of one action would show a drop-down corner with nothing to drop down
+        CollapseSmallToolbarGroups( config );
         break;
+    }
 
     case TOOLBAR_LOC::TOP_MAIN:
         if( Kiface().IsSingle() )
