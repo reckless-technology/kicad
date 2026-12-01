@@ -205,8 +205,7 @@ BOOST_AUTO_TEST_CASE( EveryLayerOfTheStackAppearsOnce )
     {
         for( bool isFlipped : { false, true } )
         {
-            const std::vector<int> order =
-                    StackDrawOrder( copperLayerCount, F_Cu, isFlipped, STACK_DRAW_ORDER_ON );
+            const std::vector<int> order = StackDrawOrder( copperLayerCount, F_Cu, isFlipped, STACK_DRAW_ORDER_ON );
 
             size_t expectedSize = 0;
 
