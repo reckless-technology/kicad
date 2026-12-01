@@ -341,6 +341,13 @@ public:
 
     bool RulesValid() { return m_rulesValid; }
 
+    /**
+     * Report a violation of the provider that is running.
+     *
+     * A provider's violations are held until it has finished and reported in a fixed order, so that a code which has
+     * more violations than its limit keeps the same ones on every run.  \a aPathGenerator is therefore called after
+     * this function has returned: it must not refer to anything local to the caller.
+     */
     void ReportViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos,
                           int aMarkerLayer, const std::function<void( PCB_MARKER* )>& aPathGenerator = {} );
 
@@ -397,6 +404,15 @@ public:
                             const VECTOR2I& aCollisionPos, BOARD_ITEM* aCollidingItem );
 
 private:
+    /// Run one provider, holding its violations back and reporting them in a fixed order afterwards
+    bool runProviderBuffered( DRC_TEST_PROVIDER* aProvider, EDA_UNITS aUnits );
+
+    void flushPendingViolations();
+
+    /// Hand a violation that is within its limit to the handler and the log
+    void deliverViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aMarkerLayer,
+                           const std::function<void( PCB_MARKER* )>& aPathGenerator );
+
     void addRule( std::shared_ptr<DRC_RULE>& rule )
     {
         m_rules.push_back(rule);
@@ -454,6 +470,25 @@ protected:
     std::map<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>*> m_constraintMap;
 
     DRC_VIOLATION_HANDLER      m_violationHandler;
+
+    /// A violation held back until its provider is done, with what it is ordered by
+    struct PENDING_VIOLATION
+    {
+        std::shared_ptr<DRC_ITEM>          m_item;
+        VECTOR2I                           m_pos;
+        int                                m_markerLayer;
+        std::function<void( PCB_MARKER* )> m_pathGenerator;
+        wxString                           m_message;
+        KIID                               m_mainItemId;
+        KIID                               m_auxItemId;
+
+        bool operator<( const PENDING_VIOLATION& aOther ) const;
+    };
+
+    /// Violations of a provider that is running, by error code, each a heap of the first ones in key order.
+    /// Guarded by m_errorLimitsMutex, as is m_isBufferingViolations.
+    std::map<int, std::vector<PENDING_VIOLATION>> m_pendingViolations;
+    bool                                          m_isBufferingViolations = false;
     REPORTER*                  m_logReporter;
     PROGRESS_REPORTER*         m_progressReporter;
 

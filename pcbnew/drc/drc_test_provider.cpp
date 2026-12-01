@@ -94,7 +94,7 @@ void DRC_TEST_PROVIDER::reportTwoPointGeometry( std::shared_ptr<DRC_ITEM>& aDrcI
     ptAShape.SetEnd( ptB );
 
     reportViolation( aDrcItem, aMarkerPos, aLayer,
-                     [&]( PCB_MARKER* aMarker )
+                     [ptAShape, ptA, ptB]( PCB_MARKER* aMarker )
                      {
                          aMarker->SetPath( { ptAShape }, ptA, ptB );
                      } );
