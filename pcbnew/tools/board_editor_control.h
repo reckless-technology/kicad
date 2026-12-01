@@ -75,6 +75,9 @@ public:
 
     int BoardSetup( const TOOL_EVENT& aEvent );
     int DesignRules( const TOOL_EVENT& aEvent );
+
+    /// The PCB Rules and Constraints Editor
+    int RulesEditor( const TOOL_EVENT& aEvent );
     int ImportNetlist( const TOOL_EVENT& aEvent );
     int ImportSpecctraSession( const TOOL_EVENT& aEvent );
     int ExportSpecctraDSN( const TOOL_EVENT& aEvent );
