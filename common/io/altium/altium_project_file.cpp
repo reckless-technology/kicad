@@ -48,10 +48,10 @@ std::string ALTIUM_PROJECT_FILE::UniqueId( const std::string& aSeed )
 }
 
 
-static std::string rulesText();
+static std::string rulesText( const ALTIUM_PROJECT_FILE::ERC_LEVELS& aLevels );
 
 
-static std::string headerText()
+static std::string headerText( const ALTIUM_PROJECT_FILE::ERC_LEVELS& aLevels )
 {
     std::string text;
 
@@ -84,7 +84,7 @@ static std::string headerText()
     line( "PrefsVaultGUID=" );
     line( "PrefsRevisionGUID=" );
     line( "" );
-    return text + rulesText();
+    return text + rulesText( aLevels );
 }
 
 
@@ -94,12 +94,12 @@ static std::string headerText()
  * A project that lacks them is compiled by other rules than the original's: pins that go unconnected, outputs that
  * share a net and nets of one pin were reported by the original and not by the export, or the other way round.
  *
- * Type59 (a net of one pin) and Type69 (an unconnected pin) are written at 2, an error, as the newer originals have
+ * Type59 (a net of one pin) is written at 2, an error, as the newer originals have
  * them: Altium's own default for a project with no section is an error too, and the six older originals that turn
  * them off turn off checks KiCad keeps no level for, so no export can say whether a design meant it. A design that
  * has a net of one pin is therefore reported, which is safer than a silence the original never asked for.
  */
-static std::string rulesText()
+static std::string rulesText( const ALTIUM_PROJECT_FILE::ERC_LEVELS& aLevels )
 {
     static const int levels[100] = { 1, 1, 2, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2,
                                      2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 2, 1, 2, 2, 2, 0, 2, 1, 1, 2, 1, 2, 2, 1, 2,
@@ -115,7 +115,11 @@ static std::string rulesText()
     std::string text = "[Electrical Rules Check]\r\n";
 
     for( int i = 0; i < 100; i++ )
-        text += "Type" + std::to_string( i + 1 ) + "=" + std::to_string( levels[i] ) + "\r\n";
+    {
+        auto level = aLevels.find( i + 1 );
+        text += "Type" + std::to_string( i + 1 ) + "="
+                + std::to_string( level == aLevels.end() ? levels[i] : level->second ) + "\r\n";
+    }
 
     text += "\r\n[ERC Connection Matrix]\r\n";
 
@@ -158,9 +162,20 @@ static std::string documentText( size_t aNumber, const wxString& aDocument )
 }
 
 
-std::string ALTIUM_PROJECT_FILE::Text( const std::vector<wxString>& aDocuments )
+int ALTIUM_PROJECT_FILE::ErcLevelOf( SEVERITY aSeverity )
 {
-    std::string text = headerText();
+    switch( aSeverity )
+    {
+    case RPT_SEVERITY_IGNORE: return 0;
+    case RPT_SEVERITY_WARNING: return 1;
+    default: return 2;
+    }
+}
+
+
+std::string ALTIUM_PROJECT_FILE::Text( const std::vector<wxString>& aDocuments, const ERC_LEVELS& aLevels )
+{
+    std::string text = headerText( aLevels );
 
     for( size_t i = 0; i < aDocuments.size(); i++ )
         text += documentText( i + 1, aDocuments[i] );
@@ -211,15 +226,16 @@ std::vector<wxString> ALTIUM_PROJECT_FILE::ReadDocuments( const wxString& aProje
 }
 
 
-void ALTIUM_PROJECT_FILE::AddDocuments( const wxString& aProjectPath, const std::vector<wxString>& aDocuments )
+void ALTIUM_PROJECT_FILE::AddDocuments( const wxString& aProjectPath, const std::vector<wxString>& aDocuments,
+                                        const ERC_LEVELS& aLevels )
 {
     std::string text;
 
     if( !readFile( aProjectPath, text ) )
-        text = headerText();
+        text = headerText( aLevels );
 
     if( text.find( "[Electrical Rules Check]" ) == std::string::npos )
-        text += rulesText();
+        text += rulesText( aLevels );
 
     std::vector<wxString> present = ReadDocuments( aProjectPath );
     std::set<wxString>    names;

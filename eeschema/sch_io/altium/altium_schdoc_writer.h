@@ -31,6 +31,8 @@
 
 #include <wx/string.h>
 
+#include <io/altium/altium_project_file.h>
+
 class SCH_SCREEN;
 class SCH_SHEET;
 class SCH_SHEET_PATH;
@@ -69,6 +71,16 @@ public:
          * grid visibility in a schematic, so it is the editor's setting that stands for it.
          */
         bool m_isGridVisible = true;
+
+        /**
+         * The sheet's color as Altium's BGR integer. KiCad keeps no sheet background in a project (the editor's color
+         * theme is the user's, not the design's) and the conversion from Altium does not record one, so nothing can
+         * be inferred and the value is Altium's own default, cream.
+         */
+        int m_sheetColor = 16317695;
+
+        /// The hot-spot grid, in units of 10 mil: Altium's own default, which most of its designs keep. Not kept by KiCad.
+        int m_hotSpotGridSize = 4;
     };
 
     /// What was left out of a document, by kind, with how many
@@ -107,7 +119,16 @@ public:
                                           OMISSIONS* aOmissions = nullptr ) const;
 
     /// The text of the project (.PrjPcb) that lists \a aDocuments, the names of the .SchDoc files
-    static std::string ProjectText( const std::vector<wxString>& aDocuments );
+    static std::string
+    ProjectText( const std::vector<wxString>&           aDocuments,
+                 const ALTIUM_PROJECT_FILE::ERC_LEVELS& aLevels = ALTIUM_PROJECT_FILE::ERC_LEVELS() );
+
+    /**
+     * The project's electrical rule levels as the schematic sets them: each rule KiCad has a severity for and Altium
+     * a counterpart of (the unconnected pin) at the level that severity maps to. KiCad has no rule for a net of one
+     * pin, so it is not here and keeps Altium's own level.
+     */
+    static ALTIUM_PROJECT_FILE::ERC_LEVELS ErcLevelsOf( const SCHEMATIC& aSchematic );
 
 private:
     OPTIONS m_options;

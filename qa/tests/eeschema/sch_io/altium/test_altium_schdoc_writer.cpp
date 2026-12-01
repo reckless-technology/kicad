@@ -2358,17 +2358,91 @@ BOOST_AUTO_TEST_CASE( PowerPortsHaveNoFontAndEveryFontHasAName )
 }
 
 
-/// The sheet is white, has its hot-spot grid on, and shows its grid as the editor does
+/// A power port whose value text is larger than the sheet's system font carries the font it is drawn in, and one in the
+/// system font carries none
+BOOST_AUTO_TEST_CASE( PowerPortInAnotherFontCarriesItsFontId )
+{
+    int enlarged = 0;
+
+    WRITTEN_DESIGN written( {}, wxEmptyString,
+                            [&enlarged]( SCHEMATIC& aSchematic )
+                            {
+                                SCH_SCREEN* screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+
+                                for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+                                {
+                                    SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+                                    if( symbol->IsPower() && enlarged == 0 )
+                                    {
+                                        SCH_FIELD* value = symbol->GetField( FIELD_T::VALUE );
+                                        value->SetTextSize( value->GetTextSize() * 3 / 2 );
+                                        enlarged++;
+                                    }
+                                }
+                            } );
+
+    BOOST_REQUIRE_EQUAL( enlarged, 1 );
+
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+    std::vector<SCHDOC_RECORD> powerPorts = recordsOfKind( records, 17 );
+
+    int withFont = 0;
+    int withoutFont = 0;
+
+    for( const SCHDOC_RECORD& port : powerPorts )
+    {
+        wxString fontId = valueOf( port, wxS( "FONTID" ) );
+
+        if( fontId == wxS( "<none>" ) )
+        {
+            withoutFont++;
+            continue;
+        }
+
+        withFont++;
+
+        long number = 0;
+        fontId.ToLong( &number );
+        BOOST_CHECK_GT( number, 1 );
+
+        // the font is in the sheet's table and larger than the system font's cell
+        long   cell = 0;
+        double cellMils = 0.0;
+        valueOf( records[1], wxString::Format( wxS( "SIZE%ld" ), number ) ).ToDouble( &cellMils );
+        valueOf( records[1], wxS( "SIZE1" ) ).ToLong( &cell );
+        BOOST_CHECK_GT( cellMils, static_cast<double>( cell ) );
+    }
+
+    BOOST_CHECK_EQUAL( withFont, 1 );
+    BOOST_CHECK_GT( withoutFont, 0 );
+}
+
+
+/// The sheet is Altium's default cream, has its hot-spot grid on, and shows its grid as the editor does
 BOOST_AUTO_TEST_CASE( SheetSettingsAreTheOriginalsAndTheGridFollowsTheEditor )
 {
     {
         WRITTEN_DESIGN written;
         SCHDOC_RECORD  sheet = written.Records( wxS( "synthetic.SchDoc" ) )[1];
 
-        BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "AREACOLOR" ) ), wxS( "16777215" ) );
+        BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "AREACOLOR" ) ), wxS( "16317695" ) );
         BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "HOTSPOTGRIDON" ) ), wxS( "T" ) );
         BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "HOTSPOTGRIDSIZE" ) ), wxS( "4" ) );
         BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "VISIBLEGRIDON" ) ), wxS( "T" ) );
+    }
+
+    // The color and the hot-spot grid are the writer's options: a caller that knows them states them
+    {
+        ALTIUM_SCHDOC_WRITER::OPTIONS stated;
+        stated.m_sheetColor = 16777215;
+        stated.m_hotSpotGridSize = 5;
+
+        WRITTEN_DESIGN written( stated );
+        SCHDOC_RECORD  sheet = written.Records( wxS( "synthetic.SchDoc" ) )[1];
+
+        BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "AREACOLOR" ) ), wxS( "16777215" ) );
+        BOOST_CHECK_EQUAL( valueOf( sheet, wxS( "HOTSPOTGRIDSIZE" ) ), wxS( "5" ) );
     }
 
     ALTIUM_SCHDOC_WRITER::OPTIONS options;
@@ -2490,6 +2564,40 @@ BOOST_AUTO_TEST_CASE( ProjectReportsSinglePinNetsAndUnconnectedPinsAsErrors )
     BOOST_CHECK( text.find( "Type69=2\r\n" ) != std::string::npos );
     BOOST_CHECK( text.find( "Type58=1\r\n" ) != std::string::npos );
     BOOST_CHECK( text.find( "Type70=2\r\n" ) != std::string::npos );
+}
+
+
+/// The unconnected-pin rule takes the level of the project's "pin not connected" severity, and a net of one pin, which
+/// KiCad has no rule for, keeps Altium's own level
+BOOST_AUTO_TEST_CASE( ProjectErcLevelsFollowTheProjectsSeverities )
+{
+    BOOST_CHECK_EQUAL( ALTIUM_PROJECT_FILE::ErcLevelOf( RPT_SEVERITY_ERROR ), 2 );
+    BOOST_CHECK_EQUAL( ALTIUM_PROJECT_FILE::ErcLevelOf( RPT_SEVERITY_WARNING ), 1 );
+    BOOST_CHECK_EQUAL( ALTIUM_PROJECT_FILE::ErcLevelOf( RPT_SEVERITY_IGNORE ), 0 );
+
+    const std::pair<SEVERITY, const char*> cases[] = { { RPT_SEVERITY_ERROR, "Type69=2\r\n" },
+                                                       { RPT_SEVERITY_WARNING, "Type69=1\r\n" },
+                                                       { RPT_SEVERITY_IGNORE, "Type69=0\r\n" } };
+
+    for( const auto& [caseSeverity, expected] : cases )
+    {
+        const SEVERITY applied = caseSeverity;
+        WRITTEN_DESIGN written( {}, wxEmptyString,
+                                [applied]( SCHEMATIC& aSchematic )
+                                {
+                                    aSchematic.ErcSettings().SetSeverity( ERCE_PIN_NOT_CONNECTED, applied );
+                                } );
+
+        std::string text;
+        wxFFile     file( written.m_directory + wxS( "/synthetic.PrjPcb" ), wxS( "rb" ) );
+        wxString    content;
+        BOOST_REQUIRE( file.IsOpened() && file.ReadAll( &content, wxConvUTF8 ) );
+        text = std::string( content.utf8_str() );
+
+        BOOST_CHECK_MESSAGE( text.find( expected ) != std::string::npos, "expected " << expected );
+        BOOST_CHECK( text.find( "Type59=2\r\n" ) != std::string::npos );
+        BOOST_CHECK( text.find( "Type70=2\r\n" ) != std::string::npos );
+    }
 }
 
 
