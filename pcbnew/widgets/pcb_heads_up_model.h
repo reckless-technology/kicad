@@ -143,7 +143,7 @@ struct HEADS_UP_MOVE
     std::optional<double> rotationDegrees; ///< since the pick-up, counterclockwise; set for a single footprint
     std::optional<bool>   isOnBackSide;    ///< where the footprint is now; set for a single footprint
     std::optional<NET_LINE_CONNECT_MODE> netLineMode; ///< how the net lines are shown ("N" cycles it)
-    bool                  isSnapSuspended = false; ///< Ctrl is held: no snapping, so the display has no snap line
+    bool                  isSnapSuspended = false;    ///< Ctrl is held: no snapping, so the display has no snap line
     wxString              notice;          ///< a refused key's reason, one row per line of text, until the move ends
 
     bool operator==( const HEADS_UP_MOVE& aOther ) const = default;

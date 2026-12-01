@@ -89,7 +89,7 @@ inline double ToDouble( const KI_INT128& aValue )
 }
 #else
 // __extension__ marks the GCC and Clang built-in 128-bit types as deliberate, so -Wpedantic stays on everywhere else
-__extension__ typedef __int128 KI_INT128;
+__extension__ typedef __int128          KI_INT128;
 __extension__ typedef unsigned __int128 KI_UINT128;
 
 inline double ToDouble( KI_INT128 aValue )
