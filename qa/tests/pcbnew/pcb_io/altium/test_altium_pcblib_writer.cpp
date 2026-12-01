@@ -116,7 +116,7 @@ constexpr int LENGTH_TOLERANCE = 12;
 constexpr int TEXT_TOLERANCE = 6000;
 
 
-bool near( int aLeft, int aRight, int aTolerance = LENGTH_TOLERANCE )
+bool withinTolerance( int aLeft, int aRight, int aTolerance = LENGTH_TOLERANCE )
 {
     return std::abs( aLeft - aRight ) <= aTolerance;
 }
@@ -124,7 +124,7 @@ bool near( int aLeft, int aRight, int aTolerance = LENGTH_TOLERANCE )
 
 bool nearPoint( const VECTOR2I& aLeft, const VECTOR2I& aRight, int aTolerance = LENGTH_TOLERANCE )
 {
-    return near( aLeft.x, aRight.x, aTolerance ) && near( aLeft.y, aRight.y, aTolerance );
+    return withinTolerance( aLeft.x, aRight.x, aTolerance ) && withinTolerance( aLeft.y, aRight.y, aTolerance );
 }
 
 
@@ -461,19 +461,19 @@ void comparePads( const FOOTPRINT& aBefore, const FOOTPRINT& aAfter, COMPARISON&
 
         if( before->GetLocalSolderMaskMargin() != other.GetLocalSolderMaskMargin()
             && !( before->GetLocalSolderMaskMargin() && other.GetLocalSolderMaskMargin()
-                  && near( *before->GetLocalSolderMaskMargin(), *other.GetLocalSolderMaskMargin() ) ) )
+                  && withinTolerance( *before->GetLocalSolderMaskMargin(), *other.GetLocalSolderMaskMargin() ) ) )
         {
             differ( "mask margin" );
         }
 
         if( before->GetLocalSolderPasteMargin() != other.GetLocalSolderPasteMargin()
             && !( before->GetLocalSolderPasteMargin() && other.GetLocalSolderPasteMargin()
-                  && near( *before->GetLocalSolderPasteMargin(), *other.GetLocalSolderPasteMargin() ) ) )
+                  && withinTolerance( *before->GetLocalSolderPasteMargin(), *other.GetLocalSolderPasteMargin() ) ) )
         {
             differ( "paste margin" );
         }
 
-        if( !near( before->GetPadToDieLength(), other.GetPadToDieLength() ) )
+        if( !withinTolerance( before->GetPadToDieLength(), other.GetPadToDieLength() ) )
             differ( "pad to die length" );
 
         if( before->HasHole() != other.HasHole() )
