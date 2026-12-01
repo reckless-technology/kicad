@@ -2059,19 +2059,19 @@ BOOST_AUTO_TEST_CASE( EverySchDocInTheTestData )
         try
         {
             if( isVerbose() )
-                std::cout << "FILE " << file.AfterLast( '/' ) << std::endl;
+                std::cout << "FILE " << wxFileName( file ).GetFullName() << std::endl;
 
             SCH_COMPARISON result = roundTrip( file, false, {}, &omissions );
 
             if( result.m_netlistsDiffer )
-                differingNetlists.insert( utf8( file.AfterLast( '/' ) ) );
+                differingNetlists.insert( utf8( wxFileName( file ).GetFullName() ) );
 
             total.Add( result );
         }
         catch( const IO_ERROR& error )
         {
             unreadable++;
-            std::cout << "not read: " << file.AfterLast( '/' ) << ": " << error.What() << std::endl;
+            std::cout << "not read: " << wxFileName( file ).GetFullName() << ": " << error.What() << std::endl;
         }
     }
 
