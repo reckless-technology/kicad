@@ -672,7 +672,6 @@ public:
         if( dir.GetName() == wxS( "colors" ) ||
             dir.GetName() == wxS( "3d" ) )
         {
-
             dir = mapToDestination( wxFileName::DirName( dirPath ), true );
 
             if( !wxDirExists( dir.GetPath() ) )
