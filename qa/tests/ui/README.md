@@ -66,9 +66,15 @@ They are generated on Linux under Mesa software rendering with the fonts the bui
 fontconfig and GTK settings (above), so one set of references holds on every Linux machine. Update them with
 `KICAD_UI_UPDATE_REFERENCES=1`.
 
-A comparison that differs is captured again after a short wait (up to three times) before it fails, because a loaded
-machine can finish a canvas redraw a moment after the screen has looked still; a real difference stays on every
-attempt. `KICAD_UI_TIME_SCALE=<factor>` multiplies every wait's time limit (a sanitizer build is two to three times
+A comparison that differs is captured again, after the screen settles, for up to 20 s (`CHECK_SETTLE_TIME`) before it
+fails, because a loaded machine can finish a canvas redraw seconds after the screen has looked still; a real difference
+stays on every attempt. Under load the suite also relies on these, all in the harness: `wait_idle` needs the editor's
+processor time to be still as well as the screen (a redraw that has not started leaves the screen unchanged); a click or
+a drag first waits for the editor to catch up (`wait_editor_quiet`), because the editor reads the pointer when it handles
+the event, not when it was sent; the old-format bar is waited for before it is closed, since a click on its button
+before it is drawn lands on the canvas; and no wait gives up in under 60 s (`MINIMUM_WAIT`). A moving thing that
+is not the point of a picture (the pointer's crosshair, a part frozen mid-move) is masked rather than waited for.
+`KICAD_UI_TIME_SCALE=<factor>` multiplies every wait's time limit (a sanitizer build is two to three times
 slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limits.
 
 ## The cases

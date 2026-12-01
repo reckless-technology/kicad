@@ -252,8 +252,7 @@ def case( session, arguments ):
     session.wait_idle()
 
     # close the old-format bar and put the pointer on the canvas, as the other cases do, so the key goes to the editor
-    session.click( *session.position( 'pcbnew', 'infobar_close' ) )
-    session.wait_idle()
+    session.close_infobar( 'pcbnew' )
     session.move( *session.position( 'pcbnew', 'canvas_center' ) )
     session.key( 'ctrl+shift+q' )
     try:
