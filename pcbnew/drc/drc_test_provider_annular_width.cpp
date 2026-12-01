@@ -49,6 +49,8 @@ public:
 
     virtual bool Run() override;
 
+    virtual bool SupportsItemScope() const override { return true; }
+
     virtual const wxString GetName() const override { return wxT( "annular_width" ); };
 };
 
@@ -426,20 +428,18 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
                 return true;
             };
 
-    BOARD* board = m_drcEngine->GetBoard();
-    size_t ii = 0;
-    size_t total = 0;
+    size_t                  ii = 0;
+    size_t                  total = 0;
+    std::vector<PCB_TRACK*> tracks = tracksInScope();
+    std::vector<PAD*>       pads = padsInScope();
 
-    for( PCB_TRACK* item : board->Tracks() )
+    for( PCB_TRACK* item : tracks )
         total += calcEffort( item );
 
-    for( FOOTPRINT* footprint : board->Footprints() )
-    {
-        for( PAD* pad : footprint->Pads() )
-            total += calcEffort( pad );
-    }
+    for( PAD* pad : pads )
+        total += calcEffort( pad );
 
-    for( PCB_TRACK* item : board->Tracks() )
+    for( PCB_TRACK* item : tracks )
     {
         ii += calcEffort( item );
 
@@ -450,18 +450,15 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
             break;
     }
 
-    for( FOOTPRINT* footprint : board->Footprints() )
+    for( PAD* pad : pads )
     {
-        for( PAD* pad : footprint->Pads() )
-        {
-            ii += calcEffort( pad );
+        ii += calcEffort( pad );
 
-            if( !reportProgress( ii, total, progressDelta ) )
-                return false;   // DRC cancelled
+        if( !reportProgress( ii, total, progressDelta ) )
+            return false; // DRC cancelled
 
-            if( !checkAnnularWidth( pad ) )
-                break;
-        }
+        if( !checkAnnularWidth( pad ) )
+            break;
     }
 
     return !m_drcEngine->IsCancelled();

@@ -28,7 +28,14 @@
 #include <drc/drc_engine.h>
 #include <drc/drc_rtree.h>
 #include <drc/drc_cache_generator.h>
+#include <core/profile.h>
+
+#include <algorithm>
 #include <mutex>
+#include <set>
+
+static const wxChar* traceDrcProfile = wxT( "KICAD_DRC_PROFILE" );
+
 
 bool DRC_CACHE_GENERATOR::Run()
 {
@@ -38,11 +45,160 @@ bool DRC_CACHE_GENERATOR::Run()
     // have to start out empty.
     m_board->IncrementTimeStamp();
 
+    computeLargestClearances();
+
+    std::vector<ZONE*> allZones = collectZones();
+
+    if( !RebuildCopperItemTree() )
+        return false; // DRC cancelled
+
+    if( !reportPhase( _( "Tessellating copper zones..." ) ) )
+        return false; // DRC cancelled
+
+    // Cache zone bounding boxes, triangulation, copper zone rtrees, and footprint courtyards
+    // before we start.
+
+    for( FOOTPRINT* footprint : m_board->Footprints() )
+    {
+        footprint->BuildCourtyardCaches();
+        footprint->BuildNetTieCache();
+    }
+
+    if( !cacheZones( allZones ) )
+        return false; // DRC cancelled
+
+    m_board->m_ZoneIsolatedIslandsMap.clear();
+
+    for( ZONE* zone : m_board->Zones() )
+    {
+        if( !zone->GetIsRuleArea() && !zone->IsTeardropArea() && !zone->IsCopperThieving() )
+        {
+            zone->GetLayerSet().RunOnLayers(
+                    [&]( PCB_LAYER_ID layer )
+                    {
+                        m_board->m_ZoneIsolatedIslandsMap[zone][layer] = ISOLATED_ISLANDS();
+                    } );
+        }
+    }
+
+    m_board->UpdateBoardOutline();
+
+    if( m_board->BoardOutline() )
+        m_board->BoardOutline()->GetOutline().BuildBBoxCaches();
+
+    std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_board->GetConnectivity();
+
+    connectivity->ClearRatsnest();
+    connectivity->Build( m_board, m_drcEngine->GetProgressReporter() );
+    connectivity->FillIsolatedIslandsMap( m_board->m_ZoneIsolatedIslandsMap, true );
+
+    return !m_drcEngine->IsCancelled();
+}
+
+
+bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
+{
+    PROF_TIMER stepTimer;
+
+    auto traceStep = [&]( const wxChar* aStep )
+    {
+        wxLogTrace( traceDrcProfile, "Scoped DRC cache step '%s' took %0.3f ms", aStep, stepTimer.msecs() );
+        stepTimer.Start();
+    };
+
+    m_board = m_drcEngine->GetBoard();
+    m_board->IncrementTimeStamp();
+
+    computeLargestClearances();
+    traceStep( wxT( "largest clearances" ) );
+
+    std::vector<ZONE*> allZones = collectZones();
+    traceStep( wxT( "zone lists" ) );
+
+    if( !RebuildCopperItemTree() )
+        return false; // DRC cancelled
+
+    traceStep( wxT( "copper item tree" ) );
+
+    // A courtyard follows its footprint's moves and is built when first asked for, so only the
+    // scope's footprints need theirs again.  A net tie's cache is read for every item near it.
+    std::set<FOOTPRINT*> scopeFootprints;
+
+    for( BOARD_ITEM* item : aScope.GetItems() )
+    {
+        if( item->Type() == PCB_FOOTPRINT_T )
+            scopeFootprints.insert( static_cast<FOOTPRINT*>( item ) );
+        else if( FOOTPRINT* parent = item->GetParentFootprint() )
+            scopeFootprints.insert( parent );
+    }
+
+    for( FOOTPRINT* footprint : m_board->Footprints() )
+    {
+        if( scopeFootprints.contains( footprint ) )
+        {
+            footprint->BuildCourtyardCaches();
+            footprint->BuildNetTieCache();
+        }
+        else if( footprint->IsNetTie() )
+        {
+            footprint->BuildNetTieCache();
+        }
+    }
+
+    traceStep( wxT( "footprint caches" ) );
+
+    // Every rule area, for the conditions that read them.  Of the copper zones, a scope that holds
+    // a zone needs all of them, since any item near the zone is then tested against every zone near
+    // it; otherwise only those an item of the scope reaches, as the providers' zone queries do.
+    std::vector<ZONE*> zones;
+
+    if( aScope.HasZones() )
+    {
+        zones = allZones;
+    }
+    else
+    {
+        std::vector<BOX2I> reach;
+
+        for( BOARD_ITEM* item : aScope.GetItems() )
+        {
+            BOX2I box = item->GetBoundingBox();
+            box.Inflate( m_board->m_DRCMaxClearance );
+            reach.push_back( box );
+        }
+
+        for( ZONE* zone : allZones )
+        {
+            if( zone->GetIsRuleArea() )
+            {
+                zones.push_back( zone );
+                continue;
+            }
+
+            BOX2I zoneBox = zone->GetBoundingBox();
+
+            if( std::any_of( reach.begin(), reach.end(),
+                             [&]( const BOX2I& aBox )
+                             {
+                                 return aBox.Intersects( zoneBox );
+                             } ) )
+            {
+                zones.push_back( zone );
+            }
+        }
+    }
+
+    bool finished = cacheZones( zones );
+    traceStep( wxT( "zone caches" ) );
+    return finished;
+}
+
+
+void DRC_CACHE_GENERATOR::computeLargestClearances()
+{
     int&           largestClearance = m_board->m_DRCMaxClearance;
     int&           largestPhysicalClearance = m_board->m_DRCMaxPhysicalClearance;
     DRC_CONSTRAINT worstConstraint;
-    LSET           boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
-    thread_pool&   tp = GetKiCadThreadPool();
 
     largestClearance = std::max( largestClearance, m_board->GetMaxClearanceValue() );
 
@@ -94,8 +250,14 @@ bool DRC_CACHE_GENERATOR::Run()
     // Ensure algorithmic safety
     largestClearance = std::min( largestClearance, INT_MAX / 3 );
     largestPhysicalClearance = std::min( largestPhysicalClearance, INT_MAX / 3 );
+}
 
-    std::set<ZONE*> allZones;
+
+std::vector<ZONE*> DRC_CACHE_GENERATOR::collectZones()
+{
+    LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
+
+    std::vector<ZONE*> allZones;
 
     auto cacheBBoxes =
             []( ZONE* zone, const LSET& copperLayers )
@@ -112,7 +274,7 @@ bool DRC_CACHE_GENERATOR::Run()
 
     for( ZONE* zone : m_board->Zones() )
     {
-        allZones.insert( zone );
+        allZones.push_back( zone );
 
         if( !zone->GetIsRuleArea() )
         {
@@ -132,7 +294,7 @@ bool DRC_CACHE_GENERATOR::Run()
     {
         for( ZONE* zone : footprint->Zones() )
         {
-            allZones.insert( zone );
+            allZones.push_back( zone );
 
             if( !zone->GetIsRuleArea() )
             {
@@ -156,6 +318,85 @@ bool DRC_CACHE_GENERATOR::Run()
         for( PCB_LAYER_ID layer : zoneCopperLayers )
             m_board->m_DRCCopperZonesByLayer[layer].push_back( zone );
     }
+
+    return allZones;
+}
+
+
+bool DRC_CACHE_GENERATOR::cacheZones( const std::vector<ZONE*>& aZones )
+{
+    thread_pool&        tp = GetKiCadThreadPool();
+    std::atomic<size_t> done( 1 );
+    std::future_status  status;
+
+    std::vector<std::future<size_t>> returns;
+
+    returns.reserve( aZones.size() );
+
+    auto cache_zones = [this, &done]( ZONE* aZone ) -> size_t
+    {
+        if( m_drcEngine->IsCancelled() )
+            return 0;
+
+        aZone->CacheBoundingBox();
+        aZone->CacheTriangulation();
+
+        if( !aZone->GetIsRuleArea() && aZone->IsOnCopperLayer() )
+        {
+            std::unique_ptr<DRC_RTREE> rtree = std::make_unique<DRC_RTREE>();
+
+            aZone->GetLayerSet().RunOnLayers(
+                    [&]( PCB_LAYER_ID layer )
+                    {
+                        if( IsCopperLayer( layer ) )
+                            rtree->Insert( aZone, layer, CLEARANCE_CONSTRAINT );
+                    } );
+
+            rtree->Build();
+
+            {
+                std::unique_lock<std::shared_mutex> writeLock( m_board->m_CachesMutex );
+                m_board->m_CopperZoneRTreeCache[aZone] = std::move( rtree );
+            }
+
+            done.fetch_add( 1 );
+        }
+
+        return 1;
+    };
+
+    for( ZONE* zone : aZones )
+    {
+        returns.emplace_back( tp.submit_task(
+                [cache_zones, zone]
+                {
+                    return cache_zones( zone );
+                } ) );
+    }
+
+    done.store( 1 );
+
+    for( const std::future<size_t>& ret : returns )
+    {
+        status = ret.wait_for( std::chrono::milliseconds( 250 ) );
+
+        while( status != std::future_status::ready )
+        {
+            reportProgress( done, aZones.size() );
+            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
+        }
+    }
+
+    return !m_drcEngine->IsCancelled();
+}
+
+bool DRC_CACHE_GENERATOR::RebuildCopperItemTree()
+{
+    m_board = m_drcEngine->GetBoard();
+
+    int          largestClearance = m_board->m_DRCMaxClearance;
+    LSET         boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
+    thread_pool& tp = GetKiCadThreadPool();
 
     size_t              count = 0;
     std::atomic<size_t> done( 1 );
@@ -230,102 +471,6 @@ bool DRC_CACHE_GENERATOR::Run()
         reportProgress( done, count );
         status = retn.wait_for( std::chrono::milliseconds( 250 ) );
     }
-
-    if( !reportPhase( _( "Tessellating copper zones..." ) ) )
-        return false;   // DRC cancelled
-
-    // Cache zone bounding boxes, triangulation, copper zone rtrees, and footprint courtyards
-    // before we start.
-
-    for( FOOTPRINT* footprint : m_board->Footprints() )
-    {
-        footprint->BuildCourtyardCaches();
-        footprint->BuildNetTieCache();
-    }
-
-    std::vector<std::future<size_t>> returns;
-
-    returns.reserve( allZones.size() );
-
-    auto cache_zones =
-            [this, &done]( ZONE* aZone ) -> size_t
-            {
-                if( m_drcEngine->IsCancelled() )
-                    return 0;
-
-                aZone->CacheBoundingBox();
-                aZone->CacheTriangulation();
-
-                if( !aZone->GetIsRuleArea() && aZone->IsOnCopperLayer() )
-                {
-                   std::unique_ptr<DRC_RTREE> rtree = std::make_unique<DRC_RTREE>();
-
-                   aZone->GetLayerSet().RunOnLayers(
-                           [&]( PCB_LAYER_ID layer )
-                           {
-                               if( IsCopperLayer( layer ) )
-                                   rtree->Insert( aZone, layer, CLEARANCE_CONSTRAINT );
-                           } );
-
-                   rtree->Build();
-
-                   {
-                       std::unique_lock<std::shared_mutex> writeLock( m_board->m_CachesMutex );
-                       m_board->m_CopperZoneRTreeCache[ aZone ] = std::move( rtree );
-                   }
-
-                   done.fetch_add( 1 );
-                }
-
-                return 1;
-            };
-
-    for( ZONE* zone : allZones )
-    {
-        returns.emplace_back( tp.submit_task(
-                [cache_zones, zone]
-                {
-                    return cache_zones( zone );
-                } ) );
-    }
-
-    done.store( 1 );
-
-    for( const std::future<size_t>& ret : returns )
-    {
-        status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-
-        while( status != std::future_status::ready )
-        {
-            reportProgress( done, allZones.size() );
-            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-        }
-    }
-
-    m_board->m_ZoneIsolatedIslandsMap.clear();
-
-    for( ZONE* zone : m_board->Zones() )
-    {
-        if( !zone->GetIsRuleArea() && !zone->IsTeardropArea() && !zone->IsCopperThieving() )
-        {
-            zone->GetLayerSet().RunOnLayers(
-                    [&]( PCB_LAYER_ID layer )
-                    {
-                        m_board->m_ZoneIsolatedIslandsMap[ zone ][ layer ] = ISOLATED_ISLANDS();
-                    } );
-        }
-    }
-
-    m_board->UpdateBoardOutline();
-
-    if( m_board->BoardOutline() )
-        m_board->BoardOutline()->GetOutline().BuildBBoxCaches();
-
-    std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_board->GetConnectivity();
-
-    connectivity->ClearRatsnest();
-    connectivity->Build( m_board, m_drcEngine->GetProgressReporter() );
-    connectivity->FillIsolatedIslandsMap( m_board->m_ZoneIsolatedIslandsMap, true );
 
     return !m_drcEngine->IsCancelled();
 }

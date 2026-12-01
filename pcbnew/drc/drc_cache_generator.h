@@ -41,4 +41,33 @@ public:
      * invalidate the caches themselves first.
      */
     virtual bool Run() override;
+
+    /**
+     * Rebuild only the board's copper item R-tree, at the board's current largest clearance.
+     *
+     * Run() calls this as one of its steps; a scoped run calls it alone after an edit, since
+     * the tree holds each item's shape at the place it had when the tree was built.
+     *
+     * @return false if the run was cancelled.
+     */
+    bool RebuildCopperItemTree();
+
+    /**
+     * Regenerate only the caches the providers that can take an item scope read, for a scoped run
+     * of @a aScope: the largest clearances, the zone lists, the copper item tree and the fill trees
+     * of the zones the scope reaches.  Connectivity is not rebuilt: a commit keeps it current.
+     *
+     * @return false if the run was cancelled.
+     */
+    bool RunScoped( const DRC_ITEM_SCOPE& aScope );
+
+private:
+    /// The board's largest clearance and largest physical clearance, as the R-trees are inflated by
+    void computeLargestClearances();
+
+    /// Fill the board's zone lists; return every zone, rule areas and footprints' zones included
+    std::vector<ZONE*> collectZones();
+
+    /// Cache the bounding box and triangulation of each of @a aZones, and the fill tree of each copper zone
+    bool cacheZones( const std::vector<ZONE*>& aZones );
 };
