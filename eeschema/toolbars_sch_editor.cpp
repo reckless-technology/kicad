@@ -46,6 +46,7 @@
 #include <widgets/sch_properties_panel.h>
 #include <widgets/sch_search_pane.h>
 #include <toolbars_sch_editor.h>
+#include <wx/intl.h>
 #include <wx/choice.h>
 #include <wx/stattext.h>
 
