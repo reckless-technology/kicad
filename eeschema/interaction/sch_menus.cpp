@@ -17,7 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "sch_menus_altium.h"
+#include "sch_menus.h"
 
 #include <memory>
 
@@ -31,6 +31,8 @@
 #include <settings/common_settings.h>
 #include <tool/action_menu.h>
 #include <tool/actions.h>
+#include <tool/tool_manager.h>
+#include <tools/sch_selection_tool.h>
 #include <tools/sch_actions.h>
 #include <widgets/panel_remote_symbol.h>
 #include <widgets/wx_menubar.h>
@@ -61,7 +63,7 @@ static MENU_DEF keyOnlyOnMacOS( const MENU_DEF& aEntry )
 }
 
 
-MENU_DEF SchAltiumPlaceMenu()
+MENU_DEF SchPlaceMenu()
 {
     using M = MENU_DEF;
 
@@ -101,7 +103,7 @@ MENU_DEF SchAltiumPlaceMenu()
 }
 
 
-MENU_DEF SchAltiumAlignMenu()
+MENU_DEF SchAlignMenu()
 {
     using M = MENU_DEF;
 
@@ -115,7 +117,7 @@ MENU_DEF SchAltiumAlignMenu()
 }
 
 
-MENU_DEF SchAltiumMenuBar()
+MENU_DEF SchMenuBar()
 {
     using M = MENU_DEF;
 
@@ -198,7 +200,7 @@ MENU_DEF SchAltiumMenuBar()
                                             M::Item( _( "&Inside Area" ), ACTIONS::selectSetRect ),
                                             M::Item( _( "Lasso S&elect" ), ACTIONS::selectSetLasso ) } ),
               M::Submenu( _( "DeSelect (&X)" ), { M::Item( _( "&All" ), ACTIONS::unselectAll ) } ),
-              SchAltiumAlignMenu(),
+              SchAlignMenu(),
               M::Submenu( _( "&Jump" ), { M::Item( _( "To &Component..." ), ACTIONS::find ) } ),
               M::Separator(),
               M::Item( _( "&Find..." ), ACTIONS::find ),
@@ -268,7 +270,7 @@ MENU_DEF SchAltiumMenuBar()
                                                M::Item( _( "&Previous Marker" ), ACTIONS::prevMarker ),
                                                M::Item( _( "&Exclude Marker" ), ACTIONS::excludeMarker ) } );
 
-    M place = SchAltiumPlaceMenu();
+    M place = SchPlaceMenu();
 
     M design = M::Submenu( _( "&Design" ),
                            { M::Item( _( "&Update PCB Document" ), ACTIONS::updatePcbFromSchematic ),
@@ -346,7 +348,7 @@ MENU_DEF SchAltiumMenuBar()
 }
 
 
-const std::vector<MENU_OMISSION>& SchAltiumMenuOmissions()
+const std::vector<MENU_OMISSION>& SchMenuOmissions()
 {
     static const std::vector<MENU_OMISSION> omissions = {
         { "T H", nullptr, "Up/Down Hierarchy: a new action, built with the sequence engine" },
@@ -356,9 +358,19 @@ const std::vector<MENU_OMISSION>& SchAltiumMenuOmissions()
 }
 
 
-WX_MENUBAR* SCH_EDIT_FRAME::createInteractionProfileMenuBar( TOOL_INTERACTIVE* aTool )
+void SCH_EDIT_FRAME::doReCreateMenuBar()
 {
-    // Open Recent is made once and cloned into each new bar, as the stock bar does
+    SCH_SELECTION_TOOL* selTool = m_toolManager->GetTool<SCH_SELECTION_TOOL>();
+    wxMenuBar*          previousMenuBar = GetMenuBar();
+
+    SetMenuBar( createMenuBar( selTool ) );
+    delete previousMenuBar;
+}
+
+
+WX_MENUBAR* SCH_EDIT_FRAME::createMenuBar( TOOL_INTERACTIVE* aTool )
+{
+    // Open Recent is made once and cloned into each new bar
     static ACTION_MENU* openRecentMenu = nullptr;
 
     MENU_SLOT_FILLER fillSlot = [&]( const std::string& aSlot, const MENU_DEF& aNode, ACTION_MENU& aParent )
@@ -410,7 +422,7 @@ WX_MENUBAR* SCH_EDIT_FRAME::createInteractionProfileMenuBar( TOOL_INTERACTIVE* a
         }
     };
 
-    WX_MENUBAR* menuBar = BuildMenuBar( SchAltiumMenuBar(), aTool, fillSlot );
+    WX_MENUBAR* menuBar = BuildMenuBar( SchMenuBar(), aTool, fillSlot );
 
     // Entries that exist under a project manager only, or that depend on a setting read when the bar is shown
     if( wxMenuItem* item = menuBar->FindItem( ACTIONS::updatePcbFromSchematic.GetUIId() ) )
@@ -444,7 +456,7 @@ WX_MENUBAR* SCH_EDIT_FRAME::createInteractionProfileMenuBar( TOOL_INTERACTIVE* a
 }
 
 
-const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& SchAltiumSequenceRoots()
+const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& SchSequenceRoots()
 {
     static const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>> roots = {
         { &ACTIONS::sequencePlace, 'P' },   { &ACTIONS::sequenceEdit, 'E' },     { &ACTIONS::sequenceMove, 'M' },
@@ -460,7 +472,7 @@ const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& SchAltiumSequenceRo
 
 bool SCH_EDIT_FRAME::GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const
 {
-    aSpec.m_tree = std::make_shared<const MENU_DEF>( SchAltiumMenuBar() );
-    aSpec.m_roots = SchAltiumSequenceRoots();
+    aSpec.m_tree = std::make_shared<const MENU_DEF>( SchMenuBar() );
+    aSpec.m_roots = SchSequenceRoots();
     return true;
 }

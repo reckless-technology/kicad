@@ -17,8 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef SCH_MENUS_ALTIUM_H
-#define SCH_MENUS_ALTIUM_H
+#ifndef SCH_MENUS_H
+#define SCH_MENUS_H
 
 #include <utility>
 #include <vector>
@@ -26,25 +26,25 @@
 #include <menu_def.h>
 
 /**
- * The schematic editor's menu bar for the Altium-style interaction profile, as a tree (interaction-profile note,
- * 5.4 and 6.1). Built on each call, so the labels follow the language.
+ * The schematic editor's menu bar, as a tree (interaction-profile note, 5.4 and 6.1). Built on each call, so the labels
+ * follow the language.
  */
-MENU_DEF SchAltiumMenuBar();
+MENU_DEF SchMenuBar();
 
 /// The Place menu of the tree (the `P` sequence), which the right-click menu's Place submenu is too.
-MENU_DEF SchAltiumPlaceMenu();
+MENU_DEF SchPlaceMenu();
 
 /// The Align menu of the tree (the `A` sequence), which the right-click menu's Align submenu is too.
-MENU_DEF SchAltiumAlignMenu();
+MENU_DEF SchAlignMenu();
 
 /**
  * What the note's schematic table has that the tree leaves out on purpose: the entries marked "new" or "-", and the
  * aliases of an entry the tree already has.
  */
-const std::vector<MENU_OMISSION>& SchAltiumMenuOmissions();
+const std::vector<MENU_OMISSION>& SchMenuOmissions();
 
 /// The key-sequence roots of the schematic editor: each root action and the mnemonic of the menu it opens
-const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& SchAltiumSequenceRoots();
+const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& SchSequenceRoots();
 
 /// The slots in the tree that the frame fills in (see MENU_SLOT_FILLER).
 namespace SCH_MENU_SLOT
@@ -55,4 +55,4 @@ constexpr const char* PLUGINS = "plugins";
 constexpr const char* LANGUAGES = "languages";
 } // namespace SCH_MENU_SLOT
 
-#endif // SCH_MENUS_ALTIUM_H
+#endif // SCH_MENUS_H

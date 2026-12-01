@@ -24,8 +24,6 @@
 #include <api/api_plugin_manager.h>
 #include <dialogs/dialog_symbol_fields_table.h>
 #include <sch_draw_panel.h>
-#include <interaction/sch_toolbar_altium.h>
-#include <interaction_profile.h>
 #include <sch_edit_frame.h>
 #include <variant_proxy_undo_item.h>
 #include <kiface_base.h>
@@ -37,6 +35,7 @@
 #include <settings/common_settings.h>
 #include <tool/action_toolbar.h>
 #include <tool/ui/toolbar_context_menu_registry.h>
+#include <tool/ui/toolbar_group_collapse.h>
 #include <widgets/wx_infobar.h>
 #include <tools/sch_actions.h>
 #include <tools/sch_selection_tool.h>
@@ -59,10 +58,6 @@ ACTION_TOOLBAR_CONTROL SCH_ACTION_TOOLBAR_CONTROLS::currentVariant( "control.cur
 
 std::optional<TOOLBAR_CONFIGURATION> SCH_EDIT_TOOLBAR_SETTINGS::DefaultToolbarConfig( TOOLBAR_LOC aToolbar )
 {
-    // The Altium-style profile has its own order for the drawing toolbar; a toolbar the user customized wins over it
-    if( aToolbar == TOOLBAR_LOC::RIGHT && INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM )
-        return SchAltiumDrawingToolbar();
-
     TOOLBAR_CONFIGURATION config;
 
     // clang-format off
@@ -113,38 +108,66 @@ std::optional<TOOLBAR_CONFIGURATION> SCH_EDIT_TOOLBAR_SETTINGS::DefaultToolbarCo
         break;
 
     case TOOLBAR_LOC::RIGHT:
-        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Selection modes" ) )
+        // The selection filter, which KiCad has as a panel
+        config.AppendAction( ACTIONS::showSelectionFilter );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Move" ) )
+                            .AddAction( SCH_ACTIONS::move )
+                            .AddAction( SCH_ACTIONS::drag )
+                            .AddAction( SCH_ACTIONS::rotateCW )
+                            .AddAction( SCH_ACTIONS::rotateCCW )
+                            .AddAction( SCH_ACTIONS::mirrorV )
+                            .AddAction( SCH_ACTIONS::mirrorH ) );
+
+        // The selection modes, and the net highlight tool, which stock keeps beside them
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Select" ) )
                             .AddAction( ACTIONS::selectSetRect )
-                            .AddAction( ACTIONS::selectSetLasso ) )
-              .AppendAction( SCH_ACTIONS::highlightNetTool );
+                            .AddAction( ACTIONS::selectSetLasso )
+                            .AddAction( SCH_ACTIONS::selectConnection )
+                            .AddAction( SCH_ACTIONS::highlightNetTool ) );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Align" ) )
+                            .AddAction( SCH_ACTIONS::alignLeft )
+                            .AddAction( SCH_ACTIONS::alignRight )
+                            .AddAction( SCH_ACTIONS::alignCenterX )
+                            .AddAction( SCH_ACTIONS::alignTop )
+                            .AddAction( SCH_ACTIONS::alignBottom )
+                            .AddAction( SCH_ACTIONS::alignCenterY )
+                            .AddAction( SCH_ACTIONS::alignToGrid ) );
 
         config.AppendSeparator()
-              .AppendAction( SCH_ACTIONS::placeSymbol )
-              .AppendAction( SCH_ACTIONS::placePower )
-              .AppendAction( SCH_ACTIONS::drawWire )
-              .AppendAction( SCH_ACTIONS::drawBus )
-              .AppendAction( SCH_ACTIONS::placeBusWireEntry )
-              .AppendAction( SCH_ACTIONS::placeNoConnect )
-              .AppendAction( SCH_ACTIONS::placeJunction )
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Labels" ) )
+              .AppendAction( SCH_ACTIONS::placeSymbol );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Nets" ) )
+                            .AddAction( SCH_ACTIONS::drawWire )
+                            .AddAction( SCH_ACTIONS::drawBus )
+                            .AddAction( SCH_ACTIONS::placeBusWireEntry )
                             .AddAction( SCH_ACTIONS::placeLabel )
-                            .AddAction( SCH_ACTIONS::placeClassLabel )
-                            .AddAction( SCH_ACTIONS::placeGlobalLabel )
-                            .AddAction( SCH_ACTIONS::placeHierLabel ) )
-              .AppendAction( SCH_ACTIONS::drawRuleArea )
-              .AppendAction( SCH_ACTIONS::drawSheet )
-              .AppendAction( SCH_ACTIONS::placeSheetPin )
-              .AppendAction( SCH_ACTIONS::syncAllSheetsPins );
+                            .AddAction( SCH_ACTIONS::placeJunction ) );
 
-        config.AppendSeparator()
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Text objects" ) )
+        config.AppendAction( SCH_ACTIONS::placePower );
+
+        // Altium's harnesses have no counterpart in KiCad
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Sheet symbols" ) )
+                            .AddAction( SCH_ACTIONS::drawSheet )
+                            .AddAction( SCH_ACTIONS::placeSheetPin )
+                            .AddAction( SCH_ACTIONS::syncAllSheetsPins ) );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Connectors" ) )
+                            .AddAction( SCH_ACTIONS::placeHierLabel )
+                            .AddAction( SCH_ACTIONS::placeGlobalLabel ) );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Directives" ) )
+                            .AddAction( SCH_ACTIONS::placeClassLabel )
+                            .AddAction( SCH_ACTIONS::placeNoConnect )
+                            .AddAction( SCH_ACTIONS::drawRuleArea ) );
+
+        config.AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Text objects" ) )
                             .AddAction( SCH_ACTIONS::placeSchematicText )
-                            .AddAction( SCH_ACTIONS::drawTextBox ) )
-              .AppendAction( SCH_ACTIONS::drawTable )
-              .AppendAction( SCH_ACTIONS::drawRectangle )
-              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Circle" ) )
-                            .AddAction( SCH_ACTIONS::drawCircle )
-                            .AddAction( SCH_ACTIONS::drawEllipse ) )
+                            .AddAction( SCH_ACTIONS::drawTextBox )
+                            .AddAction( SCH_ACTIONS::drawTable ) );
+
+        config.AppendAction( SCH_ACTIONS::drawLines )
               .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Arc" ) )
                             .AddAction( SCH_ACTIONS::drawArcCenter )
                             .AddAction( SCH_ACTIONS::drawArcStartEndMid )
@@ -152,11 +175,17 @@ std::optional<TOOLBAR_CONFIGURATION> SCH_EDIT_TOOLBAR_SETTINGS::DefaultToolbarCo
                             .AddAction( SCH_ACTIONS::drawArcTangent )
                             .AddAction( SCH_ACTIONS::drawArcStartDirEnd )
                             .AddAction( SCH_ACTIONS::drawEllipseArc ) )
-              .AppendAction( SCH_ACTIONS::drawBezier )
+              .AppendGroup( TOOLBAR_GROUP_CONFIG( _( "Circle" ) )
+                            .AddAction( SCH_ACTIONS::drawCircle )
+                            .AddAction( SCH_ACTIONS::drawEllipse ) )
+              .AppendAction( SCH_ACTIONS::drawRectangle )
               .AppendAction( SCH_ACTIONS::drawPolygon )
-              .AppendAction( SCH_ACTIONS::drawLines )
+              .AppendAction( SCH_ACTIONS::drawBezier )
               .AppendAction( SCH_ACTIONS::placeImage )
               .AppendAction( ACTIONS::deleteTool );
+
+        // A group of one action would show a drop-down corner with nothing to drop down
+        CollapseSmallToolbarGroups( config );
 
         break;
 

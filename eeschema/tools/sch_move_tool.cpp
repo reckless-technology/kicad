@@ -29,7 +29,6 @@
 #include <wx/utils.h>
 #include <trigo.h>
 #include <gal/graphics_abstraction_layer.h>
-#include <interaction_profile.h>
 #include <tool/tool_manager.h>
 #include <tools/ee_grid_helper.h>
 #include <tools/sch_drag_net_collision.h>
@@ -761,9 +760,9 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
         }
     }
 
-    // Under the Altium-style profile a Ctrl+drag starts the move or the drag, so Ctrl is still held when the tool
-    // starts and, as for a paste, would switch grid snapping off until the key is let go.
-    if( INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM && wxGetKeyState( WXK_CONTROL ) )
+    // A Ctrl+drag starts the move or the drag, so Ctrl is still held when the tool starts and, as for a paste, would
+    // switch grid snapping off until the key is let go.
+    if( wxGetKeyState( WXK_CONTROL ) )
         pasteHoldingCtrl = true;
 
     Activate();

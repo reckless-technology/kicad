@@ -19,7 +19,7 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
-#include <interaction/sch_menus_altium.h>
+#include <interaction/sch_menus.h>
 #include <interaction_profile.h>
 #include <kiface_base.h>
 #include <key_sequence.h>
@@ -128,11 +128,11 @@ const std::vector<MENU_TREE_ROW>& tableRows()
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( SchAltiumMenuTree )
+BOOST_AUTO_TEST_SUITE( SchMenuTree )
 
 BOOST_AUTO_TEST_CASE( EveryEntryResolvesToARegisteredAction )
 {
-    MENU_DEF bar = SchAltiumMenuBar();
+    MENU_DEF bar = SchMenuBar();
 
     BOOST_CHECK_GE( bar.Actions().size(), 150u );
     BOOST_CHECK_GT( bar.Actions().size(), bar.m_children.size() );
@@ -143,7 +143,7 @@ BOOST_AUTO_TEST_CASE( EveryEntryResolvesToARegisteredAction )
 
 BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
 {
-    MENU_DEF bar = SchAltiumMenuBar();
+    MENU_DEF bar = SchMenuBar();
 
     BOOST_CHECK_GE( bar.m_children.size(), 9u );
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::MnemonicProblems( bar, 9 ),
@@ -153,34 +153,34 @@ BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
 
 BOOST_AUTO_TEST_CASE( NothingTheNoteMarksAsExistingDisappears )
 {
-    MENU_DEF bar = SchAltiumMenuBar();
+    MENU_DEF bar = SchMenuBar();
 
     BOOST_CHECK_GE( tableRows().size(), 20u );
-    BOOST_CHECK( !SchAltiumMenuOmissions().empty() );
+    BOOST_CHECK( !SchMenuOmissions().empty() );
     MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::DisappearanceProblems( bar, SchAltiumMenuOmissions(), tableRows() ),
+            MENU_TREE_CHECKS::DisappearanceProblems( bar, SchMenuOmissions(), tableRows() ),
             "a row of the note's table is lost, or its keys do not select its action" );
 }
 
 
 BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped )
 {
-    MENU_DEF bar = SchAltiumMenuBar();
+    MENU_DEF bar = SchMenuBar();
 
     BOOST_CHECK_GE( tableRows().size(), 80u );
     MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::SequenceProblems( bar, SchAltiumSequenceRoots(), tableRows() ),
+            MENU_TREE_CHECKS::SequenceProblems( bar, SchSequenceRoots(), tableRows() ),
             "a sequence of the note's table 6.1 does not run the action the note names" );
 }
 
 
 BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuAndIsBoundToItsLetterInTheProfileTable )
 {
-    MENU_DEF bar = SchAltiumMenuBar();
+    MENU_DEF bar = SchMenuBar();
 
-    BOOST_CHECK_EQUAL( SchAltiumSequenceRoots().size(), 15u );
+    BOOST_CHECK_EQUAL( SchSequenceRoots().size(), 15u );
     MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::RootProblems( bar, SchAltiumSequenceRoots(),
+            MENU_TREE_CHECKS::RootProblems( bar, SchSequenceRoots(),
                                             INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ),
                                             tableRows() ),
             "a root is not registered, opens no menu, or is not bound to its letter" );
@@ -189,7 +189,7 @@ BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuAndIsBoundToItsLetterInTheProfileTable 
 
 BOOST_AUTO_TEST_CASE( TheKeyOnlyEntriesAreInTheTreeButNotInTheMenuBar )
 {
-    MENU_DEF bar = SchAltiumMenuBar();
+    MENU_DEF bar = SchMenuBar();
 
     // The Z popup is a menu of the tree that the bar does not show
     const MENU_DEF* zoom = KEY_SEQUENCE::FindRoot( bar, 'Z' );
@@ -213,7 +213,7 @@ BOOST_AUTO_TEST_CASE( SaveAsAndOpenAreSequencesOnlyWhereTheMenuHasThem )
 {
     // File > Save As and Open are entries of a stand-alone editor: under the project manager they are not in the menu,
     // and so are not typed (F A and F O). Save and Print are always there.
-    MENU_DEF bar = SchAltiumMenuBar();
+    MENU_DEF bar = SchMenuBar();
 
     BOOST_CHECK_EQUAL( KEY_SEQUENCE::Resolve( bar, { 'F', 'A' } ) != nullptr, Kiface().IsSingle() );
     BOOST_CHECK_EQUAL( KEY_SEQUENCE::Resolve( bar, { 'F', 'O' } ) != nullptr, Kiface().IsSingle() );
@@ -224,7 +224,7 @@ BOOST_AUTO_TEST_CASE( SaveAsAndOpenAreSequencesOnlyWhereTheMenuHasThem )
 
 BOOST_AUTO_TEST_CASE( EverySlotIsOneTheFrameFills )
 {
-    std::vector<std::string> slots = SchAltiumMenuBar().Slots();
+    std::vector<std::string> slots = SchMenuBar().Slots();
 
     BOOST_REQUIRE_EQUAL( slots.size(), 4u );
 

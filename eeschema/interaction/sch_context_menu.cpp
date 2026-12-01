@@ -17,9 +17,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "sch_context_menu_altium.h"
+#include "sch_context_menu.h"
 
-#include "sch_menus_altium.h"
+#include "sch_menus.h"
 
 #include <eeschema_settings.h>
 #include <sch_edit_frame.h>
@@ -64,7 +64,7 @@ M slotOf( const char* aTitle, const SELECTION_CONDITION& aCondition )
 } // namespace
 
 
-MENU_DEF SchAltiumContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSelectionTool )
+MENU_DEF SchContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSelectionTool )
 {
     const SELECTION_CONDITION belowRootSheet = [aFrame]( const SELECTION& )
     {
@@ -119,10 +119,10 @@ MENU_DEF SchAltiumContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSele
     const SELECTION_CONDITION group = S::Count( 1 ) && S::HasType( SCH_GROUP_T );
     const SELECTION_CONDITION shapes = S::Count( 1 ) && S::OnlyTypes( shapeTypes );
 
-    M place = SchAltiumPlaceMenu();
+    M place = SchPlaceMenu();
     place.m_label = _( "Place" );
 
-    M align = SchAltiumAlignMenu();
+    M align = SchAlignMenu();
     align.m_label = _( "Align" );
     align.m_show = S::NotEmpty;
 
@@ -131,8 +131,7 @@ MENU_DEF SchAltiumContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSele
         entry.m_show =
                 entry.m_action == &SCH_ACTIONS::alignToGrid ? SELECTION_CONDITION( S::NotEmpty ) : S::MoreThan( 1 );
 
-    // The items are shown by the conditions of the tools' own menus, so a right-click offers the same things in either
-    // profile and only the arrangement differs
+    // The items are shown by the conditions of the tools' own menus
     return M::Submenu(
             wxEmptyString,
             { M::Item( _( "Find Text..." ), ACTIONS::find ),

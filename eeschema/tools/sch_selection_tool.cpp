@@ -71,7 +71,7 @@
 #include <wx/log.h>
 #include <wx/settings.h>
 #include <interaction_profile.h>
-#include <interaction/sch_context_menu_altium.h>
+#include <interaction/sch_context_menu.h>
 #include <menu_def.h>
 
 #include "symb_transforms_utils.h"
@@ -765,15 +765,15 @@ bool SCH_SELECTION_TOOL::Init()
 }
 
 
-CONDITIONAL_MENU* SCH_SELECTION_TOOL::altiumContextMenu()
+CONDITIONAL_MENU* SCH_SELECTION_TOOL::idleContextMenu()
 {
     SCH_EDIT_FRAME* editFrame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
 
     // The symbol editor and the symbol viewer keep KiCad's menus
-    if( !editFrame || INTERACTION_PROFILE::Active() != INTERACTION_PROFILE_ID::ALTIUM )
+    if( !editFrame )
         return nullptr;
 
-    if( !m_altiumContextMenu )
+    if( !m_idleContextMenu )
     {
         // A slot shows the submenu that another tool made for KiCad's own menu, found by its title
         CONDITIONAL_SLOT_FILLER fillSlot = [this]( const MENU_DEF& aSlot ) -> ACTION_MENU*
@@ -792,10 +792,10 @@ CONDITIONAL_MENU* SCH_SELECTION_TOOL::altiumContextMenu()
             return nullptr;
         };
 
-        m_altiumContextMenu.reset( BuildConditionalMenu( SchAltiumContextMenu( editFrame, this ), this, fillSlot ) );
+        m_idleContextMenu.reset( BuildConditionalMenu( SchContextMenu( editFrame, this ), this, fillSlot ) );
     }
 
-    return m_altiumContextMenu.get();
+    return m_idleContextMenu.get();
 }
 
 
@@ -1077,8 +1077,8 @@ int SCH_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
             if( !selCancelled )
             {
-                if( CONDITIONAL_MENU* altiumMenu = altiumContextMenu() )
-                    m_menu->ShowContextMenu( m_selection, *altiumMenu );
+                if( CONDITIONAL_MENU* idleMenu = idleContextMenu() )
+                    m_menu->ShowContextMenu( m_selection, *idleMenu );
                 else
                     m_menu->ShowContextMenu( m_selection );
             }
@@ -1125,12 +1125,9 @@ int SCH_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
                 continue;
             }
 
-            // Under the Altium-style profile, Ctrl+drag is the other of move and drag, not an
-            // exclusive-or selection modifier. Ctrl+Shift is still the subtractive box selection.
-            const bool isCtrlDragInversion =
-                    !m_isSymbolEditor
-                    && INTERACTION_PROFILE::IsCtrlDragInversion( INTERACTION_PROFILE::Active(),
-                                                                 evt->Modifier( MD_CTRL ), evt->Modifier( MD_SHIFT ) );
+            // Ctrl+drag is the other of move and drag, not an exclusive-or selection modifier. Ctrl+Shift is still
+            // the subtractive box selection.
+            const bool isCtrlDragInversion = !m_isSymbolEditor && evt->Modifier( MD_CTRL ) && !evt->Modifier( MD_SHIFT );
 
             // drag with LMB? Select multiple objects (or at least draw a selection box) or
             // drag them
@@ -1228,10 +1225,9 @@ int SCH_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
                 {
                     // drag_is_move option exists only in schematic editor, not in symbol editor
                     // (m_frame->eeconfig() returns nullptr in Symbol Editor)
+                    // Ctrl gives the other of the Move and Drag commands that the setting picks.
                     if( m_isSymbolEditor
-                        || !INTERACTION_PROFILE::ShouldDragWithWires( INTERACTION_PROFILE::Active(),
-                                                                      m_frame->eeconfig()->m_Input.drag_is_move,
-                                                                      evt->Modifier( MD_CTRL ) ) )
+                        || m_frame->eeconfig()->m_Input.drag_is_move != static_cast<bool>( evt->Modifier( MD_CTRL ) ) )
                     {
                         m_toolMgr->RunAction( SCH_ACTIONS::move );
                     }
