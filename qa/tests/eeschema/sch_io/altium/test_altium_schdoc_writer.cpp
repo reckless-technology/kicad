@@ -2601,4 +2601,44 @@ BOOST_AUTO_TEST_CASE( ProjectErcLevelsFollowTheProjectsSeverities )
 }
 
 
+/**
+ * The anchor of a text has to survive the grid the importer reads coordinates on.  The importer
+ * reduces the anchor to that grid and then adds the offset of the face's metrics back without
+ * reducing it, so an anchor written as position - offset returns up to half a step out, and a
+ * position near a step boundary moves a whole step.  That is what #311 was: a Cambria label whose
+ * macOS metrics put it over the boundary, where the same label on Linux fell clear of it.
+ */
+BOOST_AUTO_TEST_CASE( AnchorSurvivesTheImportGrid )
+{
+    using ALTIUM_WRITING::anchorOnGrid;
+    using ALTIUM_WRITING::onImportGrid;
+
+    // the grid: rounded away from zero at a half step, as the importer rounds
+    BOOST_CHECK_EQUAL( onImportGrid( 1784844 ), 1784840 );
+    BOOST_CHECK_EQUAL( onImportGrid( 1784845 ), 1784850 );
+    BOOST_CHECK_EQUAL( onImportGrid( -1784845 ), -1784850 );
+
+    // what the importer makes of an anchor we wrote, given the offset it measures for itself
+    auto reimported = []( int aAnchor, int aOffset )
+    {
+        return onImportGrid( aAnchor ) + aOffset;
+    };
+
+    // #311 itself, with the numbers the round trip gave: the offset is not a multiple of the grid
+    BOOST_CHECK_EQUAL( onImportGrid( reimported( anchorOnGrid( 1784844, 5167 ), 5167 ) ), onImportGrid( 1784844 ) );
+
+    // Offsets exactly half a step out are the case a plain rounding cannot place, since every grid
+    // point plus such an offset lands on a half step.  Solving for the anchor must still return each
+    // position to the grid point it reduces to now, whichever way the halves fall.
+    for( int position = 1784830; position <= 1784869; ++position )
+    {
+        for( int offset : { 5165, 5175, -5165, -5175, 5, -5, 0, 5167, -5167 } )
+        {
+            BOOST_CHECK_EQUAL( onImportGrid( reimported( anchorOnGrid( position, offset ), offset ) ),
+                               onImportGrid( position ) );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
