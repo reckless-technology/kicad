@@ -1538,6 +1538,40 @@ BOOST_AUTO_TEST_CASE( LibraryOfABoardHasNoFreePads )
 }
 
 
+/// A footprint with a designator is never left out of the library, whatever it is marked: a board only footprint (a
+/// holder the schematic does not have) and one with a name of one character or an odd one among them
+BOOST_AUTO_TEST_CASE( LibraryOfABoardKeepsEveryFootprintWithADesignator )
+{
+    BOARD board;
+
+    auto addFootprint = [&]( const wxString& aName, const wxString& aReference, bool aIsBoardOnly )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( wxS( "lib" ), aName ) );
+        footprint->SetReference( aReference );
+
+        if( aIsBoardOnly )
+            footprint->SetAttributes( FP_BOARD_ONLY );
+
+        addPad( *footprint, wxS( "1" ), PAD_ATTRIB::PTH, VECTOR2I( 0, 0 ), PAD_SHAPE::CIRCLE,
+                VECTOR2I( 1000000, 1000000 ) );
+        board.Add( footprint );
+    };
+
+    addFootprint( wxS( "HOLDER_20MM" ), wxS( "FSH1" ), true ); // board only, with a designator
+    addFootprint( wxS( "R" ), wxS( "R1" ), false );
+    addFootprint( wxS( "~" ), wxS( "TP1" ), true );
+    addFootprint( wxS( "HOLDER_20MM" ), wxEmptyString, true ); // a free pad that shares the name: not a footprint
+
+    std::set<wxString> names;
+
+    for( const FOOTPRINT* footprint : ALTIUM_PCBLIB_WRITER::FootprintsOfBoard( board ) )
+        names.insert( footprint->GetFPID().GetLibItemName().wx_str() );
+
+    BOOST_CHECK( names == std::set<wxString>( { wxS( "HOLDER_20MM" ), wxS( "R" ), wxS( "~" ) } ) );
+}
+
+
 /// A footprint's embedded 3D model is written in the library, with the body that places it
 BOOST_AUTO_TEST_CASE( LibraryEmbedsTheModelsOfItsFootprints )
 {

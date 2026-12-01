@@ -29,7 +29,11 @@
 #include <magic_enum.hpp>
 #include <wx/filename.h>
 
+#include <drawing_sheet/ds_data_item.h>
+#include <drawing_sheet/ds_data_model.h>
+#include <drawing_sheet/ds_draw_item.h>
 #include <lib_id.h>
+#include <project.h>
 #include <page_info.h>
 #include <schematic.h>
 #include <schematic_settings.h>
@@ -67,8 +71,113 @@ constexpr int RECORD_SHEET = 31;
 constexpr int RECORD_SHEET_NAME = 32;
 constexpr int RECORD_FILE_NAME = 33;
 constexpr int RECORD_BUS_ENTRY = 37;
+constexpr int RECORD_TEMPLATE = 39;
 
 constexpr int WIRE_COLOR = 0x800000; // Altium's dark blue, the importer's default for a wire
+
+constexpr int PORT_BORDER_COLOR = 0x000080; // Altium's dark red, the border of the ports and sheet entries it places
+constexpr int PORT_FILL_COLOR = 0x80FFFF;   // and the pale yellow it fills them with
+
+/// The page sizes of Altium's standard sheets, in its units of 10 mil, by its sheet style number
+struct STANDARD_SHEET
+{
+    int m_style;
+    int m_width;
+    int m_height;
+};
+
+constexpr STANDARD_SHEET STANDARD_SHEETS[] = {
+    { 0, 1150, 760 },   { 1, 1550, 1110 },  { 2, 2230, 1570 },  { 3, 3150, 2230 }, { 4, 4460, 3150 },
+    { 5, 950, 750 },    { 6, 1500, 950 },   { 7, 2000, 1500 },  { 8, 3200, 2000 }, { 9, 4200, 3200 },
+    { 10, 1100, 850 },  { 11, 1400, 850 },  { 12, 1700, 1100 }, { 13, 990, 790 },  { 14, 1540, 990 },
+    { 15, 2060, 1560 }, { 16, 3260, 2060 }, { 17, 4280, 3280 },
+};
+
+/// The style Altium writes for a sheet of its own size, which for a custom one is the last it was based on
+constexpr int CUSTOM_SHEET_STYLE = 12;
+
+/// The width of Altium's own sheet border, in units of 10 mil
+constexpr int BORDER_MARGIN = 20;
+
+/// The sheet's system parameters in the order Altium writes them, with the KiCad title block field each takes ("" for
+/// none). A parameter that has no value says "*", which Altium fills in itself.
+struct SHEET_PARAMETER
+{
+    const char* m_name;
+    const char* m_variable;
+    bool        m_isSystem; ///< Altium fills it in when the sheet has no value
+};
+
+constexpr SHEET_PARAMETER SHEET_PARAMETERS[] = {
+    { "CurrentTime", "", true },
+    { "CurrentDate", "", true },
+    { "Time", "", true },
+    { "Date", "ISSUE_DATE", true },
+    { "DocumentFullPathAndName", "", true },
+    { "DocumentName", "", true },
+    { "ModifiedDate", "", true },
+    { "ApprovedBy", "COMMENT8", true },
+    { "CheckedBy", "COMMENT7", true },
+    { "Author", "", true },
+    { "CompanyName", "COMPANY", true },
+    { "DrawnBy", "COMMENT6", true },
+    { "Engineer", "COMMENT9", true },
+    { "Organization", "COMPANY", false },
+    { "Address1", "COMMENT2", false },
+    { "Address2", "COMMENT3", false },
+    { "Address3", "COMMENT4", false },
+    { "Address4", "COMMENT5", false },
+    { "Title", "TITLE", false },
+    { "DocumentNumber", "COMMENT1", false },
+    { "Revision", "REVISION", false },
+    { "SheetNumber", "#", false },
+    { "SheetTotal", "##", false },
+    { "Rule", "", true },
+    { "ImagePath", "", true },
+    { "ProjectName", "", true },
+    { "Application_BuildNumber", "", true },
+};
+
+/// Altium's name for the special string a KiCad drawing sheet variable stands for
+wxString altiumSpecialStringOf( const wxString& aVariable )
+{
+    static const std::map<wxString, wxString> names = {
+        { wxS( "COMPANY" ), wxS( "ORGANIZATION" ) }, { wxS( "COMMENT1" ), wxS( "DOCUMENTNUMBER" ) },
+        { wxS( "COMMENT2" ), wxS( "ADDRESS1" ) },    { wxS( "COMMENT3" ), wxS( "ADDRESS2" ) },
+        { wxS( "COMMENT4" ), wxS( "ADDRESS3" ) },    { wxS( "COMMENT5" ), wxS( "ADDRESS4" ) },
+        { wxS( "COMMENT6" ), wxS( "DRAWNBY" ) },     { wxS( "COMMENT7" ), wxS( "CHECKEDBY" ) },
+        { wxS( "COMMENT8" ), wxS( "APPROVEDBY" ) },  { wxS( "COMMENT9" ), wxS( "ENGINEER" ) },
+    };
+
+    auto found = names.find( aVariable );
+    return found == names.end() ? aVariable : found->second;
+}
+
+/// A drawing sheet text with its variables named as Altium names them: "${COMMENT1}" is "=DocumentNumber"
+wxString altiumDrawingSheetText( const wxString& aText )
+{
+    wxString text = aText;
+    wxString result;
+
+    for( size_t i = 0; i < text.length(); i++ )
+    {
+        size_t end = wxString::npos;
+
+        if( text[i] == '$' && i + 1 < text.length() && text[i + 1] == '{' )
+            end = text.find( '}', i );
+
+        if( end == wxString::npos )
+        {
+            result += text[i];
+            continue;
+        }
+
+        result += wxS( "${" ) + altiumSpecialStringOf( text.substr( i + 2, end - i - 2 ) ) + wxS( "}" );
+        i = end;
+    }
+
+    return altiumSpecialText( result );
+}
 
 /// Altium's default width of a port, in internal units: the importer takes the port's far end from it
 int portWidthFor( const wxString& aName )
@@ -84,24 +193,47 @@ class SHEET_BUILDER
 public:
     SHEET_BUILDER( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                    const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, const wxString& aFontFace,
-                   ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat ) :
+                   ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
+                   bool aDoesWriteDrawingSheet ) :
             m_screen( aScreen ),
             m_path( aPath ),
+            m_schematic( aSchematic ),
             m_sheetFiles( aSheetFiles ),
             m_fonts( aFontFace ),
             m_omissions( aOmissions ),
             m_isShared( aIsShared ),
-            m_isFlat( aIsFlat )
+            m_isFlat( aIsFlat ),
+            m_doesWriteDrawingSheet( aDoesWriteDrawingSheet )
     {
         // The importer puts Altium's origin at the page's bottom edge, to a step of the connection grid
         int gridPitch = std::max( 1, aSchematic.Settings().m_ConnectionGridSize );
         int pageHeight = aScreen.GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS );
         m_sheetHeight = ( pageHeight / gridPitch ) * gridPitch;
+
+        // The sheet snaps to the project's own connection grid, in Altium's units of 10 mil
+        int gridMils =
+                static_cast<int>( std::lround( aSchematic.Settings().m_ConnectionGridSize / schIUScale.IU_PER_MILS ) );
+        m_snapGridUnits = std::max( 1, gridMils / 10 );
+
+        // Altium's sizes are in units of 10 mil
+        const int widthUnits = static_cast<int>( std::lround( aScreen.GetPageSettings().GetWidthMils() / 10.0 ) );
+        const int heightUnits = static_cast<int>( std::lround( aScreen.GetPageSettings().GetHeightMils() / 10.0 ) );
+
+        for( const STANDARD_SHEET& standard : STANDARD_SHEETS )
+        {
+            if( standard.m_width == widthUnits && standard.m_height == heightUnits )
+            {
+                m_border.m_isCustomSize = false;
+                m_border.m_sheetStyle = standard.m_style;
+                break;
+            }
+        }
     }
 
     std::vector<uint8_t> Build()
     {
         addSheet();
+        addDrawingSheet();
         addTitleBlock();
         addWires();
         addBuses();
@@ -184,54 +316,385 @@ private:
         record.AddInt( "SystemFont", 1 );
         record.AddRaw( "UseMBCS", "T" );
         record.AddRaw( "IsBOC", "T" );
+
+        record.AddInt( "SheetStyle", m_border.m_sheetStyle );
+
+        if( m_border.m_isOn )
+            record.AddRaw( "BorderOn", "T" );
+
         record.AddRaw( "SnapGridOn", "T" );
-        record.AddRaw( "SnapGridSize", "10" );
+        record.AddInt( "SnapGridSize", m_snapGridUnits );
         record.AddRaw( "VisibleGridOn", "T" );
         record.AddRaw( "VisibleGridSize", "10" );
         record.AddRaw( "AreaColor", "16317695" );
 
-        // Altium's sheet styles are sizes of its own, so every page is a custom one of exactly its size
-        record.AddRaw( "UseCustomSheet", "T" );
+        // A page of the size of one of Altium's sheets is that sheet; any other is a custom one of exactly its size
+        if( m_border.m_isCustomSize )
+            record.AddRaw( "UseCustomSheet", "T" );
+
         record.AddCoordinate( "CustomX", page.GetWidthIU( schIUScale.IU_PER_MILS ) );
         record.AddCoordinate( "CustomY", page.GetHeightIU( schIUScale.IU_PER_MILS ) );
+
+        if( m_border.m_isOn )
+        {
+            record.AddInt( "CustomXZones", m_border.m_columns );
+            record.AddInt( "CustomYZones", m_border.m_rows );
+            record.AddInt( "CustomMarginWidth", BORDER_MARGIN );
+        }
+
+        if( m_border.m_isTemplated )
+            record.AddRaw( "ShowTemplateGraphics", "T" );
+
+        if( !m_border.m_templateFile.IsEmpty() )
+            record.AddString( "TemplateFileName", m_border.m_templateFile );
+
         record.AddInt( "WorkspaceOrientation", 0 );
 
         return record.ToBlock();
     }
 
-    void addSheetParameter( const std::string& aName, const wxString& aText )
+    /// One of the sheet's own parameters: Altium states them with no owner and keeps them hidden
+    void addSheetParameter( const wxString& aName, const wxString& aText )
     {
-        if( aText.IsEmpty() )
-            return;
-
         TEXT_RECORD record( RECORD_PARAMETER );
-        record.AddInt( "OwnerIndex", 0 );
-        record.AddInt( "IndexInSheet", -1 );
-        addPoint( record, "Location.X", "Location.Y", VECTOR2I( 0, 0 ) );
-        record.AddBool( "IsHidden", true );
-        record.AddString( "Name", wxString::FromUTF8( aName.c_str() ) );
-        record.AddString( "Text", aText );
+        record.AddInt( "IndexInSheet", m_sheetParameterCount++ );
+        record.AddInt( "OwnerPartId", -1 );
+        record.AddInt( "Color", 0x800000 );
         record.AddInt( "FontID", 1 );
+        record.AddBool( "IsHidden", true );
+
+        if( !aText.IsEmpty() )
+            record.AddString( "Text", aText );
+
+        record.AddString( "Name", aName );
+        record.AddRaw( "ReadOnlyState", "1" );
         addRecord( record );
     }
 
-    void addTitleBlock()
+    /// What a title block variable of KiCad's holds on this sheet
+    wxString titleBlockValue( const std::string& aVariable ) const
     {
         const TITLE_BLOCK& titleBlock = m_screen.GetTitleBlock();
 
-        addSheetParameter( "Title", titleBlock.GetTitle() );
-        addSheetParameter( "Revision", titleBlock.GetRevision() );
-        addSheetParameter( "Date", titleBlock.GetDate() );
-        addSheetParameter( "CompanyName", titleBlock.GetCompany() );
-        addSheetParameter( "SheetNumber", m_path.GetPageNumber() );
+        if( aVariable == "TITLE" )
+            return titleBlock.GetTitle();
 
-        for( int comment = 0; comment < 9; comment++ )
+        if( aVariable == "REVISION" )
+            return titleBlock.GetRevision();
+
+        if( aVariable == "ISSUE_DATE" )
+            return titleBlock.GetDate();
+
+        if( aVariable == "COMPANY" )
+            return titleBlock.GetCompany();
+
+        if( aVariable == "#" )
+            return m_path.GetPageNumber();
+
+        if( aVariable == "##" )
+            return wxString::Format( wxS( "%d" ), static_cast<int>( m_schematic.Hierarchy().size() ) );
+
+        if( aVariable.size() == 8 && aVariable.compare( 0, 7, "COMMENT" ) == 0 )
+            return titleBlock.GetComment( aVariable[7] - '1' );
+
+        return wxEmptyString;
+    }
+
+    /// Every title block field and text variable of the design as a sheet parameter, as Altium keeps them
+    void addTitleBlock()
+    {
+        std::set<wxString> written;
+
+        for( const SHEET_PARAMETER& parameter : SHEET_PARAMETERS )
         {
-            if( !titleBlock.GetComment( comment ).IsEmpty() )
+            wxString name = wxString::FromUTF8( parameter.m_name );
+            wxString value = titleBlockValue( parameter.m_variable );
+
+            // The ones Altium fills in itself say "*" until the sheet has a value of its own
+            if( value.IsEmpty() && parameter.m_isSystem )
+                value = wxS( "*" );
+
+            addSheetParameter( name, value );
+            written.insert( name.Upper() );
+        }
+
+        // The project's text variables are parameters of every sheet, in the case they were named in
+        for( const auto& [name, value] : m_schematic.Project().GetTextVars() )
+        {
+            if( name.IsEmpty() || !written.insert( name.Upper() ).second )
+                continue;
+
+            addSheetParameter( name, value );
+        }
+    }
+
+    /// The border Altium draws itself, found from what the drawing sheet holds
+    struct BORDER
+    {
+        bool     m_isOn = false;
+        bool     m_isCustomSize = true;
+        bool     m_isTemplated = false;
+        int      m_sheetStyle = CUSTOM_SHEET_STYLE;
+        int      m_columns = 0;
+        int      m_rows = 0;
+        wxString m_templateFile;
+    };
+
+    /// The Altium template a drawing sheet of the given file name stands for, which is its own name less the
+    /// hash KiCad's importer adds to tell two of one name apart
+    static wxString templateOf( const wxString& aDrawingSheetName )
+    {
+        wxString name = aDrawingSheetName.AfterLast( '/' ).AfterLast( '\\' );
+
+        if( name.Lower().EndsWith( wxS( ".kicad_wks" ) ) )
+            name = name.Left( name.length() - 10 );
+
+        if( name.length() > 9 && name[name.length() - 9] == '-'
+            && name.Right( 8 ).find_first_not_of( wxS( "0123456789abcdef" ) ) == wxString::npos )
+        {
+            name = name.Left( name.length() - 9 );
+        }
+
+        static const std::map<wxString, wxString> templates = {
+            { wxS( "letter" ), wxS( "letter.SchDot" ) },
+            { wxS( "11x17" ), wxS( "11x17.SchDot" ) },
+            { wxS( "a3" ), wxS( "a3.dot" ) },
+            { wxS( "a4" ), wxS( "a4.dot" ) },
+        };
+
+        auto found = templates.find( name.Lower() );
+        return found == templates.end() ? wxString() : found->second;
+    }
+
+    /**
+     * The drawing sheet is the sheet's border and title block. Where it has the frame Altium draws for a sheet with
+     * its border on (an outer and an inner rectangle 200 mil in, with ticks and zone names between them, which is
+     * what the importer makes of Altium's own), that frame is Altium's and only its zones are said; everything else
+     * is written as the records of a template, which Altium keeps in a document as it keeps its own. A drawing sheet
+     * of any other frame is written whole, with the border off.
+     */
+    void addDrawingSheet()
+    {
+        if( !m_doesWriteDrawingSheet )
+            return;
+
+        DS_DRAW_ITEM_LIST list( schIUScale );
+        list.SetPageNumber( m_path.GetPageNumber() );
+        list.SetSheetCount( static_cast<int>( m_schematic.Hierarchy().size() ) );
+        list.SetFileName( m_screen.GetFileName() );
+        list.SetIsFirstPage( m_path.GetVirtualPageNumber() == 1 );
+        list.SetProject( &m_schematic.Project() );
+
+        if( m_path.size() )
+        {
+            list.SetSheetName( m_path.Last()->GetName() );
+            list.SetSheetPath( m_path.PathHumanReadable() );
+        }
+
+        list.BuildDrawItemsList( m_screen.GetPageSettings(), m_screen.GetTitleBlock() );
+
+        std::vector<const DS_DRAW_ITEM_BASE*> items;
+
+        for( DS_DRAW_ITEM_BASE* item = list.GetFirst(); item; item = list.GetNext() )
+            items.push_back( item );
+
+        if( items.empty() )
+            return;
+
+        const PAGE_INFO& page = m_screen.GetPageSettings();
+        const int        width = page.GetWidthIU( schIUScale.IU_PER_MILS );
+        const int        height = page.GetHeightIU( schIUScale.IU_PER_MILS );
+        const int        margin = schIUScale.MilsToIU( BORDER_MARGIN * 10 );
+        const int        tolerance = schIUScale.MilsToIU( 2 );
+
+        auto isNear = [&]( const VECTOR2I& aPoint, int aX, int aY )
+        {
+            return std::abs( aPoint.x - aX ) <= tolerance && std::abs( aPoint.y - aY ) <= tolerance;
+        };
+
+        bool hasOuter = false;
+        bool hasInner = false;
+
+        for( const DS_DRAW_ITEM_BASE* item : items )
+        {
+            if( item->Type() != WSG_RECT_T )
+                continue;
+
+            BOX2I box( static_cast<const DS_DRAW_ITEM_RECT*>( item )->GetStart() );
+            box.Merge( static_cast<const DS_DRAW_ITEM_RECT*>( item )->GetEnd() );
+
+            if( isNear( box.GetOrigin(), 0, 0 ) && isNear( box.GetEnd(), width, height ) )
+                hasOuter = true;
+            else if( isNear( box.GetOrigin(), margin, margin )
+                     && isNear( box.GetEnd(), width - margin, height - margin ) )
+                hasInner = true;
+        }
+
+        // What lies between the two rectangles is the border's, and so are they
+        auto isBorder = [&]( const DS_DRAW_ITEM_BASE* aItem )
+        {
+            if( aItem->Type() == WSG_BITMAP_T || aItem->Type() == WSG_POLY_T )
+                return false;
+
+            BOX2I box = aItem->GetBoundingBox();
+
+            if( aItem->Type() == WSG_RECT_T )
             {
-                omit( "titleBlock.comment" );
-                break;
+                const DS_DRAW_ITEM_RECT* rect = static_cast<const DS_DRAW_ITEM_RECT*>( aItem );
+                box = BOX2I( rect->GetStart() );
+                box.Merge( rect->GetEnd() );
+
+                return ( isNear( box.GetOrigin(), 0, 0 ) && isNear( box.GetEnd(), width, height ) )
+                       || ( isNear( box.GetOrigin(), margin, margin )
+                            && isNear( box.GetEnd(), width - margin, height - margin ) );
             }
+
+            return box.GetRight() <= margin + tolerance || box.GetLeft() >= width - margin - tolerance
+                   || box.GetBottom() <= margin + tolerance || box.GetTop() >= height - margin - tolerance;
+        };
+
+        const bool                            isNative = hasOuter && hasInner;
+        std::vector<const DS_DRAW_ITEM_BASE*> templated;
+
+        for( const DS_DRAW_ITEM_BASE* item : items )
+        {
+            if( !isNative || !isBorder( item ) )
+                templated.push_back( item );
+            else if( item->Type() == WSG_TEXT_T )
+            {
+                const BOX2I box = item->GetBoundingBox();
+
+                // The names along the top are the columns, those down the left side the rows
+                if( box.Centre().y < margin )
+                    m_border.m_columns++;
+                else if( box.Centre().x < margin )
+                    m_border.m_rows++;
+            }
+        }
+
+        if( isNative && m_border.m_columns > 0 && m_border.m_rows > 0 )
+        {
+            m_border.m_isOn = true;
+        }
+        else
+        {
+            m_border.m_columns = 0;
+            m_border.m_rows = 0;
+            templated = items;
+        }
+
+        wxString file = templateOf( m_schematic.Settings().m_SchDrawingSheetFileName );
+
+        if( templated.empty() )
+        {
+            m_border.m_templateFile = file;
+            return;
+        }
+
+        m_border.m_isTemplated = true;
+        m_border.m_templateFile = file;
+
+        TEXT_RECORD templateRecord( RECORD_TEMPLATE );
+        templateRecord.AddRaw( "IsNotAccesible", "T" );
+        templateRecord.AddInt( "OwnerPartId", -1 );
+        templateRecord.AddString( "FileName", file.IsEmpty() ? wxString( wxS( "*" ) ) : file );
+        int owner = addRecord( templateRecord );
+
+        for( const DS_DRAW_ITEM_BASE* item : templated )
+            addDrawingSheetItem( *item, owner );
+    }
+
+    void addDrawingSheetItem( const DS_DRAW_ITEM_BASE& aItem, int aOwner )
+    {
+        auto addOutline = [&]( const std::vector<VECTOR2I>& aPoints, int aWidth )
+        {
+            TEXT_RECORD record( RECORD_POLYLINE );
+            record.AddInt( "OwnerIndex", aOwner );
+            record.AddInt( "IndexInSheet", m_drawingSheetItemCount++ );
+            record.AddInt( "OwnerPartId", -1 );
+
+            if( int lineWidth = lineWidthIndex( aWidth ) )
+                record.AddInt( "LineWidth", lineWidth );
+
+            addVertices( record, aPoints );
+            addRecord( record );
+        };
+
+        switch( aItem.Type() )
+        {
+        case WSG_LINE_T:
+        {
+            const DS_DRAW_ITEM_LINE& line = static_cast<const DS_DRAW_ITEM_LINE&>( aItem );
+            addOutline( { line.GetStart(), line.GetEnd() }, line.GetPenWidth() );
+            break;
+        }
+
+        case WSG_RECT_T:
+        {
+            const DS_DRAW_ITEM_RECT& rect = static_cast<const DS_DRAW_ITEM_RECT&>( aItem );
+            VECTOR2I                 start = rect.GetStart();
+            VECTOR2I                 end = rect.GetEnd();
+            addOutline( { start, VECTOR2I( end.x, start.y ), end, VECTOR2I( start.x, end.y ), start },
+                        rect.GetPenWidth() );
+            break;
+        }
+
+        case WSG_TEXT_T:
+        {
+            const DS_DRAW_ITEM_TEXT& text = static_cast<const DS_DRAW_ITEM_TEXT&>( aItem );
+            ALTIUM_TEXT_STYLE        style = styleOf( text, m_fonts.DefaultFace() );
+
+            VECTOR2I anchor = text.GetTextPos();
+
+            if( !style.m_face.IsEmpty() )
+            {
+                VECTOR2I offset;
+
+                if( SCH_IO_ALTIUM::AltiumTextPosition(
+                            SCH_IO_ALTIUM::TEXT_KIND::SHEET_FIELD, VECTOR2I( 0, 0 ), style.m_face, style.m_cellHeight,
+                            style.m_isBold, style.m_isItalic,
+                            static_cast<ASCH_LABEL_JUSTIFICATION>( altiumJustification( text ) ),
+                            static_cast<ASCH_RECORD_ORIENTATION>( altiumOrientation( text ) ), offset ) )
+                {
+                    anchor -= offset;
+                }
+            }
+
+            TEXT_RECORD record( RECORD_LABEL );
+            record.AddInt( "OwnerIndex", aOwner );
+            record.AddInt( "IndexInSheet", m_drawingSheetItemCount++ );
+            record.AddInt( "OwnerPartId", -1 );
+            addPoint( record, "Location.X", "Location.Y", anchor );
+
+            if( altiumOrientation( text ) )
+                record.AddInt( "Orientation", altiumOrientation( text ) );
+
+            if( altiumJustification( text ) )
+                record.AddInt( "Justification", altiumJustification( text ) );
+
+            if( text.GetTextColor() != KIGFX::COLOR4D::UNSPECIFIED )
+                record.AddInt( "Color", colorToAltium( text.GetTextColor() ) );
+
+            record.AddInt( "FontID", m_fonts.IdFor( style ) );
+
+            // The drawing sheet's own text names the variables a title block fills in; the draw item has them filled
+            wxString source = text.GetText();
+
+            if( const DS_DATA_ITEM_TEXT* peer = dynamic_cast<const DS_DATA_ITEM_TEXT*>( text.GetPeer() );
+                peer && peer->m_RepeatCount <= 1 )
+            {
+                source = peer->m_TextBase;
+            }
+
+            if( source.IsEmpty() )
+                break;
+
+            record.AddSpecialText( "Text", altiumDrawingSheetText( source ) );
+            addRecord( record );
+            break;
+        }
+
+        default: omit( aItem.Type() == WSG_BITMAP_T ? "drawingSheet.image" : "drawingSheet.shape" ); break;
         }
     }
 
@@ -442,8 +905,8 @@ private:
         record.AddCoordinate( "Width", width );
         record.AddCoordinate( "Height", 10 * UNIT );
         addPoint( record, "Location.X", "Location.Y", start );
-        record.AddInt( "Color", 0x800000 );
-        record.AddInt( "AreaColor", 0xFFFFFF );
+        record.AddInt( "Color", PORT_BORDER_COLOR );
+        record.AddInt( "AreaColor", PORT_FILL_COLOR );
         record.AddInt( "TextColor", colorToAltium( aLabel.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
         record.AddString( "Name", overbarToAltium( aLabel.GetText() ) );
@@ -649,6 +1112,12 @@ private:
 
         record.AddInt( "IOType", ioTypeOf( aPin.GetShape() ) );
         record.AddInt( "Style", 0 );
+
+        // An entry with no colors of its own is filled black; Altium's are outlined and filled like its ports
+        record.AddInt( "Color", PORT_BORDER_COLOR );
+        record.AddInt( "AreaColor", PORT_FILL_COLOR );
+        record.AddRaw( "TextStyle", "Full" );
+        record.AddRaw( "ArrowKind", "Block & Triangle" );
         record.AddInt( "TextColor", colorToAltium( aPin.GetTextColor() ) );
         record.AddInt( "TextFontID", m_fonts.IdFor( style ) );
         record.AddString( "Name", overbarToAltium( aPin.GetText() ) );
@@ -820,11 +1289,18 @@ public:
 private:
     const SCH_SCREEN&                            m_screen;
     const SCH_SHEET_PATH&                        m_path;
+    const SCHEMATIC&                             m_schematic;
     const std::map<const SCH_SCREEN*, wxString>& m_sheetFiles;
     FONT_TABLE                                   m_fonts;
     ALTIUM_SCHDOC_WRITER::OMISSIONS&             m_omissions;
     bool                                         m_isShared;
     bool                                         m_isFlat;
+    bool                                         m_doesWriteDrawingSheet;
+
+    BORDER m_border;
+    int    m_snapGridUnits = 5;
+    int    m_sheetParameterCount = 1;
+    int    m_drawingSheetItemCount = 1;
 
     int                  m_sheetHeight = 0;
     size_t               m_recordCount = 0;
@@ -852,7 +1328,7 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
     }
 
     SHEET_BUILDER        builder( aScreen, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions, sharing > 1,
-                                  aIsFlat );
+                                  aIsFlat, m_options.m_isDrawingSheetWritten );
     std::vector<uint8_t> records = builder.Finish();
 
     TEXT_RECORD header( 0 );
@@ -889,6 +1365,23 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
 }
 
 
+/// A sheet name as the stem of a file name, or nothing where it is no name a file can have
+static wxString documentNameOf( const wxString& aSheetName )
+{
+    wxString name = aSheetName;
+    name.Trim( true ).Trim( false );
+
+    for( const wxUniChar bad : { '/', '\\', ':', '*', '?', '"', '<', '>', '|' } )
+        name.Replace( wxString( bad ), wxS( "_" ) );
+
+    // Altium's own name for the first sheet of a hierarchy is not one the project chose
+    if( name.IsEmpty() || name == wxS( "/" ) || name.Lower() == wxS( "root" ) )
+        return wxEmptyString;
+
+    return name;
+}
+
+
 std::string ALTIUM_SCHDOC_WRITER::ProjectText( const std::vector<wxString>& aDocuments )
 {
     return ALTIUM_PROJECT_FILE::Text( aDocuments );
@@ -908,8 +1401,15 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     std::map<const SCH_SCREEN*, wxString> fileOfScreen;
     std::set<wxString>                    usedNames;
 
-    fileOfScreen[aRootSheet->GetScreen()] = root.GetFullName();
-    usedNames.insert( root.GetFullName().Lower() );
+    // The top sheet keeps the name the project records for it, which for a design made from Altium's is that of the
+    // document it came from; with none, it takes the name it was given
+    wxString rootName = root.GetFullName();
+
+    if( wxString recorded = documentNameOf( aRootSheet->GetName() ); !recorded.IsEmpty() )
+        rootName = recorded + wxS( ".SchDoc" );
+
+    fileOfScreen[aRootSheet->GetScreen()] = rootName;
+    usedNames.insert( rootName.Lower() );
 
     for( const SCH_SHEET_PATH& path : hierarchy )
     {
