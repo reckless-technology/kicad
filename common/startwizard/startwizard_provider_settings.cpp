@@ -30,6 +30,7 @@
 #include <settings/settings_manager.h>
 #include <trace_helpers.h>
 #include <widgets/std_bitmap_button.h>
+#include <i18n_utility.h>
 #include <wx/dirdlg.h>
 #include <wx/log.h>
 
@@ -90,7 +91,8 @@ public:
                 // Say that the offer includes an installed KiCad's settings, which are copied and never changed
                 if( std::ranges::any_of( paths, &SETTINGS_MANAGER::IsKiCadSettingsPath ) )
                 {
-                    m_btnPrevVer->SetLabelText( _( "Import a copy of settings from KiCad or a previous version:" ) );
+                    m_btnPrevVer->SetLabelText(
+                            _PRODUCT( "Import a copy of settings from KiCad or a previous version of {product}:" ) );
                 }
             }
 

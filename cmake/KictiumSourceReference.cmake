@@ -41,11 +41,11 @@ else()
 
     if( GIT_FOUND )
         execute_process(
-            COMMAND ${GIT_EXECUTABLE} describe --tags --exact-match --match "v[0-9]*.[0-9]*.[0-9]*"
+            COMMAND ${GIT_EXECUTABLE} -c safe.directory=* describe --tags --exact-match --match "v[0-9]*.[0-9]*.[0-9]*"
             WORKING_DIRECTORY ${SRC_PATH}
             OUTPUT_VARIABLE KICTIUM_EXACT_TAG ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE )
         execute_process(
-            COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
+            COMMAND ${GIT_EXECUTABLE} -c safe.directory=* rev-parse HEAD
             WORKING_DIRECTORY ${SRC_PATH}
             OUTPUT_VARIABLE KICTIUM_COMMIT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE )
     endif()
