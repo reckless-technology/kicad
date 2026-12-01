@@ -35,19 +35,34 @@
 #include <cstring>
 
 
+namespace
+{
+/// The program names carry ".exe" on Windows, as KiCad's do
+std::string withoutExecutableSuffix( const wxString& aProgramName )
+{
+    wxString name = aProgramName;
+
+    if( name.EndsWith( wxS( ".exe" ) ) )
+        name.RemoveLast( 4 );
+
+    return name.ToStdString();
+}
+} // namespace
+
+
 BOOST_AUTO_TEST_SUITE( KictiumPrograms )
 
 
 BOOST_AUTO_TEST_CASE( ProgramNames )
 {
-    BOOST_CHECK_EQUAL( KICAD_EXE.ToStdString(), "kictium" );
-    BOOST_CHECK_EQUAL( KICAD_CLI_EXE.ToStdString(), "kictium-cli" );
-    BOOST_CHECK_EQUAL( EESCHEMA_EXE.ToStdString(), "kictium-eeschema" );
-    BOOST_CHECK_EQUAL( PCBNEW_EXE.ToStdString(), "kictium-pcbnew" );
-    BOOST_CHECK_EQUAL( GERBVIEW_EXE.ToStdString(), "kictium-gerbview" );
-    BOOST_CHECK_EQUAL( PL_EDITOR_EXE.ToStdString(), "kictium-pl_editor" );
-    BOOST_CHECK_EQUAL( PCB_CALCULATOR_EXE.ToStdString(), "kictium-pcb_calculator" );
-    BOOST_CHECK_EQUAL( CVPCB_EXE.ToStdString(), "kictium-cvpcb" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( KICAD_EXE ), "kictium" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( KICAD_CLI_EXE ), "kictium-cli" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( EESCHEMA_EXE ), "kictium-eeschema" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PCBNEW_EXE ), "kictium-pcbnew" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( GERBVIEW_EXE ), "kictium-gerbview" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PL_EDITOR_EXE ), "kictium-pl_editor" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PCB_CALCULATOR_EXE ), "kictium-pcb_calculator" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( CVPCB_EXE ), "kictium-cvpcb" );
 }
 
 
@@ -85,6 +100,12 @@ BOOST_AUTO_TEST_CASE( StockNamesFromProgramNames )
 
     BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "KICTIUM-Pcbnew" ) ).ToStdString(), "pcbnew" );
     BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "kictium" ) ).ToStdString(), "kicad" );
+
+    // The Windows names end in .exe, which is not part of the stock name either
+    BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "kictium.exe" ) ).ToStdString(), "kicad" );
+    BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "kictium-cli.exe" ) ).ToStdString(), "kicad-cli" );
+    BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "Kictium-Pcbnew.EXE" ) ).ToStdString(), "pcbnew" );
+    BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "pythonw.exe" ) ).ToStdString(), "pythonw" );
 }
 
 

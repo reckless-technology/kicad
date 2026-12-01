@@ -45,6 +45,7 @@ foreach( guarded_suite qa_common qa_eeschema qa_pcbnew qa_gerbview qa_diff_merge
                 "-DQA_ARGUMENTS=${guard_arguments}"
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/check_no_user_writes.cmake
         )
+        setup_qa_dll_path( ${guarded_suite}_leaves_home_empty )
     endif()
 endforeach()
 
@@ -79,6 +80,21 @@ if( PYTEST_XDIST_RESULT EQUAL 0 )
 else()
     set( PYTEST_PARALLEL_ARGS "" )
     message( STATUS "pytest-xdist not found, qa_cli tests will run sequentially" )
+endif()
+
+# qa_cli is pytest, and the interpreter it runs under must have it (qa/tests/requirements.txt). A bare interpreter, such as
+# the one a package manager brings with its libraries, fails the test with "No module named pytest": say so when
+# configuring, not when running.
+execute_process(
+    COMMAND ${PYTHON_EXECUTABLE} -c "import pytest"
+    RESULT_VARIABLE PYTEST_RESULT
+    OUTPUT_QUIET
+    ERROR_QUIET
+)
+
+if( NOT PYTEST_RESULT EQUAL 0 )
+    message( WARNING "qa_cli will fail: ${PYTHON_EXECUTABLE} has no pytest module. Install qa/tests/requirements.txt "
+                     "into it, or configure with -DPYTHON_EXECUTABLE=<an interpreter that has them>." )
 endif()
 
 add_test(NAME qa_cli

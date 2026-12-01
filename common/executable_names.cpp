@@ -49,6 +49,10 @@ wxString GetStockProgramName( const wxString& aProgramName )
 {
     wxString name = aProgramName.Lower();
 
+    // The Windows program names carry .exe (as KiCad's do), which is not part of the program's name
+    if( name.EndsWith( wxS( ".exe" ) ) )
+        name.RemoveLast( 4 );
+
     if( name == wxS( KICAD_MANAGER_PROGRAM ) )
         return wxS( "kicad" );
 

@@ -322,6 +322,30 @@ BOOST_AUTO_TEST_CASE( ImportCopiesTheSettingAndLeavesKiCadUntouched )
 }
 
 
+BOOST_AUTO_TEST_CASE( ImportFindsTheDestinationWhateverTheSeparatorsOfTheSource )
+{
+    SCRATCH_DIRECTORY scratch( "kictium_paths_import_separators" );
+
+    fs::create_directories( scratch.m_path / "config" / "kicad" / "10.99" / "colors" );
+    scratch.Write( "config/kicad/10.99/colors/mine.json", "{}" );
+    scratch.Write( "config/kicad/10.99/sym-lib-table", "(sym_lib_table)" );
+    fs::create_directories( scratch.m_path / "config" / "kictium" / "10.99" );
+
+    // The source as a person or a dialog may give it: a doubled separator and a trailing one, which the paths the
+    // traversal reports do not have (on Windows the same happens with a mix of / and \\)
+    const wxString source = scratch.Dir( "config" ) + wxS( "//kicad//10.99/" );
+
+    SETTINGS_MANAGER manager;
+    BOOST_REQUIRE( manager.MigrateFromPreviousVersion( source, scratch.Dir( "config/kictium/10.99" ) ) );
+
+    BOOST_CHECK( fs::exists( scratch.m_path / "config" / "kictium" / "10.99" / "sym-lib-table" ) );
+    BOOST_CHECK( fs::exists( scratch.m_path / "config" / "kictium" / "10.99" / "colors" / "mine.json" ) );
+
+    // Nothing was written below KiCad's directory
+    BOOST_CHECK( !fs::exists( scratch.m_path / "config" / "kicad" / "10.99" / "kictium" ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( ImportDropsVariablesThatNameKiCadsDocuments )
 {
     SCRATCH_DIRECTORY scratch( "kictium_paths_import_variables" );

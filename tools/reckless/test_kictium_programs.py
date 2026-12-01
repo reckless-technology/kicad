@@ -35,8 +35,13 @@ KIFACES = {
 }
 
 
+# programs are .exe files on Windows
+EXECUTABLE_SUFFIX = '.exe' if sys.platform == 'win32' else ''
+
+
 def program_name( stock_name ):
-    return { 'kicad': 'kictium', 'kicad-cli': 'kictium-cli' }.get( stock_name, 'kictium-' + stock_name )
+    name = { 'kicad': 'kictium', 'kicad-cli': 'kictium-cli' }.get( stock_name, 'kictium-' + stock_name )
+    return name + EXECUTABLE_SUFFIX
 
 
 def kiface_name( stock_name, is_kictium = True ):
@@ -61,7 +66,7 @@ def main():
                 failures.append( '%s/%s was not built' % ( directory, wanted ) )
 
             # the stock name must not be there beside it
-            if is_file( directory, stock_name ):
+            if is_file( directory, stock_name + EXECUTABLE_SUFFIX ):
                 failures.append( '%s/%s is here, and every program is named for Kictium' % ( directory, stock_name ) )
 
     for directory, stock_name in KIFACES.items():

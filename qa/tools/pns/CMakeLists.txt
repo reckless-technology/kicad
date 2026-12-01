@@ -167,3 +167,5 @@ include_directories(
 )
 
 kicad_add_boost_test( qa_pns_regressions qa_pns_regressions )
+
+setup_qa_dll_path( qa_pns_regressions )

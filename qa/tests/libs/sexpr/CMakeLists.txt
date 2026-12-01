@@ -40,3 +40,5 @@ target_include_directories( qa_sexpr PRIVATE
 )
 
 kicad_add_boost_test(qa_sexpr qa_sexpr)
+
+setup_qa_dll_path( qa_sexpr )
