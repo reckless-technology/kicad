@@ -3,7 +3,7 @@
 # Three jobs, named for their platform so that a ruleset can require `linux`, `windows` and `macos`:
 #   linux    Ubuntu 24.04, clang 20, ccache. Builds with warnings as errors, runs every ctest test except the UI suite
 #            (qa_common, qa_eeschema, qa_pcbnew, qa_cli through pytest, the version and product-name checks), then runs
-#            the UI smoke suite under Xvfb as a report-only step. Runs on every pull request and every push.
+#            the UI smoke suite under Xvfb as a gating step. Runs on every pull request and every push.
 #   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), ccache.
 #   macos    macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache.
 # Pull requests run the linux job only. windows and macos run on a push to reckless/main and by hand
@@ -155,11 +155,11 @@ jobs:
         # qa_kiplatform needs a display connection, so the tests run under Xvfb
         run: xvfb-run -a ctest --test-dir build -LE ui -j "$(nproc)" --output-on-failure --output-log build/ctest.log
 
-      # Report-only: the stored reference pictures were made on one machine with its own fonts and rendering, so a
-      # hosted runner may differ. The references are never regenerated to the runner; the diffs are uploaded instead.
-      - name: UI smoke suite (report only)
+      # Gating. The pictures are the same as a desktop's because the harness pins the fonts and the GTK theme and the
+      # dependencies action installs the icon theme and the SVG loader GTK needs to draw it. The differences are
+      # uploaded below when it fails. The references are never regenerated to the runner.
+      - name: UI smoke suite
         if: always()
-        continue-on-error: true
         run: xvfb-run -a ctest --test-dir build -L ui --output-on-failure --output-log build/ctest-ui.log
 
       - name: Upload test logs
