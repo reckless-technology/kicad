@@ -2,10 +2,10 @@
 """
 Test the names of the programs and the kiface modules a build tree holds.
 
-Every program is named kictium-* (the project manager is kictium, the command-line program kictium-cli) and its kiface
-modules _kictium-*.kiface, and none of the tree has the stock KiCad names (docs/reckless/kictium-release.md,
-decision 2).  The tree is the one the build wrote, so this runs after a build and tests what was built, not what CMake
-was told.
+Every program is named kictium-* (the project manager is kictium, the command-line program kictium-cli) and its
+kiface modules _kictium-*.kiface (.dll on Windows), and none of the tree has the stock KiCad names
+(docs/reckless/kictium-release.md, decision 2).  The tree is the one the build wrote, so this runs after a build and
+tests what was built, not what CMake was told.
 
 Usage: test_kictium_programs.py --build-dir <build tree>
 """
@@ -45,8 +45,13 @@ def program_name( stock_name ):
     return name + EXECUTABLE_SUFFIX
 
 
+# kiface modules are .dll files on Windows, where CMake's KIFACE_SUFFIX is the shared-module suffix,
+# and .kiface elsewhere
+KIFACE_SUFFIX = '.dll' if sys.platform == 'win32' else '.kiface'
+
+
 def kiface_name( stock_name, is_kictium = True ):
-    return ( '_kictium-' if is_kictium else '_' ) + stock_name + '.kiface'
+    return ( '_kictium-' if is_kictium else '_' ) + stock_name + KIFACE_SUFFIX
 
 
 # On macOS the build writes every program into an application bundle, and every kiface module into the containing
