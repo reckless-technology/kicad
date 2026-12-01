@@ -1769,39 +1769,6 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
 void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLayer, bool aIsDesignator,
                         bool aIsComment )
 {
-    // A library's designator and comment are placed to read the right way up in the footprint's own frame. On a board
-    // they were turned to read well where the footprint stands, which in the frame of the footprint can be upside
-    // down, and Altium draws such a text upside down, which reads as backwards: turned half a turn about its anchor,
-    // with the justification turned with it, it occupies the same place and reads the right way up.
-    if( !m_isBoard && ( aIsDesignator || aIsComment ) )
-    {
-        const double degrees = EDA_ANGLE( aText.GetTextAngle() ).Normalize().AsDegrees();
-
-        if( degrees > 90.0 + 1e-6 && degrees <= 270.0 + 1e-6 )
-        {
-            std::unique_ptr<BOARD_ITEM> upright( static_cast<BOARD_ITEM*>( aItem.Clone() ) );
-            EDA_TEXT*                   uprightText = dynamic_cast<EDA_TEXT*>( upright.get() );
-
-            if( uprightText )
-            {
-                uprightText->SetTextAngle( aText.GetTextAngle() + ANGLE_180 );
-
-                auto opposite = []( auto aJustify, auto aLow, auto aHigh )
-                {
-                    return aJustify == aLow ? aHigh : aJustify == aHigh ? aLow : aJustify;
-                };
-
-                uprightText->SetHorizJustify(
-                        opposite( aText.GetHorizJustify(), GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_RIGHT ) );
-                uprightText->SetVertJustify(
-                        opposite( aText.GetVertJustify(), GR_TEXT_V_ALIGN_TOP, GR_TEXT_V_ALIGN_BOTTOM ) );
-
-                writeText( *upright, *uprightText, aLayer, aIsDesignator, aIsComment );
-                return;
-            }
-        }
-    }
-
     wxString text = aText.GetText();
 
     // A library's designator and comment are the special strings; a board's hold the designator and comment themselves
@@ -1823,6 +1790,15 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     const int       height = std::max( size.y, 1 );
     const EDA_ANGLE angle = aText.GetTextAngle();
     const bool      isMultiline = aText.GetText().Contains( wxS( "\n" ) );
+
+    // A library's designator and comment are written to read the right way up in the footprint's own frame. On a board
+    // they were turned to read well where the footprint stands, which in the frame of the footprint can be upside
+    // down, and Altium draws such a text upside down, which reads as backwards. Altium places a string by the lower
+    // left corner of its box, at the string's rotation: turned half a turn, the string takes the opposite corner of
+    // the box for its anchor, and so covers the area it covered.
+    const double angleDegrees = EDA_ANGLE( angle ).Normalize().AsDegrees();
+    const bool   isTurned = !m_isBoard && ( aIsDesignator || aIsComment ) && !isMirrored && !isMultiline
+                            && angleDegrees > 90.0 + 1e-6 && angleDegrees <= 270.0 + 1e-6;
 
 
     // KiCad draws the text on its own measure of the glyphs, which the reader copies; so the record is set to
@@ -1913,6 +1889,13 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         RotatePoint( offset, angle );
         position = anchor - offset;
 
+        if( isTurned )
+        {
+            // from the lower left corner of the box to the upper right one, in the frame of the string; y is down
+            VECTOR2I opposite( KiROUND( rectWidth ), -height );
+            RotatePoint( opposite, angle );
+            position += opposite;
+        }
 
         measure->SetAttributes( original );
     }
@@ -1974,7 +1957,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     putI32( record, 17, altium.y );
     putI32( record, 21, toAltium( height ) );
     putU16( record, 25, 1 );
-    putF64( record, 27, EDA_ANGLE( angle ).Normalize().AsDegrees() );
+    putF64( record, 27, EDA_ANGLE( isTurned && isRun ? angle + ANGLE_180 : angle ).Normalize().AsDegrees() );
     record[35] = isMirrored ? 1 : 0;
     putI32( record, 36, toAltium( strokeWidth ) );
     record[40] = aIsComment ? 1 : 0;
