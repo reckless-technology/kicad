@@ -19,7 +19,7 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
-#include <interaction/pcb_menus_altium.h>
+#include <interaction/pcb_menus.h>
 #include <interaction_profile.h>
 #include <kiface_base.h>
 #include <key_sequence.h>
@@ -146,7 +146,7 @@ std::vector<MENU_TREE_ROW> engineRows()
 
     for( const MENU_TREE_ROW& row : tableRows() )
     {
-        bool isOmitted = std::any_of( PcbAltiumMenuOmissions().begin(), PcbAltiumMenuOmissions().end(),
+        bool isOmitted = std::any_of( PcbMenuOmissions().begin(), PcbMenuOmissions().end(),
                                       [&]( const MENU_OMISSION& aOmission )
                                       {
                                           return aOmission.m_actionName
@@ -161,11 +161,11 @@ std::vector<MENU_TREE_ROW> engineRows()
 }
 
 
-BOOST_AUTO_TEST_SUITE( PcbAltiumMenuTree )
+BOOST_AUTO_TEST_SUITE( PcbMenuTree )
 
 BOOST_AUTO_TEST_CASE( EveryEntryResolvesToARegisteredAction )
 {
-    MENU_DEF bar = PcbAltiumMenuBar();
+    MENU_DEF bar = PcbMenuBar();
 
     BOOST_CHECK_GE( bar.Actions().size(), 200u );
     BOOST_CHECK_GT( bar.Actions().size(), bar.m_children.size() );
@@ -176,7 +176,7 @@ BOOST_AUTO_TEST_CASE( EveryEntryResolvesToARegisteredAction )
 
 BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
 {
-    MENU_DEF bar = PcbAltiumMenuBar();
+    MENU_DEF bar = PcbMenuBar();
 
     BOOST_CHECK_GE( bar.m_children.size(), 10u );
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::MnemonicProblems( bar, 10 ),
@@ -186,35 +186,35 @@ BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
 
 BOOST_AUTO_TEST_CASE( NothingTheNoteMarksAsExistingDisappears )
 {
-    MENU_DEF bar = PcbAltiumMenuBar();
+    MENU_DEF bar = PcbMenuBar();
 
     BOOST_CHECK_GE( tableRows().size(), 20u );
-    BOOST_CHECK( !PcbAltiumMenuOmissions().empty() );
+    BOOST_CHECK( !PcbMenuOmissions().empty() );
     MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::DisappearanceProblems( bar, PcbAltiumMenuOmissions(), tableRows() ),
+            MENU_TREE_CHECKS::DisappearanceProblems( bar, PcbMenuOmissions(), tableRows() ),
             "a row of the note's table is lost, or its keys do not select its action" );
 }
 
 
 BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped )
 {
-    MENU_DEF bar = PcbAltiumMenuBar();
+    MENU_DEF bar = PcbMenuBar();
 
     BOOST_CHECK_GE( engineRows().size(), 90u );
     BOOST_CHECK_EQUAL( tableRows().size() - engineRows().size(), 1u ); // the pad
     MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::SequenceProblems( bar, PcbAltiumSequenceRoots(), engineRows() ),
+            MENU_TREE_CHECKS::SequenceProblems( bar, PcbSequenceRoots(), engineRows() ),
             "a sequence of the note's table 6.3 does not run the action the note names" );
 }
 
 
 BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuAndIsBoundToItsLetterInTheProfileTable )
 {
-    MENU_DEF bar = PcbAltiumMenuBar();
+    MENU_DEF bar = PcbMenuBar();
 
-    BOOST_CHECK_EQUAL( PcbAltiumSequenceRoots().size(), 16u );
+    BOOST_CHECK_EQUAL( PcbSequenceRoots().size(), 16u );
     MENU_TREE_CHECKS::ExpectNoProblems(
-            MENU_TREE_CHECKS::RootProblems( bar, PcbAltiumSequenceRoots(),
+            MENU_TREE_CHECKS::RootProblems( bar, PcbSequenceRoots(),
                                             INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ),
                                             tableRows() ),
             "a root is not registered, opens no menu, or is not bound to its letter" );
@@ -223,7 +223,7 @@ BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuAndIsBoundToItsLetterInTheProfileTable 
 
 BOOST_AUTO_TEST_CASE( TheNetsRootOpensTheConnectionsMenuAndTheKeyOnlyEntriesAreNotInTheBar )
 {
-    MENU_DEF bar = PcbAltiumMenuBar();
+    MENU_DEF bar = PcbMenuBar();
 
     // N is the Connections submenu of View, whose Show and Hide are entries for the keys only
     const MENU_DEF* nets = KEY_SEQUENCE::FindRoot( bar, 'N' );
@@ -250,7 +250,7 @@ BOOST_AUTO_TEST_CASE( SaveAsAndOpenAreSequencesOnlyWhereTheMenuHasThem )
 {
     // File > Save As and Open are entries of a stand-alone editor: under the project manager they are not in the menu,
     // and so are not typed (F A and F O). Save and Print are always there.
-    MENU_DEF bar = PcbAltiumMenuBar();
+    MENU_DEF bar = PcbMenuBar();
 
     BOOST_CHECK_EQUAL( KEY_SEQUENCE::Resolve( bar, { 'F', 'A' } ) != nullptr, Kiface().IsSingle() );
     BOOST_CHECK_EQUAL( KEY_SEQUENCE::Resolve( bar, { 'F', 'O' } ) != nullptr, Kiface().IsSingle() );
@@ -261,7 +261,7 @@ BOOST_AUTO_TEST_CASE( SaveAsAndOpenAreSequencesOnlyWhereTheMenuHasThem )
 
 BOOST_AUTO_TEST_CASE( EverySlotIsOneTheFrameFills )
 {
-    std::vector<std::string> slots = PcbAltiumMenuBar().Slots();
+    std::vector<std::string> slots = PcbMenuBar().Slots();
 
     BOOST_REQUIRE_EQUAL( slots.size(), 5u );
 

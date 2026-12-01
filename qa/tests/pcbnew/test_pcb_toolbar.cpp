@@ -19,17 +19,14 @@
 
 #include <boost/test/unit_test.hpp>
 
-#include <interaction_profile.h>
 #include <tool/actions.h>
 #include <tool/ui/toolbar_configuration.h>
 #include <toolbars_pcb_editor.h>
 #include <tools/pcb_actions.h>
 
-#include <interaction/pcb_toolbar_altium.h>
-
 #include "../common/toolbar_checks.h"
 
-// The PCB editor's drawing toolbar under each interaction profile (interaction-profile note, 5.11).
+// The PCB editor's drawing toolbar (interaction-profile note, 5.11).
 
 namespace
 {
@@ -42,9 +39,9 @@ TOOLBAR_CONFIGURATION drawingToolbar()
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( PcbAltiumToolbar )
+BOOST_AUTO_TEST_SUITE( PcbToolbar )
 
-BOOST_AUTO_TEST_CASE( TheAltiumDrawingToolbarFollowsTheActiveBar )
+BOOST_AUTO_TEST_CASE( TheDrawingToolbarFollowsTheActiveBar )
 {
     const std::vector<std::string> expected = {
         ACTIONS::showSelectionFilter.GetName(), // Selection Filter
@@ -126,7 +123,7 @@ BOOST_AUTO_TEST_CASE( NoGroupHasFewerThanTwoActions )
 }
 
 
-BOOST_AUTO_TEST_CASE( ASavedToolbarWinsOverTheProfileDefault )
+BOOST_AUTO_TEST_CASE( ASavedToolbarWinsOverTheDefault )
 {
     PCB_EDIT_TOOLBAR_SETTINGS settings;
 
@@ -137,9 +134,9 @@ BOOST_AUTO_TEST_CASE( ASavedToolbarWinsOverTheProfileDefault )
     BOOST_CHECK( TOOLBAR_CHECKS::Tokens( settings.GetToolbarConfig( TOOLBAR_LOC::RIGHT ).value() )
                  == TOOLBAR_CHECKS::Tokens( custom ) );
 
-    // Asked for the default, it is the profile's
+    // Asked for the default, it is the built-in one
     BOOST_CHECK( TOOLBAR_CHECKS::Tokens( settings.GetToolbarConfig( TOOLBAR_LOC::RIGHT, false ).value() )
-                 == TOOLBAR_CHECKS::Tokens( PcbAltiumDrawingToolbar() ) );
+                 == TOOLBAR_CHECKS::Tokens( drawingToolbar() ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

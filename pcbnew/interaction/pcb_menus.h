@@ -17,8 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef PCB_MENUS_ALTIUM_H
-#define PCB_MENUS_ALTIUM_H
+#ifndef PCB_MENUS_H
+#define PCB_MENUS_H
 
 #include <utility>
 #include <vector>
@@ -26,25 +26,25 @@
 #include <menu_def.h>
 
 /**
- * The PCB editor's menu bar for the Altium-style interaction profile, as a tree (interaction-profile note, 5.4 and
+ * The PCB editor's menu bar as a tree (interaction-profile note, 5.4 and
  * 6.3). Built on each call, so the labels follow the language.
  */
-MENU_DEF PcbAltiumMenuBar();
+MENU_DEF PcbMenuBar();
 
 /// The Place menu of the tree (the `P` sequence), which the right-click menu's Place submenu is too.
-MENU_DEF PcbAltiumPlaceMenu();
+MENU_DEF PcbPlaceMenu();
 
 /// The Align menu of the tree (the `A` sequence), which the right-click menu's Align submenu is too.
-MENU_DEF PcbAltiumAlignMenu();
+MENU_DEF PcbAlignMenu();
 
 /**
  * What the note's PCB table has that the tree leaves out on purpose: the entries marked "new" or "-", the ones that
  * belong to the footprint editor, and the aliases of an entry the tree already has.
  */
-const std::vector<MENU_OMISSION>& PcbAltiumMenuOmissions();
+const std::vector<MENU_OMISSION>& PcbMenuOmissions();
 
 /// The key-sequence roots of the PCB editor: each root action and the mnemonic of the menu it opens
-const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& PcbAltiumSequenceRoots();
+const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& PcbSequenceRoots();
 
 /// The slots in the tree that the frame fills in (see MENU_SLOT_FILLER).
 namespace PCB_MENU_SLOT
@@ -56,4 +56,4 @@ constexpr const char* PLUGINS = "plugins";
 constexpr const char* LANGUAGES = "languages";
 } // namespace PCB_MENU_SLOT
 
-#endif // PCB_MENUS_ALTIUM_H
+#endif // PCB_MENUS_H
