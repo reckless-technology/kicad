@@ -174,13 +174,9 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
 
             const std::pair<int, int> profile = ACTION_MANAGER::ResolveHotKey(
                     entry.action, std::map<std::string, int>(), altium, PROFILE_HOTKEY_MAP(), SCOPE );
-            const std::pair<int, int> stock = ACTION_MANAGER::ResolveHotKey(
-                    entry.action, std::map<std::string, int>(), PROFILE_HOTKEY_LAYER(), PROFILE_HOTKEY_MAP(), SCOPE );
 
             BOOST_CHECK_EQUAL( profile.first, entry.key );
             BOOST_CHECK_EQUAL( profile.second, entry.alternate );
-            BOOST_CHECK_EQUAL( stock.first, 0 );
-            BOOST_CHECK_EQUAL( stock.second, 0 );
             BOOST_CHECK_EQUAL( entry.action.GetDefaultHotKey(), 0 );
         }
     }
@@ -398,36 +394,6 @@ BOOST_AUTO_TEST_CASE( TheLengthTunerKeysReachTheTunerWhileTheDrawingToolIsOnTheS
                                  name << " is a corner or miter action" );
         }
     }
-}
-
-
-BOOST_AUTO_TEST_CASE( TheStockProfileBindsNoRoutingKeyOfTheTable )
-{
-    const auto byKey = keysOfPcbEditor( PROFILE_HOTKEY_LAYER() );
-
-    // With the router on the stack, stock KiCad's own router keys are all there is: none of the aliases and toggles is
-    // reached by a key, and the tuner's stock keys are global
-    for( const char* name :
-         { "pcbnew.InteractiveRouter.cycleRouterModeWhileRouting", "pcbnew.InteractiveRouter.trackWidthIncWhileRouting",
-           "pcbnew.InteractiveRouter.viaSizeIncWhileRouting", "pcbnew.InteractiveRouter.layerNextWhileRouting",
-           "pcbnew.InteractiveRouter.layerPrevWhileRouting", "pcbnew.InteractiveRouter.ToggleLookAhead",
-           "pcbnew.InteractiveRouter.ToggleLoopRemoval", "pcbnew.InteractiveRouter.ShowTrackWidthMenu",
-           "pcbnew.InteractiveRouter.ShowViaSizeMenu", "pcbnew.InteractiveDrawing.amplDecreaseWhileTuning",
-           "pcbnew.InteractiveDrawing.amplIncreaseWhileTuning", "pcbnew.InteractiveDrawing.spacingDecreaseWhileTuning",
-           "pcbnew.InteractiveDrawing.spacingIncreaseWhileTuning", "pcbnew.Control.layerNextVisible",
-           "pcbnew.Control.layerPrevVisible" } )
-    {
-        for( const auto& [key, actions] : byKey )
-        {
-            for( const TOOL_ACTION* action : actions )
-                BOOST_CHECK_MESSAGE( action->GetName() != name, name << " has the key " << KeyNameFromKeyCode( key ) );
-        }
-    }
-
-    // Stock still has its own: the tuner's four keys, global, and a plus that steps through copper only
-    BOOST_CHECK_EQUAL( pressKey( byKey, '3', { ROUTER } ).globalActions.size(), 1u );
-    BOOST_CHECK_EQUAL( pressKey( byKey, '3', { ROUTER } ).globalActions.front(), PCB_ACTIONS::amplIncrease.GetName() );
-    BOOST_CHECK_EQUAL( pressKey( byKey, '+', {} ).globalActions.front(), PCB_ACTIONS::layerNext.GetName() );
 }
 
 

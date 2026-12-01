@@ -396,11 +396,9 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
             m_propertiesPanel,
             EDA_PANE()
                     .Name( PropertiesPaneName() )
-                    // KiCad docks it on the left, the Altium-style profile on the right edge
-                    .Direction( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() )
-                                        ? wxAUI_DOCK_RIGHT
-                                        : wxAUI_DOCK_LEFT )
-                    .Layer( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() ) ? 6 : 5 )
+                    // Docked on the right edge
+                    .Direction( wxAUI_DOCK_RIGHT )
+                    .Layer( 6 )
                     .Caption( _( "Properties" ) )
                     .PaneBorder( false )
                     .MinSize( FromDIP( wxSize( 240, 60 ) ) )
@@ -673,7 +671,7 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     Bind( EDA_EVT_CLOSE_DIALOG_BOOK_REPORTER, &PCB_EDIT_FRAME::onCloseModelessBookReporterDialogs, this );
     Bind( EDA_EVT_CLOSE_DIALOG_FOOTPRINT_FIELDS_TABLE, &PCB_EDIT_FRAME::onCloseFootprintFieldsTableDialog, this );
 
-    // A configuration that starts in the Altium-style profile has not had its mouse preset or its colors yet; the
+    // A new configuration has not had its mouse preset or its colors yet; the
     // frame must be shown before it can say so
     CallAfter(
             [this]()
@@ -1211,11 +1209,11 @@ void PCB_EDIT_FRAME::setupUIConditions()
                 return GetUndoCommandCount() > 0;
             };
 
-    // `3` (the Altium-style profile's key for this) is an idle key: it never interrupts a command, the router included
+    // `3` is an idle key: it never interrupts a command, the router included
     auto mayRunIdleKey =
             [this]( const SELECTION& )
             {
-                return INTERACTION_PROFILE::MayRunIdleKey( INTERACTION_PROFILE::Active(), ToolStackIsEmpty() );
+                return ToolStackIsEmpty();
             };
 
     mgr->SetConditions( ACTIONS::show3DViewer, ACTION_CONDITIONS().HotkeyEnable( mayRunIdleKey ) );

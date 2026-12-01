@@ -26,7 +26,6 @@
 #include <wx/valnum.h>
 #include <advanced_config.h>
 #include <kiplatform/ui.h>
-#include <interaction_profile.h>
 
 #include <functional>
 #include <iomanip>
@@ -1030,9 +1029,8 @@ void ROUTER_TOOL::handleCommonEvents( TOOL_EVENT& aEvent )
 
 bool ROUTER_TOOL::isFinishClick( const TOOL_EVENT& aEvent ) const
 {
-    return aEvent.IsClick( BUT_LEFT )
-           && INTERACTION_PROFILE::DoesClickAttemptFinish( INTERACTION_PROFILE::Active(), aEvent.Modifier( MD_CTRL ),
-                                                           aEvent.Modifier( MD_SHIFT ), aEvent.Modifier( MD_ALT ) );
+    return aEvent.IsClick( BUT_LEFT ) && aEvent.Modifier( MD_CTRL ) && !aEvent.Modifier( MD_SHIFT )
+           && !aEvent.Modifier( MD_ALT );
 }
 
 
