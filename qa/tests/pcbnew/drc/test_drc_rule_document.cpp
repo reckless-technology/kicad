@@ -20,6 +20,7 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <board.h>
+#include <drc/drc_rule_parser.h>
 #include <drc/rule_editor/drc_re_custom_rule_constraint_data.h>
 #include <drc/rule_editor/drc_re_loaded_rule.h>
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
@@ -877,6 +878,151 @@ BOOST_AUTO_TEST_CASE( AConditionedDefaultSitsWithTheConstraintItNarrows )
 
     BOOST_CHECK( !PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_microvia_diameter" ) ).IsEmpty() );
     BOOST_CHECK( !PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_resolved_spokes" ) ).IsEmpty() );
+}
+
+
+namespace
+{
+
+const wxString ONE_DISABLED_RULE = wxS( "(version 2)\n"
+                                        "(rule \"on\"\n"
+                                        "\t(constraint clearance (min 0.3mm)))\n"
+                                        "\n"
+                                        "# Altium Clearance rule \"Off\", priority 2 (DISABLED in Altium)\n"
+                                        "#@kictium disabled\n"
+                                        "# (rule \"off\"\n"
+                                        "#     (constraint clearance (min 0.5mm))\n"
+                                        "#\n"
+                                        "#     (condition \"A.NetClass == 'HV'\"))\n"
+                                        "\n"
+                                        "(rule \"hole\"\n"
+                                        "\t(constraint hole_size (min 0.2mm)))\n" );
+
+
+/// Rules as the unmodified upstream parser reads them
+std::vector<wxString> stockRuleNames( const wxString& aText )
+{
+    std::vector<std::shared_ptr<DRC_RULE>> rules;
+    DRC_RULES_PARSER                       parser( aText, wxS( "stock" ) );
+    parser.Parse( rules, nullptr );
+
+    std::vector<wxString> names;
+
+    for( const std::shared_ptr<DRC_RULE>& rule : rules )
+        names.push_back( rule->m_Name );
+
+    return names;
+}
+
+
+/// Forces the document through the saver, with every rule as it was read
+wxString regenerated( DRC_RULE_DOCUMENT& aDocument )
+{
+    DRC_RE_BASE_CONSTRAINT_DATA base( aDocument.NextId(), wxS( "added" ) );
+    auto                        data = DRC_RULE_EDITOR_UTILS::CreateConstraintData( MINIMUM_CLEARANCE, base );
+
+    int added = aDocument.Add( DRC_RE_LOADED_PANEL_ENTRY( MINIMUM_CLEARANCE, data, wxS( "added" ), wxEmptyString,
+                                                          RPT_SEVERITY_UNDEFINED, LSET() ) );
+    aDocument.Remove( added );
+    return aDocument.GetText();
+}
+
+} // namespace
+
+
+BOOST_AUTO_TEST_CASE( ADisabledBlockLoadsAsADisabledRule )
+{
+    BOARD             board;
+    DRC_RULE_DOCUMENT document( &board );
+
+    document.SetText( ONE_DISABLED_RULE );
+
+    BOOST_REQUIRE( !document.HasUnparsedText() );
+    BOOST_REQUIRE_EQUAL( document.Entries().size(), 3 );
+    BOOST_CHECK( document.Entries()[0].enabled );
+    BOOST_CHECK_EQUAL( document.Entries()[1].ruleName, wxS( "off" ) );
+    BOOST_CHECK( !document.Entries()[1].enabled );
+    BOOST_CHECK( document.Entries()[2].enabled );
+    BOOST_CHECK_EQUAL( document.Entries()[1].condition, wxS( "A.NetClass == 'HV'" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ADisabledRuleRoundTripsVerbatim )
+{
+    BOARD             board;
+    DRC_RULE_DOCUMENT document( &board );
+
+    document.SetText( ONE_DISABLED_RULE );
+
+    BOOST_CHECK_EQUAL( regenerated( document ), ONE_DISABLED_RULE );
+}
+
+
+BOOST_AUTO_TEST_CASE( DisablingSavesACommentBlockAndEnablingRestoresTheOriginalText )
+{
+    BOARD             board;
+    DRC_RULE_DOCUMENT document( &board );
+
+    document.SetText( TWO_CLEARANCES_AND_A_HOLE );
+    document.SetEnabled( 0, false );
+
+    wxString saved = regenerated( document );
+
+    BOOST_CHECK( saved.Contains( wxS( "#@kictium disabled\n# (rule \"first\"" ) ) );
+
+    // stock parsing succeeds and does not contain the rule
+    std::vector<wxString> names = stockRuleNames( saved );
+    BOOST_REQUIRE_EQUAL( names.size(), 2 );
+    BOOST_CHECK_EQUAL( names[0], wxS( "hole" ) );
+    BOOST_CHECK_EQUAL( names[1], wxS( "second" ) );
+
+    // reloading brings it back, disabled
+    DRC_RULE_DOCUMENT reloaded( &board );
+    reloaded.SetText( saved );
+    BOOST_REQUIRE_EQUAL( reloaded.Entries().size(), 3 );
+    BOOST_CHECK_EQUAL( reloaded.Entries()[0].ruleName, wxS( "first" ) );
+    BOOST_CHECK( !reloaded.Entries()[0].enabled );
+
+    reloaded.SetEnabled( 0, true );
+    BOOST_CHECK_EQUAL( regenerated( reloaded ), TWO_CLEARANCES_AND_A_HOLE );
+}
+
+
+BOOST_AUTO_TEST_CASE( ADisabledRuleOfSeveralConstraintsIsDisabledAsOne )
+{
+    BOARD             board;
+    DRC_RULE_DOCUMENT document( &board );
+
+    document.SetText( ONE_RULE_THREE_CONSTRAINTS );
+    BOOST_REQUIRE_EQUAL( document.Entries().size(), 2 );
+
+    document.SetEnabled( 1, false );
+
+    for( const DRC_RE_LOADED_PANEL_ENTRY& entry : document.Entries() )
+        BOOST_CHECK( !entry.enabled );
+
+    wxString saved = regenerated( document );
+    BOOST_CHECK_EQUAL( countOf( saved, wxS( "#@kictium disabled" ) ), 1 );
+    BOOST_CHECK( stockRuleNames( saved ).empty() );
+}
+
+
+BOOST_AUTO_TEST_CASE( ADisabledBlockThatDoesNotParseStaysAComment )
+{
+    BOARD             board;
+    DRC_RULE_DOCUMENT document( &board );
+
+    const wxString text = wxS( "(version 2)\n"
+                               "#@kictium disabled\n"
+                               "# (rule \"broken\" (constraint nonsense_kind))\n"
+                               "(rule \"hole\"\n"
+                               "\t(constraint hole_size (min 0.2mm)))\n" );
+
+    document.SetText( text );
+
+    BOOST_CHECK( !document.HasUnparsedText() );
+    BOOST_REQUIRE_EQUAL( document.Entries().size(), 1 );
+    BOOST_CHECK( document.Entries()[0].enabled );
 }
 
 

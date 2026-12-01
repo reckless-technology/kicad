@@ -90,6 +90,29 @@ bool DRC_RULE_SAVER::SaveFile( const wxString&                               aPa
 }
 
 
+/// The marker line, then the rule with "# " before each line and a bare "#" for an empty one
+static wxString commentOutRule( const wxString& aRuleText )
+{
+    wxString result = DRC_RE_DISABLED_MARKER;
+    size_t   lineStart = 0;
+
+    while( lineStart <= aRuleText.length() )
+    {
+        size_t   lineEnd = aRuleText.find( '\n', lineStart );
+        wxString line = aRuleText.Mid( lineStart, lineEnd == wxString::npos ? wxString::npos : lineEnd - lineStart );
+
+        result += line.IsEmpty() ? wxS( "\n#" ) : wxS( "\n# " ) + line;
+
+        if( lineEnd == wxString::npos )
+            break;
+
+        lineStart = lineEnd + 1;
+    }
+
+    return result;
+}
+
+
 wxString DRC_RULE_SAVER::GenerateRulesText( const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries,
                                              const BOARD*                                  aBoard,
                                              const DRC_RE_FILE_TRIVIA&                     aTrivia )
@@ -186,6 +209,10 @@ wxString DRC_RULE_SAVER::GenerateRulesText( const std::vector<DRC_RE_LOADED_PANE
 
         if( ruleText.IsEmpty() )
             continue;
+
+        // A disabled rule is written as a comment block under the marker, which a stock reader skips
+        if( !entries[0]->enabled )
+            ruleText = commentOutRule( ruleText );
 
         rules.emplace_back( entries[0]->sourceRule, ruleText );
     }

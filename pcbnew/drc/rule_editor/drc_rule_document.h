@@ -91,6 +91,12 @@ public:
      */
     void UpdateEntry( int aIndex, const DRC_RE_LOADED_PANEL_ENTRY& aEdited );
 
+    /**
+     * Disable or enable a rule, and every constraint split out of the same rule. A disabled rule is kept in
+     * the file as a marked comment block and the engine does not apply it. The rule's text is not changed.
+     */
+    void SetEnabled( int aIndex, bool aEnabled );
+
     void Remove( int aIndex );
 
     int Duplicate( int aIndex );

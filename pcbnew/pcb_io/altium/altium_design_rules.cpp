@@ -20,6 +20,8 @@
 #include "altium_design_rules.h"
 #include "altium_parser_pcb.h"
 
+#include <drc/rule_editor/drc_re_loaded_rule.h>
+
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -1767,7 +1769,11 @@ wxString ALTIUM_DESIGN_RULES::FormatRules( const wxString& aSourceName ) const
                                  rule->m_AltiumName, rule->m_Priority,
                                  rule->m_Enabled ? wxT( "" ) : wxT( " (DISABLED in Altium)" ) );
 
-        // a rule Altium has switched off is kept for reference, commented out
+        // a rule Altium has switched off is kept as a disabled rule: the marker tells the rules editor to list it
+        // as disabled, and to a stock reader the block is a comment
+        if( !rule->m_Enabled )
+            out << DRC_RE_DISABLED_MARKER << wxT( "\n" );
+
         for( const wxString& line : body )
             out << ( rule->m_Enabled ? wxT( "" ) : wxT( "# " ) ) << line << wxT( "\n" );
 

@@ -324,6 +324,7 @@ void DRC_RULE_DOCUMENT::UpdateEntry( int aIndex, const DRC_RE_LOADED_PANEL_ENTRY
         sibling.layerCondition = edited.layerCondition;
         sibling.layerSource = edited.layerSource;
         sibling.severity = edited.severity;
+        sibling.enabled = edited.enabled;
         sibling.wasEdited = true;
 
         if( sibling.constraintData )
@@ -339,6 +340,24 @@ void DRC_RULE_DOCUMENT::UpdateEntry( int aIndex, const DRC_RE_LOADED_PANEL_ENTRY
 
             sibling.constraintData->SetGeneratedRule( wxEmptyString );
         }
+    }
+
+    touch();
+}
+
+
+void DRC_RULE_DOCUMENT::SetEnabled( int aIndex, bool aEnabled )
+{
+    if( m_hasRawText || aIndex < 0 || aIndex >= (int) m_entries.size() || m_entries[aIndex].enabled == aEnabled )
+        return;
+
+    int group = m_entries[aIndex].ruleGroupId;
+
+    // Not an edit: the rule goes back as its original text, commented out or not
+    for( size_t i = 0; i < m_entries.size(); ++i )
+    {
+        if( (int) i == aIndex || ( group > 0 && m_entries[i].ruleGroupId == group ) )
+            m_entries[i].enabled = aEnabled;
     }
 
     touch();
@@ -392,6 +411,7 @@ int DRC_RULE_DOCUMENT::Duplicate( int aIndex )
     copy.layerSource = source.layerSource;
     copy.wasEdited = true;
     copy.ruleGroupId = m_nextGroupId++;
+    copy.enabled = source.enabled;
 
     m_entries.insert( m_entries.begin() + aIndex + 1, copy );
     touch();
