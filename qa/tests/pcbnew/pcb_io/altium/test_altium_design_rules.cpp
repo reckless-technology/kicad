@@ -180,6 +180,112 @@ BOOST_AUTO_TEST_CASE( ScopesBecomeConditions )
 
 
 /**
+ * The Query Helper's Altium conversion (design section 4.4): each query form the importer knows becomes the KiCad
+ * condition the importer would write, for either object variable, and nothing else does.
+ */
+BOOST_AUTO_TEST_CASE( QueryHelperConvertsAltiumQueries )
+{
+    using STATUS = ALTIUM_QUERY_CONVERSION::STATUS;
+
+    ALTIUM_RULES_BOARD_CONTEXT context = board();
+
+    context.m_NetClassNames = { wxT( "HV" ) };
+    context.m_ComponentClassNames = { wxT( "Analog" ) };
+
+    struct CASE
+    {
+        const wxChar* m_query;
+        const wxChar* m_variable;
+        STATUS        m_status;
+        const wxChar* m_expression;
+    };
+
+    const CASE cases[] = {
+        { wxT( "All" ), wxT( "A" ), STATUS::ALWAYS, wxT( "" ) },
+        { wxT( "InNet('gnd')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.NetName == 'GND'" ) },
+        { wxT( "InNet('GND')" ), wxT( "B" ), STATUS::CONVERTED, wxT( "B.NetName == 'GND'" ) },
+        { wxT( "InNetClass('HV')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.hasNetclass('HV')" ) },
+        { wxT( "InNetClass('hv')" ), wxT( "B" ), STATUS::CONVERTED, wxT( "B.hasNetclass('HV')" ) },
+        { wxT( "InNetClass('All Nets')" ), wxT( "A" ), STATUS::ALWAYS, wxT( "" ) },
+        { wxT( "InComponent('u1')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Reference == 'U1'" ) },
+        { wxT( "InComponentClass('Analog')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.hasComponentClass('Analog')" ) },
+        { wxT( "IsPad" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Type == 'Pad'" ) },
+        { wxT( "IsSMDPad" ), wxT( "A" ), STATUS::CONVERTED, wxT( "(A.Type == 'Pad' && A.Pad_Type == 'SMD')" ) },
+        { wxT( "IsThroughHolePad" ), wxT( "B" ), STATUS::CONVERTED,
+          wxT( "(B.Type == 'Pad' && B.Pad_Type == 'Through-hole')" ) },
+        { wxT( "IsVia" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Type == 'Via'" ) },
+        { wxT( "IsTrack" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Type == 'Track'" ) },
+        { wxT( "IsRegion" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Type == 'Zone'" ) },
+        { wxT( "InPolygon" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Type == 'Zone'" ) },
+        { wxT( "InNamedPolygon('GP')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "(A.Type == 'Zone' && A.Name == 'GP')" ) },
+        { wxT( "IsText" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Type == 'Text'" ) },
+        { wxT( "IsComponent" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Type == 'Footprint'" ) },
+        { wxT( "OnLayer('Top Layer')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Layer == 'F.Cu'" ) },
+        { wxT( "OnLayer('Mid-Layer 1')" ), wxT( "B" ), STATUS::CONVERTED, wxT( "B.Layer == 'In1.Cu'" ) },
+        { wxT( "OnLayer('Bottom Layer')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Layer == 'B.Cu'" ) },
+        { wxT( "HasFootprint('soic8')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Library_Link == '*:SOIC8'" ) },
+        { wxT( "InDifferentialPair('USB')" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.inDiffPair('USB')" ) },
+        { wxT( "InNetClass('HV') And IsVia" ), wxT( "A" ), STATUS::CONVERTED,
+          wxT( "(A.hasNetclass('HV') && A.Type == 'Via')" ) },
+        { wxT( "IsVia or IsTrack" ), wxT( "A" ), STATUS::CONVERTED, wxT( "(A.Type == 'Via' || A.Type == 'Track')" ) },
+        { wxT( "Not IsSMDPad" ), wxT( "A" ), STATUS::CONVERTED, wxT( "!(A.Type == 'Pad' && A.Pad_Type == 'SMD')" ) },
+        { wxT( "InNet('GND') And (OnLayer('Top Layer') Or OnLayer('Bottom Layer'))" ), wxT( "A" ), STATUS::CONVERTED,
+          wxT( "(A.NetName == 'GND' && (A.Layer == 'F.Cu' || A.Layer == 'B.Cu'))" ) },
+
+        // Names the board lacks match nothing
+        { wxT( "InNet('NoSuchNet')" ), wxT( "A" ), STATUS::NEVER, wxT( "" ) },
+        { wxT( "InNetClass('Nope')" ), wxT( "A" ), STATUS::NEVER, wxT( "" ) },
+        { wxT( "InNet('GND') And InComponent('Q9')" ), wxT( "A" ), STATUS::NEVER, wxT( "" ) },
+
+        // Altium-only functions, comparisons and syntax: never a guess
+        { wxT( "IsBGA" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
+        { wxT( "CompPinCount < 5" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
+        { wxT( "IsPad Xor IsVia" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
+        { wxT( "OnLayer('Keep-Out Layer')" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
+        { wxT( "InNet('GND'" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
+        { wxT( "" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
+        { wxT( "IsVia And IsBGA" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
+    };
+
+    for( const CASE& item : cases )
+    {
+        BOOST_TEST_CONTEXT( "query: " << item.m_query << " as " << item.m_variable )
+        {
+            ALTIUM_QUERY_CONVERSION result =
+                    ALTIUM_DESIGN_RULES::ConvertQuery( item.m_query, item.m_variable, context );
+
+            BOOST_CHECK( result.m_Status == item.m_status );
+            BOOST_CHECK_EQUAL( result.m_Expression, wxString( item.m_expression ) );
+
+            // Anything but a clean conversion says why
+            if( item.m_status != STATUS::CONVERTED )
+                BOOST_CHECK( !result.m_Message.IsEmpty() );
+        }
+    }
+
+    // The message names what has no equivalent, and no expression comes with it
+    ALTIUM_QUERY_CONVERSION unknown =
+            ALTIUM_DESIGN_RULES::ConvertQuery( wxT( "IsVia And IsBGA" ), wxT( "A" ), context );
+
+    BOOST_CHECK( unknown.m_Message.Lower().Contains( wxT( "isbga" ) ) );
+    BOOST_CHECK( unknown.m_Expression.IsEmpty() );
+
+    ALTIUM_QUERY_CONVERSION layer =
+            ALTIUM_DESIGN_RULES::ConvertQuery( wxT( "OnLayer('Keep-Out Layer')" ), wxT( "A" ), context );
+
+    BOOST_CHECK( layer.m_Message.Contains( wxT( "Keep-Out Layer" ) ) );
+
+    // A dropped term is reported, and the rest still converts
+    ALTIUM_QUERY_CONVERSION partly =
+            ALTIUM_DESIGN_RULES::ConvertQuery( wxT( "InNet('GND') Or InNet('NoSuchNet')" ), wxT( "A" ), context );
+
+    BOOST_CHECK( partly.m_Status == STATUS::CONVERTED );
+    BOOST_CHECK_EQUAL( partly.m_Expression, wxString( wxT( "A.NetName == 'GND'" ) ) );
+    BOOST_CHECK( partly.m_Message.Contains( wxT( "NoSuchNet" ) ) );
+}
+
+
+/**
  * A (First, Second) pair matches one object against each; the same scope twice means both.
  */
 BOOST_AUTO_TEST_CASE( ScopePairs )

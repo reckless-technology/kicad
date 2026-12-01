@@ -20,6 +20,8 @@
 
 #include "panel_rule_scope.h"
 
+#include "dialog_query_helper.h"
+
 #include <algorithm>
 
 #include <board.h>
@@ -30,6 +32,7 @@
 #include <project/net_settings.h>
 #include <zone.h>
 
+#include <wx/button.h>
 #include <wx/choice.h>
 #include <wx/combobox.h>
 #include <wx/regex.h>
@@ -78,6 +81,12 @@ PANEL_RULE_SCOPE::PANEL_RULE_SCOPE( wxWindow* aParent, BOARD* aBoard, bool aIsSe
             new wxTextCtrl( parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( -1, 56 ), wxTE_MULTILINE );
     m_customCtrl->SetToolTip( _( "A query in KiCad's rule language, for example A.Type == 'Track'" ) );
     m_box->Add( m_customCtrl, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4 );
+
+    m_helperButton = new wxButton( parent, wxID_ANY, _( "Query Helper..." ) );
+    m_helperButton->SetToolTip( _( "Build the query from the functions, fields and objects the rules know, or convert "
+                                   "an Altium query" ) );
+    m_box->Add( m_helperButton, 0, wxLEFT | wxRIGHT | wxBOTTOM, 4 );
+    m_helperButton->Bind( wxEVT_BUTTON, &PANEL_RULE_SCOPE::onQueryHelper, this );
 
     outer->Add( m_box, 1, wxEXPAND );
     SetSizer( outer );
@@ -232,8 +241,18 @@ void PANEL_RULE_SCOPE::showControls()
     m_customCtrl->Show( hasCustom );
 
     m_box->Show( m_customCtrl, hasCustom );
+    m_box->Show( m_helperButton, hasCustom );
     m_box->Layout();
     Layout();
+}
+
+
+void PANEL_RULE_SCOPE::onQueryHelper( wxCommandEvent& aEvent [[maybe_unused]] )
+{
+    DIALOG_QUERY_HELPER dialog( this, m_board, m_isSecond ? wxS( "B" ) : wxS( "A" ), m_customCtrl->GetValue() );
+
+    if( dialog.ShowModal() == wxID_OK )
+        m_customCtrl->SetValue( dialog.GetQuery() );
 }
 
 
@@ -397,8 +416,9 @@ void PANEL_RULE_SCOPE::SetReadOnly( bool aReadOnly )
 {
     m_isReadOnly = aReadOnly;
 
-    for( wxWindow* control : { (wxWindow*) m_choiceCtrl, (wxWindow*) m_netCtrl, (wxWindow*) m_classCtrl,
-                               (wxWindow*) m_layerCtrl, (wxWindow*) m_areaCtrl, (wxWindow*) m_customCtrl } )
+    for( wxWindow* control :
+         { (wxWindow*) m_choiceCtrl, (wxWindow*) m_netCtrl, (wxWindow*) m_classCtrl, (wxWindow*) m_layerCtrl,
+           (wxWindow*) m_areaCtrl, (wxWindow*) m_customCtrl, (wxWindow*) m_helperButton } )
         control->Enable( !aReadOnly );
 }
 

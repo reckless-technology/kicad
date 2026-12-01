@@ -41,6 +41,7 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_pcb_rules.cpp
     dialogs/panel_rule_page.cpp
     dialogs/panel_rule_scope.cpp
+    dialogs/dialog_query_helper.cpp
     dialogs/dialog_cleanup_graphics.cpp
     dialogs/dialog_cleanup_graphics_base.cpp
     dialogs/dialog_cleanup_tracks_and_vias.cpp

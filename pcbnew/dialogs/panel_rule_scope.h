@@ -29,6 +29,7 @@
 #include <drc/rule_editor/drc_rule_view.h>
 
 class BOARD;
+class wxButton;
 class wxChoice;
 class wxComboBox;
 class wxStaticBoxSizer;
@@ -104,6 +105,7 @@ private:
     void showControls();
     void onChoice( wxCommandEvent& aEvent );
     void onValueChanged( wxCommandEvent& aEvent );
+    void onQueryHelper( wxCommandEvent& aEvent );
     void notifyChanged();
 
     wxString areaTerm() const;
@@ -125,6 +127,7 @@ private:
     wxChoice*         m_layerCtrl;
     wxComboBox*       m_areaCtrl;
     wxTextCtrl*       m_customCtrl;
+    wxButton*         m_helperButton;
     wxBoxSizer*       m_valueSizer;
     wxStaticBoxSizer* m_box;
 
