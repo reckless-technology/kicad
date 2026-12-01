@@ -103,7 +103,7 @@ bool PANEL_DISPLAY_OPTIONS::TransferDataFromWindow()
             cfg->m_Display.m_NetNames = m_ShowNetNamesOption->GetSelection();
             cfg->m_Display.m_ForceShowFieldsWhenFPSelected = m_checkForceShowFieldsWhenFPSelected->GetValue();
 
-            // A box left as it was keeps following the profile; one the user changed is theirs, on or off
+            // A box left as it was keeps the default; one the user changed is theirs, on or off
             if( m_live3Drefresh->GetValue() != cfg->IsLive3DRefreshOn() )
             {
                 cfg->m_Display.m_Live3DRefresh = m_live3Drefresh->GetValue();

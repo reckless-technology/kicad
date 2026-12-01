@@ -33,7 +33,6 @@
 #include "tools/pcb_picker_tool.h"
 #include "tools/match_properties_tool.h"
 #include "tools/graphic_edit_tool.h"
-#include <interaction_profile.h>
 #include <geometry/geometry_utils.h>
 #include "tools/align_distribute_tool.h"
 #include "tools/pcb_point_editor.h"
@@ -266,10 +265,8 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
             m_propertiesPanel,
             EDA_PANE()
                     .Name( PropertiesPaneName() )
-                    .Direction( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() )
-                                        ? wxAUI_DOCK_RIGHT
-                                        : wxAUI_DOCK_LEFT )
-                    .Layer( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE::Active() ) ? 4 : 3 )
+                    .Direction( wxAUI_DOCK_RIGHT )
+                    .Layer( 4 )
                     .Caption( _( "Properties" ) )
                     .PaneBorder( false )
                     .MinSize( FromDIP( wxSize( 240, 60 ) ) )
@@ -438,7 +435,7 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                 // Update the angle snap mode toolbar button to reflect the current preference
                 GetToolManager()->RunAction( PCB_ACTIONS::angleSnapModeChanged );
 
-                // A configuration that starts in the Altium-style profile has not had its colors yet
+                // A new configuration has not had its colors yet
                 ApplyColorThemeOnce();
             } );
 }
@@ -2240,11 +2237,11 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
 
     wxCHECK2( mgr, return );
 
-    // `3` (the Altium-style profile's key for this) is an idle key: it never interrupts a command
+    // `3` is an idle key: it never interrupts a command
     auto mayRunIdleKey =
             [this]( const SELECTION& )
             {
-                return INTERACTION_PROFILE::MayRunIdleKey( INTERACTION_PROFILE::Active(), ToolStackIsEmpty() );
+                return ToolStackIsEmpty();
             };
 
     mgr->SetConditions( ACTIONS::show3DViewer, ACTION_CONDITIONS().HotkeyEnable( mayRunIdleKey ) );
