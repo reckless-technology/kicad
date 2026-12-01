@@ -806,7 +806,8 @@ BOOST_AUTO_TEST_CASE( Issue26127_AltiumFonts )
     BOOST_REQUIRE( screen );
 
     m_schematic.RefreshHierarchy();
-    const SCH_SHEET_PATH& sheetPath = m_schematic.Hierarchy().front();
+    // Hierarchy() returns a list by value: copy the path so it outlives the temporary list
+    const SCH_SHEET_PATH sheetPath = m_schematic.Hierarchy().front();
 
     struct ALTIUM_FONT
     {
@@ -935,7 +936,8 @@ BOOST_AUTO_TEST_CASE( Issue26126_FieldJustification )
             };
 
     m_schematic.RefreshHierarchy();
-    const SCH_SHEET_PATH& sheetPath = m_schematic.Hierarchy().front();
+    // Hierarchy() returns a list by value: copy the path so it outlives the temporary list
+    const SCH_SHEET_PATH sheetPath = m_schematic.Hierarchy().front();
 
     int checked = 0;
 

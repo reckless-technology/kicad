@@ -23,6 +23,7 @@
 #include "altium_props_utils.h"
 
 #include <charconv>
+#include <cstring>
 #include <map>
 #include <memory>
 #include <numeric>
@@ -135,7 +136,9 @@ public:
 
         if( remainingBytes >= sizeof( Type ) )
         {
-            Type val = *(Type*) ( m_pos );
+            // Altium records are packed, so m_pos is routinely misaligned for Type: copy, don't dereference
+            Type val;
+            std::memcpy( &val, m_pos, sizeof( Type ) );
             m_pos += sizeof( Type );
             return val;
         }
@@ -352,7 +355,8 @@ public:
         if( m_position + sizeof( int32_t ) > m_data.size() )
             throw std::out_of_range( "ALTIUM_BINARY_READER: out of range" );
 
-        int32_t value = *reinterpret_cast<const int32_t*>( &m_data[m_position] );
+        int32_t value;
+        std::memcpy( &value, &m_data[m_position], sizeof( value ) );
         m_position += sizeof( int32_t );
         return value;
     }
@@ -362,7 +366,8 @@ public:
         if( m_position + sizeof( int16_t ) > m_data.size() )
             throw std::out_of_range( "ALTIUM_BINARY_READER: out of range" );
 
-        int16_t value = *reinterpret_cast<const int16_t*>( &m_data[m_position] );
+        int16_t value;
+        std::memcpy( &value, &m_data[m_position], sizeof( value ) );
         m_position += sizeof( int16_t );
         return value;
     }

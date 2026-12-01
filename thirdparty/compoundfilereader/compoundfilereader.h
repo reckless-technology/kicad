@@ -258,7 +258,11 @@ struct helper
 {
     static uint32_t ParseUint32(const void* buffer)
     {
-        return *static_cast<const uint32_t*>(buffer);
+        // KiCad: the buffer position is a byte offset into a file image and is routinely unaligned,
+        // so a typed dereference is undefined behavior; memcpy compiles to the same load.
+        uint32_t value;
+        memcpy(&value, buffer, sizeof(value));
+        return value;
     }
 };
 
