@@ -74,12 +74,12 @@ set( QA_COMMON_SRCS
     test_frame_close_block.cpp
     test_hashtables.cpp
     test_hotkey_store.cpp
-    test_interaction_profile.cpp
-    test_interaction_profile_3d.cpp
-    test_interaction_profile_routing.cpp
-    test_interaction_profile_panels.cpp
+    test_hotkey_defaults.cpp
+    test_viewer_3d_behavior.cpp
+    test_menu_accelerators.cpp
+    test_panel_hotkeys.cpp
     test_altium_views_settings.cpp
-    test_interaction_profile_actions.cpp
+    test_hotkey_defaults_actions.cpp
     test_schematic_behaviors.cpp
     test_in_place_editing.cpp
     test_key_sequence.cpp
@@ -341,8 +341,8 @@ if( KICAD_HOUSE_FONTS )
 endif()
 
 # The action test checks the names this executable links
-set_property( SOURCE test_interaction_profile_actions.cpp APPEND PROPERTY COMPILE_DEFINITIONS
-    "INTERACTION_PROFILE_QA_PREFIXES=\"common.\"" )
+set_property( SOURCE test_hotkey_defaults_actions.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    "HOTKEY_DEFAULTS_QA_PREFIXES=\"common.\"" )
 
 if( KICAD_HOUSE_THEME )
     set_property( SOURCE test_house_icon_theme.cpp APPEND PROPERTY COMPILE_DEFINITIONS KICAD_HOUSE_THEME )

@@ -70,7 +70,7 @@ public:
     void Init( std::vector<TOOL_ACTION*> aActionsList, bool aIncludeReadOnlyCmds );
 
     /// The editor the keys are for when the store is opened from one (as "eeschema."), else empty: see
-    /// INTERACTION_PROFILE::ApplyHotKeyLayer().
+    /// ApplyHotKeyLayer().
     void               SetEditorScope( const std::string& aEditorScope ) { m_editorScope = aEditorScope; }
     const std::string& GetEditorScope() const { return m_editorScope; }
 

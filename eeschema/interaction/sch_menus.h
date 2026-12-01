@@ -26,7 +26,7 @@
 #include <menu_def.h>
 
 /**
- * The schematic editor's menu bar, as a tree (interaction-profile note, 5.4 and 6.1). Built on each call, so the labels
+ * The schematic editor's menu bar, as a tree (Altium-style note, 5.4 and 6.1). Built on each call, so the labels
  * follow the language.
  */
 MENU_DEF SchMenuBar();

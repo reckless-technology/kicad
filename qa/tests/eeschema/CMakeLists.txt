@@ -57,7 +57,7 @@ set( QA_EESCHEMA_SRCS
 
     # Shared between programs, but dependent on the BIU
     ${CMAKE_SOURCE_DIR}/qa/tests/common/test_format_units.cpp
-    ${CMAKE_SOURCE_DIR}/qa/tests/common/test_interaction_profile_actions.cpp
+    ${CMAKE_SOURCE_DIR}/qa/tests/common/test_hotkey_defaults_actions.cpp
     ${CMAKE_SOURCE_DIR}/qa/tests/common/test_array_options.cpp
 
     sch_io/altium/test_altium_parser_sch.cpp
@@ -397,9 +397,9 @@ kicad_add_boost_test( qa_eeschema qa_eeschema )
 
 setup_qa_env( qa_eeschema )
 
-# The action names this executable links, for the interaction profile's table check
-set_property( SOURCE ${CMAKE_SOURCE_DIR}/qa/tests/common/test_interaction_profile_actions.cpp APPEND PROPERTY
-    COMPILE_DEFINITIONS "INTERACTION_PROFILE_QA_PREFIXES=\"common.\",\"eeschema.\"" )
+# The action names this executable links, for the Altium-style behavior's table check
+set_property( SOURCE ${CMAKE_SOURCE_DIR}/qa/tests/common/test_hotkey_defaults_actions.cpp APPEND PROPERTY
+    COMPILE_DEFINITIONS "HOTKEY_DEFAULTS_QA_PREFIXES=\"common.\",\"eeschema.\"" )
 
-# The right-click menu test reads the tools' sources, to compare KiCad's own menu with the interaction profile's
+# The right-click menu test reads the tools' sources, to compare KiCad's own menu with the Altium-style behavior's
 set_property( SOURCE test_sch_context_menu.cpp APPEND PROPERTY COMPILE_DEFINITIONS "KICAD_SOURCE_DIR=\"${CMAKE_SOURCE_DIR}\"" )

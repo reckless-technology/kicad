@@ -1799,7 +1799,7 @@ TOOL_ACTION ACTIONS::showProperties( TOOL_ACTION_ARGS()
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
         .Icon( BITMAPS::tools ) );
 
-// The panel actions of the Altium-style profile (interaction-profile note, 5.11). They have no key of their own: the
+// The panel actions of the Altium-style profile (Altium-style note, 5.11). They have no key of their own: the
 // profile table binds them.
 TOOL_ACTION ACTIONS::showSelectionFilter( TOOL_ACTION_ARGS()
                                                   .Name( "common.Control.showSelectionFilter" )

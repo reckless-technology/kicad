@@ -24,7 +24,7 @@
 
 #include <board.h>
 #include <footprint.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <netinfo.h>
 #include <pad.h>
 #include <pcb_track.h>
@@ -317,7 +317,7 @@ BOOST_AUTO_TEST_CASE( TheDisplayNamesThePushMode )
 
 BOOST_AUTO_TEST_CASE( RIsTheKeyThatCyclesPushingWhileMoving )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.cycleComponentPushWhileMoving" ).first == 'R' );
     BOOST_CHECK( PCB_ACTIONS::cycleComponentPushWhileMoving.GetScope() == AS_CONTEXT );
@@ -440,7 +440,7 @@ BOOST_AUTO_TEST_CASE( TheDisplayHasNoSnapLineWhileCtrlSuspendsSnapping )
 
 BOOST_AUTO_TEST_CASE( CtrlEOpensTheSnapToggles )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.snapOptionsWhileMoving" ).first == MD_CTRL + 'E' );
     BOOST_CHECK( PCB_ACTIONS::snapOptionsWhileMoving.GetScope() == AS_CONTEXT );

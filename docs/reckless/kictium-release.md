@@ -7,7 +7,7 @@ done: nothing is renamed outside the product-name layer, no tag is created. Line
 ## 1. What Kictium is
 
 Kictium is the name this fork will be released under: a variant of KiCad for engineers moving from Altium (the
-interaction profile, the Altium importer fixes and the house look in `RECKLESS.md` and `docs/reckless/`), distributed
+Altium-style behavior, the Altium importer fixes and the house look in `RECKLESS.md` and `docs/reckless/`), distributed
 under the GNU GPL version 3 or later as a derived work of KiCad. The owner decided on 2026-11-28 that the fork will be
 released as Kictium; the name is public. It is not being released yet, and nothing is renamed, tagged or released until
 the owner says so. The repository was renamed from `reckless-technology/kicad` to `reckless-technology/kictium` on 2026-11-29; GitHub redirects the old name.
@@ -538,7 +538,7 @@ documentation, which is where they go; Get Involved goes to this repository in a
 
 Kept: file formats and file types ("KiCad symbol library files", "KiCad project file"), the KiCad API, names stored in
 files and settings ("KiCad Font", "KiCad Default", "KiCad Classic", the bare "KiCad" that names a library type and the
-stock interaction profile), "Non-KiCad", versions of the format ("an older version of KiCad", "Export for Older KiCad
+KiCad-style one), "Non-KiCad", versions of the format ("an older version of KiCad", "Export for Older KiCad
 Version", "KiCad 10.0"), KiCad layer names, and KiCad's web sites, forum, docs and donation link. Rewritten: the program
 in the importers' messages ("no KiCad equivalent", "KiCad only supports"), the update notices, and the About box's
 description of the suite. The unsure ones are listed in the pull request for #192.

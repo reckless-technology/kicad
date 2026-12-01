@@ -22,7 +22,7 @@
 #include <eda_base_frame.h>
 #include <frame_type.h>
 #include <hotkeys_basic.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <kiid.h>
 #include <selection_memory.h>
 #include <tool/action_manager.h>
@@ -48,9 +48,8 @@ std::vector<KIID> makeIds( int aCount )
 
 int altiumKey( const TOOL_ACTION& aAction )
 {
-    return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(),
-                                          INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ),
-                                          PROFILE_HOTKEY_MAP() )
+    return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), BuildDefaultHotKeyLayer(),
+                                          HOTKEY_BINDING_MAP() )
             .first;
 }
 } // namespace
@@ -238,11 +237,9 @@ BOOST_AUTO_TEST_CASE( CtrlQShowsThePanelInEveryEditorIncludingTheLibraryEditors 
     // The footprint editor keys are the PCB editor's scope and the symbol editor's the schematic editor's
     for( const std::string& scope : { std::string( "pcbnew." ), std::string( "eeschema." ) } )
     {
-        const int key =
-                ACTION_MANAGER::ResolveHotKey( ACTIONS::selectionMemoryPanel, std::map<std::string, int>(),
-                                               INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM ),
-                                               PROFILE_HOTKEY_MAP(), scope )
-                        .first;
+        const int key = ACTION_MANAGER::ResolveHotKey( ACTIONS::selectionMemoryPanel, std::map<std::string, int>(),
+                                                       BuildDefaultHotKeyLayer(), HOTKEY_BINDING_MAP(), scope )
+                                .first;
 
         BOOST_CHECK_EQUAL( key, MD_CTRL + 'Q' );
     }

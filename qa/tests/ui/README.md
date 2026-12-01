@@ -3,7 +3,7 @@
 A small suite that starts the real editors (pcbnew, eeschema) from the build tree in a private Xvfb display, drives them
 with `xdotool`, and checks what they show: state where it can be read without pixels (the window title, a saved file,
 the settings), and screenshots compared with stored references where it cannot. It is written for the Altium-style
-behavior Kictium has (`docs/reckless/interaction-profile.md`), so that a regression in it shows up in the next pull
+behavior Kictium has (`docs/reckless/altium-style.md`), so that a regression in it shows up in the next pull
 request instead of in a hand check. It runs in `ctest` on Linux.
 
 ```sh

@@ -20,18 +20,15 @@
 /**
  * @file test_in_place_editing.cpp
  * The decisions behind editing schematic text in place (design note, 5.9, step 11) that are plain functions: the
- * setting that follows the profile, and the slow second click that starts the edit.
+ * slow second click that starts the edit.
  */
 
 #include <boost/test/unit_test.hpp>
 
-#include <interaction_profile.h>
+#include <slow_click.h>
 
 namespace
 {
-const INTERACTION_PROFILE_ID STOCK = INTERACTION_PROFILE_ID::STOCK;
-const INTERACTION_PROFILE_ID ALTIUM = INTERACTION_PROFILE_ID::ALTIUM;
-
 constexpr int    DOUBLE_CLICK_MILLISECONDS = 400;
 constexpr double DRAG_THRESHOLD_PIXELS = 4.0;
 
@@ -39,33 +36,13 @@ constexpr double DRAG_THRESHOLD_PIXELS = 4.0;
 bool isSlowClick( int aMillisecondsSinceLastClick, double aMotionPixels = 0.0,
                   CLICK_SELECTION_STATE aState = CLICK_SELECTION_STATE::ONLY_SELECTED )
 {
-    return INTERACTION_PROFILE::IsSlowSecondClick( aMillisecondsSinceLastClick, DOUBLE_CLICK_MILLISECONDS,
-                                                   aMotionPixels, DRAG_THRESHOLD_PIXELS, aState );
+    return IsSlowSecondClick( aMillisecondsSinceLastClick, DOUBLE_CLICK_MILLISECONDS, aMotionPixels,
+                              DRAG_THRESHOLD_PIXELS, aState );
 }
 } // namespace
 
 
 BOOST_AUTO_TEST_SUITE( InPlaceEditing )
-
-
-BOOST_AUTO_TEST_CASE( TheSettingFollowsTheProfileAtMinusOneAndIsTheUsersOtherwise )
-{
-    // -1 follows the profile: on in the Altium-style one, off in stock
-    BOOST_CHECK( INTERACTION_PROFILE::IsInPlaceEditingEnabled( -1, ALTIUM ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsInPlaceEditingEnabled( -1, STOCK ) );
-
-    // 0 and 1 are the user's, in either profile
-    BOOST_CHECK( !INTERACTION_PROFILE::IsInPlaceEditingEnabled( 0, ALTIUM ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsInPlaceEditingEnabled( 0, STOCK ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsInPlaceEditingEnabled( 1, ALTIUM ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsInPlaceEditingEnabled( 1, STOCK ) );
-
-    // A value that is none of the three follows the profile
-    BOOST_CHECK( INTERACTION_PROFILE::IsInPlaceEditingEnabled( 7, ALTIUM ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsInPlaceEditingEnabled( 7, STOCK ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsInPlaceEditingEnabled( -5, ALTIUM ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsInPlaceEditingEnabled( -5, STOCK ) );
-}
 
 
 BOOST_AUTO_TEST_CASE( ASlowSecondClickIsAfterTheDoubleClickTimeAndWithinTheLimit )
@@ -77,10 +54,10 @@ BOOST_AUTO_TEST_CASE( ASlowSecondClickIsAfterTheDoubleClickTimeAndWithinTheLimit
 
     BOOST_CHECK( isSlowClick( DOUBLE_CLICK_MILLISECONDS + 1 ) );
     BOOST_CHECK( isSlowClick( 2000 ) );
-    BOOST_CHECK( isSlowClick( INTERACTION_PROFILE::SLOW_CLICK_LIMIT_MILLISECONDS ) );
+    BOOST_CHECK( isSlowClick( SLOW_CLICK_LIMIT_MILLISECONDS ) );
 
     // Too long a pause is a new click, not a second one
-    BOOST_CHECK( !isSlowClick( INTERACTION_PROFILE::SLOW_CLICK_LIMIT_MILLISECONDS + 1 ) );
+    BOOST_CHECK( !isSlowClick( SLOW_CLICK_LIMIT_MILLISECONDS + 1 ) );
     BOOST_CHECK( !isSlowClick( 60000 ) );
 }
 

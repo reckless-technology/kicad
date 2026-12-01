@@ -19,8 +19,8 @@
 
 /**
  * @file test_schematic_behaviors.cpp
- * The schematic behaviors of the Altium-style interaction profile (design note, 5.9) as the decisions they come down
- * to: move or drag under Ctrl, what a box selection adds, whether the next label repeats the last, and the nudge keys.
+ * The schematic behaviors of the Altium-style (design note, 5.9) as the decisions they come down
+ * to: the text of the next repeated label and the nudge keys.
  */
 
 #include <boost/test/unit_test.hpp>
@@ -33,7 +33,8 @@
 #include <vector>
 
 #include <hotkeys_basic.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
+#include <increment.h>
 #include <math/vector2d.h>
 #include <tool/action_manager.h>
 #include <tool/actions.h>
@@ -42,10 +43,6 @@
 
 namespace
 {
-const INTERACTION_PROFILE_ID STOCK = INTERACTION_PROFILE_ID::STOCK;
-const INTERACTION_PROFILE_ID ALTIUM = INTERACTION_PROFILE_ID::ALTIUM;
-
-
 struct NUDGE_ENTRY
 {
     TOOL_ACTION*               m_action;
@@ -76,89 +73,24 @@ std::vector<NUDGE_ENTRY> nudgeActions()
 
 std::string nextLabelText( const wxString& aPreviousText, int aIncrement )
 {
-    return INTERACTION_PROFILE::NextRepeatedLabelText( aPreviousText, aIncrement ).ToStdString();
+    wxString text = aPreviousText;
+
+    IncrementString( text, aIncrement );
+
+    return text.ToStdString();
 }
 
 
-int keyUnder( INTERACTION_PROFILE_ID aProfile, const TOOL_ACTION& aAction )
+int keyUnder( const TOOL_ACTION& aAction )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( aProfile );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-    return INTERACTION_PROFILE::ApplyHotKeyLayer( layer, aAction.GetName(),
-                                                  { aAction.GetHotKey(), aAction.GetHotKeyAlt() } )
-            .first;
+    return ApplyHotKeyLayer( layer, aAction.GetName(), { aAction.GetHotKey(), aAction.GetHotKeyAlt() } ).first;
 }
 } // namespace
 
 
 BOOST_AUTO_TEST_SUITE( SchematicBehaviors )
-
-
-BOOST_AUTO_TEST_CASE( CtrlDragGivesTheOtherOfMoveAndDragOnlyUnderTheAltiumProfile )
-{
-    // A plain drag keeps the wires unless drag_is_move is on, in both profiles
-    BOOST_CHECK( INTERACTION_PROFILE::ShouldDragWithWires( STOCK, false, false ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::ShouldDragWithWires( STOCK, true, false ) );
-    BOOST_CHECK( INTERACTION_PROFILE::ShouldDragWithWires( ALTIUM, false, false ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::ShouldDragWithWires( ALTIUM, true, false ) );
-
-    // Ctrl is the other one under the Altium-style profile, and means nothing here under stock
-    BOOST_CHECK( INTERACTION_PROFILE::ShouldDragWithWires( STOCK, false, true ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::ShouldDragWithWires( STOCK, true, true ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::ShouldDragWithWires( ALTIUM, false, true ) );
-    BOOST_CHECK( INTERACTION_PROFILE::ShouldDragWithWires( ALTIUM, true, true ) );
-}
-
-
-BOOST_AUTO_TEST_CASE( CtrlDragIsAnInversionOnlyForCtrlWithoutShiftUnderTheAltiumProfile )
-{
-    BOOST_CHECK( INTERACTION_PROFILE::IsCtrlDragInversion( ALTIUM, true, false ) );
-
-    // Ctrl+Shift stays the subtractive box selection, and no Ctrl is no inversion
-    BOOST_CHECK( !INTERACTION_PROFILE::IsCtrlDragInversion( ALTIUM, true, true ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsCtrlDragInversion( ALTIUM, false, false ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsCtrlDragInversion( ALTIUM, false, true ) );
-
-    // Stock KiCad keeps Ctrl as a selection modifier
-    BOOST_CHECK( !INTERACTION_PROFILE::IsCtrlDragInversion( STOCK, true, false ) );
-}
-
-
-BOOST_AUTO_TEST_CASE( ABoxSelectionAddsWithShiftAndCtrlInStockAndWithShiftAloneUnderAltium )
-{
-    // Stock: Ctrl or Shift adds, Alt cancels
-    BOOST_CHECK( !INTERACTION_PROFILE::IsBoxSelectionAdditive( STOCK, false, false, false ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsBoxSelectionAdditive( STOCK, true, false, false ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsBoxSelectionAdditive( STOCK, false, true, false ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsBoxSelectionAdditive( STOCK, true, true, false ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsBoxSelectionAdditive( STOCK, true, true, true ) );
-
-    // Altium: Shift adds, Ctrl alone no longer does, Alt cancels
-    BOOST_CHECK( !INTERACTION_PROFILE::IsBoxSelectionAdditive( ALTIUM, false, false, false ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsBoxSelectionAdditive( ALTIUM, true, false, false ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsBoxSelectionAdditive( ALTIUM, false, true, false ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsBoxSelectionAdditive( ALTIUM, true, true, false ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsBoxSelectionAdditive( ALTIUM, false, true, true ) );
-}
-
-
-BOOST_AUTO_TEST_CASE( PlacingRepeatedCopiesStartsCheckedOnlyUnderTheAltiumProfile )
-{
-    BOOST_CHECK( INTERACTION_PROFILE::IsRepeatedPlacementDefault( ALTIUM ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsRepeatedPlacementDefault( STOCK ) );
-}
-
-
-BOOST_AUTO_TEST_CASE( ALabelRepeatsOnlyUnderTheAltiumProfileAndOnlyAfterTheFirst )
-{
-    // The first label of a session opens the dialog, as in stock
-    BOOST_CHECK( !INTERACTION_PROFILE::IsLabelRepeated( ALTIUM, false ) );
-    BOOST_CHECK( INTERACTION_PROFILE::IsLabelRepeated( ALTIUM, true ) );
-
-    // Stock always opens it
-    BOOST_CHECK( !INTERACTION_PROFILE::IsLabelRepeated( STOCK, false ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsLabelRepeated( STOCK, true ) );
-}
 
 
 BOOST_AUTO_TEST_CASE( TheRepeatedLabelTextMovesItsTrailingNumberByTheIncrement )
@@ -218,28 +150,27 @@ BOOST_AUTO_TEST_CASE( TheNudgeActionsAreRegisteredAndCarryTheirDirection )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheNudgeActionsAreBoundToCtrlArrowsUnderAltiumAndUnboundInStock )
+BOOST_AUTO_TEST_CASE( TheNudgeActionsAreBoundToCtrlArrows )
 {
     for( const NUDGE_ENTRY& entry : nudgeActions() )
     {
         BOOST_CHECK_EQUAL( entry.m_action->GetHotKey(), 0 );
         BOOST_CHECK_EQUAL( entry.m_action->GetHotKeyAlt(), 0 );
 
-        BOOST_CHECK_MESSAGE( keyUnder( ALTIUM, *entry.m_action ) == entry.m_altiumKey,
+        BOOST_CHECK_MESSAGE( keyUnder( *entry.m_action ) == entry.m_altiumKey,
                              entry.m_name << " is not on its Altium-style key" );
-        BOOST_CHECK_MESSAGE( keyUnder( STOCK, *entry.m_action ) == 0, entry.m_name << " is bound in stock" );
     }
 }
 
 
-BOOST_AUTO_TEST_CASE( TheCursorFastKeysMoveToShiftArrowsAndStockKeepsCtrlArrows )
+BOOST_AUTO_TEST_CASE( TheCursorFastKeysMoveToShiftArrows )
 {
-    // The nudge takes Ctrl+arrows, so the cursor-fast actions are on Shift+arrows under the profile ...
-    BOOST_CHECK_EQUAL( keyUnder( ALTIUM, ACTIONS::cursorUpFast ), MD_SHIFT + static_cast<int>( WXK_UP ) );
-    BOOST_CHECK_EQUAL( keyUnder( ALTIUM, ACTIONS::cursorLeftFast ), MD_SHIFT + static_cast<int>( WXK_LEFT ) );
+    // The nudge takes Ctrl+arrows, so the cursor-fast actions are on Shift+arrows ...
+    BOOST_CHECK_EQUAL( keyUnder( ACTIONS::cursorUpFast ), MD_SHIFT + static_cast<int>( WXK_UP ) );
+    BOOST_CHECK_EQUAL( keyUnder( ACTIONS::cursorLeftFast ), MD_SHIFT + static_cast<int>( WXK_LEFT ) );
 
     // ... and nothing else is on a nudge key
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     for( const NUDGE_ENTRY& entry : nudgeActions() )
     {
@@ -252,10 +183,6 @@ BOOST_AUTO_TEST_CASE( TheCursorFastKeysMoveToShiftArrowsAndStockKeepsCtrlArrows 
                                  name << " shares a key with " << entry.m_name );
         }
     }
-
-    // Stock keeps them where they were
-    BOOST_CHECK_EQUAL( keyUnder( STOCK, ACTIONS::cursorUpFast ), MD_CTRL + static_cast<int>( WXK_UP ) );
-    BOOST_CHECK_EQUAL( keyUnder( STOCK, ACTIONS::cursorRightFast ), MD_CTRL + static_cast<int>( WXK_RIGHT ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

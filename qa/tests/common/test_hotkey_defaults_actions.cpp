@@ -22,20 +22,20 @@
 
 #include <algorithm>
 #include <hotkeys_basic.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <tool/action_manager.h>
 #include <tool/tool_action.h>
 
-// Every action a profile's table names is an action this program registers (interaction-profile note, section 8). This
+// Every action the default table names is an action this program registers (Altium-style note, section 8). This
 // file is built into each QA executable that links actions, with the action name prefixes that executable owns in
-// INTERACTION_PROFILE_QA_PREFIXES: a table also names the other editors' actions, and they are checked where those are
+// HOTKEY_DEFAULTS_QA_PREFIXES: a table also names the other editors' actions, and they are checked where those are
 // linked.
 
-#ifndef INTERACTION_PROFILE_QA_PREFIXES
-#error "INTERACTION_PROFILE_QA_PREFIXES: the action name prefixes this executable links"
+#ifndef HOTKEY_DEFAULTS_QA_PREFIXES
+#error "HOTKEY_DEFAULTS_QA_PREFIXES: the action name prefixes this executable links"
 #endif
 
-BOOST_AUTO_TEST_SUITE( InteractionProfileActions )
+BOOST_AUTO_TEST_SUITE( HotkeyDefaultsActions )
 
 BOOST_AUTO_TEST_CASE( EveryActionInTheHotkeyTableIsRegistered )
 {
@@ -43,20 +43,20 @@ BOOST_AUTO_TEST_CASE( EveryActionInTheHotkeyTableIsRegistered )
                                           ACTION_MANAGER::GetActionList().end() );
 
     {
-        PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE::Active() );
+        DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-        // The profile must bring a table, or this test passes on nothing.
+        // The default table must exist, or this test passes on nothing.
         BOOST_CHECK_MESSAGE( !layer.m_bindings.empty(), "the hotkey table is empty" );
 
         std::vector<std::string> unregistered =
-                INTERACTION_PROFILE::UnregisteredActionNames( layer, registered, { INTERACTION_PROFILE_QA_PREFIXES } );
+                UnregisteredActionNames( layer, registered, { HOTKEY_DEFAULTS_QA_PREFIXES } );
 
         // Each name is a failure of its own, so a typo is named
         // The PCB editor registers magneticSnapToggle under common.; only an executable that links it can check it
         const std::string pcbOwnedName = "common.Control.magneticSnapToggle";
         bool              hasPcbActions = false;
 
-        for( const std::string& prefix : std::vector<std::string>( { INTERACTION_PROFILE_QA_PREFIXES } ) )
+        for( const std::string& prefix : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
             hasPcbActions = hasPcbActions || prefix == "pcbnew.";
 
         if( !hasPcbActions )
@@ -64,29 +64,26 @@ BOOST_AUTO_TEST_CASE( EveryActionInTheHotkeyTableIsRegistered )
                                 unregistered.end() );
 
         for( const std::string& name : unregistered )
-            BOOST_ERROR( "profile table names an action nothing registers: " << name );
+            BOOST_ERROR( "default table names an action nothing registers: " << name );
 
         // ... and the check is on something: the table has names under this executable's prefixes
-        if( layer.m_isActive )
+        size_t checked = 0;
+
+        for( const auto& [name, keys] : layer.m_bindings )
         {
-            size_t checked = 0;
-
-            for( const auto& [name, keys] : layer.m_bindings )
-            {
-                for( const std::string& prefix : std::vector<std::string>( { INTERACTION_PROFILE_QA_PREFIXES } ) )
-                    checked += name.compare( 0, prefix.size(), prefix ) == 0 ? 1 : 0;
-            }
-
-            BOOST_CHECK_GE( checked, 10u );
-            BOOST_TEST_MESSAGE( checked << " names of the profile's table checked against the registered actions" );
+            for( const std::string& prefix : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
+                checked += name.compare( 0, prefix.size(), prefix ) == 0 ? 1 : 0;
         }
+
+        BOOST_CHECK_GE( checked, 10u );
+        BOOST_TEST_MESSAGE( checked << " names of the default table checked against the registered actions" );
     }
 }
 
 
 BOOST_AUTO_TEST_CASE( EveryKeyOfTheAltiumTableIsSpelledTheWayTheHotkeyFileSpellsIt )
 {
-    std::string table = INTERACTION_PROFILE::HotKeyTableText( INTERACTION_PROFILE_ID::ALTIUM );
+    std::string table = DefaultHotKeyTableText();
     size_t      keysChecked = 0;
     size_t      lineStart = 0;
 
@@ -126,8 +123,8 @@ BOOST_AUTO_TEST_CASE( EveryKeyOfTheAltiumTableIsSpelledTheWayTheHotkeyFileSpells
             if( fields[i].empty() )
                 continue;
 
-            // The profile reads its table in this platform's spelling (Cmd and Option on macOS), so check that one
-            const std::string spelling = INTERACTION_PROFILE::PlatformKeyNames( fields[i] );
+            // The table is read in this platform's spelling (Cmd and Option on macOS), so check that one
+            const std::string spelling = PlatformKeyNames( fields[i] );
             const int         code = KeyCodeFromKeyName( wxString::FromUTF8( spelling ) );
 
             // KeyCodeFromKeyName() gives -1 for a name it cannot read
@@ -143,26 +140,26 @@ BOOST_AUTO_TEST_CASE( EveryKeyOfTheAltiumTableIsSpelledTheWayTheHotkeyFileSpells
 }
 
 
-BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKeyUnderTheAltiumProfile )
+BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKey )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
     size_t               keysResolved = 0;
 
     // Each editor this executable links is a scope, with the actions of common beside its own: a key may be one thing in
     // the schematic editor and another in the PCB editor, but within one a tool's actions must not share it
-    for( const std::string& scope : std::vector<std::string>( { INTERACTION_PROFILE_QA_PREFIXES } ) )
+    for( const std::string& scope : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
     {
         std::map<std::pair<std::string, int>, std::vector<std::string>> actionsByToolAndKey;
 
         for( const TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
         {
-            std::string actionScope = INTERACTION_PROFILE::ScopeOf( action->GetName() );
+            std::string actionScope = HotKeyScopeOf( action->GetName() );
 
             if( actionScope != "common." && actionScope != scope )
                 continue;
 
             std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), layer,
-                                                                      PROFILE_HOTKEY_MAP(), scope );
+                                                                      HOTKEY_BINDING_MAP(), scope );
 
             for( int key : { keys.first, keys.second } )
             {
@@ -176,7 +173,7 @@ BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKeyUnderTheAltiumProfil
 
         for( const auto& [toolAndKey, names] : actionsByToolAndKey )
         {
-            // A clash between two actions the profile never touched is the stock program's, and not the table's
+            // A clash between two actions the table never touched is the compiled defaults', and not the table's
             bool isTableAction = std::any_of( names.begin(), names.end(),
                                               [&]( const std::string& aName )
                                               {
@@ -200,13 +197,13 @@ BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKeyUnderTheAltiumProfil
 }
 
 
-BOOST_AUTO_TEST_CASE( TheContextAliasesAreBoundOnlyByTheAltiumProfile )
+BOOST_AUTO_TEST_CASE( TheContextAliasesAreBoundOnlyByTheTable )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
     size_t               aliases = 0;
     size_t               expected = 0;
 
-    for( const std::string& prefix : std::vector<std::string>( { INTERACTION_PROFILE_QA_PREFIXES } ) )
+    for( const std::string& prefix : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
     {
         // The schematic editor's move and placement loops have five aliases each, the PCB editor's six for moving (rotate both ways, flip, mirror both ways, properties) and four for placing, the length
         // tuner four (amplitude and spacing, down and up) and the router five (the router mode, the next track width and
@@ -230,18 +227,18 @@ BOOST_AUTO_TEST_CASE( TheContextAliasesAreBoundOnlyByTheAltiumProfile )
             BOOST_CHECK( alias->GetForwardTarget()->GetScope() == AS_GLOBAL );
             BOOST_CHECK( alias->GetForwardTarget()->GetForwardTarget() == nullptr );
 
-            const std::string scope = INTERACTION_PROFILE::ScopeOf( alias->GetName() );
+            const std::string scope = HotKeyScopeOf( alias->GetName() );
 
-            // Stock KiCad never reaches it by a key
-            std::pair<int, int> stockKeys = ACTION_MANAGER::ResolveHotKey(
-                    *alias, std::map<std::string, int>(), PROFILE_HOTKEY_LAYER(), PROFILE_HOTKEY_MAP(), scope );
+            // The compiled defaults never reach it by a key
+            std::pair<int, int> compiledKeys = ACTION_MANAGER::ResolveHotKey(
+                    *alias, std::map<std::string, int>(), DEFAULT_HOTKEY_LAYER(), HOTKEY_BINDING_MAP(), scope );
 
-            BOOST_CHECK_EQUAL( stockKeys.first, 0 );
-            BOOST_CHECK_EQUAL( stockKeys.second, 0 );
+            BOOST_CHECK_EQUAL( compiledKeys.first, 0 );
+            BOOST_CHECK_EQUAL( compiledKeys.second, 0 );
 
             // The Altium-style table binds it
             std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey( *alias, std::map<std::string, int>(), altium,
-                                                                      PROFILE_HOTKEY_MAP(), scope );
+                                                                      HOTKEY_BINDING_MAP(), scope );
 
             BOOST_CHECK_MESSAGE( keys.first > 0, "the Altium-style table binds no key to " << alias->GetName() );
         }
@@ -253,9 +250,9 @@ BOOST_AUTO_TEST_CASE( TheContextAliasesAreBoundOnlyByTheAltiumProfile )
 
 BOOST_AUTO_TEST_CASE( TabIsPropertiesInTheLoopsAndNoLongerNextItemOrSkip )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
-    // Whoever links these actions: Tab is not what the stock program made it
+    // Whoever links these actions: Tab is not what the compiled defaults made it
     for( const TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
     {
         const std::string& name = action->GetName();
@@ -263,15 +260,14 @@ BOOST_AUTO_TEST_CASE( TabIsPropertiesInTheLoopsAndNoLongerNextItemOrSkip )
         if( name != "eeschema.EditorControl.nextNetItem" && name != "pcbnew.InteractiveEdit.skip" )
             continue;
 
-        std::pair<int, int> stock =
-                ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), PROFILE_HOTKEY_LAYER(),
-                                               PROFILE_HOTKEY_MAP(), INTERACTION_PROFILE::ScopeOf( name ) );
-        std::pair<int, int> profile =
-                ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), altium, PROFILE_HOTKEY_MAP(),
-                                               INTERACTION_PROFILE::ScopeOf( name ) );
+        std::pair<int, int> compiled =
+                ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), DEFAULT_HOTKEY_LAYER(),
+                                               HOTKEY_BINDING_MAP(), HotKeyScopeOf( name ) );
+        std::pair<int, int> tabled = ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), altium,
+                                                                    HOTKEY_BINDING_MAP(), HotKeyScopeOf( name ) );
 
-        BOOST_CHECK_MESSAGE( stock.first == WXK_TAB, name << " holds Tab in stock KiCad" );
-        BOOST_CHECK_MESSAGE( profile.first == 0 && profile.second == 0, name << " keeps Tab in the profile" );
+        BOOST_CHECK_MESSAGE( compiled.first == WXK_TAB, name << " holds Tab in the compiled defaults" );
+        BOOST_CHECK_MESSAGE( tabled.first == 0 && tabled.second == 0, name << " keeps Tab in the table" );
     }
 }
 

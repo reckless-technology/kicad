@@ -1,12 +1,11 @@
-# Interaction profile: Altium-style menus, keys and views on KiCad's functions
+# Altium-style menus, keys and views on KiCad's functions
 
-Status: written 2026-11-26 against `reckless/main` at `8bc6620158` as a design note. **Since 2026-11-29 (#208)
-Kictium is Altium-style only: there is no profile switch.** Step 1 of #208 removed the setting, its Preferences
-control, the `KICAD_HOUSE_INTERACTION` option and the profile-changed notification, so `INTERACTION_PROFILE::Active()`
-is always the Altium-style one, the settings that followed the profile are plain defaults, and the Altium mouse preset
-is the default of a new configuration. The sections below still say "the profile" and describe the stock (`kicad`)
-side where the code keeps it; read those as history until the later steps of #208 delete the stock branches editor by
-editor, and read section 5.1 as it stands now. Audience: the agent (or person) who implements it. Read `RECKLESS.md` first; every rule there applies.
+Status: written 2026-11-26 against `reckless/main` at `8bc6620158` as a design note, when the work was still called the
+interaction profile. **Since 2026-11-29 (#208) Kictium is Altium-style only: there is no switch between ways of
+working**, the KiCad-style branches are deleted, and the settings that followed the profile are plain defaults. Sections
+below that say "the profile" mean the Altium-style behavior; where they describe the stock (`kicad`) side or the
+helper functions that decided between the two, read them as history. Section 5.1 says what stands now. Audience: the
+agent (or person) who implements it. Read `RECKLESS.md` first; every rule there applies.
 
 ## 1. Goal
 
@@ -278,8 +277,7 @@ The design had one global setting, `input.interaction_profile` in `COMMON_SETTIN
 default, and a `CommonSettingsChanged( ... | INTERACTION_PROFILE_CHANGED )` path that rebuilt every open frame. All of
 that is gone (step 1 of #208). What remains:
 
-- `INTERACTION_PROFILE::Active()` returns `ALTIUM` always. Callers still pass the profile on to the pure decision
-  functions; those parameters and the stock branches behind them go editor by editor in the later steps.
+- The helper functions that decided between the two profiles are gone; the callers hold the Altium-style answer.
 - Settings that had a value of -1 meaning "follow the profile" (`input.right_click_cancels`, `input.in_place_editing`,
   `pcb_display.live_3d_refresh_mode`, `board.auto_track_width_mode`,
   `project_defaults.board_opacity.profile_look`) default to 1, the Altium-style value. A file that stores 0 or 1 keeps
@@ -291,23 +289,24 @@ that is gone (step 1 of #208). What remains:
 - One user hotkey file, `user.altium.hotkeys`, holds the user's overrides over the table. A `user.hotkeys` left by the
   retired KiCad profile is not read and not deleted.
 
-Put the new code in its own files so a rebase onto upstream touches as little as possible:
+Where the code is:
 
 ```
-include/interaction_profile.h                    the enum (`INTERACTION_PROFILE_ID`, `STOCK` and `ALTIUM`), the active profile, the layer
-common/interaction/interaction_profile.cpp       its code, in the static `common` library (it needs the key-name parser)
-common/interaction/altium.hotkeys                the checked-in profile table, embedded at build time (step 1: three bindings)
-common/interaction/key_sequence.{h,cpp}          the sequence state machine (no wx, unit-testable)
-common/interaction/menu_def.{h,cpp}              declarative menu trees and their builders
-eeschema/interaction/sch_menus.cpp        the schematic trees
-pcbnew/interaction/pcb_menus_altium.cpp          the PCB trees
+include/hotkey_defaults.h, common/hotkey_defaults.cpp   the layer of hotkey resolution built from the default table
+include/view_presets.h, common/view_presets.cpp         the two 2D view presets, the first-run theme, the dimming step
+include/slow_click.h                                    the slow second click that edits schematic text in place
+include/camera_drag_mode.h                              what a drag does to the 3D viewer's camera
+common/interaction/altium.hotkeys                       the checked-in default table, embedded at build time
+common/interaction/key_sequence.{h,cpp}                 the sequence state machine (no wx, unit-testable)
+common/interaction/menu_def.{h,cpp}                     declarative menu trees and their builders
+eeschema/interaction/sch_menus.cpp                      the schematic trees
+pcbnew/interaction/pcb_menus.cpp                        the PCB trees
 ```
 
-Each hook into an upstream file is a short guarded call into these. The active profile is read from the common
-settings through `Pgm()`; the static `common` library is linked into every module, so a static there would be one copy
-for each. (Historical: a profile change was once announced with `INTERACTION_PROFILE_CHANGED`; that flag no longer exists.)
+The static `common` library is linked into every module, so the layer is rebuilt from the embedded table where it is
+needed and never kept in a static.
 
-The owner chose the name "Altium-style" (section 9). This note says "the profile".
+The owner chose the name "Altium-style" (section 9). This note says "the profile" for the Altium-style behavior as a whole.
 
 ### 5.2 A profile layer in hotkey resolution
 
@@ -464,7 +463,7 @@ installation, not just Altium's default.
 action: `ACTION_MANAGER::RunHotKey` picks the context action of the tool highest on the stack, as it always did for
 a key two actions share, and runs the action it forwards to. The sequence roots are global, so a running command's alias wins
 their letter and the root runs when no such command does. `input.right_click_cancels` is switched with the profile
-(`INTERACTION_PROFILE::SetActive()`); the cancel it makes carries `TOOL_EVENT::CANCEL_FROM_RIGHT_CLICK` so a loop can tell it from Esc,
+(`a setting change`); the cancel it makes carries `TOOL_EVENT::CANCEL_FROM_RIGHT_CLICK` so a loop can tell it from Esc,
 and only the wire tool does (it restores the wires as they stood at the last click and drops those on the cursor).
 The key list is `common.Control.showToolContextMenu`, which `TOOL_MANAGER::processEvent()` turns into the right-click the tool that is
 running reacts to (tools show their own menus on it, from their loops; the `CMENU_NOW` of the first draft of this note opens nothing
@@ -557,7 +556,7 @@ binds them.
   the bottom blue to 4.5:1 on the black canvas (the classic pure blue is 1.4:1) and the back overlay likewise. KiCad draws
   a power port in the symbol outline's color, so the "dark-red power ports" are the parts' blue; the labels are dark red.
   `EDA_DRAW_FRAME::ApplyColorThemeOnce` makes it each editor's theme once (`appearance.altium_color_theme_applied`, a
-  stored flag like the mouse preset's), from the frame constructors and on `INTERACTION_PROFILE_CHANGED`.
+  stored flag like the mouse preset's), from the frame constructors and on the retired profile-changed notification.
 - **Transparent 2D.** Of the two routes (a preset, or the profile supplying the defaults) the second is built:
   `LAYER_PRESET` would have grown opacities it does not hold and a preset would have to be applied and re-applied, where
   KiCad already seeds a project's local settings from `project_defaults.board_opacity.*` whenever it holds none. Under the
@@ -580,7 +579,7 @@ and its stock view configurations (2026-11-28).
 - **Migration.** A stored theme key `_builtin_altium_classic` is read as Kictium Transparent 2D: `APP_SETTINGS_BASE::Load`
   rewrites it, and `SETTINGS_MANAGER::GetColorSettings` maps it for any other place that names a theme (the print and
   symbol editor themes).
-- **A preset is a theme plus opacities.** `INTERACTION_PROFILE::ApplyViewPreset` makes a preset's theme the editor's and
+- **A preset is a theme plus opacities.** `ApplyViewPreset` makes a preset's theme the editor's and
   returns its opacities, which `PCB_DISPLAY_OPTIONS::SetOpacities` sets on tracks and arcs, vias, pads, zones and filled
   shapes in one step (`APPEARANCE_CONTROLS::ApplyViewPreset`). Standard 2D is all 1.00. Transparent 2D is tracks and arcs
   0.85, vias 0.80, pads 0.80, zones 0.25 and shapes 0.60. The Appearance panel has a "View" selector beneath its layer
@@ -877,9 +876,9 @@ and the global action that held the key idle stays where it was.
 - *Use starting track width.* The project's `board.auto_track_width_mode` (project local settings) is an int: -1 follows the profile,
   0 is off and 1 is on. Following, the Altium-style profile has it on and the stock profile keeps the older `board.auto_track_width`
   switch, which is still written, so a stock user's saved choice survives. It is written as 0 or 1 only when the user has changed
-  it (`INTERACTION_PROFILE::AutoTrackWidthSettingToStore`), so a project that is only opened keeps following. A project with
+  it (the former `AutoTrackWidthSettingToStore` helper), so a project that is only opened keeps following. A project with
   neither key starts with it on in both profiles, as it always did.
-- *`Ctrl`+click* while routing attempts to finish, by the same code as `AttemptFinish` (`INTERACTION_PROFILE::DoesClickAttemptFinish`:
+- *`Ctrl`+click* while routing attempts to finish, by the same code as `AttemptFinish` (the former `DoesClickAttemptFinish` helper:
   Ctrl alone, Altium-style profile only). Right-click and `Esc` are step 4's.
 - *Length tuning* has its own keys (6.7). The drawing tool runs the tuner, so the aliases are its (`pcbnew.InteractiveDrawing.`):
   `,` and `.` step the amplitude down and up (`amplDecreaseWhileTuning`, `amplIncreaseWhileTuning`), `3` and `4` the spacing down and
@@ -899,7 +898,7 @@ and the global action that held the key idle stays where it was.
 - *Tests.* `qa/tests/pcbnew/test_routing_keys_profile.cpp`: every new action registered and bound under the profile only; each key
   to the action it reaches with the router, the tuner and nothing on the tool stack (through `ACTION_MANAGER::ChooseContextAction`,
   which `RunHotKey` uses); the session look-ahead against the stored setting. `test_layer_tab_bar_model.cpp` has the layer stepping,
-  `test_interaction_profile_routing.cpp` the tri-state setting and the click, `test_heads_up_model.cpp` the routing line.
+  `test_menu_accelerators.cpp` the tri-state setting and the click, `test_heads_up_model.cpp` the routing line.
 
 ### 5.9 Schematic
 
@@ -934,7 +933,7 @@ and the global action that held the key idle stays where it was.
 - **Selection.** Unchanged, since it already matches: click, `Shift`+click, drag left-to-right for inside,
   right-to-left for touching. `S` and `X` sequences map to the existing select actions.
 
-**As built (step 9).** The decisions are small functions of `INTERACTION_PROFILE` (`ShouldDragWithWires`,
+**As built (step 9).** The decisions are small functions (since inlined at their callers) (`ShouldDragWithWires`,
 `IsCtrlDragInversion`, `IsBoxSelectionAdditive`, `IsRepeatedPlacementDefault`, `IsLabelRepeated`,
 `NextRepeatedLabelText`) and `ACTIONS::NudgeOffset`, tested in `qa/tests/common/test_schematic_behaviors.cpp`; the
 stock profile gives the same answers as before for all of them.
@@ -946,7 +945,7 @@ stock profile gives the same answers as before for all of them.
   symbol editor only ever moves and is unchanged. A move that Ctrl started ignores the held Ctrl for grid snapping until
   the key is let go (as for a paste), since Ctrl otherwise switches snapping off.
 - *Space and Ctrl+Space during a drag.* `Space` rotates: the drag runs in the move tool, whose step 4 aliases
-  (`eeschema.InteractiveMove.rotateCCWWhileMoving`) already apply. **`Ctrl+Space` is not built.** The wires of a drag
+  (`eeschema.InteractiveMove.rotateCCWWhileMoving`) already apply. **`Ctrl+Space` is not built, and Altium does nothing there either (#184).** The wires of a drag
   have no posture to flip: the move tool builds their corners as the pointer moves (`performItemMove` splits each
   step into an X move and a Y move and `orthoLineDrag` adds the bends), and the wiring tool's `switchPosture` works on
   a stored segment pair in that tool's loop. Flipping the corner of a dragged wire means changing that order of
@@ -997,7 +996,7 @@ slow second click on it, opens a borderless single-line box over the text. Nothi
   system text-entry colors, replaced by black on white or white on black when their luminance differs by less than 0.45.
 - *Starting.* New action `eeschema.InteractiveEdit.editTextInPlace`, no stock key, `F2` in `altium.hotkeys` (stock KiCad has
   `F2` on Zoom Out, which the profile moves to `PgDn`; on macOS it was free). With nothing or several items selected,
-  or while another tool runs, it does nothing. The slow second click is `INTERACTION_PROFILE::IsSlowSecondClick`: the
+  or while another tool runs, it does nothing. The slow second click is `IsSlowSecondClick`: the
   click lands on the only selected item, later than the system double-click time and within 3 s of the click before, the
   pointer within the drag threshold; `SCH_SELECTION_TOOL` asks it after a plain click's selection, so double-click,
   Ctrl+drag and the disambiguation menu are untouched. With a single symbol selected, `F2` edits its value field in place
@@ -1028,17 +1027,17 @@ like Rotate Z Clockwise (`CAMERA::QuarterTurnAboutZ()`); `viewIsometric` is the 
 and tilted so that the line of sight is 35.264 degrees above the board (`CAMERA::IsometricRotation()`), which foreshortens
 the three axes equally. `2` is not bound in the PCB editor, which is already 2D there, and the stock `2` (the tuner's spacing key) keeps it.
 **What `3` does while a command runs.** `ACTIONS::show3DViewer` has a hotkey condition in the PCB and footprint
-editors (`INTERACTION_PROFILE::MayRunIdleKey`), so under the profile it runs only with the tool stack empty. While the router
+editors (the former `MayRunIdleKey` helper), so under the profile it runs only with the tool stack empty. While the router
 runs, `3` is its own (the next track width, 5.8, step 5), and while the length tuner runs, which is the drawing tool, it steps the
 spacing down (also 5.8): both are context aliases, which `RunHotKey` prefers over the global key while their tool is on the stack.
 (Until step 5 `3` held the tuner's amplitude up through `pcbnew.InteractiveDrawing.amplIncreaseWhileTuning`, now on `.`.) Idle, `3` is the 3D viewer. **Camera:** closing the viewer hides it when the close can be
-vetoed (`INTERACTION_PROFILE::ShouldHide3DViewerOnClose`: the user's close, the menu's Close); the editor's close, and a board's or
+vetoed (the former `ShouldHide3DViewerOnClose` helper: the user's close, the menu's Close); the editor's close, and a board's or
 project's, force it and destroy it as before, and a viewer that is hidden when the editor loads another board is handed
 the new one at once (`PCB_BASE_FRAME::SetBoard`) and is not redrawn while hidden (`Update3DView`), only marked for a reload.
 **Live refresh** is the int `pcb_display.live_3d_refresh_mode` (-1 follows the profile, 0 off, 1 on) beside the older bool
 `pcb_display.live_3d_refresh`, which is read for the stock profile so a saved choice survives and is still written; the
 preference box writes both only when the user changes it, so an untouched box keeps following the profile. **Mouse:**
-`HIDPI_GL_3D_CANVAS::OnMouseMoveCamera` asks `INTERACTION_PROFILE::Camera3DDragMode`: left orbits, Shift+right orbits under the
+`HIDPI_GL_3D_CANVAS::OnMouseMoveCamera` asks `Camera3DDragMode`: left orbits, Shift+right orbits under the
 profile, right and middle pan by their own settings. The context menu is unaffected: the dispatcher turns a right
 press that moved into a drag, not a click, and the viewer's own `m_mouse_was_moved` guard, which stops the menu after a pan, covers
 a drag too short for that.
@@ -1123,7 +1122,7 @@ the message panel) and the next press shows them again; the hide is not remember
 with its panels away reopens with them away. `Shift+F5` remembers the panel that had the focus and goes back to it.
 `Alt+F5` (full screen) is not built.
 
-*Default layout.* `INTERACTION_PROFILE::IsPropertiesDockedRight` decides the side of a layout built from scratch: the
+*Default layout.* the former `IsPropertiesDockedRight` helper decides the side of a layout built from scratch: the
 Properties pane (and, in the schematic and symbol editors, the selection filter that sits under it) is on the right edge
 under the profile and on the left under stock; a configuration that stored a layout is restored over it and keeps its
 own. The project panels stay on the left.

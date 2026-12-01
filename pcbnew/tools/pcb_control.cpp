@@ -37,7 +37,7 @@
 #include <pgm_base.h>
 #include <tools/pcb_actions.h>
 #include <tool/grid_menu.h>
-#include <interaction_profile.h>
+#include <view_presets.h>
 #include <widgets/appearance_controls.h>
 #include <pcb_base_edit_frame.h>
 #include <settings/common_settings.h>
@@ -711,7 +711,7 @@ int PCB_CONTROL::StepMaskLevel( const TOOL_EVENT& aEvent )
 
     const int    steps = aEvent.IsAction( &PCB_ACTIONS::maskLevelUp ) ? 1 : -1;
     const double previous = settings->m_Appearance.hicontrast_dimming_factor;
-    const double stepped = INTERACTION_PROFILE::SteppedDimmingFactor( previous, steps );
+    const double stepped = SteppedDimmingFactor( previous, steps );
 
     if( stepped == previous )
     {

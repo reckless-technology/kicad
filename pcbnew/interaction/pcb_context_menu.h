@@ -26,7 +26,7 @@ class PCB_EDIT_FRAME;
 class PCB_SELECTION_TOOL;
 
 /**
- * The PCB editor's idle right-click menu, as a tree (interaction-profile note,
+ * The PCB editor's idle right-click menu, as a tree (Altium-style note,
  * 5.4 and 6.6, as Altium's own menu was captured). It has two forms, told apart by the selection: with nothing under
  * the cursor, routing, Place and the clipboard; over an object, a fixed order of submenus whose entries come and go
  * with the kind of object. Each node's condition is the one KiCad's own menu uses for the same action. A slot names a

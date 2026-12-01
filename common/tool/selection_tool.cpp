@@ -18,7 +18,6 @@
  */
 
 #include <bitmaps.h>
-#include <interaction_profile.h>
 #include <widgets/ui_common.h>
 #include <collector.h>
 #include <tool/tool_manager.h>
@@ -66,8 +65,7 @@ void SELECTION_TOOL::setModifiersState( bool aShiftState, bool aCtrlState, bool 
     {
         m_exclusive_or = false;
         m_highlight_modifier = aCtrlState && !aShiftState;
-        m_highlight_add_modifier = IsHighlightAddModifier(
-                aCtrlState, aShiftState, true, INTERACTION_PROFILE::Active() == INTERACTION_PROFILE_ID::ALTIUM );
+        m_highlight_add_modifier = IsHighlightAddModifier( aCtrlState, aShiftState, true, true );
     }
     else
     {
@@ -78,9 +76,7 @@ void SELECTION_TOOL::setModifiersState( bool aShiftState, bool aCtrlState, bool 
 
     // Drag is more forgiving and allows either Ctrl+Drag or Shift+Drag to add to the selection
     // Note, however that we cannot provide disambiguation at the same time as the box selection
-    m_drag_additive = INTERACTION_PROFILE::IsBoxSelectionAdditive(
-            ctrlDragMayInvertDragAction() ? INTERACTION_PROFILE::Active() : INTERACTION_PROFILE_ID::STOCK, aCtrlState,
-            aShiftState, aAltState );
+    m_drag_additive = !aAltState && ( ctrlDragMayInvertDragAction() ? aShiftState : ( aCtrlState || aShiftState ) );
     m_drag_subtractive   = aCtrlState && aShiftState && !aAltState;
 
     // While the ALT key has some conflicts under MSW (and some flavors of Linux WMs), it remains

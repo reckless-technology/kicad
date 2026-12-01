@@ -23,11 +23,11 @@
 #include <hotkeys_basic.h>
 #include <tool/tool_action.h>
 #include <tool/tool_event.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 
 /**
  * The test actions use keys the Altium-style table does not bind, so that their defaults are their compiled ones;
- * test_interaction_profile.cpp tests a key the table takes (AKeyTheProfileTakesDropsOutOfTheCompiledDefaults and
+ * test_hotkey_defaults.cpp tests a key the table takes (AKeyTheTableTakesDropsOutOfTheCompiledDefaults and
  * ResetGivesTheProfilesDefaults).
  */
 BOOST_AUTO_TEST_SUITE( HotkeyStore )

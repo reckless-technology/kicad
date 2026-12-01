@@ -19,7 +19,7 @@
 
 /**
  * @file test_altium_views.cpp
- * The views of the Altium-style interaction profile in the PCB editors (design note, 5.7): the actions behind L,
+ * The views of the Altium-style in the PCB editors (design note, 5.7): the actions behind L,
  * Ctrl+D, [, ] and G are registered, bound in that profile and in no other; through-hole pads and vias stay visible
  * in the dimmed and hidden single-layer modes under it; net highlight keeps 60 % of the brightness under it, whatever the mask level.
  */
@@ -28,7 +28,7 @@
 
 #include <board.h>
 #include <footprint.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <pad.h>
 #include <pcb_painter.h>
 #include <pcb_track.h>
@@ -64,10 +64,10 @@ std::vector<VIEW_ACTION> viewActions()
 
 
 /// What a profile makes of an action's compiled default keys in the PCB editor
-int keyUnder( INTERACTION_PROFILE_ID aProfile, const VIEW_ACTION& aEntry )
+int keyUnder( const VIEW_ACTION& aEntry )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( aProfile );
-    std::pair<int, int>  keys = INTERACTION_PROFILE::ApplyHotKeyLayer(
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
+    std::pair<int, int>  keys = ApplyHotKeyLayer(
             layer, aEntry.m_name, { aEntry.m_action->GetHotKey(), aEntry.m_action->GetHotKeyAlt() }, "pcbnew." );
 
     return keys.first;
@@ -96,7 +96,7 @@ BOOST_AUTO_TEST_CASE( TheViewActionsAreBoundInTheAltiumProfileAndNotInStock )
 {
     for( const VIEW_ACTION& entry : viewActions() )
     {
-        BOOST_CHECK_MESSAGE( keyUnder( INTERACTION_PROFILE_ID::ALTIUM, entry ) == entry.m_altiumKey,
+        BOOST_CHECK_MESSAGE( keyUnder( entry ) == entry.m_altiumKey,
                              entry.m_name << " is not on its Altium-style key" );
 
         BOOST_CHECK_EQUAL( entry.m_action->GetHotKey(), 0 );
@@ -106,11 +106,10 @@ BOOST_AUTO_TEST_CASE( TheViewActionsAreBoundInTheAltiumProfileAndNotInStock )
 
 BOOST_AUTO_TEST_CASE( TheGridKeyOpensTheListInThePcbEditorsAndCyclesInTheSchematicEditor )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     // G is a pcbnew. action's key in the PCB editors, so the common. grid action that also holds it loses it there
-    std::pair<int, int> gridNext =
-            INTERACTION_PROFILE::ApplyHotKeyLayer( layer, "common.Control.gridNext", { 0, 0 }, "pcbnew." );
+    std::pair<int, int> gridNext = ApplyHotKeyLayer( layer, "common.Control.gridNext", { 0, 0 }, "pcbnew." );
     BOOST_CHECK( layer.m_bindings.at( "common.Control.gridNext" ).first == 'G' );
     BOOST_CHECK( layer.m_bindings.at( "pcbnew.Control.showGridMenu" ).first == 'G' );
     BOOST_CHECK( layer.m_takenKeysByScope.at( "pcbnew." ).count( 'G' ) );
@@ -128,7 +127,7 @@ BOOST_AUTO_TEST_CASE( TheGridKeyOpensTheListInThePcbEditorsAndCyclesInTheSchemat
 
 BOOST_AUTO_TEST_CASE( LIsTheIdleKeyAndStillTheFlipKeyWhileAFootprintMoves )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.flipWhileMoving" ).first == 'L' );
     BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveDrawing.flipWhilePlacing" ).first == 'L' );
@@ -139,8 +138,8 @@ BOOST_AUTO_TEST_CASE( LIsTheIdleKeyAndStillTheFlipKeyWhileAFootprintMoves )
     BOOST_CHECK( PCB_ACTIONS::showAppearanceLayers.GetScope() == AS_GLOBAL );
 
     // ... and the alias keeps L where the new action takes it
-    std::pair<int, int> kept = INTERACTION_PROFILE::ApplyHotKeyLayer( layer, "pcbnew.InteractiveEdit.flipWhileMoving",
-                                                                      { 0, 0 }, "pcbnew.", true );
+    std::pair<int, int> kept =
+            ApplyHotKeyLayer( layer, "pcbnew.InteractiveEdit.flipWhileMoving", { 0, 0 }, "pcbnew.", true );
     BOOST_CHECK( kept.first == 'L' );
 }
 

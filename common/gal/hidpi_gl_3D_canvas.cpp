@@ -20,7 +20,7 @@
  */
 
 #include <gal/hidpi_gl_3D_canvas.h>
-#include <interaction_profile.h>
+#include <camera_drag_mode.h>
 
 const float HIDPI_GL_3D_CANVAS::m_delta_move_step_factor = 0.7f;
 
@@ -49,11 +49,10 @@ void HIDPI_GL_3D_CANVAS::OnMouseMoveCamera( wxMouseEvent& event )
 
     if( event.Dragging() )
     {
-        // The Altium-style profile also orbits on Shift+right-drag
-        const CAMERA_DRAG_MODE mode = INTERACTION_PROFILE::Camera3DDragMode(
-                INTERACTION_PROFILE::Active(), event.LeftIsDown(), event.MiddleIsDown(), event.RightIsDown(),
-                event.ShiftDown(), m_settings.m_dragMiddle == MOUSE_DRAG_ACTION::PAN,
-                m_settings.m_dragRight == MOUSE_DRAG_ACTION::PAN );
+        // Shift+right-drag also orbits
+        const CAMERA_DRAG_MODE mode = Camera3DDragMode(
+                event.LeftIsDown(), event.MiddleIsDown(), event.RightIsDown(), event.ShiftDown(),
+                m_settings.m_dragMiddle == MOUSE_DRAG_ACTION::PAN, m_settings.m_dragRight == MOUSE_DRAG_ACTION::PAN );
 
         bool handled = mode != CAMERA_DRAG_MODE::NONE;
 

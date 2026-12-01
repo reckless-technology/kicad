@@ -120,7 +120,7 @@ MENU_DEF SchMenuBar()
 {
     using M = MENU_DEF;
 
-    // The entries follow the interaction-profile note, 6.1: the letter of an entry is the letter that follows the
+    // The entries follow the Altium-style note, 6.1: the letter of an entry is the letter that follows the
     // menu's own in the note's key sequence, so the key-sequence engine can read this tree.
 
     M file = M::Submenu(

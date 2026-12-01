@@ -28,7 +28,7 @@
 #include <bitmaps.h>
 #include <hotkeys_basic.h>
 #include <i18n_utility.h>
-#include <interaction_profile.h>
+#include <hotkeys_basic.h>
 
 #include <core/wx_stl_compat.h>
 #include <wx/string.h>
@@ -187,7 +187,7 @@ wxString TOOL_ACTION::GetMenuItem() const
 
     // A key that must reach RunHotKey is not a native key equivalent: ACTION_MENU::updateHotKeys() adds it to the
     // label as text, from the key in use rather than this default
-    if( !INTERACTION_PROFILE::IsNativeMenuAccelerator( INTERACTION_PROFILE::Active(), m_hotKey, isMacOS ) )
+    if( !IsNativeMenuAccelerator( m_hotKey, isMacOS ) )
         return label;
 
     return AddHotkeyName( label, m_hotKey, IS_HOTKEY );

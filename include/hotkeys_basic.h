@@ -20,7 +20,7 @@
 #ifndef  HOTKEYS_BASIC_H
 #define  HOTKEYS_BASIC_H
 
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <wx/string.h>
 #include <map>
 #include <vector>
@@ -135,28 +135,44 @@ struct LEGACY_HOTKEY_MAPS
 LEGACY_HOTKEY_MAPS ReadLegacyHotkeyMaps();
 
 /**
- * The defaults of an action under a profile: its compiled default, then the legacy file of its editor (chosen by the
- * action name's prefix), then the profile's table. The user's file is not applied.
+ * The defaults of an action: its compiled default, then the legacy file of its editor (chosen by the action name's
+ * prefix), then the default table. The user's file is not applied.
  *
- * @param aEditorScope is the editor the keys are for, as INTERACTION_PROFILE::ApplyHotKeyLayer() takes it.
+ * @param aEditorScope is the editor the keys are for, as ApplyHotKeyLayer() takes it.
  */
-std::pair<int, int> ResolveProfileDefaultKeys( const TOOL_ACTION& aAction, const PROFILE_HOTKEY_LAYER& aLayer,
-                                               const LEGACY_HOTKEY_MAPS& aLegacyMaps,
-                                               const std::string&        aEditorScope = std::string() );
+std::pair<int, int> ResolveDefaultHotKeys( const TOOL_ACTION& aAction, const DEFAULT_HOTKEY_LAYER& aLayer,
+                                           const LEGACY_HOTKEY_MAPS& aLegacyMaps,
+                                           const std::string&        aEditorScope = std::string() );
 
 /**
- * Write the user's hotkey file of a profile.
+ * Write the user's hotkey file: only the actions whose keys differ from the defaults, so a later change to the default
+ * table reaches every action the user never changed. An action the user unbound is written with empty keys; one set
+ * back to its default is removed from the file.
  *
- * For the stock profile (an inactive \a aLayer) this is WriteHotKeyConfig(): the whole set. For any other profile only
- * the actions whose keys differ from the profile's defaults are written, so a later change to the profile's table
- * reaches every action the user never changed. An action the user unbound is written with empty keys; one set back to
- * its default is removed from the file.
- *
- * @param aFileName is the file to write; when empty it is the user file of the active profile.
+ * @param aFileName is the file to write; when empty it is the user file.
  */
-int WriteProfileHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const PROFILE_HOTKEY_LAYER& aLayer,
-                              const LEGACY_HOTKEY_MAPS& aLegacyMaps, const wxString& aFileName = wxEmptyString,
-                              const std::string& aEditorScope = std::string() );
+int WriteUserHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const DEFAULT_HOTKEY_LAYER& aLayer,
+                           const LEGACY_HOTKEY_MAPS& aLegacyMaps, const wxString& aFileName = wxEmptyString,
+                           const std::string& aEditorScope = std::string() );
+
+/**
+ * Whether a menu item may carry \a aHotKey as a native accelerator (a key equivalent). On macOS a native key
+ * equivalent runs its menu item before the key reaches KiCad's own dispatch, so a bare key (no Cmd, Ctrl or Alt;
+ * Shift alone does not count) would run its global action even where the default table gives that key another meaning
+ * while a command runs (a context alias) or only when no command runs (a hotkey condition). Such a key is therefore
+ * only shown in the label, and always reaches `ACTION_MANAGER::RunHotKey`. Other platforms, and every key with Cmd,
+ * Ctrl or Alt, keep their native accelerators.
+ *
+ * @param aIsMacOS whether this is macOS; the callers pass the platform they were built for.
+ */
+bool IsNativeMenuAccelerator( int aHotKey, bool aIsMacOS );
+
+/**
+ * The label of a menu item whose key is shown as text rather than as a native accelerator: \a aPlainLabel with
+ * any accelerator part (after a tab) removed, then the key's name in parentheses, as "3D Viewer (3)". An empty
+ * \a aKeyName gives the plain label alone.
+ */
+wxString MenuLabelWithKeyText( const wxString& aPlainLabel, const wxString& aKeyName );
 
 /**
  * Read hotkey configuration for a given app.

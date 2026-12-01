@@ -27,7 +27,8 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
+#include <view_presets.h>
 #include <layer_ids.h>
 #include <pcb_display_options.h>
 #include <settings/app_settings.h>
@@ -78,32 +79,32 @@ BOOST_AUTO_TEST_SUITE( AltiumViewsSettings )
 
 BOOST_AUTO_TEST_CASE( TheMaskLevelStepsByTenthsAndStopsAtBothEnds )
 {
-    BOOST_CHECK_CLOSE( INTERACTION_PROFILE::SteppedDimmingFactor( 0.8, 1 ), 0.9, 1e-9 );
-    BOOST_CHECK_CLOSE( INTERACTION_PROFILE::SteppedDimmingFactor( 0.8, -1 ), 0.7, 1e-9 );
+    BOOST_CHECK_CLOSE( SteppedDimmingFactor( 0.8, 1 ), 0.9, 1e-9 );
+    BOOST_CHECK_CLOSE( SteppedDimmingFactor( 0.8, -1 ), 0.7, 1e-9 );
 
     // The ends hold
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::SteppedDimmingFactor( 1.0, 1 ), 1.0 );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::SteppedDimmingFactor( 0.95, 1 ), 1.0 );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::SteppedDimmingFactor( 0.0, -1 ), 0.0 );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::SteppedDimmingFactor( 0.04, -1 ), 0.0 );
+    BOOST_CHECK_EQUAL( SteppedDimmingFactor( 1.0, 1 ), 1.0 );
+    BOOST_CHECK_EQUAL( SteppedDimmingFactor( 0.95, 1 ), 1.0 );
+    BOOST_CHECK_EQUAL( SteppedDimmingFactor( 0.0, -1 ), 0.0 );
+    BOOST_CHECK_EQUAL( SteppedDimmingFactor( 0.04, -1 ), 0.0 );
 
     // A stored value that is off the tenths is brought onto them, and a long run of presses never drifts off them
-    BOOST_CHECK_CLOSE( INTERACTION_PROFILE::SteppedDimmingFactor( 0.83, 1 ), 0.9, 1e-9 );
+    BOOST_CHECK_CLOSE( SteppedDimmingFactor( 0.83, 1 ), 0.9, 1e-9 );
 
     double factor = 0.0;
 
     for( int press = 0; press < 3; ++press )
-        factor = INTERACTION_PROFILE::SteppedDimmingFactor( factor, 1 );
+        factor = SteppedDimmingFactor( factor, 1 );
 
     BOOST_CHECK_CLOSE( factor, 0.3, 1e-9 );
 
     for( int press = 0; press < 25; ++press )
-        factor = INTERACTION_PROFILE::SteppedDimmingFactor( factor, 1 );
+        factor = SteppedDimmingFactor( factor, 1 );
 
     BOOST_CHECK_EQUAL( factor, 1.0 );
 
     for( int press = 0; press < 25; ++press )
-        factor = INTERACTION_PROFILE::SteppedDimmingFactor( factor, -1 );
+        factor = SteppedDimmingFactor( factor, -1 );
 
     BOOST_CHECK_EQUAL( factor, 0.0 );
 }
@@ -123,8 +124,8 @@ BOOST_AUTO_TEST_CASE( TheKictiumThemesAreBuiltInAndReadOnlyBesideTheOthers )
     BOOST_CHECK( transparent->IsReadOnly() );
 
     // The theme names are the presets' names
-    BOOST_CHECK_EQUAL( standard->GetName(), INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::STANDARD_2D ) );
-    BOOST_CHECK_EQUAL( transparent->GetName(), INTERACTION_PROFILE::ViewPresetName( VIEW_PRESET_2D::TRANSPARENT_2D ) );
+    BOOST_CHECK_EQUAL( standard->GetName(), ViewPresetName( VIEW_PRESET_2D::STANDARD_2D ) );
+    BOOST_CHECK_EQUAL( transparent->GetName(), ViewPresetName( VIEW_PRESET_2D::TRANSPARENT_2D ) );
 
     BOOST_CHECK( builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT ) );
     BOOST_CHECK( builtins.Find( COLOR_SETTINGS::COLOR_BUILTIN_CLASSIC ) );
@@ -235,13 +236,13 @@ BOOST_AUTO_TEST_CASE( TheThemeIsSetOnceAndNeverAgain )
     settings.m_AltiumColorThemeApplied = false;
 
     // The theme, once
-    BOOST_CHECK( INTERACTION_PROFILE::ApplyColorThemeOnce( settings ) );
+    BOOST_CHECK( ApplyDefaultColorThemeOnce( settings ) );
     BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
     BOOST_CHECK( settings.m_AltiumColorThemeApplied );
 
     // The user picks another theme: it stays
     settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS;
-    BOOST_CHECK( !INTERACTION_PROFILE::ApplyColorThemeOnce( settings ) );
+    BOOST_CHECK( !ApplyDefaultColorThemeOnce( settings ) );
     BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS );
 
     // ... and across a restart
@@ -271,7 +272,7 @@ BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparentUnlessTheSettingSaysOtherwise )
     BOOST_CHECK_EQUAL( look.m_ZoneOpacity, 0.25 );
     BOOST_CHECK_EQUAL( look.m_ShapeOpacity, 0.60 );
 
-    const BOARD_OPACITY_DEFAULTS preset = INTERACTION_PROFILE::ViewPresetOpacities( VIEW_PRESET_2D::TRANSPARENT_2D );
+    const BOARD_OPACITY_DEFAULTS preset = ViewPresetOpacities( VIEW_PRESET_2D::TRANSPARENT_2D );
 
     BOOST_CHECK_EQUAL( look.m_TrackOpacity, preset.m_TrackOpacity );
     BOOST_CHECK_EQUAL( look.m_ZoneOpacity, preset.m_ZoneOpacity );

@@ -33,7 +33,7 @@
 #include <hotkeys_basic.h>
 #include <interaction/sch_in_place_editor.h>
 #include <interaction/sch_in_place_text.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <lib_symbol.h>
 #include <sch_commit.h>
 #include <sch_field.h>
@@ -62,13 +62,11 @@
 namespace
 {
 
-int keyUnder( INTERACTION_PROFILE_ID aProfile, const TOOL_ACTION& aAction )
+int keyUnder( const TOOL_ACTION& aAction )
 {
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( aProfile );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-    return INTERACTION_PROFILE::ApplyHotKeyLayer( layer, aAction.GetName(),
-                                                  { aAction.GetHotKey(), aAction.GetHotKeyAlt() } )
-            .first;
+    return ApplyHotKeyLayer( layer, aAction.GetName(), { aAction.GetHotKey(), aAction.GetHotKeyAlt() } ).first;
 }
 
 
@@ -395,14 +393,13 @@ BOOST_AUTO_TEST_CASE( TheActionIsRegisteredAndBoundToF2OnlyUnderTheAltiumProfile
     BOOST_CHECK_EQUAL( SCH_ACTIONS::editTextInPlace.GetHotKey(), 0 );
     BOOST_CHECK_EQUAL( SCH_ACTIONS::editTextInPlace.GetHotKeyAlt(), 0 );
 
-    BOOST_CHECK_EQUAL( keyUnder( INTERACTION_PROFILE_ID::ALTIUM, SCH_ACTIONS::editTextInPlace ),
-                       static_cast<int>( WXK_F2 ) );
+    BOOST_CHECK_EQUAL( keyUnder( SCH_ACTIONS::editTextInPlace ), static_cast<int>( WXK_F2 ) );
 
     // F2 was Zoom Out; the profile moves that to PgDn and so frees the key
-    BOOST_CHECK_EQUAL( keyUnder( INTERACTION_PROFILE_ID::ALTIUM, ACTIONS::zoomOut ), static_cast<int>( WXK_PAGEDOWN ) );
+    BOOST_CHECK_EQUAL( keyUnder( ACTIONS::zoomOut ), static_cast<int>( WXK_PAGEDOWN ) );
 
     // Nothing else is on F2 under the profile
-    PROFILE_HOTKEY_LAYER layer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     for( const auto& [name, keys] : layer.m_bindings )
     {

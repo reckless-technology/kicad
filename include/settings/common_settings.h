@@ -20,7 +20,6 @@
 
 #pragma once
 
-#include <interaction_profile.h>
 #include <memory>
 #include <vector>
 #include <mouse_drag_action.h>
@@ -331,6 +330,18 @@ public:
      * opacities keeps them, whatever this says.
      */
     BOARD_OPACITY_DEFAULTS GetNewProjectOpacities() const;
+
+    /**
+     * Apply the Altium-style mouse preset to the input settings once, and never again: the wheel scrolls vertically,
+     * Shift+wheel horizontally, Ctrl+wheel zooms (KiCad's trackpad defaults), right-drag pans and middle-drag zooms.
+     * What the user changes afterwards is theirs. The caller says so to the user and saves the settings.
+     *
+     * A new configuration starts with the preset's values, so it is marked applied with nothing changed.
+     *
+     * @return true when the preset changed a setting of an existing configuration, which the user is told; false when
+     *         it was applied before, and when it changed nothing.
+     */
+    bool ApplyMousePresetOnce();
 
     /// Global field name templates shared by all project editors.
     TEMPLATES           m_FieldNameTemplates;

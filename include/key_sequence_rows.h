@@ -31,7 +31,7 @@ class TOOL_ACTION;
 
 
 /**
- * One row of the key-sequence hint popup (interaction-profile note, 5.3): what the popup draws for one entry of a menu
+ * One row of the key-sequence hint popup (Altium-style note, 5.3): what the popup draws for one entry of a menu
  * node. It holds no wx widgets, so a test can read it without a window.
  */
 struct KEY_SEQUENCE_ROW

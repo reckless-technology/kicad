@@ -151,7 +151,7 @@ public:
     static TOOL_ACTION properties;
 
     /**
-     * Context aliases of the interaction profile (note 5.5): keys that rotate, mirror or open the properties of the item
+     * Context aliases of the Altium-style behavior (note 5.5): keys that rotate, mirror or open the properties of the item
      * on the cursor while a move or a placement runs. Each forwards to the action named, has no default key and is
      * bound only by the Altium-style profile's table.
      */
@@ -186,7 +186,7 @@ public:
     /// Inspection and Editing
     static TOOL_ACTION runERC;
 
-    /// A root of the Altium-style key sequences that only the schematic editor has (interaction-profile note, 5.3)
+    /// A root of the Altium-style key sequences that only the schematic editor has (Altium-style note, 5.3)
     static TOOL_ACTION sequenceZoom;
     static TOOL_ACTION annotate;
     static TOOL_ACTION annotateQuietly;

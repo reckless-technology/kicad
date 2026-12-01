@@ -66,7 +66,7 @@
 #include <scoped_set_reset.h>
 #include <libraries/legacy_symbol_library.h>
 #include <eeschema_settings.h>
-#include <interaction_profile.h>
+#include <increment.h>
 #include <dialogs/dialog_label_properties.h>
 #include <dialogs/dialog_text_properties.h>
 #include <dialogs/dialog_wire_bus_properties.h>
@@ -1815,8 +1815,10 @@ bool SCH_DRAWING_TOOLS::createNewLabel( const VECTOR2I& aPosition, int aType,
     else if( hasPreviousLabel )
     {
         // The previous label again, its number moved on, with no dialog. Tab edits it before placing.
-        labelItem->SetText( INTERACTION_PROFILE::NextRepeatedLabelText(
-                previousText->second, m_frame->eeconfig()->m_Drawing.repeat_label_increment ) );
+        wxString nextText = previousText->second;
+
+        IncrementString( nextText, m_frame->eeconfig()->m_Drawing.repeat_label_increment );
+        labelItem->SetText( nextText );
     }
     else
     {

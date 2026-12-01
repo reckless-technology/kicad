@@ -371,11 +371,10 @@ void ACTION_MANAGER::UpdateHotKeys( bool aFullUpdate )
     static std::map<std::string, std::pair<int, int>> userHotKeyMap;
     static bool                                       mapsInitialized = false;
 
-    // The interaction profile's layer sits between the compiled defaults and the user's file. It is read from the
-    // common settings, which every module reaches through kicommon, never from a static of this module.
-    PROFILE_HOTKEY_LAYER profileLayer = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE::Active() );
+    // The default table's layer sits between the compiled defaults and the user's file
+    DEFAULT_HOTKEY_LAYER defaultLayer = BuildDefaultHotKeyLayer();
 
-    // A key the profile binds for one editor is taken from the actions of that editor only
+    // A key the table binds for one editor is taken from the actions of that editor only
     std::string editorScope;
 
     if( EDA_BASE_FRAME* frame = dynamic_cast<EDA_BASE_FRAME*>( m_toolMgr->GetToolHolder() ) )
@@ -398,7 +397,7 @@ void ACTION_MANAGER::UpdateHotKeys( bool aFullUpdate )
         int          alt    = 0;
 
         if( aFullUpdate )
-            processHotKey( action, legacyHotKeyMap, profileLayer, userHotKeyMap, editorScope );
+            processHotKey( action, legacyHotKeyMap, defaultLayer, userHotKeyMap, editorScope );
 
         hotkey = action->GetHotKey();
         alt    = action->GetHotKeyAlt();
@@ -416,7 +415,7 @@ void ACTION_MANAGER::UpdateHotKeys( bool aFullUpdate )
 
 std::pair<int, int> ACTION_MANAGER::ResolveHotKey( const TOOL_ACTION&                                aAction,
                                                    const std::map<std::string, int>&                 aLegacyMap,
-                                                   const PROFILE_HOTKEY_LAYER&                       aProfileLayer,
+                                                   const DEFAULT_HOTKEY_LAYER&                       aDefaultLayer,
                                                    const std::map<std::string, std::pair<int, int>>& aHotKeyMap,
                                                    const std::string&                                aEditorScope )
 {
@@ -426,9 +425,9 @@ std::pair<int, int> ACTION_MANAGER::ResolveHotKey( const TOOL_ACTION&           
     if( !aAction.m_legacyName.empty() && aLegacyMap.count( aAction.m_legacyName ) )
         hotkey = aLegacyMap.at( aAction.m_legacyName );
 
-    // The profile's table, and the removal of the keys it takes from every action it does not name
-    std::pair<int, int> keys = INTERACTION_PROFILE::ApplyHotKeyLayer(
-            aProfileLayer, aAction.m_name, { hotkey, alternate }, aEditorScope, aAction.GetScope() == AS_CONTEXT );
+    // The default table, and the removal of the keys it takes from every action it does not name
+    std::pair<int, int> keys = ApplyHotKeyLayer( aDefaultLayer, aAction.m_name, { hotkey, alternate }, aEditorScope,
+                                                 aAction.GetScope() == AS_CONTEXT );
 
     // The user's own file wins over everything
     if( aHotKeyMap.count( aAction.m_name ) )
@@ -439,11 +438,11 @@ std::pair<int, int> ACTION_MANAGER::ResolveHotKey( const TOOL_ACTION&           
 
 
 void ACTION_MANAGER::processHotKey( TOOL_ACTION* aAction, const std::map<std::string, int>& aLegacyMap,
-                                    const PROFILE_HOTKEY_LAYER&                       aProfileLayer,
+                                    const DEFAULT_HOTKEY_LAYER&                       aDefaultLayer,
                                     const std::map<std::string, std::pair<int, int>>& aHotKeyMap,
                                     const std::string&                                aEditorScope )
 {
-    std::pair<int, int> keys = ResolveHotKey( *aAction, aLegacyMap, aProfileLayer, aHotKeyMap, aEditorScope );
+    std::pair<int, int> keys = ResolveHotKey( *aAction, aLegacyMap, aDefaultLayer, aHotKeyMap, aEditorScope );
 
     aAction->SetHotKey( keys.first, keys.second );
 }

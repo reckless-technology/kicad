@@ -27,7 +27,6 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
-#include <interaction_profile.h>
 #include <project.h>
 #include <project/project_local_settings.h>
 #include <settings/json_settings_internals.h>
@@ -333,10 +332,7 @@ BOOST_AUTO_TEST_CASE( UseStartingTrackWidthIsOnUntilItIsChosenOtherwise )
     BOOST_CHECK_EQUAL( localSettings.m_AutoTrackWidthMode, 1 );
     BOOST_CHECK( !localSettings.m_AutoTrackWidth );
 
-    // The older switch no longer decides: the Altium-style way starts with it on
-    BOOST_CHECK( INTERACTION_PROFILE::IsAutoTrackWidthOn(
-            localSettings.m_AutoTrackWidthMode, localSettings.m_AutoTrackWidth, INTERACTION_PROFILE_ID::ALTIUM ) );
-
+    // The older switch no longer decides: the mode does, and it is on
     // A project with no such setting at all starts on, as it always has
     SETTINGS_MANAGER freshManager;
     writeAndLoadProject( "new_project", R"({ "meta": { "filename": "new_project.kicad_prl", "version": 3 } })",

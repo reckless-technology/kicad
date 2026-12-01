@@ -33,7 +33,6 @@
 #include <trace_helpers.h>
 #include <tool/tool_manager.h>
 #include <tool/tools_holder.h>
-#include <interaction_profile.h>
 #include <pgm_base.h>
 #include <settings/common_settings.h>
 #include <tool/actions.h>
@@ -246,8 +245,7 @@ bool TOOL_DISPATCHER::doesRightClickCancel() const
     if( !settings || !holder )
         return false;
 
-    return DoesRightClickCancel( INTERACTION_PROFILE::DoesRightClickCancel( settings->m_Input.right_click_cancels,
-                                                                            INTERACTION_PROFILE::Active() ),
+    return DoesRightClickCancel( settings->m_Input.right_click_cancels != 0,
                                  holder->IsCurrentTool( ACTIONS::selectionTool ) );
 }
 

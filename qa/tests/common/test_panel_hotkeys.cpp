@@ -25,19 +25,18 @@
 #include <wx/defs.h>
 
 #include <eda_draw_frame.h>
-#include <interaction_profile.h>
+#include <hotkey_defaults.h>
 #include <tool/actions.h>
 #include <tool/tool_event.h>
 #include <tool/ui/toolbar_group_collapse.h>
 
-// The panel keys of the Altium-style profile and its default layout (interaction-profile note, 5.11, step 12).
+// The panel keys of the Altium-style default table (Altium-style note, 5.11, step 12).
 
-BOOST_AUTO_TEST_SUITE( InteractionProfilePanels )
+BOOST_AUTO_TEST_SUITE( PanelHotkeys )
 
-BOOST_AUTO_TEST_CASE( ThePanelActionsAreBoundUnderTheAltiumProfileAndUnboundInStock )
+BOOST_AUTO_TEST_CASE( ThePanelActionsAreBoundByTheDefaultTable )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
-    PROFILE_HOTKEY_LAYER stock = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::STOCK );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
     const std::map<const TOOL_ACTION*, int> expected = {
         { &ACTIONS::showProperties, static_cast<int>( WXK_F11 ) },      // F11: Properties
@@ -58,13 +57,9 @@ BOOST_AUTO_TEST_CASE( ThePanelActionsAreBoundUnderTheAltiumProfileAndUnboundInSt
         BOOST_CHECK_EQUAL( binding->second.first, key );
         BOOST_CHECK_MESSAGE( altium.m_takenKeysByScope.at( "common." ).count( key ),
                              action->GetName() << "'s key is not taken in every editor" );
-
-        // The stock profile has no table, and none of the actions has a key of its own except Search (Ctrl+G)
-        BOOST_CHECK_MESSAGE( stock.m_bindings.find( action->GetName() ) == stock.m_bindings.end(),
-                             action->GetName() << " is bound in stock" );
     }
 
-    // The three new actions have no default key at all, so stock does not see them on any key
+    // The new actions have no compiled key at all: only the table binds them
     BOOST_CHECK_EQUAL( ACTIONS::showSelectionFilter.GetDefaultHotKey(), 0 );
     BOOST_CHECK_EQUAL( ACTIONS::toggleAllPanes.GetDefaultHotKey(), 0 );
     BOOST_CHECK_EQUAL( ACTIONS::switchPanelFocus.GetDefaultHotKey(), 0 );
@@ -75,7 +70,7 @@ BOOST_AUTO_TEST_CASE( ThePanelActionsAreBoundUnderTheAltiumProfileAndUnboundInSt
 
 BOOST_AUTO_TEST_CASE( NoPanelKeyIsBoundTwiceInTheAltiumTable )
 {
-    PROFILE_HOTKEY_LAYER altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
+    DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
 
     for( int key : { static_cast<int>( WXK_F4 ), static_cast<int>( WXK_F11 ), static_cast<int>( WXK_F12 ),
                      static_cast<int>( MD_SHIFT ) + static_cast<int>( WXK_F12 ),
@@ -94,30 +89,20 @@ BOOST_AUTO_TEST_CASE( NoPanelKeyIsBoundTwiceInTheAltiumTable )
 }
 
 
-BOOST_AUTO_TEST_CASE( F4IsNoLongerCenterOnCursorUnderTheAltiumProfile )
+BOOST_AUTO_TEST_CASE( F4IsNoLongerCenterOnCursor )
 {
-    PROFILE_HOTKEY_LAYER      altium = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::ALTIUM );
-    PROFILE_HOTKEY_LAYER      stock = INTERACTION_PROFILE::BuildHotKeyLayer( INTERACTION_PROFILE_ID::STOCK );
+    DEFAULT_HOTKEY_LAYER      altium = BuildDefaultHotKeyLayer();
     const std::pair<int, int> base( static_cast<int>( WXK_F4 ), 0 );
 
-    // Stock keeps F4 for Center on Cursor; the profile has that action on Home, so F4 is free for the panels
+    // Center on Cursor is compiled on F4; the table has that action on Home, so F4 is free for the panels
     BOOST_CHECK_EQUAL( ACTIONS::zoomCenter.GetDefaultHotKey(), static_cast<int>( WXK_F4 ) );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::ApplyHotKeyLayer( stock, "common.Control.zoomCenter", base ).first,
-                       static_cast<int>( WXK_F4 ) );
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::ApplyHotKeyLayer( altium, "common.Control.zoomCenter", base ).first,
+    BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, "common.Control.zoomCenter", base ).first,
                        static_cast<int>( WXK_HOME ) );
 
     // And an action the table does not name loses F4 to the panels
-    BOOST_CHECK_EQUAL( INTERACTION_PROFILE::ApplyHotKeyLayer( altium, "common.Control.someOtherAction", base ).first,
-                       0 );
+    BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, "common.Control.someOtherAction", base ).first, 0 );
 }
 
-
-BOOST_AUTO_TEST_CASE( PropertiesDocksOnTheRightOfANewLayoutUnderTheAltiumProfileOnly )
-{
-    BOOST_CHECK( INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE_ID::ALTIUM ) );
-    BOOST_CHECK( !INTERACTION_PROFILE::IsPropertiesDockedRight( INTERACTION_PROFILE_ID::STOCK ) );
-}
 
 BOOST_AUTO_TEST_CASE( AGroupOfFewerThanTwoActionsBecomesAPlainButton )
 {
