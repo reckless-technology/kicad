@@ -2414,6 +2414,73 @@ BOOST_AUTO_TEST_CASE( PourOnlyRuleAreaIsAPolygonCutout )
 }
 
 
+/// KiCad's fill reaches a rule area, which it holds to no clearance, and Altium holds the keep-out of its Keep-Out layer
+/// to the clearance rule against the pour beside it: the poured copper is written drawn back from the keep-out by the rule
+BOOST_AUTO_TEST_CASE( PourStaysClearOfTheKeepOutLayer )
+{
+    constexpr int CLEARANCE = 1000000; // 1.0 mm
+
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    NETINFO_ITEM* pourNet = addNet( *board, wxS( "POUR" ) );
+
+    // A keep-out of everything on every layer, 4 mm square about the origin
+    addRuleArea( *board, nullptr, LSET( { F_Cu, B_Cu } ), true, VECTOR2I( 0, 0 ) );
+
+    ZONE* zone = new ZONE( board.get() );
+    zone->SetLayerSet( LSET( { F_Cu } ) );
+    zone->SetNet( pourNet );
+    zone->SetLocalClearance( CLEARANCE );
+    zone->Outline()->NewOutline();
+    zone->Outline()->Append( -9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, 9 * MM );
+    zone->Outline()->Append( -9 * MM, 9 * MM );
+
+    // The fill is KiCad's: the whole outline, with nothing taken out for the rule area
+    SHAPE_POLY_SET fill( *zone->Outline() );
+    zone->SetFilledPolysList( F_Cu, fill );
+    zone->SetIsFilled( true );
+    zone->SetNeedRefill( false );
+    board->Add( zone );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pour_keepout" ), nullptr, &back );
+
+    const ZONE* backZone = nullptr;
+
+    for( const ZONE* candidate : back->Zones() )
+    {
+        if( !candidate->GetIsRuleArea() && candidate->HasFilledPolysForLayer( F_Cu ) )
+            backZone = candidate;
+    }
+
+    BOOST_REQUIRE( backZone );
+
+    const SHAPE_POLY_SET& poured = *backZone->GetFilledPolysList( F_Cu );
+
+    // The file puts the board's origin elsewhere, as the board's own origin is not the page's: the pour was written
+    // about the origin (its outline is 18 mm square about it), so its middle is where the origin has gone
+    const VECTOR2I origin = poured.BBox().GetCenter();
+
+    BOOST_CHECK_CLOSE( static_cast<double>( poured.BBox().GetWidth() ), 18.0 * MM, 0.01 );
+
+    // The keep-out's edge at x = 2 mm and its corner at (2, 2) mm: the copper is a clearance away from both, less one
+    // tenth of a micro-inch of Altium's measure
+    for( const VECTOR2I& point : { VECTOR2I( 2 * MM, 0 ), VECTOR2I( 2 * MM, 2 * MM ), VECTOR2I( 0, -2 * MM ) } )
+    {
+        BOOST_CHECK_GE( std::sqrt( static_cast<double>( poured.SquaredDistance( origin + point ) ) ),
+                        CLEARANCE - 2.54 );
+    }
+
+    // and away from the keep-out the pour is still there, up to the zone's own outline
+    BOOST_CHECK( poured.Contains( origin + VECTOR2I( 8 * MM, 8 * MM ) ) );
+    BOOST_CHECK( !poured.Contains( origin + VECTOR2I( 2500000, 0 ) ) );
+}
+
+
 /// A clearance rule of a whole component (a star point, whose pads lie against each other on purpose) is written as
 /// the rule of that component, so Altium holds the pads of the part to it and not to the board's clearance
 BOOST_AUTO_TEST_CASE( ComponentClearanceRule )

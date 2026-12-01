@@ -100,6 +100,10 @@ constexpr int RECORD_POURED_REGION = 0x100 + RECORD_REGION;
 /// the rules of the boards this was compared with (0.104 micron)
 constexpr int POUR_RETREAT = 200;
 
+/// The most a rounded corner of a keep-out's clearance band may fall short of its circle, in nanometers: the band is
+/// grown by it as well, so that a chord of the corner never comes nearer the keep-out than the rule
+constexpr int KEEP_OUT_ARC_ERROR = 500;
+
 constexpr int ALTIUM_TOP = 1;
 constexpr int ALTIUM_BOTTOM = 32;
 constexpr int ALTIUM_MULTI_LAYER = 74;
@@ -1271,6 +1275,37 @@ void WRITER::writeCopperExtension( const PAD& aPad )
 }
 
 
+/// The restrictions of a rule area as Altium's keep-out restriction mask holds them: 1 vias, 2 tracks, 4 pours, 0x18 pads
+static int ruleAreaRestrictions( const ZONE& aZone )
+{
+    int restrictions = 0;
+
+    if( aZone.GetDoNotAllowVias() )
+        restrictions |= 0x01;
+
+    if( aZone.GetDoNotAllowTracks() )
+        restrictions |= 0x02;
+
+    if( aZone.GetDoNotAllowZoneFills() )
+        restrictions |= 0x04;
+
+    if( aZone.GetDoNotAllowPads() )
+        restrictions |= 0x18;
+
+    return restrictions;
+}
+
+
+/// Whether a rule area is written as the board's Keep-Out layer: everything kept out of every copper layer
+static bool isKeepOutLayerArea( const ZONE& aZone )
+{
+    const BOARD* board = aZone.GetBoard();
+    const LSET   boardCopper = board ? LSET::AllCuMask( board->GetCopperLayerCount() ) : LSET::AllCuMask();
+
+    return ruleAreaRestrictions( aZone ) == 0x1F && ( aZone.GetLayerSet() & boardCopper ) == boardCopper;
+}
+
+
 void WRITER::writeRuleArea( const ZONE& aZone )
 {
     const LSET copper = aZone.GetLayerSet() & LSET::AllCuMask();
@@ -1288,19 +1323,7 @@ void WRITER::writeRuleArea( const ZONE& aZone )
     SHAPE_POLY_SET outline = m_isBoard ? aZone.GetBoardOutline() : *aZone.Outline();
     outline.Unfracture();
 
-    int restrictions = 0;
-
-    if( aZone.GetDoNotAllowVias() )
-        restrictions |= 0x01;
-
-    if( aZone.GetDoNotAllowTracks() )
-        restrictions |= 0x02;
-
-    if( aZone.GetDoNotAllowZoneFills() )
-        restrictions |= 0x04;
-
-    if( aZone.GetDoNotAllowPads() )
-        restrictions |= 0x18;
+    const int restrictions = ruleAreaRestrictions( aZone );
 
     if( aZone.GetDoNotAllowFootprints() )
         loss( wxS( "rule area that keeps footprints out" ) );
@@ -1316,10 +1339,7 @@ void WRITER::writeRuleArea( const ZONE& aZone )
     // area written as a region on each copper layer is an object of no net there, which Altium's clearance rule holds
     // against the tracks, pads and pours beside it (the copper keep-out of a part's body, a board edge keep-out),
     // though KiCad holds a rule area to no clearance at all
-    const BOARD* board = aZone.GetBoard();
-    const LSET   boardCopper = board ? LSET::AllCuMask( board->GetCopperLayerCount() ) : LSET::AllCuMask();
-
-    if( restrictions == 0x1F && ( copper & boardCopper ) == boardCopper )
+    if( isKeepOutLayerArea( aZone ) )
     {
         // Not flagged as a keep-out object: the keep-out tracks of a board made in Altium are plain primitives of that
         // layer, and Altium's checks hold those, but not a primitive with the keep-out flag, against the pads beside
@@ -4091,6 +4111,63 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     std::map<CONNECTION_STYLE, int>                              connectionVotes;
     std::vector<std::pair<CONNECTION_STYLE, std::optional<int>>> zoneSettings;
 
+    // The clearance of a polygon is the one rule that names polygons; the most common of the zones' own is written
+    int zoneClearance = 0;
+
+    {
+        std::map<int, int> votes;
+        int                best = 0;
+
+        for( const ZONE* zone : aBoard.Zones() )
+        {
+            if( zone->GetIsRuleArea() || zone->IsTeardropArea() || ( zone->GetLayerSet() & LSET::AllCuMask() ).none() )
+                continue;
+
+            const std::optional<int> localClearance = zone->GetLocalClearance();
+
+            if( localClearance && *localClearance > 0 && ++votes[*localClearance] > best )
+            {
+                best = votes[*localClearance];
+                zoneClearance = *localClearance;
+            }
+        }
+    }
+
+    // Every keep-out of the board's Keep-Out layer, which Altium's clearance rule holds against the pours: a pour is
+    // held to the rule of polygons where there is one, the rule of everything otherwise. KiCad's fills reach a rule
+    // area, which it holds to no clearance, so each fill is drawn back from these by that clearance
+    SHAPE_POLY_SET pourKeepOuts;
+    {
+        std::shared_ptr<NETCLASS> defaultClass = aBoard.GetDesignSettings().m_NetSettings->GetDefaultNetclass();
+        const int                 pourKeepOutClearance =
+                zoneClearance > 0
+                        ? zoneClearance
+                        : defaultClass->GetClearanceOpt().value_or( aBoard.GetDesignSettings().m_MinClearance );
+
+        auto addKeepOut = [&]( const ZONE* aZone )
+        {
+            if( aZone->GetIsRuleArea() && isKeepOutLayerArea( *aZone ) )
+            {
+                SHAPE_POLY_SET outline = aZone->GetBoardOutline();
+                outline.Unfracture();
+                pourKeepOuts.Append( outline );
+            }
+        };
+
+        for( const ZONE* zone : aBoard.Zones() )
+            addKeepOut( zone );
+
+        for( const FOOTPRINT* footprint : aBoard.Footprints() )
+        {
+            for( const ZONE* zone : footprint->Zones() )
+                addKeepOut( zone );
+        }
+
+        pourKeepOuts.Simplify();
+        pourKeepOuts.Inflate( pourKeepOutClearance + POUR_RETREAT + KEEP_OUT_ARC_ERROR,
+                              CORNER_STRATEGY::ROUND_ALL_CORNERS, KEEP_OUT_ARC_ERROR );
+    }
+
     // The reader makes a zone's priority the highest pour index there is less its own, so the order is written upside
     // down; a lowest priority above 0 comes back as 0 with the order kept
     unsigned highestPriority = 0;
@@ -4232,6 +4309,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                     // checks a pour against its rule to a thousandth of a mil. The copper is drawn back that far
                     // and a little more, so that it meets the rule as written and not just KiCad's own
                     fill.Deflate( POUR_RETREAT, CORNER_STRATEGY::CHAMFER_ALL_CORNERS, ARC_HIGH_DEF );
+
+                    // Altium holds the keep-out the fill reaches to the rule's clearance, as it does a track
+                    if( pourKeepOuts.OutlineCount() > 0 )
+                        fill.BooleanSubtract( pourKeepOuts );
 
                     if( outlines.OutlineCount() > 1 )
                     {
@@ -4609,23 +4690,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                            "DifferentNets" );
         }
 
-        // The clearance of a polygon is the one rule that names polygons; the most common of the zones' own is written
-        int zoneClearance = 0;
-
-        {
-            std::map<int, int> votes;
-            int                best = 0;
-
-            for( const auto& [style, localClearance] : zoneSettings )
-            {
-                if( localClearance && *localClearance > 0 && ++votes[*localClearance] > best )
-                {
-                    best = votes[*localClearance];
-                    zoneClearance = *localClearance;
-                }
-            }
-        }
-
+        // The clearance of a polygon is the one rule that names polygons: the most common of the zones' own, voted above
         if( zoneClearance > 0 )
             rules.Add( "Clearance", "InPolygon", clearanceProperties( zoneClearance ), "DifferentNets" );
 
