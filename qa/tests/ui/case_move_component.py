@@ -21,7 +21,6 @@ back; and Esc, which puts it back at once and leaves the command asking for a pa
 
 import os
 import sys
-import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
@@ -43,12 +42,7 @@ CARRIED_TO = ( 380, 330 )
 
 def carry( session ):
     """Move the pointer to CARRIED_TO in steps, as a hand does, a moment apart."""
-    for step in range( 1, 6 ):
-        session.move( R10_POINT[0] + ( CARRIED_TO[0] - R10_POINT[0] ) * step // 5,
-                      R10_POINT[1] + ( CARRIED_TO[1] - R10_POINT[1] ) * step // 5 )
-        time.sleep( 0.1 )
-
-    session.wait_idle( BOARD_REGION )
+    session.carry( R10_POINT, CARRIED_TO )
 
 
 def pick_up_and_carry( session ):

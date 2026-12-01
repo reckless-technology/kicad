@@ -21,7 +21,6 @@ leaves it.
 
 import os
 import sys
-import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
@@ -41,6 +40,11 @@ POINTER_CROSS = [ ( 340, 0, 18, 140 ), ( 0, 184, 450, 12 ) ]
 # the Selection Filter's "All items" and "Footprints" boxes, to leave only footprints selectable
 FILTER_ALL_ITEMS = ( 1076, 783 )
 FILTER_FOOTPRINTS = ( 1076, 804 )
+# a pixel in each of those check boxes' corners, orange when checked and the panel's gray when not
+FILTER_ALL_ITEMS_CORNER = ( 1071, 778 )
+FILTER_FOOTPRINTS_CORNER = ( 1071, 799 )
+CHECKED = ( 224, 160, 56 )
+UNCHECKED = ( 27, 26, 29 )
 # R3 and R4, joined by a track between their pads, a point inside them to pick them up by, and the board near them
 JOINED_PARTS_POINT = ( 170, 620 )
 JOINED_REGION = ( 40, 600, 360, 260 )
@@ -50,11 +54,7 @@ COUNT_ROW = ( 38, 196, 200, 18 )
 
 def carry( session, start, end ):
     """Move the pointer from start to end in steps, as a hand does, a moment apart."""
-    for step in range( 1, 6 ):
-        session.move( start[0] + ( end[0] - start[0] ) * step // 5, start[1] + ( end[1] - start[1] ) * step // 5 )
-        time.sleep( 0.1 )
-
-    session.wait_idle( BOARD_REGION )
+    session.carry( start, end )
 
 
 def case( session, arguments ):
@@ -98,10 +98,16 @@ def case( session, arguments ):
     # Shift+Tab takes the copper between the moving parts along with them: R3 and R4 are joined by a track, so the
     # display's count goes from two objects to three, and a second Shift+Tab leaves the track where it began. Only
     # footprints are selectable, so the box takes the two parts and not the track between them.
+    session.wait_idle()
     session.click( *FILTER_ALL_ITEMS )
+    session.wait_for_pixel( *FILTER_ALL_ITEMS_CORNER, UNCHECKED, 'All items to be unchecked' )
     session.click( *FILTER_FOOTPRINTS )
+    session.wait_for_pixel( *FILTER_FOOTPRINTS_CORNER, CHECKED, 'Footprints to be checked' )
+    session.wait_idle()
+    nothing_selected = session.capture( 'nothing_selected_taken', session.region( 'properties' ) )
     session.drag( 115, 598, 225, 640 )
-    session.wait_idle( BOARD_REGION )
+    session.wait_for_change( session.region( 'properties' ), nothing_selected )
+    session.wait_idle()
     session.key( 'm', 's' )
     session.move( *JOINED_PARTS_POINT )
     session.move( JOINED_PARTS_POINT[0] + 40, JOINED_PARTS_POINT[1] + 40 )

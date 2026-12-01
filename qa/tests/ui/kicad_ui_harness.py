@@ -76,10 +76,15 @@ def check_prerequisites():
 # KICAD_UI_TIME_SCALE=3 triples every timeout. Intervals are not scaled, only how long a wait may last.
 TIME_SCALE = float( os.environ.get( 'KICAD_UI_TIME_SCALE', '1' ) or 1 )
 
+# No wait gives up sooner than this many seconds (before TIME_SCALE). A wait polls a condition and returns the moment
+# it holds, so a long limit costs nothing when the machine is quiet; a short one fails a case when a heavily loaded
+# machine takes a while over a dialog or a window, which is not a defect of the editor.
+MINIMUM_WAIT = 60.0
+
 
 def wait_for( condition, timeout, description, interval = 0.1 ):
     """Poll condition() until it returns something truthy, and return that. Raise CaseFailure after timeout seconds."""
-    timeout *= TIME_SCALE
+    timeout = max( timeout, MINIMUM_WAIT ) * TIME_SCALE
     deadline = time.monotonic() + timeout
     value = condition()
 
@@ -550,11 +555,27 @@ gtk-xft-dpi=98304
         drawing zoomed to fit (so a click at a fixed position lands on the same thing in every run).
         """
         self.launch( editor, **kwargs )
-        self.click( *self.position( editor, 'infobar_close' ) )
-        self.wait_idle()
+        self.close_infobar( editor )
         # Zoom to fit with the toolbar's own button: the key for it is not stock KiCad's (Home pans to the cursor)
         self.click( *self.position( editor, 'zoom_fit' ) )
         self.move( *self.position( editor, 'canvas_center' ) )
+        self.wait_idle()
+
+    # The color of the "older version" bar across the top of the canvas, read 100 pixels left of its close button.
+    INFOBAR_COLOR = ( 59, 57, 54 )
+
+    def close_infobar( self, editor ):
+        """
+        Close the "older version" bar. A loaded machine can draw the bar after the window looks settled, and a click
+        on its close button before that lands on the canvas and selects whatever is under it, so wait for the bar to be
+        drawn, click, and wait for it to go.
+        """
+        x, y = self.position( editor, 'infobar_close' )
+        self.wait_for_pixel( x - 100, y, self.INFOBAR_COLOR, 'the old-format bar to be drawn' )
+        self.wait_idle()
+        self.click( x, y )
+        wait_for( lambda: self.pixel( x - 100, y ) != self.INFOBAR_COLOR, 30, 'the old-format bar to close',
+                  interval = 0.2 )
         self.wait_idle()
 
     def _find_main_window( self, title_pattern ):
@@ -569,17 +590,62 @@ gtk-xft-dpi=98304
 
         return None
 
+    # The most processor time, in clock ticks (10 ms), the editor may use between two captures of wait_idle() and still
+    # count as idle: an idle editor's timers use a tick or two over half a second, one that is redrawing or handling a
+    # queued key uses far more.
+    IDLE_CPU_TICKS = 3
+
+    def editor_cpu_ticks( self ):
+        """The processor time, in clock ticks, that the editor process (all its threads) has used so far, or None."""
+        try:
+            with open( '/proc/%d/stat' % self.editor.pid, 'r' ) as handle:
+                fields = handle.read().rsplit( ')', 1 )[1].split()
+
+            return int( fields[11] ) + int( fields[12] )
+        except ( AttributeError, OSError, IndexError, ValueError ):
+            return None
+
+    def wait_editor_quiet( self, interval = 0.25, quiet_intervals = 2, timeout = 60 ):
+        """
+        Wait until the editor has used (almost) no processor time over several intervals in a row. The editor reads the
+        pointer's position when it handles a click or a drag, not when the event was sent, so on a loaded machine a
+        click sent before the editor has caught up with the move before it, or a move sent before it has handled the
+        press, acts at the wrong place. A no-op when the editor's process cannot be read.
+        """
+        state = { 'last': self.editor_cpu_ticks(), 'quiet': 0 }
+
+        if state['last'] is None:
+            return
+
+        def is_quiet():
+            ticks = self.editor_cpu_ticks()
+            state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 else 0
+            state['last'] = ticks
+            return state['quiet'] >= quiet_intervals
+
+        wait_for( is_quiet, timeout, 'the editor to finish what it was sent', interval = interval )
+
     def wait_idle( self, region = None, timeout = 60, interval = 0.5, equal_captures = 3 ):
         """
-        Wait until the screen (or a region of it) is the same over several captures in a row, a short interval apart.
-        A panel can fill in a moment after the canvas has stopped moving, so one equal pair is not enough.
+        Wait until the screen (or a region of it) is the same over several captures in a row, a short interval apart,
+        and the editor is not busy. A panel can fill in a moment after the canvas has stopped moving, so one equal pair
+        is not enough; and a loaded machine can leave the screen unchanged for seconds while the editor is still
+        working through a queued key or click, so the editor's processor time must also be still (it is not a
+        condition when the editor's process cannot be read).
         """
         history = []
+        ticks = []
 
         def is_stable():
             history.append( self.grab( region ) )
+            ticks.append( self.editor_cpu_ticks() )
             del history[:-equal_captures]
-            return len( history ) == equal_captures and all( picture == history[0] for picture in history )
+            del ticks[:-equal_captures]
+
+            if len( history ) < equal_captures or any( picture != history[0] for picture in history ):
+                return False
+
+            return None in ticks or ticks[-1] - ticks[0] <= self.IDLE_CPU_TICKS * ( equal_captures - 1 )
 
         wait_for( is_stable, timeout, 'the screen to stop changing', interval = interval )
 
@@ -747,6 +813,19 @@ gtk-xft-dpi=98304
     def move( self, x, y ):
         self._run( [ 'xdotool', 'mousemove', '--sync', str( x ), str( y ) ] )
 
+    def carry( self, start, end, steps = 5, pause = 0.1 ):
+        """
+        Move the pointer from start to end in steps, as a hand does, a moment apart, and wait for the whole screen to be
+        still: the display carries the pointer's position and the board the part that follows it. (No move is repeated
+        at the end to prompt the editor: snapping to pads depends on the path, so a pointer that went somewhere else
+        and came back would leave the part in another place than the references' path does.)
+        """
+        for step in range( 1, steps + 1 ):
+            self.move( start[0] + ( end[0] - start[0] ) * step // steps, start[1] + ( end[1] - start[1] ) * step // steps )
+            time.sleep( pause )
+
+        self.wait_idle()
+
     def pointer( self ):
         """Where the pointer is, as ( x, y ) screen coordinates."""
         text = self._run( [ 'xdotool', 'getmouselocation' ] ).stdout.decode()
@@ -759,12 +838,14 @@ gtk-xft-dpi=98304
         key, such as 'shift', is held for the click.
         """
         self.move( x, y )
+        self.wait_editor_quiet()
 
         if modifier:
             self._run( [ 'xdotool', 'keydown', modifier ] )
 
         try:
             self._run( [ 'xdotool', 'click', str( button ) ] )
+            self.wait_editor_quiet()
         finally:
             if modifier:
                 self._run( [ 'xdotool', 'keyup', modifier ] )
@@ -772,18 +853,22 @@ gtk-xft-dpi=98304
     def drag( self, x0, y0, x1, y1, button = 1, steps = 8, modifier = None ):
         """Press at ( x0, y0 ), move to ( x1, y1 ) in steps, and release. A modifier key, such as 'shift', is held."""
         self.move( x0, y0 )
+        self.wait_editor_quiet()
 
         if modifier:
             self._run( [ 'xdotool', 'keydown', modifier ] )
 
         try:
             self._run( [ 'xdotool', 'mousedown', str( button ) ] )
+            self.wait_editor_quiet()
 
             for step in range( 1, steps + 1 ):
                 self.move( x0 + ( x1 - x0 ) * step // steps, y0 + ( y1 - y0 ) * step // steps )
                 time.sleep( 0.03 )
 
+            self.wait_editor_quiet()
             self._run( [ 'xdotool', 'mouseup', str( button ) ] )
+            self.wait_editor_quiet()
         finally:
             if modifier:
                 self._run( [ 'xdotool', 'keyup', modifier ] )
@@ -846,6 +931,9 @@ gtk-xft-dpi=98304
         text = result.stderr.decode().split()
         return int( float( text[0] ) ) if text else 0
 
+    # How long check_picture() keeps capturing a picture that differs from its reference before it fails the case.
+    CHECK_SETTLE_TIME = 20.0
+
     def check_picture( self, name, region = None, fuzz = 2.0, threshold = 0, masks = () ):
         """
         Capture a region and compare it with references/<case>.<name>.png: at most `threshold` pixels may differ by
@@ -854,20 +942,24 @@ gtk-xft-dpi=98304
         """
         reference = os.path.join( REFERENCE_DIR, '%s.%s.png' % ( self.case_name, name ) )
 
-        # A canvas can finish a redraw a moment after three equal captures when the machine is loaded, so a picture
-        # that differs is captured again (after waiting for the screen to settle) before the case fails; a real
-        # difference stays a difference on every attempt.
+        # A canvas can finish a redraw a moment after the screen has looked still, and a loaded machine can be seconds
+        # behind a key or a pointer move, so a picture that differs is captured again (after waiting for the screen to
+        # settle) until it matches or CHECK_SETTLE_TIME has passed; a real difference stays a difference throughout.
         actual = None
 
         if not self.update_references and os.path.exists( reference ):
-            for attempt in range( 3 ):
+            deadline = time.monotonic() + self.CHECK_SETTLE_TIME * TIME_SCALE
+            attempt = 0
+
+            while True:
                 actual = self.capture( name, region )
                 differing = self.compare_files( actual, reference, fuzz, threshold, masks )
 
-                if differing <= threshold:
+                if differing <= threshold or time.monotonic() > deadline:
                     break
 
-                time.sleep( 1.0 + attempt )
+                time.sleep( min( 1.0 + attempt, 3.0 ) )
+                attempt += 1
 
         if actual is None:
             actual = self.capture( name, region )
@@ -928,7 +1020,17 @@ gtk-xft-dpi=98304
 
             return self.compare_files( probe, baseline, fuzz ) > 0
 
-        wait_for( has_changed, timeout, 'the picture to change', interval = 0.2 )
+        try:
+            wait_for( has_changed, timeout, 'the picture to change', interval = 0.2 )
+        except CaseFailure:
+            # leave the screen as it was when the wait gave up, to tell a change that never came from one in another place
+            path = os.path.join( self.output_dir, '%s.change_timeout.actual.png' % self.case_name )
+
+            with open( path, 'wb' ) as handle:
+                handle.write( self.grab( None ) )
+
+            self.captures.append( path )
+            raise
 
     def pictures_differ( self, first, second, fuzz = 2.0, threshold = 0, masks = () ):
         """True if two captures made in this run differ in more than `threshold` pixels."""

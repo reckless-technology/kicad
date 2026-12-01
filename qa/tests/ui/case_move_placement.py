@@ -47,15 +47,14 @@ R2_PAD_CLICK = ( 139, 650 )
 R10_POINT = ( 325, 262 )
 SNAP_POINT = ( 335, 300 )
 PANEL_REGION = ( 335, 295, 260, 530 )
+# the five rows of that region above the panel, where the part being moved and the pointer's crosshair show: the panel
+# freezes the part wherever it had got to, and that depends on which of the last pointer and key events were read first
+PANEL_ABOVE = ( 0, 0, 260, 5 )
 
 
 def carry( session, start, end, steps = 6 ):
     """Move the pointer from start to end in steps, as a hand does, a moment apart."""
-    for step in range( 1, steps + 1 ):
-        session.move( start[0] + ( end[0] - start[0] ) * step // steps, start[1] + ( end[1] - start[1] ) * step // steps )
-        time.sleep( 0.08 )
-
-    session.wait_idle( BOARD_REGION )
+    session.carry( start, end, steps, pause = 0.08 )
 
 
 def case( session, arguments ):
@@ -145,6 +144,9 @@ def case( session, arguments ):
         time.sleep( 0.3 )
         session.move( point[0] + 1, point[1] )
         session.move( *point )
+        # the part follows the pointer a moment behind it on a loaded machine; the panel below opens at the pointer
+        # and freezes the part wherever it has got to, so it must have arrived first
+        session.wait_idle()
 
     settle_at( SNAP_POINT )
     snapped = session.capture( 'snapped_hud_taken', HUD_REGION )
@@ -159,9 +161,11 @@ def case( session, arguments ):
     session.check( session.pictures_differ( snapped, free ), 'holding Ctrl did not change the display or the offset' )
 
     # Ctrl+E opens the snap toggles at the pointer; the part stops following the mouse, and Esc closes them
+    before_panel = session.capture( 'before_panel_taken', PANEL_REGION )
     session.key( 'ctrl+e' )
-    session.wait_idle( PANEL_REGION )
-    session.check_picture( 'snap_panel', PANEL_REGION )
+    session.wait_for_change( PANEL_REGION, before_panel )
+    session.wait_idle()
+    session.check_picture( 'snap_panel', PANEL_REGION, masks = [ PANEL_ABOVE ] )
     opened = session.capture( 'panel_open_taken', HUD_REGION )
     session.move( 400, 330 )
     session.check( not session.pictures_differ( opened, session.capture( 'panel_open_later', HUD_REGION ) ),
