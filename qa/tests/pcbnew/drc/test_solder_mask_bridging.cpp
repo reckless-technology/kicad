@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -149,11 +150,22 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeDeterminismTest, DRC_SOLDER_MASK_BRI
     BOOST_REQUIRE( bds.m_DRCEngine->IsErrorLimitExceeded( DRCE_SOLDERMASK_BRIDGE ) );
     BOOST_REQUIRE_GT( ref.size(), 100u );
 
-    // The cap keeps a prefix of the provider's total order, so the kept violations must come out
-    // in that order.  A broken heap would still report a stable set, just not the right one.
+    // The cap keeps a prefix of the provider's total order.  The engine reports a provider's violations in its own
+    // fixed order, so what is checked is which violations were kept: the first ones of an uncapped run in the
+    // provider's order.  A broken heap would still report a stable set, just not the right one.
     // Mirrors PENDING_BRIDGE::operator<, so a change to that ordering must be made here too.
-    BOOST_CHECK_MESSAGE( std::is_sorted( emissionKeys.begin(), emissionKeys.end() ),
-                         "solder_mask_bridge violations not reported in sorted order" );
+    std::vector<std::pair<int, std::array<KIID, 3>>> keptKeys = emissionKeys;
+    std::sort( keptKeys.begin(), keptKeys.end() );
+
+    bds.m_DRCEngine->SetViolationLimit( 10000000 );
+    runDrc();
+    bds.m_DRCEngine->SetViolationLimit( std::nullopt );
+
+    std::sort( emissionKeys.begin(), emissionKeys.end() );
+    BOOST_REQUIRE_GE( emissionKeys.size(), keptKeys.size() );
+    emissionKeys.resize( keptKeys.size() );
+    BOOST_CHECK_MESSAGE( emissionKeys == keptKeys, "the capped solder_mask_bridge violations are not the first ones "
+                                                   "of the provider's order" );
 
     for( int run = 0; run < 8; ++run )
     {

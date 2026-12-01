@@ -234,7 +234,7 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCo
         gc->GetShapes( path );
 
     reportViolation( drcItem, gc1->m_path.a2, aLayer,
-                     [&]( PCB_MARKER* aMarker )
+                     [path, startPoint, endPoint]( PCB_MARKER* aMarker )
                      {
                          aMarker->SetPath( path, startPoint, endPoint );
                      } );
@@ -368,11 +368,11 @@ void DRC_TEST_PROVIDER_CREEPAGE::reportCreepageViolation( const CREEPAGE_RESULT&
     drcItem->SetViolatingRule( aConstraint.GetParentRule() );
     drcItem->SetItems( aResult.m_itemA, aResult.m_itemB );
 
-    // reportViolation invokes the callback inline, so the marker can reference aResult directly
+    // The callback may run after this function has returned: it holds copies
     reportViolation( drcItem, aResult.m_start, aLayer,
-                     [&]( PCB_MARKER* aMarker )
+                     [path = aResult.m_path, start = aResult.m_start, end = aResult.m_end]( PCB_MARKER* aMarker )
                      {
-                         aMarker->SetPath( aResult.m_path, aResult.m_start, aResult.m_end );
+                         aMarker->SetPath( path, start, end );
                      } );
 }
 

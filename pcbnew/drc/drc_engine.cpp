@@ -19,7 +19,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <atomic>
+#include <map>
 #include <set>
 #include <wx/log.h>
 #include <reporter.h>
@@ -1032,7 +1034,7 @@ void DRC_ENGINE::RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aT
 
         PROF_TIMER providerTimer;
 
-        if( !provider->RunTests( aUnits ) )
+        if( !runProviderBuffered( provider, aUnits ) )
             break;
 
         providerTimer.Stop();
@@ -1114,7 +1116,7 @@ void DRC_ENGINE::RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*
 
         PROF_TIMER providerTimer;
 
-        if( !provider->RunTests( aUnits ) )
+        if( !runProviderBuffered( provider, aUnits ) )
             break;
 
         providerTimer.Stop();
@@ -2502,6 +2504,76 @@ int DRC_ENGINE::GetErrorLimit( int error_code )
 }
 
 
+bool DRC_ENGINE::PENDING_VIOLATION::operator<( const PENDING_VIOLATION& aOther ) const
+{
+    // Everything the tests derive from the board's geometry comes first, so that the order does not depend on item
+    // identifiers (which are generated anew for items a file does not give one to).  Identifiers only break ties.
+    if( m_pos.x != aOther.m_pos.x )
+        return m_pos.x < aOther.m_pos.x;
+
+    if( m_pos.y != aOther.m_pos.y )
+        return m_pos.y < aOther.m_pos.y;
+
+    if( m_markerLayer != aOther.m_markerLayer )
+        return m_markerLayer < aOther.m_markerLayer;
+
+    if( int compared = m_message.compare( aOther.m_message ) )
+        return compared < 0;
+
+    if( m_mainItemId != aOther.m_mainItemId )
+        return m_mainItemId < aOther.m_mainItemId;
+
+    return m_auxItemId < aOther.m_auxItemId;
+}
+
+
+bool DRC_ENGINE::runProviderBuffered( DRC_TEST_PROVIDER* aProvider, EDA_UNITS aUnits )
+{
+    {
+        std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
+        m_isBufferingViolations = true;
+    }
+
+    bool isOk = aProvider->RunTests( aUnits );
+
+    flushPendingViolations();
+    return isOk;
+}
+
+
+void DRC_ENGINE::flushPendingViolations()
+{
+    std::map<int, std::vector<PENDING_VIOLATION>> pending;
+
+    {
+        std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
+        m_isBufferingViolations = false;
+        pending.swap( m_pendingViolations );
+    }
+
+    // Codes in ascending order and each code's violations in the order of their keys: what a run reports and the order
+    // it reports it in do not depend on which worker thread got to a violation first.
+    for( auto& [code, violations] : pending )
+    {
+        std::sort( violations.begin(), violations.end() );
+
+        for( PENDING_VIOLATION& violation : violations )
+        {
+            {
+                std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
+
+                if( m_errorLimits[code] <= 0 )
+                    break;
+
+                m_errorLimits[code] -= 1;
+            }
+
+            deliverViolation( violation.m_item, violation.m_pos, violation.m_markerLayer, violation.m_pathGenerator );
+        }
+    }
+}
+
+
 void DRC_ENGINE::ReportViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos,
                                   int aMarkerLayer, const std::function<void( PCB_MARKER* )>& aPathGenerator )
 {
@@ -2510,19 +2582,62 @@ void DRC_ENGINE::ReportViolation( const std::shared_ptr<DRC_ITEM>& aItem, const 
     if( m_itemScope && !m_itemScope->Involves( *aItem ) )
         return;
 
+    const int code = aItem->GetErrorCode();
+    bool      isBuffering;
+
     {
         std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
+        isBuffering = m_isBufferingViolations;
 
-        // Providers pre-check IsErrorLimitExceeded(), but that check is racy when items
-        // are processed in parallel, letting many threads slip past the cap and overshoot
-        // it.  Enforce the per-code limit atomically here so the reported count is exact
-        // and reproducible regardless of worker scheduling.
-        if( m_errorLimits[ aItem->GetErrorCode() ] <= 0 )
+        if( m_errorLimits[code] <= 0 )
             return;
 
-        m_errorLimits[ aItem->GetErrorCode() ] -= 1;
+        if( !isBuffering )
+            m_errorLimits[code] -= 1;
     }
 
+    if( isBuffering )
+    {
+        // Providers work in parallel and report in whatever order their threads get to the items, so a limit applied in
+        // arrival order drops a different set of violations from run to run once a code has more violations than its
+        // limit.  A provider's violations are therefore held until it is done and the limit is applied to them in a
+        // fixed order (flushPendingViolations()).  Only the first ones in that order are kept, so the memory a
+        // flood of violations takes is bounded by the limit.
+        PENDING_VIOLATION violation{ aItem,
+                                     aPos,
+                                     aMarkerLayer,
+                                     aPathGenerator,
+                                     aItem->GetErrorMessage( false ),
+                                     aItem->GetMainItemID(),
+                                     aItem->GetAuxItemID() };
+
+        std::lock_guard<std::mutex>     lock( m_errorLimitsMutex );
+        std::vector<PENDING_VIOLATION>& violations = m_pendingViolations[code];
+        const size_t                    limit = static_cast<size_t>( m_errorLimits[code] );
+
+        if( violations.size() < limit )
+        {
+            violations.push_back( std::move( violation ) );
+            std::push_heap( violations.begin(), violations.end() );
+        }
+        else if( violation < violations.front() )
+        {
+            // The heap's front is the last of the violations kept: this one comes before it
+            std::pop_heap( violations.begin(), violations.end() );
+            violations.back() = std::move( violation );
+            std::push_heap( violations.begin(), violations.end() );
+        }
+
+        return;
+    }
+
+    deliverViolation( aItem, aPos, aMarkerLayer, aPathGenerator );
+}
+
+
+void DRC_ENGINE::deliverViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aMarkerLayer,
+                                   const std::function<void( PCB_MARKER* )>& aPathGenerator )
+{
     if( m_violationHandler )
     {
         static std::mutex handlerLock;
