@@ -19,6 +19,7 @@
 
 
 #include "dialog_pcb_rules.h"
+#include "dialog_rule_priorities.h"
 
 #include <algorithm>
 #include <optional>
@@ -220,6 +221,21 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
         button->Enable( false );
         bottom->Add( button, 0, wxRIGHT, 6 );
     }
+
+    m_prioritiesButton->SetToolTip( _( "Change the order the rules of a kind are read in" ) );
+    m_prioritiesButton->Enable( true );
+    m_prioritiesButton->Bind( wxEVT_BUTTON,
+                              [this]( wxCommandEvent& )
+                              {
+                                  NODE_KEY         key = selectedKey();
+                                  DRC_RULE_KIND_ID kind = ( key.m_type == NODE_TYPE::KIND || key.m_type == NODE_TYPE::RULE )
+                                                                  ? key.m_kind
+                                                                  : DRC_RULE_KIND_ID::CLEARANCE;
+
+                                  DIALOG_RULE_PRIORITIES dialog( this, m_document.get(), m_view.get(), kind );
+                                  dialog.ShowModal();
+                                  documentChanged( selectedKey() );
+                              } );
 
     bottom->AddStretchSpacer( 1 );
 
