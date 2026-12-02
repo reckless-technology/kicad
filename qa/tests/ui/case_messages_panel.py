@@ -65,9 +65,8 @@ def case( session, arguments ):
     board = session.region( 'pcbnew_board' )
     messages = session.region( 'pcbnew_messages' )
     properties = session.region( 'properties' )
-    # The Time column shows the clock, and the board has a marginal clearance violation that the checker reports on
-    # some runs and not on others, so rows from the third down are masked; the first two rows are always the same
-    time_column = [ ( 945, 0, 40, 300 ), ( 0, 88, 985, 105 ) ]
+    # the Time column shows the clock
+    time_column = [ ( 945, 0, 40, 300 ) ]
     session.check_picture( 'listed', messages, masks = time_column )
 
     # A click selects a row and fills the detail pane; the board stays as it was
