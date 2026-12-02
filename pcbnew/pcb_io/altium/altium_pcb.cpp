@@ -1018,6 +1018,11 @@ void ALTIUM_PCB::Parse( const ALTIUM_PCB_COMPOUND_FILE&              altiumPcbFi
     fractureFutures.wait();
     fractureFutures.get();
 
+    // The fills come from Altium's stored polygons and no zone filler runs here, so nothing else
+    // would compute the cached filled area that Properties reports.
+    for( ZONE* zone : m_board->Zones() )
+        zone->CalculateFilledArea();
+
     HelperFinishBoardOutline();
 
     HelperPrepareUnfilledPlanes();
