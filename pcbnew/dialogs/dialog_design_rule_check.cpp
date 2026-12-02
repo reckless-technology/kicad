@@ -267,7 +267,7 @@ void DIALOG_DESIGN_RULE_CHECK::showPage( DRC_CHECK_PAGE aPage )
 
     fillGrid();
     m_optionsPanel->Hide();
-    m_grid->Show();
+    m_grid->Show( true );
     m_rightSizer->Layout();
 }
 
