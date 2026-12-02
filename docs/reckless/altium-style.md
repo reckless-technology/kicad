@@ -1354,7 +1354,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `M` `X` | Move Selection by X, Y | `InteractiveEdit.moveExact` | = |
 | `M` `I` | Flip Selection | `InteractiveEdit.flip` | = |
 | `M` `O` | Rotate Selection | `InteractiveEdit.rotateCcw` | = |
-| `S` `A` / `S` `B` | Select All / Board | `selectAll` | = |
+| `S` `A` / `S` `B` (also `Ctrl+B`) | Select All / Board Shape and Contents | `selectAll` / `InteractiveSelection.SelectBoard` | new (#225) |
 | `S` `N` | Select Net | `InteractiveSelection.SelectNet` | = |
 | `S` `P` (also `Ctrl+H`) / `S` `C` | Connected Copper / Physical Connection | `InteractiveSelection.SelectConnection` | = |
 | `S` `I` / `S` `E` | Inside Area / Lasso | `selectSetRect` / `selectSetLasso` | = |

@@ -103,17 +103,33 @@ MENU_DEF SchPlaceMenu()
 }
 
 
-MENU_DEF SchAlignMenu()
+namespace
+{
+MENU_DEF buildSchAlignMenu( const wxString& aLabel )
 {
     using M = MENU_DEF;
 
-    return M::Submenu( _( "&Align" ), { M::Item( _( "&Left" ), SCH_ACTIONS::alignLeft ),
-                                        M::Item( _( "&Right" ), SCH_ACTIONS::alignRight ),
-                                        M::Item( _( "&Top" ), SCH_ACTIONS::alignTop ),
-                                        M::Item( _( "&Bottom" ), SCH_ACTIONS::alignBottom ),
-                                        M::Item( _( "Horizontal &Centers" ), SCH_ACTIONS::alignCenterX ),
-                                        M::Item( _( "&Vertical Centers" ), SCH_ACTIONS::alignCenterY ),
-                                        M::Item( _( "To &Grid" ), SCH_ACTIONS::alignToGrid ) } );
+    return M::Submenu( aLabel, { M::Item( _( "&Left" ), SCH_ACTIONS::alignLeft ),
+                                 M::Item( _( "&Right" ), SCH_ACTIONS::alignRight ),
+                                 M::Item( _( "&Top" ), SCH_ACTIONS::alignTop ),
+                                 M::Item( _( "&Bottom" ), SCH_ACTIONS::alignBottom ),
+                                 M::Item( _( "Horizontal &Centers" ), SCH_ACTIONS::alignCenterX ),
+                                 M::Item( _( "&Vertical Centers" ), SCH_ACTIONS::alignCenterY ),
+                                 M::Item( _( "To &Grid" ), SCH_ACTIONS::alignToGrid ) } );
+}
+} // namespace
+
+
+MENU_DEF SchAlignMenu()
+{
+    return buildSchAlignMenu( _( "&Align" ) );
+}
+
+
+MENU_DEF SchAlignKeysMenu()
+{
+    // Altium's Edit > Align is reached by E G: the same entries again under G, for the keys only
+    return buildSchAlignMenu( _( "Ali&gn" ) ).KeyOnly();
 }
 
 
@@ -201,6 +217,7 @@ MENU_DEF SchMenuBar()
                                             M::Item( _( "Lasso S&elect" ), ACTIONS::selectSetLasso ) } ),
               M::Submenu( _( "DeSelect (&X)" ), { M::Item( _( "&All" ), ACTIONS::unselectAll ) } ),
               SchAlignMenu(),
+              SchAlignKeysMenu(),
               M::Submenu( _( "&Jump" ), { M::Item( _( "To &Component..." ), ACTIONS::find ) } ),
               M::Separator(),
               M::Item( _( "&Find..." ), ACTIONS::find ),
@@ -208,7 +225,7 @@ MENU_DEF SchMenuBar()
               M::Separator(),
               M::Item( _( "Text and Grap&hics Properties..." ), SCH_ACTIONS::editTextAndGraphics ),
               M::Item( _( "Change S&ymbols..." ), SCH_ACTIONS::changeSymbols ),
-              M::Item( _( "Pa&ge Number..." ), SCH_ACTIONS::editPageNumber ),
+              M::Item( _( "Page Number (&V)..." ), SCH_ACTIONS::editPageNumber ),
               M::Submenu( _( "Attri&butes" ),
                           { M::CheckItem( _( "Exclude from &Simulation" ), SCH_ACTIONS::setExcludeFromSim ),
                             M::CheckItem( _( "Exclude from &BOM" ), SCH_ACTIONS::setExcludeFromBOM ),

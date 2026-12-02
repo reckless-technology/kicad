@@ -37,6 +37,9 @@ MENU_DEF SchPlaceMenu();
 /// The Align menu of the tree (the `A` sequence), which the right-click menu's Align submenu is too.
 MENU_DEF SchAlignMenu();
 
+/// The same entries as Edit > Align under the mnemonic G, for the keys only: Altium's E G
+MENU_DEF SchAlignKeysMenu();
+
 /**
  * What the note's schematic table has that the tree leaves out on purpose: the entries marked "new" or "-", and the
  * aliases of an entry the tree already has.
