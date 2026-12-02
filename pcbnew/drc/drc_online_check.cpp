@@ -197,8 +197,20 @@ void DRC_ONLINE_PROGRESS::AdvanceProgress()
 
 bool DRC_ONLINE_PROGRESS::KeepRefreshing( bool aWait [[maybe_unused]] )
 {
-    if( m_refreshHandler )
-        m_refreshHandler();
+    if( m_refreshHandler && !m_error )
+    {
+        try
+        {
+            m_refreshHandler();
+        }
+        catch( ... )
+        {
+            // The provider that called this has worker tasks running on its locals: stop it by cancelling, which it
+            // waits for its tasks to honor, never by unwinding it
+            m_error = std::current_exception();
+            m_isCancelled = true;
+        }
+    }
 
     return !m_isCancelled;
 }
@@ -294,13 +306,26 @@ DRC_ONLINE_RESULT DRC_ONLINE_CHECK::Collect( BOARD* aBoard, DRC_ENGINE& aEngine,
             waivers[exclusion.GetSortKey()] = exclusion.GetComment();
         }
 
-        result.m_staleMarkers.push_back( marker );
+        result.m_staleMarkerIds.push_back( marker->m_Uuid );
     }
 
     result.m_wasRun = true;
 
     std::mutex foundMutex;
     int        count = 0;
+
+    // The handler and the reporter refer to this call's locals and to aProgress: whatever way this call is left, the
+    // engine, which the editor shares, must not keep them
+    struct ENGINE_GUARD
+    {
+        ~ENGINE_GUARD()
+        {
+            engine.ClearViolationHandler();
+            engine.SetProgressReporter( nullptr );
+        }
+
+        DRC_ENGINE& engine;
+    } engineGuard{ aEngine };
 
     aEngine.SetProgressReporter( &aProgress );
     aEngine.SetViolationHandler(
@@ -310,27 +335,34 @@ DRC_ONLINE_RESULT DRC_ONLINE_CHECK::Collect( BOARD* aBoard, DRC_ENGINE& aEngine,
                 if( !aCodes.contains( aItem->GetErrorCode() ) )
                     return;
 
-                PCB_MARKER* marker = new PCB_MARKER( aItem, aPos, aLayer );
-                aPathGenerator( marker );
+                auto marker = std::make_unique<PCB_MARKER>( aItem, aPos, aLayer );
+                aPathGenerator( marker.get() );
 
                 std::lock_guard<std::mutex> lock( foundMutex );
 
-                result.m_newMarkers.push_back( marker );
+                result.m_newMarkers.push_back( std::move( marker ) );
                 ++count;
 
                 if( aOnViolation )
                     aOnViolation( count );
             } );
 
-    aEngine.RunScopedTests( aUnits, scopeItems, false, aCodes );
+    try
+    {
+        aEngine.RunScopedTests( aUnits, scopeItems, false, aCodes );
+    }
+    catch( ... )
+    {
+        result.m_error = std::current_exception();
+    }
 
-    aEngine.ClearViolationHandler();
-    aEngine.SetProgressReporter( nullptr );
+    if( !result.m_error )
+        result.m_error = aProgress.GetError();
 
-    result.m_isIncomplete = aProgress.IsCancelled();
+    result.m_isIncomplete = aProgress.IsCancelled() || result.m_error != nullptr;
     result.m_violationCount = count;
 
-    for( PCB_MARKER* marker : result.m_newMarkers )
+    for( const std::unique_ptr<PCB_MARKER>& marker : result.m_newMarkers )
     {
         auto waiver = waivers.find( DRC_EXCLUSION::FromMarker( *marker ).GetSortKey() );
 
@@ -342,14 +374,29 @@ DRC_ONLINE_RESULT DRC_ONLINE_CHECK::Collect( BOARD* aBoard, DRC_ENGINE& aEngine,
 }
 
 
+std::vector<PCB_MARKER*> DRC_ONLINE_CHECK::MarkersStillOnBoard( const BOARD* aBoard, const std::vector<KIID>& aIds )
+{
+    std::unordered_set<KIID> wanted( aIds.begin(), aIds.end() );
+    std::vector<PCB_MARKER*> markers;
+
+    for( PCB_MARKER* marker : aBoard->Markers() )
+    {
+        if( wanted.contains( marker->m_Uuid ) )
+            markers.push_back( marker );
+    }
+
+    return markers;
+}
+
+
 void DRC_ONLINE_CHECK::ApplyToBoard( BOARD* aBoard, DRC_ONLINE_RESULT& aResult )
 {
-    for( PCB_MARKER* marker : aResult.m_staleMarkers )
+    for( PCB_MARKER* marker : MarkersStillOnBoard( aBoard, aResult.m_staleMarkerIds ) )
         aBoard->Delete( marker );
 
-    for( PCB_MARKER* marker : aResult.m_newMarkers )
-        aBoard->Add( marker, ADD_MODE::APPEND );
+    for( std::unique_ptr<PCB_MARKER>& marker : aResult.m_newMarkers )
+        aBoard->Add( marker.release(), ADD_MODE::APPEND );
 
-    aResult.m_staleMarkers.clear();
+    aResult.m_staleMarkerIds.clear();
     aResult.m_newMarkers.clear();
 }
