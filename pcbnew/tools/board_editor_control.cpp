@@ -21,6 +21,9 @@
 
 #include <dialogs/dialog_altium_export.h>
 #include <dialogs/dialog_pcb_rules.h>
+#include <dialogs/dialog_rule_wizard.h>
+#include <drc/rule_editor/drc_rule_document.h>
+#include <drc/rule_editor/drc_rule_view.h>
 #include <dialogs/dialog_export_older_version.h>
 #include <jobs/job_pcb_downgrade.h>
 #include "board_editor_control.h"
@@ -692,12 +695,21 @@ int BOARD_EDITOR_CONTROL::RulesEditor( const TOOL_EVENT& aEvent [[maybe_unused]]
 
     DIALOG_PCB_RULES dlg( frame );
 
-    if( dlg.ShowQuasiModal() == wxID_OK )
+    showRulesEditor( dlg );
+    return 0;
+}
+
+
+void BOARD_EDITOR_CONTROL::showRulesEditor( DIALOG_PCB_RULES& aDialog )
+{
+    PCB_EDIT_FRAME* frame = getEditFrame<PCB_EDIT_FRAME>();
+
+    if( aDialog.ShowQuasiModal() == wxID_OK )
     {
         // What Test Queries found stays selected on the board
-        if( !dlg.GetMatchedItems().empty() )
+        if( !aDialog.GetMatchedItems().empty() )
         {
-            EDA_ITEMS matches( dlg.GetMatchedItems().begin(), dlg.GetMatchedItems().end() );
+            EDA_ITEMS matches( aDialog.GetMatchedItems().begin(), aDialog.GetMatchedItems().end() );
 
             m_toolMgr->RunAction( ACTIONS::selectionClear );
             m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &matches );
@@ -705,6 +717,47 @@ int BOARD_EDITOR_CONTROL::RulesEditor( const TOOL_EVENT& aEvent [[maybe_unused]]
 
         frame->GetCanvas()->Refresh();
     }
+
+    frame->GetCanvas()->SetFocus();
+}
+
+
+int BOARD_EDITOR_CONTROL::RuleWizard( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    PCB_EDIT_FRAME* frame = getEditFrame<PCB_EDIT_FRAME>();
+
+    frame->GetBoard()->BuildListOfNets();
+
+    // The wizard reads the rules the editor would show, to put the new rule among them
+    DRC_RULE_DOCUMENT document( frame->GetBoard() );
+
+    document.Load();
+
+    DRC_RULE_VIEW view( frame->GetBoard(), &document );
+
+    view.SetUnits( frame->GetUserUnits() );
+
+    DIALOG_RULE_WIZARD wizard( frame, frame->GetBoard(), &document, &view, DRC_RULE_KIND_ID::CLEARANCE, false );
+
+    if( !wizard.Run() )
+    {
+        frame->GetCanvas()->SetFocus();
+        return 0;
+    }
+
+    // The rule goes into the editor's own copy of the rules, which is staged until OK or Apply
+    DIALOG_PCB_RULES dlg( frame );
+
+    if( !dlg.AddRuleFromWizard( wizard.GetRule() ) )
+    {
+        DisplayErrorMessage( frame, _( "The rule could not be added: the rules text has an error." ) );
+        return 0;
+    }
+
+    if( wizard.IsLaunchingEditor() )
+        showRulesEditor( dlg );
+    else if( dlg.SaveRules() )
+        frame->GetCanvas()->Refresh();
 
     frame->GetCanvas()->SetFocus();
     return 0;
@@ -2606,6 +2659,7 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::BoardSetup,             PCB_ACTIONS::boardSetup.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::DesignRules,            PCB_ACTIONS::drcRuleEditor.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::RulesEditor, PCB_ACTIONS::rulesEditor.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::RuleWizard, PCB_ACTIONS::ruleWizard.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ImportNetlist,          PCB_ACTIONS::importNetlist.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ImportSpecctraSession,  PCB_ACTIONS::importSpecctraSession.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ExportSpecctraDSN,      PCB_ACTIONS::exportSpecctraDSN.MakeEvent() );

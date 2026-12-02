@@ -30,6 +30,7 @@ namespace KIGFX {
     class ORIGIN_VIEWITEM;
 }
 
+class DIALOG_PCB_RULES;
 class EDA_ITEM;
 class PCB_EDIT_FRAME;
 
@@ -78,6 +79,13 @@ public:
 
     /// The PCB Rules and Constraints Editor
     int RulesEditor( const TOOL_EVENT& aEvent );
+
+    /// The Rule Wizard, then the editor on the rule it made
+    int RuleWizard( const TOOL_EVENT& aEvent );
+
+    /// Show the editor and keep what its Test Queries found selected
+    void showRulesEditor( DIALOG_PCB_RULES& aDialog );
+
     int ImportNetlist( const TOOL_EVENT& aEvent );
     int ImportSpecctraSession( const TOOL_EVENT& aEvent );
     int ExportSpecctraDSN( const TOOL_EVENT& aEvent );
