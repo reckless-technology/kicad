@@ -77,7 +77,14 @@ public:
     bool m_bool = false;
 };
 
-enum enum_glob { TEST1 = 0, TEST2 = 1, TEST3 = 4 };
+// A fixed underlying type makes every int a valid value, so the test can store one that has no
+// mapping (-1 below) without that being undefined behavior.
+enum enum_glob : int
+{
+    TEST1 = 0,
+    TEST2 = 1,
+    TEST3 = 4
+};
 
 class D : public A, public C
 {
