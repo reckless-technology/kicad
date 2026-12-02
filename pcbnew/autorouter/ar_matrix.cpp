@@ -22,6 +22,8 @@
  */
 
 #include "ar_matrix.h"
+#include <algorithm>
+#include <limits>
 #include <lset.h>
 #include <math/util.h>      // for KiROUND
 #include <trigo.h>
@@ -107,7 +109,9 @@ int AR_MATRIX::InitRoutingMatrix()
         side = AR_SIDE_TOP;
     }
 
-    m_MemSize = m_RouteCount * ii * ( sizeof( MATRIX_CELL ) + sizeof( DIST_CELL ) );
+    m_MemSize = static_cast<int>( std::min<size_t>( static_cast<size_t>( m_RouteCount ) * ii
+                                                            * ( sizeof( MATRIX_CELL ) + sizeof( DIST_CELL ) ),
+                                                    std::numeric_limits<int>::max() ) );
 
     return m_MemSize;
 }

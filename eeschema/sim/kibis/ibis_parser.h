@@ -989,6 +989,10 @@ private:
     bool readDvdt( dvdt& aDest );
     bool readMatrixPinIndex( int& aDest );
     bool readMatrixType( std::shared_ptr<IBIS_MATRIX>& aDest );
+
+    /// Report an error and return false when a matrix of the given size is too large to allocate.
+    bool isMatrixSizeAcceptable( int aRows, int aColumns );
+
     bool readMatrixBandwidth();
     bool readMatrixRow();
     bool readMatrixBandedOrFull();

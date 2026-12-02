@@ -41,7 +41,7 @@ void OglGetScreenshot( wxImage& aDstImage )
 
     glGetIntegerv( GL_VIEWPORT, (GLint*) &viewport );
 
-    unsigned char* pixelbuffer = (unsigned char*) malloc( viewport.x * viewport.y * 4 );
+    unsigned char* pixelbuffer = (unsigned char*) malloc( static_cast<size_t>( viewport.x ) * viewport.y * 4 );
 
     // Call glFinish before screenshot to ensure everything is fully drawn.
     glFinish();
@@ -52,8 +52,8 @@ void OglGetScreenshot( wxImage& aDstImage )
     glReadPixels( viewport.originX, viewport.originY, viewport.x, viewport.y, GL_RGBA,
                   GL_UNSIGNED_BYTE, pixelbuffer );
 
-    unsigned char* rgbBuffer = (unsigned char*) malloc( viewport.x * viewport.y * 3 );
-    unsigned char* alphaBuffer = (unsigned char*) malloc( viewport.x * viewport.y );
+    unsigned char* rgbBuffer = (unsigned char*) malloc( static_cast<size_t>( viewport.x ) * viewport.y * 3 );
+    unsigned char* alphaBuffer = (unsigned char*) malloc( static_cast<size_t>( viewport.x ) * viewport.y );
 
     unsigned char* rgbaPtr = pixelbuffer;
     unsigned char* rgbPtr = rgbBuffer;
@@ -90,8 +90,8 @@ void OglGetScreenshot( wxImage& aDstImage )
 
 GLuint OglLoadTexture( const IMAGE& aImage )
 {
-    unsigned char* rgbaBuffer = (unsigned char*) malloc( aImage.GetWidth() *
-                                                         aImage.GetHeight() * 4 );
+    unsigned char* rgbaBuffer =
+            (unsigned char*) malloc( static_cast<size_t>( aImage.GetWidth() ) * aImage.GetHeight() * 4 );
 
     unsigned char* dst = rgbaBuffer;
     const unsigned char* ori = aImage.GetBuffer();
