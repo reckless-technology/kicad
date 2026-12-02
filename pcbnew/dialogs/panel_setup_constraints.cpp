@@ -447,7 +447,7 @@ bool PANEL_SETUP_CONSTRAINTS::TransferDataFromWindow()
 
     if( wxWindow* field = firstInvalidField( &message ) )
     {
-        PAGED_DIALOG::GetDialog( this )->SetError( message, this, field );
+        PAGED_DIALOG::ReportError( this, message, this, field );
         return false;
     }
 

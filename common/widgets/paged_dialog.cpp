@@ -550,6 +550,22 @@ PAGED_DIALOG* PAGED_DIALOG::GetDialog( wxWindow* aParent )
 }
 
 
+void PAGED_DIALOG::ReportError( wxWindow* aPanel, const wxString& aMessage, wxWindow* aPage, wxWindow* aCtrl, int aRow,
+                                int aCol )
+{
+    if( PAGED_DIALOG* dialog = GetDialog( aPanel ) )
+    {
+        dialog->SetError( aMessage, aPage, aCtrl, aRow, aCol );
+        return;
+    }
+
+    DisplayErrorMessage( wxGetTopLevelParent( aPanel ), aMessage );
+
+    if( aCtrl )
+        aCtrl->SetFocus();
+}
+
+
 void PAGED_DIALOG::SetError( const wxString& aMessage, const wxString& aPageName, int aCtrlId,
                              int aRow, int aCol )
 {

@@ -251,6 +251,23 @@ Install on a machine that already has a KiCad of the same base version, with its
       the About box.
 12.6. Save a PCB and look at its header → the generator reads "Kictium (based on KiCad <base version>)".
 
+## 13. Rules and the design rule check (PCB editor, `pic_programmer`)
+
+See [`rules-editor.md`](rules-editor.md).
+
+13.1. `D`, `R` → the PCB Rules and Constraints Editor opens with the unit in its title; switch the editor's units
+      (`V`, `U`), open it again → the title and the values follow the new unit.
+13.2. Select a rule, change its value, press OK, open the editor again → the new value is there; do the same and press
+      Cancel → the dialog asks before it discards, and the old value stays.
+13.3. In the tree choose Defaults and Limits > Pre-defined Sizes, add a track width, press OK → the track width list in
+      the toolbar offers it. `O`, `W` opens the editor on the same page.
+13.4. `D`, `K` → Board Setup opens, and its tree has no Design Rules branch, no Pre-defined Sizes, Teardrops, Custom
+      Rules or Violation Severity.
+13.5. `T`, `D` → untick Batch for a check and press OK; run again with `C`, `C` → that check reports nothing.
+13.6. Run the check, double-click a Messages row → the board zooms to the violation; hover a violation on the board →
+      the heads-up lines name the rule and the measured value.
+13.7. In the teardrop dialog (`T`, `E`) follow the link to the defaults → the rules editor opens on Teardrops.
+
 ## Count
 
 | Section | Items |
@@ -267,4 +284,5 @@ Install on a machine that already has a KiCad of the same base version, with its
 | 10. Altium-style conventions to compare (*Altium* where stated) | 2 |
 | 11. Packaging and installing beside KiCad (*Kictium*) | 6 |
 | 12. About box, notices and version strings (*Kictium*) | 6 |
-| **Total** | **82** |
+| 13. Rules and the design rule check (PCB editor, `pic_programmer`) | 7 |
+| **Total** | **89** |

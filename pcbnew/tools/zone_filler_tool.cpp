@@ -208,10 +208,10 @@ bool ZONE_FILLER_TOOL::FillAllZones( wxWindow* aCaller, PROGRESS_REPORTER* aRepo
 
         infobar->RemoveAllButtons();
         infobar->AddLink( _( "Show DRC rules" ),
-                      [frame]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                      {
-                          frame->ShowBoardSetupDialog( _( "Rules" ) );
-                      } );
+                          [frame]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                          {
+                              frame->ShowRulesEditorDialog();
+                          } );
 
         infobar->ShowMessageFor( _( "Zone fills may be inaccurate.  DRC rules contain errors." ), 10000,
                                  wxICON_WARNING );
@@ -307,10 +307,10 @@ int ZONE_FILLER_TOOL::ZoneFillDirty( const TOOL_EVENT& aEvent [[maybe_unused]] )
         infobar->RemoveAllButtons();
 
         infobar->AddLink( _( "Show DRC rules" ),
-                      [frame]( wxHyperlinkEvent& aLocEvent [[maybe_unused]] )
-                      {
-                          frame->ShowBoardSetupDialog( _( "Rules" ) );
-                      } );
+                          [frame]( wxHyperlinkEvent& aLocEvent [[maybe_unused]] )
+                          {
+                              frame->ShowRulesEditorDialog();
+                          } );
 
         infobar->ShowMessageFor( _( "Zone fills may be inaccurate.  DRC rules contain errors." ), 10000,
                                  wxICON_WARNING );

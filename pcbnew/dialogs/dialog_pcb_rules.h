@@ -23,6 +23,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <vector>
 
 #include <dialog_shim.h>
@@ -30,6 +31,7 @@
 #include <drc/rule_editor/drc_rule_view.h>
 #include <drc/rule_editor/drc_rule_wizard.h>
 
+class BOARD_DESIGN_SETTINGS;
 class BOARD_ITEM;
 class DRC_RULE_DOCUMENT;
 struct DRC_RULE_REFERENCE;
@@ -37,6 +39,7 @@ class PANEL_RULE_PAGE;
 class PCB_EDIT_FRAME;
 class WX_GRID;
 class wxBoxSizer;
+class wxCommandEvent;
 class wxButton;
 class wxGridEvent;
 class wxPanel;
@@ -46,6 +49,7 @@ class wxStaticText;
 class wxTreeCtrl;
 class wxTreeEvent;
 class wxTreeItemId;
+class wxWindow;
 
 
 /**
@@ -59,8 +63,38 @@ class wxTreeItemId;
 class DIALOG_PCB_RULES : public DIALOG_SHIM
 {
 public:
-    DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame );
+    /// The settings that are not rules but live beside them: the limits and defaults rules are read against
+    enum class SETTINGS_PAGE
+    {
+        BOARD_MINIMUMS,
+        MASK_AND_PASTE,
+        PREDEFINED_SIZES,
+        TEARDROPS,
+        TUNING_PATTERNS
+    };
+
+    /**
+     * @param aParentWindow is the window the editor is shown over, which is the frame when it is null. A dialog that
+     *                      opens the editor passes itself.
+     */
+    DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame, wxWindow* aParentWindow = nullptr );
     ~DIALOG_PCB_RULES() override;
+
+    /// The title of the tree node that groups the settings pages
+    static wxString SettingsGroupTitle();
+
+    /// The title of one settings page
+    static wxString SettingsPageTitle( SETTINGS_PAGE aPage );
+
+    /// The settings pages and their titles, in tree order
+    static std::vector<std::pair<SETTINGS_PAGE, wxString>> SettingsPages();
+
+    /**
+     * Select a settings page by its title.
+     *
+     * @return false when no page has that title.
+     */
+    bool ShowSettingsPage( const wxString& aTitle );
 
     /// The title, with the unit in brackets: "PCB Rules and Constraints Editor [mil]"
     static wxString TitleFor( EDA_UNITS aUnits );
@@ -92,7 +126,9 @@ private:
         ROOT,
         CATEGORY,
         KIND,
-        RULE
+        RULE,
+        SETTINGS_GROUP,
+        SETTINGS
     };
 
     /// The identity of a tree node, kept across a rebuild of the tree
@@ -103,6 +139,7 @@ private:
         DRC_RULE_KIND_ID    m_kind = DRC_RULE_KIND_ID::CLEARANCE;
         wxString            m_ruleName;
         DRC_RULE_ROW_SOURCE m_source = DRC_RULE_ROW_SOURCE::DOCUMENT_RULE;
+        SETTINGS_PAGE       m_settings = SETTINGS_PAGE::BOARD_MINIMUMS;
 
         bool operator==( const NODE_KEY& aOther ) const;
     };
@@ -128,6 +165,22 @@ private:
 
     /// The page of the selected rule, or none
     void showPage();
+
+    /// The page of settings the selected node stands for, or none; the table and its buttons give way to it
+    void showSettingsPage( const NODE_KEY& aKey );
+
+    /// The panel of a settings page, built the first time it is asked for
+    wxWindow* settingsPanel( SETTINGS_PAGE aPage );
+
+    /// Write what the settings pages hold: the limits and defaults to the board at once, the others on commit.
+    /// @param aOnlyShown writes only the page on view (leaving it), not every page the person has changed
+    bool commitSettings( bool aOnlyShown );
+
+    /// Put the board's limits and defaults back as they were when the editor opened
+    void revertSettings();
+
+    /// The engine reads its implicit rules from the board's limits, so it starts again after they change
+    void restartEngine();
 
     /**
      * Write the page's edits to the document. Returns false, with the problem in the message line, when the page holds
@@ -165,6 +218,9 @@ private:
     void onDuplicateRule( wxCommandEvent& aEvent );
     void onApply( wxCommandEvent& aEvent );
     void onReport();
+
+    /// Take rules, limits, defaults and severities from another board's file, as Board Setup's import does
+    void onImportSettings();
     void onRulesText();
     void onCancel( wxCommandEvent& aEvent );
     void onClose( wxCloseEvent& aEvent );
@@ -185,6 +241,27 @@ private:
     wxPanel*         m_pageHost;
     wxBoxSizer*      m_pageSizer;
     PANEL_RULE_PAGE* m_page;
+    wxBoxSizer*      m_rightSizer;
+    wxBoxSizer*      m_tableButtons;
+    wxPanel*         m_settingsHost;
+    wxBoxSizer*      m_settingsSizer;
+
+    /// The settings panels built so far, each kept for the life of the editor so an edit survives leaving its page
+    std::map<SETTINGS_PAGE, wxWindow*> m_settingsPanels;
+
+    /// The pages the person changed and the board has not been given yet
+    std::set<SETTINGS_PAGE> m_settingsDirty;
+
+    /// Whether any settings page was changed since the editor opened or last applied
+    bool m_settingsChanged;
+
+    /// While a panel reads the board into its fields, its change events are not the person's
+    bool m_loadingSettings;
+
+    /// The limits and defaults the pages edit side by side with the table: a copy they work on, and the board's as
+    /// they were when the editor opened
+    std::unique_ptr<BOARD_DESIGN_SETTINGS> m_stagedSettings;
+    std::unique_ptr<BOARD_DESIGN_SETTINGS> m_originalSettings;
     wxButton*     m_newButton;
     wxButton*     m_deleteButton;
     wxButton*     m_duplicateButton;
@@ -192,6 +269,7 @@ private:
     wxButton*     m_rulesTextButton;
     wxButton*     m_wizardButton;
     wxButton*     m_prioritiesButton;
+    wxButton*                              m_importButton;
 
     /// The view rows the table shows, in order
     std::vector<int> m_tableRows;

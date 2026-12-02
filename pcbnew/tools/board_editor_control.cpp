@@ -680,9 +680,10 @@ int BOARD_EDITOR_CONTROL::BoardSetup( const TOOL_EVENT& aEvent [[maybe_unused]] 
 }
 
 
-int BOARD_EDITOR_CONTROL::DesignRules( const TOOL_EVENT& aEvent [[maybe_unused]] )
+int BOARD_EDITOR_CONTROL::PredefinedSizes( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    getEditFrame<PCB_EDIT_FRAME>()->ShowBoardSetupDialog( _( "Clearance" ) );
+    getEditFrame<PCB_EDIT_FRAME>()->ShowRulesEditorDialog(
+            DIALOG_PCB_RULES::SettingsPageTitle( DIALOG_PCB_RULES::SETTINGS_PAGE::PREDEFINED_SIZES ) );
     return 0;
 }
 
@@ -2662,7 +2663,7 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::OpenNonKicadBoard,      PCB_ACTIONS::openNonKicadBoard.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ExportFootprints,       PCB_ACTIONS::exportFootprints.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::BoardSetup,             PCB_ACTIONS::boardSetup.MakeEvent() );
-    Go( &BOARD_EDITOR_CONTROL::DesignRules,            PCB_ACTIONS::drcRuleEditor.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::PredefinedSizes, PCB_ACTIONS::predefinedSizes.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::RulesEditor, PCB_ACTIONS::rulesEditor.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::RuleWizard, PCB_ACTIONS::ruleWizard.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ImportNetlist,          PCB_ACTIONS::importNetlist.MakeEvent() );

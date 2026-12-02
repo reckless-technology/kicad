@@ -374,8 +374,7 @@ MENU_DEF PcbMenuBar()
                            { M::Item( _( "&Rules..." ), PCB_ACTIONS::rulesEditor ),
                              M::Item( _( "Rule &Wizard..." ), PCB_ACTIONS::ruleWizard ),
                              M::Item( _( "Layer Stac&k Manager..." ), PCB_ACTIONS::boardSetup ).KeyOnly(),
-                             M::Item( _( "&Classes..." ), PCB_ACTIONS::boardSetup ).KeyOnly(),
-                             M::Item( _( "Custom Rule &Editor..." ), PCB_ACTIONS::drcRuleEditor ), M::Separator(),
+                             M::Item( _( "&Classes..." ), PCB_ACTIONS::boardSetup ).KeyOnly(), M::Separator(),
                              M::Item( _( "&Import Changes From Schematic..." ), ACTIONS::updatePcbFromSchematic ),
                              M::Item( _( "&Update Schematic from PCB..." ), ACTIONS::updateSchematicFromPcb ),
                              M::Separator(), M::Item( _( "&Net Inspector" ), PCB_ACTIONS::showNetInspector ) } );
@@ -471,7 +470,7 @@ MENU_DEF PcbMenuBar()
                               M::Item( _( "&Grids..." ), ACTIONS::gridProperties ),
                               M::Item( _( "Rou&ting Options..." ), PCB_ACTIONS::routerSettingsDialog ),
                               M::Item( _( "Layer Stac&k Manager..." ), PCB_ACTIONS::boardSetup ).KeyOnly(),
-                              M::Item( _( "Favorite Routing &Widths..." ), PCB_ACTIONS::boardSetup ).KeyOnly(),
+                              M::Item( _( "Favorite Routing &Widths..." ), PCB_ACTIONS::predefinedSizes ).KeyOnly(),
                               M::Separator(), M::Item( _( "Conf&igure Paths..." ), ACTIONS::configurePaths ),
                               M::Item( _( "&Footprint Libraries..." ), ACTIONS::showFootprintLibTable ),
                               M::Item( _( "Design &Block Libraries..." ), ACTIONS::showDesignBlockLibTable )

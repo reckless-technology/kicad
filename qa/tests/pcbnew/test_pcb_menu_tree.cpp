@@ -110,7 +110,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "D K", "pcbnew.EditorControl.boardSetup", true },
         { "D C", "pcbnew.EditorControl.boardSetup", true },
         { "O K", "pcbnew.EditorControl.boardSetup", true },
-        { "O W", "pcbnew.EditorControl.boardSetup", true },
+        { "O W", "pcbnew.DRETool.predefinedSizes", true },
         { "D I", "common.Control.updatePcbFromSchematic", true },
         { "D U", "common.Control.updateSchematicFromPCB", true },
         { "D N", "pcbnew.Control.showNetInspector", true },

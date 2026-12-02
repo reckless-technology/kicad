@@ -20,6 +20,7 @@
 
 #include <board_design_settings.h>
 #include <netclass.h>
+#include <dialogs/dialog_pcb_rules.h>
 #include <pcb_edit_frame.h>
 #include <pcbnew_id.h>
 #include <pcb_track.h>
@@ -206,10 +207,12 @@ void PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event( wxCommandEvent& event )
             // ReCreateAuxiliaryToolbar(), run on dialog OK, destroys this very
             // wxChoice while its EVT_CHOICE handler is still on the GTK signal
             // stack. Defer the dialog so the handler unwinds first.
-            CallAfter( [this]()
-                       {
-                           ShowBoardSetupDialog( _( "Pre-defined Sizes" ) );
-                       } );
+            CallAfter(
+                    [this]()
+                    {
+                        ShowRulesEditorDialog( DIALOG_PCB_RULES::SettingsPageTitle(
+                                DIALOG_PCB_RULES::SETTINGS_PAGE::PREDEFINED_SIZES ) );
+                    } );
         }
         else
         {
@@ -235,10 +238,12 @@ void PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event( wxCommandEvent& event )
             m_SelViaSizeBox->SetSelection( GetDesignSettings().GetViaSizeIndex() );
 
             // See the matching comment in the track-width case above.
-            CallAfter( [this]()
-                       {
-                           ShowBoardSetupDialog( _( "Pre-defined Sizes" ) );
-                       } );
+            CallAfter(
+                    [this]()
+                    {
+                        ShowRulesEditorDialog( DIALOG_PCB_RULES::SettingsPageTitle(
+                                DIALOG_PCB_RULES::SETTINGS_PAGE::PREDEFINED_SIZES ) );
+                    } );
         }
         else
         {

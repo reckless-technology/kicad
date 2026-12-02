@@ -1373,7 +1373,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `N` `S` `A` / `N` `H` `A` | Show / hide all connection lines | `Control.showRatsnest` | = |
 | `N` `S` `N` / `N` `H` `N` | Show / hide a net's connection lines | `EditorControl.showNet` / `hideNet` | = |
 | `G` | Snap grid popup | grid list at the cursor | new, small (5.7) |
-| `D` `R` | Design Rules | `EditorControl.boardSetup` (Design Rules page) | = |
+| `D` `R` | Design Rules: the rules editor, see [`rules-editor.md`](rules-editor.md) | `DRETool.rulesEditor` | new (R3 to R10) |
 | `D` `K` | Layer Stack Manager | `boardSetup` (Board Stackup page) | = |
 | `D` `C` | Classes | `boardSetup` (Net Classes page) | = |
 | `D` `I` | Import Changes from schematic | `common.Control.updatePcbFromSchematic` | = |
@@ -1396,7 +1396,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `O` `K` | Layer Stack Manager | `boardSetup` | = |
 | `O` `D` (also `Ctrl+D`) | View Options | Appearance panel, Objects tab | new, small |
 | `O` `T` | Routing Options | `InteractiveRouter.SettingsDialog` | = |
-| `O` `W` | Favorite Routing Widths | `boardSetup` (Pre-defined Sizes page) | = |
+| `O` `W` | Favorite Routing Widths: the rules editor on its Pre-defined Sizes page | `DRETool.predefinedSizes` | = |
 | `R` `B` | Board Information | `InspectionTool.ShowBoardStatistics` | = |
 | `R` `M` (also `Ctrl+M`) | Measure Distance | `measureTool` | = |
 | `R` `P` | Measure Primitives | `InspectionTool.InspectClearance` | = |

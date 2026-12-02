@@ -2263,11 +2263,11 @@ TOOL_ACTION PCB_ACTIONS::showEeschema( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::icon_eeschema_24 ) );
 
 // DESIGN RULE EDITOR
-TOOL_ACTION PCB_ACTIONS::drcRuleEditor( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.DRETool.drcRuleEditor" )
+TOOL_ACTION PCB_ACTIONS::predefinedSizes( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.DRETool.predefinedSizes" )
         .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Design Rules..." ) )
-        .Tooltip( _( "Edit the design rules in Board Setup" ) ) );
+        .FriendlyName( _( "Pre-defined Sizes..." ) )
+        .Tooltip( _( "Edit the favorite track widths and via sizes in the PCB Rules and Constraints Editor" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::rulesEditor( TOOL_ACTION_ARGS()
         .Name( "pcbnew.DRETool.rulesEditor" )

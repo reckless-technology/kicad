@@ -233,8 +233,8 @@ DIALOG_PLOT_BASE::DIALOG_PLOT_BASE( wxWindow* parent, wxWindowID id, const wxStr
 
 	bSizerSecondLine->Add( 0, 0, 1, wxEXPAND, 5 );
 
-	m_boardSetup = new wxHyperlinkCtrl( this, wxID_ANY, _("Board setup"), wxEmptyString, wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
-	m_boardSetup->SetToolTip( _("File > Board Setup...") );
+	m_boardSetup = new wxHyperlinkCtrl( this, wxID_ANY, _("Rules editor"), wxEmptyString, wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
+	m_boardSetup->SetToolTip( _("Design > Rules...") );
 
 	bSizerSecondLine->Add( m_boardSetup, 0, wxLEFT|wxRIGHT|wxTOP, 2 );
 

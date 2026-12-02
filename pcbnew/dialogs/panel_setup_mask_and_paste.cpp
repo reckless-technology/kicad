@@ -95,7 +95,7 @@ bool PANEL_SETUP_MASK_AND_PASTE::TransferDataFromWindow()
 
     if( wxWindow* field = firstInvalidField( &message ) )
     {
-        PAGED_DIALOG::GetDialog( this )->SetError( message, this, field );
+        PAGED_DIALOG::ReportError( this, message, this, field );
         return false;
     }
 
