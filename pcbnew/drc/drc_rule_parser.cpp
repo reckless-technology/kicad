@@ -397,9 +397,17 @@ std::shared_ptr<DRC_RULE> DRC_RULES_PARSER::parseDRC_RULE()
 
             if( constraint.IsUnary() )
             {
-                reportErrorAt( wxString::Format(
-                        _( "Item 'B' is not available for a single-item constraint in rule '%s'." ), rule->m_Name ),
-                        conditionLine, conditionOffset, conditionSource.c_str() );
+                // One bad rule must not cost the file its other rules, so this is reported and the rule is marked
+                // rejected rather than thrown, whether or not a reporter is attached.
+                rule->m_RejectedReason = wxString::Format(
+                        _( "Item 'B' is not available for a single-item constraint in rule '%s'." ), rule->m_Name );
+                rule->m_RejectedLine = conditionLine;
+
+                if( m_reporter )
+                {
+                    reportErrorAt( rule->m_RejectedReason, conditionLine, conditionOffset, conditionSource.c_str() );
+                }
+
                 break;
             }
         }
@@ -773,7 +781,17 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
             c.m_Test->Compile( m_reporter, CurLineNumber(), CurOffset() );
 
             if( c.m_Test->RequiresPairItems() )
-                reportError( _( "Item 'B' is not available in assertion expressions." ) );
+            {
+                // Rejects this rule only, as for a condition that refers to B in a single-item constraint
+                if( !aRule->IsRejected() )
+                {
+                    aRule->m_RejectedReason = _( "Item 'B' is not available in assertion expressions." );
+                    aRule->m_RejectedLine = CurLineNumber();
+                }
+
+                if( m_reporter )
+                    reportError( _( "Item 'B' is not available in assertion expressions." ) );
+            }
 
             if( (int) NextTok() != DSN_RIGHT )
                 reportError( _( "Missing ')'." ) );

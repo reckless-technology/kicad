@@ -352,6 +352,12 @@ public:
     bool RulesValid() { return m_rulesValid; }
 
     /**
+     * Rules the custom rules file holds that were left out of the ruleset because they cannot be honored, with
+     * the reason and line on each. Valid after InitEngine().
+     */
+    const std::vector<std::shared_ptr<DRC_RULE>>& GetRejectedRules() const { return m_rejectedRules; }
+
+    /**
      * Report a violation of the provider that is running.
      *
      * A provider's violations are held until it has finished and reported in a fixed order, so that a code which has
@@ -464,6 +470,7 @@ protected:
     NETLIST*                   m_schematicNetlist;
 
     std::vector<std::shared_ptr<DRC_RULE>>  m_rules;
+    std::vector<std::shared_ptr<DRC_RULE>>  m_rejectedRules;
     bool                                    m_rulesValid;
     std::vector<DRC_TEST_PROVIDER*>         m_testProviders;
 

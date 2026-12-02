@@ -3121,6 +3121,20 @@ int PCBNEW_JOBS_HANDLER::JobExportDrc( JOB* aJob )
         }
     }
 
+    // The board load may have initialized the engine already, so check whichever path got here. The engine drops a rule it cannot honor and keeps the others. A command line check that skipped a rule
+    // would pass a board the rule fails, so it names each one and stops.
+    if( !drcEngine->GetRejectedRules().empty() )
+    {
+        for( const std::shared_ptr<DRC_RULE>& rule : drcEngine->GetRejectedRules() )
+        {
+            m_reporter->Report( wxString::Format( _( "Line %d: %s" ), rule->m_RejectedLine, rule->m_RejectedReason ),
+                                RPT_SEVERITY_ERROR );
+        }
+
+        m_reporter->Report( _( "DRC incomplete: could not compile custom design rules." ), RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+    }
+
     drcEngine->SetDrawingSheet( getDrawingSheetProxyView( brd ) );
 
     // BOARD_COMMIT uses TOOL_MANAGER to grab the board internally so we must give it one

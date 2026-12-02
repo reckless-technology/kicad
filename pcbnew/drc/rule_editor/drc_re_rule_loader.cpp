@@ -805,8 +805,9 @@ std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadRule( const DRC_RULE
     if( aRule.m_Condition )
         condition = aRule.m_Condition->GetExpression();
 
-    // Only the absolute length panel can hold time domain values.
-    bool fitsStructuredPanels = true;
+    // Only the absolute length panel can hold time domain values. A rejected rule fits no panel: the
+    // panels would write it back without the clause the parser refused.
+    bool fitsStructuredPanels = !aRule.IsRejected();
 
     for( const DRC_CONSTRAINT& constraint : aRule.m_Constraints )
     {
@@ -1066,6 +1067,8 @@ std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadFromString( const wx
     std::vector<std::shared_ptr<DRC_RULE>> parsedRules;
 
     m_fileTrivia = DRC_RE_FILE_TRIVIA();
+    m_rejectedRules.clear();
+    int addedLines = 0; // Lines the loader put before the user's text, which a reported line must not count
 
     // A disabled rule is a comment to the parser, so it is read from its uncommented text. A block
     // that does not parse stays a comment instead of making the whole file unreadable.
@@ -1088,6 +1091,7 @@ std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadFromString( const wx
         if( start == wxString::npos || !isVersionExpression( rulesText, start ) )
         {
             rulesText.Prepend( "(version 2)\n" );
+            addedLines = 1;
             prefix = wxString( "(version 2)\n" ).length();
             std::tie( start, end ) = findNextExpression( rulesText, 0 );
         }
@@ -1147,6 +1151,10 @@ std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadFromString( const wx
         }
 
         m_fileTrivia.leadingTrivia.push_back( leadingTrivia );
+
+        if( rule->IsRejected() )
+            m_rejectedRules.push_back(
+                    { rule->m_Name, std::max( 1, rule->m_RejectedLine - addedLines ), rule->m_RejectedReason } );
 
         std::vector<DRC_RE_LOADED_PANEL_ENTRY> ruleEntries = LoadRule( *rule, originalText );
         bool                                   disabled = start != wxString::npos && disabledStarts.count( start );

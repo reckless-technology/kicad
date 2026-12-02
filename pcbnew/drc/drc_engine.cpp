@@ -780,7 +780,23 @@ void DRC_ENGINE::loadRules( const wxFileName& aPath )
         // the possibly malformed rules won't contaminate the current ruleset.
 
         for( std::shared_ptr<DRC_RULE>& rule : rules )
+        {
+            if( rule->IsRejected() )
+            {
+                m_rejectedRules.push_back( rule );
+
+                if( m_logReporter )
+                {
+                    m_logReporter->Report( wxString::Format( wxT( "Rule '%s' ignored (line %d): %s" ), rule->m_Name,
+                                                             rule->m_RejectedLine, rule->m_RejectedReason ),
+                                           RPT_SEVERITY_ERROR );
+                }
+
+                continue;
+            }
+
             m_rules.push_back( rule );
+        }
     }
 }
 
@@ -882,6 +898,7 @@ void DRC_ENGINE::InitEngine( const std::shared_ptr<DRC_RULE>& rule )
     }
 
     m_rules.clear();
+    m_rejectedRules.clear();
     m_rulesValid = false;
 
     for( std::pair<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>*> pair : m_constraintMap )
@@ -943,6 +960,7 @@ void DRC_ENGINE::InitEngine( const wxFileName& aRulePath )
     }
 
     m_rules.clear();
+    m_rejectedRules.clear();
     m_rulesValid = false;
 
     for( std::pair<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>*> pair : m_constraintMap )

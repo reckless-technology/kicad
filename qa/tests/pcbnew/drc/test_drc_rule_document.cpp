@@ -1026,4 +1026,37 @@ BOOST_AUTO_TEST_CASE( ADisabledBlockThatDoesNotParseStaysAComment )
 }
 
 
+BOOST_AUTO_TEST_CASE( OneBadDisallowRuleLeavesTheOthersEditable )
+{
+    BOARD             board;
+    DRC_RULE_DOCUMENT document( &board );
+
+    // The disallow refers to B, which a single-item constraint does not have
+    const wxString text = wxS( "(version 2)\n"
+                               "(rule \"good one\"\n"
+                               "\t(constraint clearance (min 0.3mm)))\n"
+                               "(rule \"bad one\"\n"
+                               "\t(constraint disallow track)\n"
+                               "\t(condition \"B.NetClass == 'X'\"))\n"
+                               "(rule \"good two\"\n"
+                               "\t(constraint hole_size (min 0.2mm)))\n" );
+
+    document.SetText( text );
+
+    BOOST_CHECK( !document.HasUnparsedText() );
+    BOOST_REQUIRE_EQUAL( document.Entries().size(), 3 );
+    BOOST_CHECK_EQUAL( document.IndicesFor( MINIMUM_CLEARANCE ).size(), 1 );
+    BOOST_CHECK_EQUAL( document.IndicesFor( HOLE_SIZE ).size(), 1 );
+
+    BOOST_REQUIRE_EQUAL( document.GetRejectedRules().size(), 1 );
+    BOOST_CHECK_EQUAL( document.GetRejectedRules()[0].name, wxS( "bad one" ) );
+    BOOST_CHECK_EQUAL( document.GetRejectedRules()[0].line, 6 );
+    BOOST_CHECK( document.GetRejectedRules()[0].reason.Contains( wxS( "Item 'B' is not available" ) ) );
+
+    // The bad rule is text the editor cannot represent, and it is written back as it was
+    BOOST_CHECK( document.GetText().Contains( wxS( "B.NetClass == 'X'" ) ) );
+    BOOST_CHECK_EQUAL( countOf( document.GetText(), wxS( "(rule " ) ), 3 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
