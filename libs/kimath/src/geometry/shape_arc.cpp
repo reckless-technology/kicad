@@ -257,7 +257,7 @@ bool SHAPE_ARC::IsEffectiveLine() const
 bool SHAPE_ARC::Collide( const SEG& aSeg, int aClearance, int* aActual, VECTOR2I* aLocation ) const
 {
     VECTOR2I center = GetCenter();
-    double   radius = VECTOR2D( center - m_start ).EuclideanNorm();
+    double   radius = ( VECTOR2D( center ) - VECTOR2D( m_start ) ).EuclideanNorm();
 
     // CIRCLE and SHAPE_CIRCLE store radius as int.  When the radius exceeds representable
     // range, fall back to segment-based candidate generation to avoid integer overflow.
@@ -852,7 +852,7 @@ bool SHAPE_ARC::Collide( const VECTOR2I& aP, int aClearance, int* aActual,
         return false;
 
     VECTOR2L  center = GetCenter();
-    double    radius = VECTOR2D( center - m_start ).EuclideanNorm();
+    double    radius = ( VECTOR2D( center ) - VECTOR2D( m_start ) ).EuclideanNorm();
 
     // CIRCLE stores radius as int.  When the radius exceeds representable range the arc is
     // nearly straight, so approximate it as two segments through the midpoint.

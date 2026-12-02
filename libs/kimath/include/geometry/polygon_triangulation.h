@@ -380,7 +380,8 @@ private:
 
                     for( int ii = 1; ii <= kSamples; ++ii )
                     {
-                        int cut = low + ( ( high - low ) * ii ) / ( kSamples + 1 );
+                        int cut = low
+                                  + static_cast<int>( ( static_cast<int64_t>( high ) - low ) * ii / ( kSamples + 1 ) );
                         std::array<SHAPE_LINE_CHAIN, 2> candidate;
                         double areaA = 0.0;
                         double areaB = 0.0;

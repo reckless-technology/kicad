@@ -21,6 +21,9 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <boost/test/data/test_case.hpp>
 
+#include <algorithm>
+#include <limits>
+
 #include <geometry/circle.h>
 #include <geometry/seg.h>    // for SEG
 #include <geometry/shape.h>  // for MIN_PRECISION_IU
@@ -558,5 +561,26 @@ BOOST_DATA_TEST_CASE( ConstructFromTanTanPt,
                          "\nRadius mismatch: " << "\n    Got: " << circle.Radius
                                                << "\n    Expected: " << c.m_exp_result.Radius );
 }
+
+/**
+ * A circle whose center is near the coordinate limit intersects a line through it at points beyond the range of
+ * int; those are clamped instead of overflowing.
+ */
+BOOST_AUTO_TEST_CASE( IntersectLineNearCoordinateLimit )
+{
+    constexpr int limit = std::numeric_limits<int>::max();
+    const CIRCLE  circle( VECTOR2I( limit - 100, 10 ), limit - 110 );
+
+    const std::vector<VECTOR2I> points = circle.IntersectLine( SEG( VECTOR2I( 0, 10 ), VECTOR2I( 1000, 10 ) ) );
+
+    BOOST_REQUIRE_EQUAL( points.size(), 2u );
+
+    const int highestX = std::max( points[0].x, points[1].x );
+    const int lowestX = std::min( points[0].x, points[1].x );
+
+    BOOST_CHECK_EQUAL( highestX, limit );
+    BOOST_CHECK_EQUAL( lowestX, 10 );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()

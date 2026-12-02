@@ -448,6 +448,25 @@ BOOST_AUTO_TEST_CASE( SplitFirstFracturePartitionProducesMultipleLeaves )
         BOOST_TEST( fraction > 0.15 );
 }
 
+// The cut candidates are spread over the span of the polygon; with a span above INT_MAX / 15 the sample
+// offset ( span * index ) overflowed int before it was divided.
+BOOST_AUTO_TEST_CASE( SplitPartitionOfVeryLargePolygonDoesNotOverflow )
+{
+    TRIANGULATION_TEST_FIXTURE fixture;
+    auto                       triangulator = fixture.CreateTriangulator();
+
+    constexpr int       side = 400000000;
+    SHAPE_LINE_CHAIN    square( { VECTOR2I( 0, 0 ), VECTOR2I( side, 0 ), VECTOR2I( side, side ), VECTOR2I( 0, side ) },
+                                true );
+    std::vector<double> fractions =
+            POLYGON_TRIANGULATION_TEST_ACCESS::PartitionAreaFractions( *triangulator, square, 2 );
+
+    BOOST_REQUIRE_EQUAL( fractions.size(), 2u );
+
+    for( double fraction : fractions )
+        BOOST_CHECK_GT( fraction, 0.3 );
+}
+
 BOOST_AUTO_TEST_CASE( EarLookaheadImprovesBadTriangulationCase )
 {
     fs::path polyPath = KI_TEST::GetTestDataRootDir() + "triangulation/bad_triangulation_case.kicad_polys";
