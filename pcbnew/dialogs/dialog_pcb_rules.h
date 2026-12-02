@@ -145,6 +145,8 @@ private:
     void onDeleteRules( wxCommandEvent& aEvent );
     void onDuplicateRule( wxCommandEvent& aEvent );
     void onApply( wxCommandEvent& aEvent );
+    void onReport();
+    void onRulesText();
     void onCancel( wxCommandEvent& aEvent );
     void onClose( wxCloseEvent& aEvent );
 

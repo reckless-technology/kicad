@@ -20,6 +20,7 @@
 
 #include "dialog_pcb_rules.h"
 #include "dialog_rule_priorities.h"
+#include "dialog_rule_text.h"
 
 #include <algorithm>
 #include <optional>
@@ -38,7 +39,10 @@
 #include <board_design_settings.h>
 #include <confirm.h>
 #include <drc/drc_engine.h>
+#include <drc/rule_editor/drc_polygon_connect.h>
+#include <drc/rule_editor/drc_re_custom_rule_constraint_data.h>
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
+#include <drc/rule_editor/drc_rule_texts.h>
 #include <drc/rule_editor/drc_rule_document.h>
 #include <drc/rule_editor/drc_rule_editor_utils.h>
 #include <eda_units.h>
@@ -183,8 +187,7 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
     m_deleteButton = new wxButton( rightPanel, wxID_ANY, _( "Delete Rule(s)..." ) );
     m_duplicateButton = new wxButton( rightPanel, wxID_ANY, _( "Duplicate Rule" ) );
     m_reportButton = new wxButton( rightPanel, wxID_ANY, _( "Report..." ) );
-    m_reportButton->SetToolTip( _( "Not available yet" ) );
-    m_reportButton->Enable( false );
+    m_reportButton->SetToolTip( _( "The table as text, to copy or save" ) );
 
     tableButtons->Add( m_newButton, 0, wxRIGHT, 6 );
     tableButtons->Add( m_deleteButton, 0, wxRIGHT, 6 );
@@ -221,6 +224,19 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
         button->Enable( false );
         bottom->Add( button, 0, wxRIGHT, 6 );
     }
+
+    m_rulesTextButton->SetToolTip( _( "The whole rule document as text, to edit" ) );
+    m_rulesTextButton->Enable( true );
+    m_rulesTextButton->Bind( wxEVT_BUTTON,
+                             [this]( wxCommandEvent& )
+                             {
+                                 onRulesText();
+                             } );
+    m_reportButton->Bind( wxEVT_BUTTON,
+                          [this]( wxCommandEvent& )
+                          {
+                              onReport();
+                          } );
 
     m_prioritiesButton->SetToolTip( _( "Change the order the rules of a kind are read in" ) );
     m_prioritiesButton->Enable( true );
@@ -1074,6 +1090,44 @@ void DIALOG_PCB_RULES::applyPriority( int aGridRow, int aPriority )
 }
 
 
+void DIALOG_PCB_RULES::onReport()
+{
+    if( !commitPage() )
+        return;
+
+    NODE_KEY selected = selectedKey();
+    wxString title;
+
+    switch( selected.m_type )
+    {
+    case NODE_TYPE::ROOT: title = _( "Design Rules" ); break;
+    case NODE_TYPE::CATEGORY: title = DRC_RULE_KINDS::CategoryName( selected.m_category ); break;
+    case NODE_TYPE::KIND:
+    case NODE_TYPE::RULE: title = DRC_RULE_KINDS::Get( selected.m_kind ).GetName(); break;
+    }
+
+    // The table as it stands, so the report is what is on the screen
+    DIALOG_RULE_REPORT dialog( this, _( "Rules Report" ),
+                               DRC_RULE_TEXTS::Report( *m_view, *m_document, title, m_tableRows ) );
+
+    dialog.ShowModal();
+}
+
+
+void DIALOG_PCB_RULES::onRulesText()
+{
+    if( !commitPage() )
+        return;
+
+    NODE_KEY selected = selectedKey();
+
+    DIALOG_RULE_TEXT dialog( this, m_frame, m_document.get() );
+
+    if( dialog.ShowModal() == wxID_OK )
+        documentChanged( selected );
+}
+
+
 void DIALOG_PCB_RULES::onNewRule( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     if( !commitPage() )
@@ -1089,7 +1143,9 @@ void DIALOG_PCB_RULES::onNewRule( wxCommandEvent& aEvent [[maybe_unused]] )
     if( kind.m_panelTypes.empty() || m_document->HasUnparsedText() )
         return;
 
-    DRC_RULE_EDITOR_CONSTRAINT_NAME panel = kind.m_panelTypes.front();
+    // A Polygon Connect Style rule is written as text, which its form edits: the spoke count's own page is one value
+    bool                            isConnect = kind.m_id == DRC_RULE_KIND_ID::POLYGON_CONNECT_STYLE;
+    DRC_RULE_EDITOR_CONSTRAINT_NAME panel = isConnect ? CUSTOM_RULE : kind.m_panelTypes.front();
 
     // <Kind>_<n>, the first free number
     wxString stem = DRC_RULE_KINDS::RuleNameStem( kind );
@@ -1114,7 +1170,12 @@ void DIALOG_PCB_RULES::onNewRule( wxCommandEvent& aEvent [[maybe_unused]] )
     DRC_RE_BASE_CONSTRAINT_DATA                  base( m_document->NextId(), name );
     std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> data = DRC_RULE_EDITOR_UTILS::CreateConstraintData( panel, base );
 
-    data->SetConstraintCode( DRC_RULE_EDITOR_UTILS::ConstraintToKicadDrc( panel ) );
+    if( isConnect )
+        std::dynamic_pointer_cast<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( data )->SetRuleText(
+                DRC_POLYGON_CONNECT::DefaultBody() );
+    else
+        data->SetConstraintCode( DRC_RULE_EDITOR_UTILS::ConstraintToKicadDrc( panel ) );
+
     data->SetIsNew( false );
 
     // The kind's default value: what the board's default row holds, where there is one

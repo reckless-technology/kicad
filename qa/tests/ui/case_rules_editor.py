@@ -250,6 +250,78 @@ def rule_pages( session, saved, minimum_clearance, net_class_clearance ):
     session.check( net_class_clearance( 'POWER' ) == 0.31, 'the net class is at %r' % net_class_clearance( 'POWER' ) )
 
 
+CONNECT_RULE = '''
+(rule "Connect_GND"
+\t(constraint zone_connection thermal_reliefs)
+\t(constraint thermal_relief_gap (min 0.5mm))
+\t(constraint thermal_spoke_width (opt 0.25mm))
+\t(condition "A.NetName == 'GND'"))
+'''
+
+# Piece R9: where things are in the dialog, from its top left corner
+REPORT_BUTTON = ( 663, 314 )
+RULES_TEXT_BUTTON = ( 62, -24 )
+CONNECT_GAP = ( 440, 511 )
+
+
+def connect_report_text( session, editor, saved ):
+    """The Polygon Connect Style page, the Report and the Rules Text."""
+    editor.click( *CANCEL )
+    harness.wait_for( lambda: not session.search_windows( DIALOG_TITLE ), 10, 'the editor to close' )
+
+    with open( os.path.join( session.project_directory, 'pic_programmer.kicad_dru' ), 'a' ) as handle:
+        handle.write( CONNECT_RULE )
+
+    session.key( 'd', 'r' )
+    editor = Editor( session )
+    open_rule( editor, 'Connect_GND' )
+    editor.picture( 'connect_page' )
+
+    # The relief gap is typed on the form, and Apply writes it into the rule with the rest of the rule as it was
+    editor.click( *CONNECT_GAP )
+    editor.press( 'ctrl+a' )
+    editor.type_text( '0.6' )
+    editor.press( 'Tab' )
+    editor.picture( 'connect_edited' )
+    editor.click( *APPLY )
+    session.wait_idle( editor.geometry )
+    text = saved()
+    session.check( 'thermal_relief_gap (min 0.6mm)' in text, 'the gap is not in the file:\n' + text )
+    session.check( 'thermal_spoke_width (opt 0.25mm)' in text and "A.NetName == 'GND'" in text,
+                   'the rest of the rule changed:\n' + text )
+
+    # Report: the table as text
+    editor.click( *REPORT_BUTTON )
+    report = harness.wait_for( lambda: session.find_window( r'^Rules Report$' ), 10, 'the report' )
+    session.check_picture( 'report', session.window_geometry( report ) )
+    session.key( 'Escape', window = report )
+    harness.wait_for( lambda: not session.find_window( r'^Rules Report$' ), 10, 'the report to close' )
+
+    # Rules Text: the document as text; text that does not parse is refused with the parser's message
+    editor.click( *RULES_TEXT_BUTTON )
+    rules_text = harness.wait_for( lambda: session.find_window( r'^Rules Text$' ), 10, 'the rules text' )
+    session.check_picture( 'rules_text', session.window_geometry( rules_text ) )
+    left, top, width, height = session.window_geometry( rules_text )
+    session.click( left + width // 2, top + height // 3 )
+    session.key( 'ctrl+End', window = rules_text )
+    # A stray word after the last rule: the typed character opens no completion list, which would not hold still
+    session.key( 'x', window = rules_text )
+    session.click( left + width - 62, top + height - 24 )
+
+    # The text's own caret blinks, so only the lower part of the dialog is waited for and compared: the report and the
+    # error the parser gave
+    lower = ( left, top + height - 220, width, 220 )
+
+    session.wait_idle( lower )
+    session.check_picture( 'rules_text_error', lower )
+    session.check( saved() == text, 'the file changed' )
+    session.click( left + width - 154, top + height - 24 )
+    harness.wait_for( lambda: not session.find_window( r'^Rules Text$' ), 10, 'the rules text to close' )
+
+    editor.click( *CANCEL )
+    harness.wait_for( lambda: not session.search_windows( DIALOG_TITLE ), 10, 'the editor to close' )
+
+
 def case( session, arguments ):
     original_copy = session.copy_demo
 
@@ -378,6 +450,8 @@ def case( session, arguments ):
     editor.click( TREE_X, editor.tree_row( 1 ) )
     editor.press( 'Down', 'Right', 'Down' )
     editor.picture( 'reloaded' )
+
+    connect_report_text( session, editor, saved )
 
 
 if __name__ == '__main__':
