@@ -279,6 +279,12 @@ BOOST_AUTO_TEST_CASE( ALinkRoundTripsAnyName )
         BOOST_CHECK_EQUAL( parsed->m_constraintType, static_cast<int>( CLEARANCE_CONSTRAINT ) );
     }
 
+    // A non-ASCII name encodes byte for byte the same in every locale, so a saved report is portable
+    DRC_RULE_LINK micro;
+    micro.m_identity = { DRC_RULE_IDENTITY::KIND::CUSTOM_RULE, wxString::FromUTF8( "Abstand \xC2\xB5m" ) };
+    micro.m_constraintType = CLEARANCE_CONSTRAINT;
+    BOOST_CHECK( micro.Payload().EndsWith( wxS( "Abstand%20%C2%B5m" ) ) );
+
     BOOST_CHECK( !DRC_RULE_LINK::FromPayload( wxS( "nonsense" ) ).has_value() );
     BOOST_CHECK( !DRC_RULE_LINK::FromPayload( wxS( "99,1,x" ) ).has_value() );
 }

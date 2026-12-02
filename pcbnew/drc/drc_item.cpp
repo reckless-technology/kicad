@@ -678,7 +678,12 @@ wxString encodeName( const wxString& aName )
     {
         const unsigned char byte = static_cast<unsigned char>( utf8.data()[i] );
 
-        if( std::isalnum( byte ) )
+        // Decided on the byte's value, not std::isalnum, which is locale-dependent above 0x7F (macOS answers yes
+        // for UTF-8 lead bytes), so a name encodes the same on every machine
+        const bool asciiAlnum =
+                ( byte >= '0' && byte <= '9' ) || ( byte >= 'A' && byte <= 'Z' ) || ( byte >= 'a' && byte <= 'z' );
+
+        if( asciiAlnum )
             encoded += wxUniChar( byte );
         else
             encoded += wxString::Format( wxS( "%%%02X" ), byte );
