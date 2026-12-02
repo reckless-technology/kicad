@@ -51,6 +51,8 @@ endfunction()
 
 kicad_add_ui_test( ui_startup_pcbnew           case_startup.py --editor pcbnew )
 kicad_add_ui_test( ui_startup_eeschema         case_startup.py --editor eeschema )
+kicad_add_ui_test( ui_no_images_eeschema        case_no_images.py --editor eeschema )
+kicad_add_ui_test( ui_no_images_pcbnew          case_no_images.py --editor pcbnew )
 kicad_add_ui_test( ui_key_sequence_route       case_key_sequence.py )
 kicad_add_ui_test( ui_positional_reannotate    case_positional_reannotate.py )
 kicad_add_ui_test( ui_rules_editor             case_rules_editor.py )

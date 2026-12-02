@@ -441,12 +441,12 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
 FOOTPRINT_EDIT_FRAME::~FOOTPRINT_EDIT_FRAME()
 {
-    Pgm().GetApiServer().DeregisterHandler( m_apiHandler.get() );
+    Pgm().DeregisterApiHandler( m_apiHandler.get() );
 
     if( Kiface().IsSingle() )
     {
-        Pgm().GetApiServer().DeregisterHandler( m_apiHandlerCommon.get() );
-        Pgm().GetApiServer().DeregisterHandler( m_apiHandlerFpLibs.get() );
+        Pgm().DeregisterApiHandler( m_apiHandlerCommon.get() );
+        Pgm().DeregisterApiHandler( m_apiHandlerFpLibs.get() );
     }
 
     // Hand the borrowed canvas back before the base destructor deletes it, or the later-destroyed
@@ -1982,7 +1982,7 @@ void FOOTPRINT_EDIT_FRAME::doCloseWindow()
     GetCanvas()->SetEventDispatcher( nullptr );
     GetCanvas()->StopDrawing();
 
-    Pgm().GetApiServer().DeregisterHandler( m_apiHandler.get() );
+    Pgm().DeregisterApiHandler( m_apiHandler.get() );
     wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED,
                       &FOOTPRINT_EDIT_FRAME::onPluginAvailabilityChanged, this );
 

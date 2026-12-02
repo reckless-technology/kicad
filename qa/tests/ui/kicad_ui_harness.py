@@ -513,10 +513,68 @@ gtk-xft-dpi=98304
 
     # -- launching ------------------------------------------------------------------------------------------------
 
-    def launch( self, editor, extra_common = None, extra_editor = None, project_file = None ):
-        """Write the configuration, copy the demo, start the editor on its demo file and wait for its window."""
+    def stage_build_without_images( self, editor ):
+        """
+        A copy of the build tree's root, in the scratch directory, that holds everything an editor reads from its build
+        root except resources/images.tar.gz, and the editor program in it; returns that program's path. An editor finds
+        its stock data by walking up from its own file, so the copy of the program (the kiface it loads, which is large,
+        and the libraries are reached by a link and by the build's own runpath) is what makes it read the copy.
+        """
+        program = program_name( self.build_dir, self.EDITORS[editor][0] )
+        source = os.path.join( self.build_dir, editor )
+
+        if not os.access( os.path.join( source, program ), os.X_OK ):
+            raise Skip( editor + ' is not built in ' + self.build_dir )
+
+        root = os.path.join( self.work_dir, 'build-without-images' )
+        os.makedirs( os.path.join( root, editor ) )
+
+        for name in os.listdir( self.build_dir ):
+            if name not in ( editor, 'resources' ):
+                os.symlink( os.path.join( self.build_dir, name ), os.path.join( root, name ) )
+
+        os.makedirs( os.path.join( root, 'resources' ) )
+
+        for name in os.listdir( os.path.join( self.build_dir, 'resources' ) ):
+            if name != 'images.tar.gz':
+                os.symlink( os.path.join( self.build_dir, 'resources', name ), os.path.join( root, 'resources', name ) )
+
+        for name in os.listdir( source ):
+            if name == program:
+                shutil.copy2( os.path.join( source, name ), os.path.join( root, editor, name ) )
+            else:
+                os.symlink( os.path.join( source, name ), os.path.join( root, editor, name ) )
+
+        return os.path.join( root, editor, program )
+
+    def close_window( self, window ):
+        """
+        Ask a window to close, as a window manager does when its close button is pressed (WM_DELETE_WINDOW). The suite
+        runs without a window manager, and no key a degraded editor still handles quits it. Raises Skip without python-xlib.
+        """
+        try:
+            from Xlib import X, display, protocol
+        except ImportError:
+            raise Skip( 'python-xlib is missing, so a window cannot be asked to close' )
+
+        connection = display.Display( self.display )
+        target = connection.create_resource_object( 'window', int( window ) )
+        protocols = connection.intern_atom( 'WM_PROTOCOLS' )
+        delete = connection.intern_atom( 'WM_DELETE_WINDOW' )
+        event = protocol.event.ClientMessage( window = target, client_type = protocols,
+                                              data = ( 32, [ delete, X.CurrentTime, 0, 0, 0 ] ) )
+        target.send_event( event, event_mask = X.NoEventMask )
+        connection.flush()
+        connection.sync()
+        connection.close()
+
+    def launch( self, editor, extra_common = None, extra_editor = None, project_file = None, executable = None ):
+        """
+        Write the configuration, copy the demo, start the editor on its demo file and wait for its window. The program
+        is the build tree's own unless executable names another (stage_build_without_images).
+        """
         program, title_pattern, demo_file = self.EDITORS[editor]
-        executable = os.path.join( self.build_dir, editor, program_name( self.build_dir, program ) )
+        executable = executable or os.path.join( self.build_dir, editor, program_name( self.build_dir, program ) )
 
         if not os.access( executable, os.X_OK ):
             raise Skip( editor + ' is not built in ' + self.build_dir )

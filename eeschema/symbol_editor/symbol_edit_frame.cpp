@@ -397,12 +397,12 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 SYMBOL_EDIT_FRAME::~SYMBOL_EDIT_FRAME()
 {
     // Ensure that teardowns without doCloseWindow() are fully unregistered
-    Pgm().GetApiServer().DeregisterHandler( m_apiHandler.get() );
+    Pgm().DeregisterApiHandler( m_apiHandler.get() );
 
     if( Kiface().IsSingle() )
     {
-        Pgm().GetApiServer().DeregisterHandler( m_apiHandlerCommon.get() );
-        Pgm().GetApiServer().DeregisterHandler( m_apiLibrariesHandler.get() );
+        Pgm().DeregisterApiHandler( m_apiHandlerCommon.get() );
+        Pgm().DeregisterApiHandler( m_apiLibrariesHandler.get() );
     }
 
     // Hand the borrowed canvas back before the base destructor frees it, else the panel reparents
@@ -904,12 +904,12 @@ void SYMBOL_EDIT_FRAME::doCloseWindow()
 
     if( Pgm().ApiServerOrNull() )
     {
-        Pgm().GetApiServer().DeregisterHandler( m_apiHandler.get() );
+        Pgm().DeregisterApiHandler( m_apiHandler.get() );
 
         if( Kiface().IsSingle() )
         {
-            Pgm().GetApiServer().DeregisterHandler( m_apiHandlerCommon.get() );
-            Pgm().GetApiServer().DeregisterHandler( m_apiLibrariesHandler.get() );
+            Pgm().DeregisterApiHandler( m_apiHandlerCommon.get() );
+            Pgm().DeregisterApiHandler( m_apiLibrariesHandler.get() );
         }
     }
 
