@@ -91,6 +91,21 @@ BOOST_AUTO_TEST_CASE( ExecuteCommandRecordOutputIntoFolder )
 }
 
 
+// A command that prints nothing records an empty log (no null buffer is handed to memcpy)
+BOOST_AUTO_TEST_CASE( ExecuteCommandRecordEmptyOutput )
+{
+    m_execute->m_command = wxS( "cd ." );
+
+    WX_STRING_REPORTER reporter;
+
+    BOOST_CHECK( Run( reporter ) );
+
+    fs::path logFile = m_destDir.Path() / "out" / "data" / ( m_job->m_id.ToStdString() + ".log" );
+    BOOST_REQUIRE( fs::is_regular_file( logFile ) );
+    BOOST_CHECK_EQUAL( fs::file_size( logFile ), 0u );
+}
+
+
 // The default log name is not written back into the job a user saves
 BOOST_AUTO_TEST_CASE( ExecuteCommandDefaultLogNotStored )
 {
