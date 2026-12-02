@@ -383,6 +383,7 @@ set( PCBNEW_DRC_SRCS
     drc/rule_editor/drc_rule_kinds.cpp
     drc/rule_editor/drc_rule_texts.cpp
     drc/drc_check_settings.cpp
+    drc/drc_online_check.cpp
     drc/drc_violation_index.cpp
     drc/drc_violation_overlay.cpp
     drc/drc_violation_text.cpp
@@ -594,6 +595,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/appearance_controls_base.cpp
     widgets/pcb_layer_tab_bar.cpp
     widgets/pcb_layer_tab_bar_model.cpp
+    widgets/pcb_drc_run_box.cpp
     widgets/pcb_heads_up.cpp
     widgets/pcb_heads_up_model.cpp
     widgets/pcb_snap_toggles.cpp

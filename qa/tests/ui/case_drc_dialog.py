@@ -16,9 +16,10 @@
 """
 The Design Rule Checker (design section 5.1, piece C6): a fast T then D in pcbnew opens "Design Rule Checker" with the
 unit in its title. Captured: Report Options, and the Electrical page of Rules To Check, a row for each kind of rule with
-Online, Batch and Severity (Online is a dash for a kind that cannot run on-line yet). The Batch box of Un-Routed Net is
-unticked and the Online box of Clearance ticked; OK keeps them, and after a save the project holds them (the severity of
-unconnected items as ignore, `rule_online.Clearance` as true) and the dialog opened again shows them.
+Online, Batch and Severity (Online is a dash for a kind that cannot run on-line yet, and ticked for every one that
+can). The Batch box of Un-Routed Net is unticked and the Online box of Clearance unticked; OK keeps them, and after a
+save the project holds them (the severity of unconnected items as ignore, `rule_online.Clearance` as false) and the
+dialog opened again shows them.
 
 Run Design Rule Check... closes the dialog and runs the batch against a 100 mil clearance rule around one resistor, and
 the Messages panel opens on the violations (captured). T then M deletes the violations and the panel is empty (captured);
@@ -119,7 +120,8 @@ def case( session, arguments ):
     checker.click( *TREE_ELECTRICAL )
     checker.picture( 'electrical' )
 
-    # Un-Routed Net is not checked any more, and Clearance runs on-line
+    # Un-Routed Net is not checked any more, and Clearance is taken off the on-line check (every kind that can run
+    # on-line is on until it is turned off)
     checker.click( BATCH_X, checker.row_y( UNROUTED_NET_ROW ) )
     checker.click( ONLINE_X, checker.row_y( CLEARANCE_ROW ) )
     checker.picture( 'edited' )
@@ -134,7 +136,7 @@ def case( session, arguments ):
     session.check( settings['rule_severities']['unconnected_items'] == 'ignore',
                    'unconnected items are %r in the project' % settings['rule_severities']['unconnected_items'] )
     session.check( settings['rule_severities']['clearance'] == 'error', 'clearance is no longer an error' )
-    session.check( settings.get( 'rule_online', {} ).get( 'Clearance' ) is True,
+    session.check( settings.get( 'rule_online', {} ).get( 'Clearance' ) is False,
                    'the project holds %r for the on-line flags' % settings.get( 'rule_online' ) )
 
     # The dialog shows what was kept

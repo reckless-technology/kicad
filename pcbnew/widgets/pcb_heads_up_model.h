@@ -222,6 +222,22 @@ std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNI
 std::optional<std::vector<wxString>> HeadsUpViolationLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard,
                                                             const HEADS_UP_ITEM& aItem, EDA_UNITS aUnits );
 
+/// What the box over the canvas says while an on-line design rule check runs long (Altium-style note, 5.2)
+struct DRC_RUN_BOX_STATE
+{
+    int      violations = 0; ///< How many violations the run has found so far
+    wxString checking;       ///< What the run is checking now
+    double   fraction = 0.0; ///< How far along the run is, from 0 to 1
+
+    bool operator==( const DRC_RUN_BOX_STATE& aOther ) const = default;
+};
+
+/// The text rows of the box, top to bottom: "DRC", "Violations : N" and "Checking : ..."; the bar and Cancel follow them
+std::vector<wxString> BuildDrcRunBoxLines( const DRC_RUN_BOX_STATE& aState );
+
+/// The Checking line alone, which the status bar shows as well
+wxString BuildDrcCheckingLine( const wxString& aChecking );
+
 /// The routing line alone
 wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits );
 

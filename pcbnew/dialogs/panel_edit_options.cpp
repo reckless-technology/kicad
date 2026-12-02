@@ -109,6 +109,7 @@ void PANEL_EDIT_OPTIONS::loadPCBSettings( PCBNEW_SETTINGS* aCfg )
 
     m_allowFreePads->SetValue( aCfg->m_AllowFreePads );
     m_autoRefillZones->SetValue( aCfg->m_AutoRefillZones );
+    m_onlineDrc->SetValue( aCfg->m_OnlineDrc );
     m_cbAreaAnchorPick->SetValue( aCfg->m_AreaAnchorPointSelection );
 
 
@@ -194,6 +195,7 @@ bool PANEL_EDIT_OPTIONS::TransferDataFromWindow()
 
             cfg->m_AllowFreePads = m_allowFreePads->GetValue();
             cfg->m_AutoRefillZones = m_autoRefillZones->GetValue();
+            cfg->m_OnlineDrc = m_onlineDrc->GetValue();
             cfg->m_AreaAnchorPointSelection = m_cbAreaAnchorPick->GetValue();
 
             cfg->m_ESCClearsNetHighlight = m_escClearsNetHighlight->GetValue();

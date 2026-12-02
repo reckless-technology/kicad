@@ -123,6 +123,9 @@ public:
 
     bool ContainsId( const KIID& aId ) const { return m_ids.contains( aId ); }
 
+    /// The ids of the scope's items, footprints' children included
+    const std::unordered_set<KIID>& GetIds() const { return m_ids; }
+
     /// True if any of the items the violation names is an item of the scope
     bool Involves( const DRC_ITEM& aViolation ) const;
 
@@ -246,6 +249,13 @@ public:
      * Call it with the board as a commit leaves it; it regenerates the caches its providers read.
      */
     void RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>& aItems, bool aReportAllTrackErrors );
+
+    /**
+     * As above, but only the violation codes of \a aOnlyCodes are tested and reported: the codes of the kinds whose
+     * Online flag is set.  A provider whose codes are all left out finds its error limits spent and does no work.
+     */
+    void RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>& aItems, bool aReportAllTrackErrors,
+                         const std::unordered_set<int>& aOnlyCodes );
 
     /// The scope of the scoped run in progress, or nullptr outside one
     const DRC_ITEM_SCOPE* GetItemScope() const { return m_itemScope.get(); }
@@ -465,6 +475,9 @@ protected:
 
     /// Set for the length of a scoped run only
     std::unique_ptr<DRC_ITEM_SCOPE> m_itemScope;
+
+    /// Set for the length of a scoped run that is limited to some violation codes only
+    std::optional<std::unordered_set<int>> m_onlyCodes;
 
     // constraint -> rule -> provider
     std::map<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>*> m_constraintMap;

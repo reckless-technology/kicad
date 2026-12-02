@@ -174,16 +174,22 @@ BOOST_AUTO_TEST_CASE( OnlyKindsThatCanRunOnLineRunOnLine )
     BOARD                  board;
     BOARD_DESIGN_SETTINGS& settings = board.GetDesignSettings();
 
-    // On-line DRC ships off
-    BOOST_CHECK( DRC_CHECK_SETTINGS::OnlineKinds( settings ).empty() );
+    // A kind that can run on-line is on until the person turns it off; the master switch is what ships off
+    std::vector<DRC_RULE_KIND_ID> defaults = DRC_CHECK_SETTINGS::OnlineKinds( settings );
+
+    BOOST_CHECK( contains( defaults, DRC_RULE_KIND_ID::CLEARANCE ) );
+    BOOST_CHECK( contains( defaults, DRC_RULE_KIND_ID::WIDTH ) );
+    BOOST_CHECK( !contains( defaults, DRC_RULE_KIND_ID::UNROUTED_NET ) );
 
     std::vector<DRC_CHECK_ROW_STATE> rows = DRC_CHECK_SETTINGS::BuildRows( settings );
 
     BOOST_CHECK( rowOf( rows, DRC_RULE_KIND_ID::CLEARANCE ).m_canRunOnline );
     BOOST_CHECK( !rowOf( rows, DRC_RULE_KIND_ID::UNROUTED_NET ).m_canRunOnline );
 
-    rowOf( rows, DRC_RULE_KIND_ID::CLEARANCE ).m_isOnline = true;
-    rowOf( rows, DRC_RULE_KIND_ID::HOLE_SIZE ).m_isOnline = true;
+    for( DRC_CHECK_ROW_STATE& row : rows )
+        row.m_isOnline = row.m_canRunOnline
+                         && ( row.m_name == rowOf( rows, DRC_RULE_KIND_ID::CLEARANCE ).m_name
+                              || row.m_name == rowOf( rows, DRC_RULE_KIND_ID::HOLE_SIZE ).m_name );
 
     // A kind with no scoped provider cannot be turned on, whatever the row says
     rowOf( rows, DRC_RULE_KIND_ID::UNROUTED_NET ).m_isOnline = true;
@@ -280,12 +286,11 @@ BOOST_FIXTURE_TEST_CASE( TheOnLineFlagsAndSeveritiesRoundTripThroughTheProject, 
 
         std::vector<DRC_CHECK_ROW_STATE> rows = DRC_CHECK_SETTINGS::BuildRows( settings );
 
-        // A flag that was on and is turned off is kept as off, not dropped
+        // A flag that was on and is turned off is kept as off, not dropped; one left at its default is not stored
         rowOf( rows, DRC_RULE_KIND_ID::WIDTH ).m_isOnline = true;
         DRC_CHECK_SETTINGS::Apply( rows, settings );
 
-        rowOf( rows, DRC_RULE_KIND_ID::CLEARANCE ).m_isOnline = true;
-        rowOf( rows, DRC_RULE_KIND_ID::WIDTH ).m_isOnline = false;
+        rowOf( rows, DRC_RULE_KIND_ID::CLEARANCE ).m_isOnline = false;
         rowOf( rows, DRC_RULE_KIND_ID::HOLE_SIZE ).m_isBatch = false;
         rowOf( rows, DRC_RULE_KIND_ID::MINIMUM_ANNULAR_RING ).m_severity = RPT_SEVERITY_WARNING;
 
@@ -301,9 +306,9 @@ BOOST_FIXTURE_TEST_CASE( TheOnLineFlagsAndSeveritiesRoundTripThroughTheProject, 
     nlohmann::json        saved = nlohmann::json::parse( readFile( m_proPath ) );
     const nlohmann::json& online = saved["board"]["design_settings"]["rule_online"];
 
-    BOOST_REQUIRE( online.contains( "Clearance" ) && online.contains( "Width" ) );
-    BOOST_CHECK( online["Clearance"].get<bool>() );
-    BOOST_CHECK( !online["Width"].get<bool>() );
+    BOOST_REQUIRE( online.contains( "Clearance" ) );
+    BOOST_CHECK( !online["Clearance"].get<bool>() );
+    BOOST_CHECK( !online.contains( "Width" ) );
     BOOST_CHECK( !online.contains( "UnRoutedNet" ) );
 
     // A new session reads them back
@@ -314,13 +319,13 @@ BOOST_FIXTURE_TEST_CASE( TheOnLineFlagsAndSeveritiesRoundTripThroughTheProject, 
 
     BOARD_DESIGN_SETTINGS& settings = board->GetDesignSettings();
 
-    BOOST_CHECK( settings.IsRuleOnline( "Clearance" ) );
-    BOOST_CHECK( !settings.IsRuleOnline( "Width" ) );
+    BOOST_CHECK( !settings.IsRuleOnline( "Clearance" ) );
     BOOST_CHECK( !settings.IsRuleOnline( "NoSuchKind" ) );
 
     std::vector<DRC_CHECK_ROW_STATE> rows = DRC_CHECK_SETTINGS::BuildRows( settings );
 
-    BOOST_CHECK( rowOf( rows, DRC_RULE_KIND_ID::CLEARANCE ).m_isOnline );
+    BOOST_CHECK( !rowOf( rows, DRC_RULE_KIND_ID::CLEARANCE ).m_isOnline );
+    BOOST_CHECK( rowOf( rows, DRC_RULE_KIND_ID::WIDTH ).m_isOnline );
     BOOST_CHECK( !rowOf( rows, DRC_RULE_KIND_ID::HOLE_SIZE ).m_isBatch );
     BOOST_CHECK_EQUAL( rowOf( rows, DRC_RULE_KIND_ID::MINIMUM_ANNULAR_RING ).m_severity, RPT_SEVERITY_WARNING );
     BOOST_CHECK( !contains( DRC_CHECK_SETTINGS::BatchKinds( settings ), DRC_RULE_KIND_ID::HOLE_SIZE ) );

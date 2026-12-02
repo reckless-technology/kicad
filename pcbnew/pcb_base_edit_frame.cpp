@@ -31,6 +31,7 @@
 #include <widgets/pcb_layer_tab_bar.h>
 #include <widgets/pcb_layer_tab_bar_model.h>
 #include <drc/drc_violation_overlay.h>
+#include <widgets/pcb_drc_run_box.h>
 #include <widgets/pcb_heads_up.h>
 #include <widgets/pcb_heads_up_model.h>
 #include <pgm_base.h>
@@ -357,6 +358,9 @@ void PCB_BASE_EDIT_FRAME::CreateHeadsUp()
     GetCanvas()->SetPersistentItem( m_headsUp.get() );
 
     CreateDrcOverlay();
+
+    m_drcRunBox = std::make_unique<PCB_DRC_RUN_BOX>();
+    GetCanvas()->AddPersistentItem( m_drcRunBox.get() );
 }
 
 

@@ -1056,13 +1056,29 @@ void DRC_ENGINE::resetErrorLimits()
 
     for( int ii = DRCE_FIRST; ii <= DRCE_LAST; ++ii )
     {
-        if( m_designSettings->Ignore( ii ) )
+        if( m_designSettings->Ignore( ii ) || ( m_onlyCodes && !m_onlyCodes->contains( ii ) ) )
             m_errorLimits[ ii ] = 0;
         else if( ii == DRCE_CLEARANCE || ii == DRCE_UNCONNECTED_ITEMS )
             m_errorLimits[ii] = m_violationLimit.value_or( EXTENDED_ERROR_LIMIT );
         else
             m_errorLimits[ii] = m_violationLimit.value_or( ERROR_LIMIT );
     }
+}
+
+
+void DRC_ENGINE::RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>& aItems, bool aReportAllTrackErrors,
+                                 const std::unordered_set<int>& aOnlyCodes )
+{
+    m_onlyCodes = aOnlyCodes;
+
+    // Cleared on every way out, so that no later run is limited to these codes
+    struct CODES_GUARD
+    {
+        ~CODES_GUARD() { codes.reset(); }
+        std::optional<std::unordered_set<int>>& codes;
+    } codesGuard{ m_onlyCodes };
+
+    RunScopedTests( aUnits, aItems, aReportAllTrackErrors );
 }
 
 

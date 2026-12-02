@@ -23,6 +23,8 @@
 #include "dialog_rule_wizard.h"
 #include "dialog_rule_text.h"
 
+#include <tool/tool_manager.h>
+#include <tools/drc_tool.h>
 #include <algorithm>
 #include <optional>
 
@@ -1368,9 +1370,17 @@ bool DIALOG_PCB_RULES::TransferDataFromWindow()
         return false;
 
     bool hadValueEdits = !m_valueEdits.empty();
+    bool hadRuleEdits = m_document->IsModified();
 
     if( !saveRules() )
         return false;
+
+    // A changed rule can change any violation on the board: the on-line check runs over all of it
+    if( hadValueEdits || hadRuleEdits )
+    {
+        if( DRC_TOOL* drcTool = m_frame->GetToolManager()->GetTool<DRC_TOOL>() )
+            drcTool->RequestOnlineWholeBoard();
+    }
 
     // A net class or default value was written to the board's settings as it was edited
     if( hadValueEdits )
