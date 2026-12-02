@@ -193,7 +193,7 @@ void POST_SHADER::DebugBuffersOutputAsImages() const
     DBG_SaveNormalsBuffer( wxT( "m_normals" ), m_normals, m_size.x, m_size.y );
 
     // Normalize depth
-    float *normalizedDepth = (float*) malloc( m_size.x * m_size.y * sizeof( float ) );
+    float* normalizedDepth = (float*) malloc( static_cast<size_t>( m_size.x ) * m_size.y * sizeof( float ) );
 
     float *normalizedDepthPTr = normalizedDepth;
 

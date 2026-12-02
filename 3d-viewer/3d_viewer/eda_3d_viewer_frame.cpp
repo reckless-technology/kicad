@@ -989,7 +989,7 @@ wxImage EDA_3D_VIEWER_FRAME::captureOpenGLScreenshot( BOARD_ADAPTER& aAdapter, T
     renderCfg.show_navigator = false;
     renderCfg.highlight_on_rollover = false;
 
-    std::vector<unsigned char> buffer(aSize.x * aSize.y * 4); // RGBA format
+    std::vector<unsigned char> buffer( static_cast<size_t>( aSize.x ) * aSize.y * 4 ); // RGBA format
     canvas->RenderToFrameBuffer( buffer.data(), aSize.x, aSize.y );
     wxImage result = convertRGBAToImage( buffer.data(), aSize );
 

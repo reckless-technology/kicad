@@ -28,6 +28,10 @@
 #include <sch_pin.h>
 #include <wx/utils.h>
 
+#include <fstream>
+#include <qa_utils/file_utils.h>
+#include <reporter.h>
+
 namespace
 {
 std::string GetLibraryPath( const std::string& aBaseName )
@@ -1115,6 +1119,49 @@ BOOST_AUTO_TEST_CASE( RectangularDriver_TwoWaveformPairs_NoSpuriousWarning )
     BOOST_TEST( reporter.GetMessages().Find( wxS( "more than 2 waveform pairs" ) ) == wxNOT_FOUND );
 
     delete waveform;
+}
+
+
+namespace
+{
+// A package model that declares aNumberOfPins pins and then a matrix of the given kind
+std::string WritePackageModelFile( const KI_TEST::SCOPED_TEMP_DIR& aDirectory, int aNumberOfPins,
+                                   const std::string& aMatrixLines )
+{
+    const std::string path = ( aDirectory.Path() / "package.ibs" ).string();
+    std::ofstream     file( path );
+
+    file << "[IBIS Ver]      5.1\n[File Name]     package.ibs\n[Date]          19/10/2025\n[File Rev]      1.0\n"
+         << "[Source]        Artificial data\n[Notes]         For kibis QA\n"
+         << "[Disclaimer]    This is NOT a valid component\n[Component]     Virtual\n[Manufacturer]  KiCad\n"
+         << "[Package Model] Huge\n\n[Package]\n    1.350E+0   -10.50E-3   -9.514E-3   -12.39E-3\n|\n"
+         << "[Define Package Model]  Huge\n[Manufacturer]          KiCad\n[OEM]                   KiCad\n"
+         << "[Description]           Dummy package\n[Number of Pins]        " << aNumberOfPins << "\n"
+         << "[Pin Numbers]\nA1\n|\n[Model Data]\n"
+         << aMatrixLines << "[End Model Data]\n[End Package Model]\n|\n[End]\n";
+    return path;
+}
+} // namespace
+
+
+// A pin count read from the file must not overflow int when the matrix is sized (46341 * 46341 does)
+BOOST_AUTO_TEST_CASE( PackageMatrix_AbsurdPinCountIsRejected )
+{
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "kicad_kibis_matrix" ) );
+    WX_STRING_REPORTER       reporter;
+
+    const std::string full = WritePackageModelFile( directory, 46341, "[Inductance Matrix]     Full_Matrix\n" );
+    IbisParser        fullParser( &reporter );
+
+    BOOST_CHECK_NO_THROW( BOOST_CHECK( !fullParser.ParseFile( full ) ) );
+    BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR ) );
+
+    const std::string banded = WritePackageModelFile( directory, 46341,
+                                                      "[Inductance Matrix]     Banded_Matrix\n"
+                                                      "[Bandwidth]    46340\n" );
+    IbisParser        bandedParser( &reporter );
+
+    BOOST_CHECK_NO_THROW( BOOST_CHECK( !bandedParser.ParseFile( banded ) ) );
 }
 
 

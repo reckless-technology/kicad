@@ -368,7 +368,7 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
     }
 
     glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, m_index_buffer );
-    glBufferData( GL_ELEMENT_ARRAY_BUFFER, idx_size * total_index_count, tmp_idx.get(),
+    glBufferData( GL_ELEMENT_ARRAY_BUFFER, static_cast<size_t>( idx_size ) * total_index_count, tmp_idx.get(),
                   GL_STATIC_DRAW );
 
     glBindBuffer( GL_ARRAY_BUFFER, 0 );

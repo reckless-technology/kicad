@@ -34,7 +34,9 @@
 
 #include <sstream>
 #include <cstring> //for memcmp
+#include <cstdint>
 #include <iterator>
+#include <limits>
 #include <locale_io.h> // KiCad header
 #include <wx/log.h>
 
@@ -2112,10 +2114,30 @@ bool IbisParser::readMatrixType( std::shared_ptr<IBIS_MATRIX>& aDest )
     if( m_currentMatrix->m_type != IBIS_MATRIX_TYPE::BANDED )
     {
         int numPins = m_currentPackageModel->m_numberOfPins;
+
+        if( !isMatrixSizeAcceptable( numPins, numPins ) )
+            return false;
+
         m_currentMatrix->m_rows = numPins;
         m_currentMatrix->m_cols = numPins;
-        m_currentMatrix->m_data.resize( numPins * numPins );
+        m_currentMatrix->m_data.resize( static_cast<size_t>( numPins ) * static_cast<size_t>( numPins ) );
     }
+    return true;
+}
+
+
+bool IbisParser::isMatrixSizeAcceptable( int aRows, int aColumns )
+{
+    // The pin count comes from the file. Real packages stay far below this, and a product of two ints would
+    // overflow before it reached the size of the allocation.
+    constexpr uint64_t maximumEntries = uint64_t( 1 ) << 24;
+
+    if( aRows < 0 || aColumns < 0 || uint64_t( aRows ) * uint64_t( aColumns ) > maximumEntries )
+    {
+        Report( _( "The package matrix is too large." ), RPT_SEVERITY_ERROR );
+        return false;
+    }
+
     return true;
 }
 
@@ -2140,9 +2162,13 @@ bool IbisParser::readMatrixBandwidth()
             return false;
         }
         int numPins = m_currentPackageModel->m_numberOfPins;
+
+        if( bandwidth == std::numeric_limits<int>::max() || !isMatrixSizeAcceptable( numPins, 1 + bandwidth ) )
+            return false;
+
         m_currentMatrix->m_rows = numPins;
         m_currentMatrix->m_cols = 1 + bandwidth;
-        m_currentMatrix->m_data.resize( numPins * ( 1 + bandwidth ) );
+        m_currentMatrix->m_data.resize( static_cast<size_t>( numPins ) * ( 1 + static_cast<size_t>( bandwidth ) ) );
     }
     return status;
 }
