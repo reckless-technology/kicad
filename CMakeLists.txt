@@ -916,6 +916,24 @@ else()
     set( CMAKE_MACOSX_RPATH FALSE )
 endif()
 
+# The paths above are absolute, because they are compiled into config.h.  An absolute DESTINATION ignores the prefix that
+# "cmake --install --prefix" gives at install time, so every install rule uses these _DESTINATION forms instead: the same
+# paths made relative to the configure-time prefix whenever they lie under it.
+function( kicad_install_destination output_variable path )
+    string( FIND "${path}" "${CMAKE_INSTALL_PREFIX}/" prefix_position )
+
+    if( prefix_position EQUAL 0 )
+        string( LENGTH "${CMAKE_INSTALL_PREFIX}/" prefix_length )
+        string( SUBSTRING "${path}" ${prefix_length} -1 path )
+    endif()
+
+    set( ${output_variable} "${path}" PARENT_SCOPE )
+endfunction()
+
+foreach( kicad_path DATA LIBRARY_DATA DOCS DEMOS TEMPLATE PLUGINS )
+    kicad_install_destination( KICAD_${kicad_path}_DESTINATION "${KICAD_${kicad_path}}" )
+endforeach()
+
 mark_as_advanced( KICAD_BIN
     KICAD_KIFACE
     KICAD_PLUGINS

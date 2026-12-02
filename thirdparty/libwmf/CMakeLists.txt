@@ -89,6 +89,6 @@ if( NOT WIN32 )
     target_link_libraries( libwmf_orcad PUBLIC m )
 endif()
 
-install( DIRECTORY fonts/ DESTINATION ${KICAD_DATA}/libwmf/fonts )
+install( DIRECTORY fonts/ DESTINATION ${KICAD_DATA_DESTINATION}/libwmf/fonts )
 
 file( COPY fonts DESTINATION ${CMAKE_BINARY_DIR}/libwmf )

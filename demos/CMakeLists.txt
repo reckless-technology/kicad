@@ -16,6 +16,6 @@ install( DIRECTORY
     tiny_tapeout
     video
     vme-wren
-    DESTINATION ${KICAD_DEMOS}
+    DESTINATION ${KICAD_DEMOS_DESTINATION}
     COMPONENT resources
     )

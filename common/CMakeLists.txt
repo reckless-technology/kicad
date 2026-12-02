@@ -75,7 +75,7 @@ endif()
 install( FILES
     ${CMAKE_SOURCE_DIR}/resources/schemas/kicad-remote-provider-metadata-v1.schema.json
     ${CMAKE_SOURCE_DIR}/resources/schemas/kicad-remote-symbol-manifest-v1.schema.json
-    DESTINATION ${KICAD_DATA}/schemas
+    DESTINATION ${KICAD_DATA_DESTINATION}/schemas
     COMPONENT Runtime
 )
 

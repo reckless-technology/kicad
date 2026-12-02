@@ -206,6 +206,28 @@ def check_notices( prefix, kictium_files ):
     return failures
 
 
+# data files that are installed by rules naming a location outside the prefix when the install is given --prefix
+# (issue 283: the API schemas went to the configure-time prefix), relative to the prefix
+REQUIRED_DATA = (
+    ( 'share/kictium/schemas/api.v1.schema.json', 'the API schema' ),
+    ( 'share/kictium/schemas/kicad-remote-provider-metadata-v1.schema.json', 'the remote provider schema' ),
+    ( 'share/kictium/demos/pic_programmer/pic_programmer.kicad_pro', 'the demo projects' ),
+    ( 'share/kictium/resources/images.tar.gz', 'the image archive' ),
+)
+
+
+def check_data_files( prefix, kictium_files ):
+    failures = []
+
+    for path, description in REQUIRED_DATA:
+        if path not in kictium_files:
+            failures.append( '%s (%s) is not installed under the prefix' % ( path, description ) )
+        elif os.path.getsize( os.path.join( prefix, path ) ) == 0:
+            failures.append( '%s (%s) is empty' % ( path, description ) )
+
+    return failures
+
+
 # -- the run -----------------------------------------------------------------------------------------------------------
 
 def run( command, **keywords ):
@@ -340,6 +362,7 @@ def main():
 
     failures = ( check_disjoint( kictium_files, kicad_files ) if arguments.kicad_prefix else [] ) \
         + check_kictium_names( kictium_files ) + check_notices( arguments.kictium_prefix, kictium_files ) \
+        + check_data_files( arguments.kictium_prefix, kictium_files ) \
         + check_file_icons( arguments.kictium_prefix, kictium_files )
     print( 'files in common: %d' % len( [ p for p in kictium_files & kicad_files if not p.endswith( '/' ) ] ) )
 
