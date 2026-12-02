@@ -5239,7 +5239,7 @@ std::unique_ptr<LIB_SYMBOL> SCH_SYMBOL::LoadAlternateFromLibrary( const LIB_ID& 
 {
     SCHEMATIC* schematic = Schematic();
 
-    if( !schematic )
+    if( !schematic || !schematic->HasProject() )
         return nullptr;
 
     SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &schematic->Project() );

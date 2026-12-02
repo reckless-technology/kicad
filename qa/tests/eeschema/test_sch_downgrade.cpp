@@ -1353,6 +1353,8 @@ BOOST_AUTO_TEST_CASE( UsedProjectBusVariablesAreCheckedWithNativeNetnameResoluti
 BOOST_AUTO_TEST_CASE( UnresolvedSelectedAlternateRefusesFlatteningBeforeMutation )
 {
     SCHEMATIC schematic( nullptr );
+    // No project: resolving the alternate must not reach for one (it used to bind a reference to null)
+    BOOST_CHECK( !schematic.HasProject() );
     schematic.CreateDefaultScreens();
     SCH_SHEET_PATH path = schematic.BuildUnorderedSheetList().front();
     SCH_SYMBOL*    symbol = new SCH_SYMBOL();
