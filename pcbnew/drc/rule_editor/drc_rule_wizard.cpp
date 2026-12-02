@@ -199,7 +199,8 @@ int DRC_RULE_WIZARD::Add( DRC_RULE_DOCUMENT& aDocument, DRC_RULE_VIEW& aView, co
     std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> data = DRC_RULE_EDITOR_UTILS::CreateConstraintData( panel, base );
 
     if( isConnect )
-        std::dynamic_pointer_cast<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( data )->SetRuleText( DRC_POLYGON_CONNECT::DefaultBody() );
+        std::dynamic_pointer_cast<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( data )->SetRuleText(
+                DRC_POLYGON_CONNECT::DefaultBody() );
     else
         data->SetConstraintCode( DRC_RULE_EDITOR_UTILS::ConstraintToKicadDrc( panel ) );
 

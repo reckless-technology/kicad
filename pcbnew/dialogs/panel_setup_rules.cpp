@@ -70,12 +70,12 @@ PANEL_SETUP_RULES::PANEL_SETUP_RULES( wxWindow* aParentWindow, PCB_EDIT_FRAME* a
     if( DIALOG_SHIM* dlg = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( aParentWindow ) ) )
         dlg->ExcludeFromControlUndoRedo( m_textEditor );
 
-    m_scintillaTricks = new SCINTILLA_TRICKS( m_textEditor, wxT( "()" ), false,
+    m_scintillaTricks = new SCINTILLA_TRICKS(
+            m_textEditor, wxT( "()" ), false,
             // onAcceptFn
             [this]( wxKeyEvent& aEvent [[maybe_unused]] )
             {
-                wxPostEvent( hostingDialog( this ),
-                             wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
+                wxPostEvent( hostingDialog( this ), wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
             },
             // onCharFn
             [this]( wxStyledTextEvent& aEvent )
