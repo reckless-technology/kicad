@@ -272,7 +272,7 @@ if( KICAD_HOUSE_FONTS )
           ${PROJECT_SOURCE_DIR}/resources/fonts/house/OFL-*.txt )
 
     install( FILES ${_KICAD_HOUSE_FONT_FILES}
-             DESTINATION ${KICAD_DATA}/fonts/house
+             DESTINATION ${KICAD_DATA_DESTINATION}/fonts/house
              COMPONENT resources )
 
     # A build tree run from its own directory (KICAD_RUN_FROM_BUILD_DIR, and the tests) finds data in the build root

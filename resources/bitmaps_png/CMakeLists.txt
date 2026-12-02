@@ -1137,7 +1137,7 @@ add_custom_target( bitmap_archive_build ALL
                 DEPENDS ${BITMAP_ARCHIVE_PATH})
 
 install( FILES ${BITMAP_ARCHIVE_PATH}
-    DESTINATION ${KICAD_DATA}/resources
+    DESTINATION ${KICAD_DATA_DESTINATION}/resources
     )
 
 if( MAINTAIN_PNGS )

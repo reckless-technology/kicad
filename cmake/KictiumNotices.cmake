@@ -251,7 +251,7 @@ set( _kictium_notice_files
 if( APPLE )
     set( _kictium_notices_destination ${OSX_BUNDLE_INSTALL_DIR}/Contents/Resources/notices )
 else()
-    set( _kictium_notices_destination ${KICAD_DOCS} )
+    set( _kictium_notices_destination ${KICAD_DOCS_DESTINATION} )
 endif()
 
 install( FILES ${_kictium_notice_files} DESTINATION ${_kictium_notices_destination} COMPONENT resources )
@@ -271,9 +271,9 @@ endforeach()
 
 # The library notice goes where the stock libraries are installed, too.
 if( DEFINED KICAD_LIBRARY_DATA )
-    set( _kictium_library_destination ${KICAD_LIBRARY_DATA} )
+    set( _kictium_library_destination ${KICAD_LIBRARY_DATA_DESTINATION} )
 else()
-    set( _kictium_library_destination ${KICAD_DATA} )
+    set( _kictium_library_destination ${KICAD_DATA_DESTINATION} )
 endif()
 
 install( FILES ${KICTIUM_NOTICES_DIRECTORY}/LIBRARIES-NOTICE.txt ${PROJECT_SOURCE_DIR}/LICENSE.CC-BY-SA-4.0
