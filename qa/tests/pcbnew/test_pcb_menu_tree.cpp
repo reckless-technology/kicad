@@ -23,6 +23,11 @@
 #include <hotkey_defaults.h>
 #include <kiface_base.h>
 #include <key_sequence.h>
+#include <hotkeys_basic.h>
+#include <tool/tool_event.h>
+#include <frame_type.h>
+#include <tool/action_manager.h>
+#include <tool/tool_action.h>
 
 #include "../common/menu_tree_checks.h"
 
@@ -240,6 +245,50 @@ BOOST_AUTO_TEST_CASE( EditAlignIsAlsoReachedByEGAsInAltium )
 
     BOOST_REQUIRE( keys );
     BOOST_CHECK( keys->m_isKeyOnly );
+}
+
+
+BOOST_AUTO_TEST_CASE( EditAlignItemsCarryTheKeysOfTheirActions )
+{
+    MENU_DEF bar = PcbMenuBar();
+
+    // The keys the profile binds (the E G popup draws these same keys), and none for the two centers
+    const std::vector<std::pair<const char*, int>> expected = {
+        { "pcbnew.AlignAndDistribute.alignLeft", MD_CTRL + MD_SHIFT + 'L' },
+        { "pcbnew.AlignAndDistribute.alignRight", MD_CTRL + MD_SHIFT + 'R' },
+        { "pcbnew.AlignAndDistribute.alignTop", MD_CTRL + MD_SHIFT + 'T' },
+        { "pcbnew.AlignAndDistribute.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
+        { "pcbnew.AlignAndDistribute.alignCenterX", 0 },
+        { "pcbnew.AlignAndDistribute.alignCenterY", 0 },
+        { "pcbnew.AlignAndDistribute.distributeHorizontallyGaps", MD_CTRL + MD_SHIFT + 'H' },
+        { "pcbnew.AlignAndDistribute.distributeVerticallyGaps", MD_CTRL + MD_SHIFT + 'V' },
+    };
+
+    const DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
+    const std::string          scope = ACTION_MANAGER::EditorScopeOf( FRAME_PCB_EDITOR );
+
+    // Edit > Align (E A) is the submenu the bar draws, and its items are actions, so the menu can write their keys
+    const MENU_DEF* align = KEY_SEQUENCE::Resolve( bar, { 'E', 'A' } );
+
+    BOOST_REQUIRE( align );
+    BOOST_CHECK( !align->m_isKeyOnly );
+    BOOST_REQUIRE_EQUAL( align->m_children.size(), expected.size() );
+
+    for( size_t ii = 0; ii < expected.size(); ++ii )
+    {
+        const MENU_DEF& item = align->m_children[ii];
+
+        BOOST_REQUIRE_MESSAGE( item.m_action, "Edit > Align entry " << ii << " is not an action" );
+        BOOST_CHECK( !item.m_isKeyOnly );
+        BOOST_CHECK_EQUAL( item.m_action->GetName(), std::string( expected[ii].first ) );
+
+        // The key the menu shows is the one the action resolves to with the default table
+        std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey( *item.m_action, {}, layer, {}, scope );
+
+        BOOST_CHECK_MESSAGE( keys.first == expected[ii].second, expected[ii].first << " resolves to key " << keys.first
+                                                                                   << ", expected "
+                                                                                   << expected[ii].second );
+    }
 }
 
 
