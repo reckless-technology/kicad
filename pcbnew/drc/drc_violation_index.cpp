@@ -19,7 +19,11 @@
 
 #include "drc_violation_index.h"
 
+#include <algorithm>
+
 #include <board.h>
+#include <footprint.h>
+#include <pad.h>
 #include <pcb_marker.h>
 #include <drc/rule_editor/drc_rule_kinds.h>
 #include <drc/rule_editor/drc_rule_view.h>
@@ -70,6 +74,42 @@ const std::vector<PCB_MARKER*>& DRC_VIOLATION_INDEX::MarkersFor( const KIID& aIt
 }
 
 
+std::vector<KIID> DRC_VIOLATION_INDEX::IdsFor( const BOARD_ITEM* aItem )
+{
+    std::vector<KIID> ids;
+
+    if( !aItem )
+        return ids;
+
+    ids.push_back( aItem->m_Uuid );
+
+    if( aItem->Type() == PCB_PAD_T )
+    {
+        if( const FOOTPRINT* footprint = static_cast<const PAD*>( aItem )->GetParentFootprint() )
+            ids.push_back( footprint->m_Uuid );
+    }
+
+    return ids;
+}
+
+
+std::vector<PCB_MARKER*> DRC_VIOLATION_INDEX::MarkersForItem( const BOARD_ITEM* aItem ) const
+{
+    std::vector<PCB_MARKER*> markers;
+
+    for( const KIID& id : IdsFor( aItem ) )
+    {
+        for( PCB_MARKER* marker : MarkersFor( id ) )
+        {
+            if( std::find( markers.begin(), markers.end(), marker ) == markers.end() )
+                markers.push_back( marker );
+        }
+    }
+
+    return markers;
+}
+
+
 std::shared_ptr<DRC_ITEM> DRC_VIOLATION_INDEX::RecordOf( const PCB_MARKER* aMarker )
 {
     return aMarker ? std::dynamic_pointer_cast<DRC_ITEM>( aMarker->GetRCItem() ) : nullptr;
@@ -79,7 +119,40 @@ std::shared_ptr<DRC_ITEM> DRC_VIOLATION_INDEX::RecordOf( const PCB_MARKER* aMark
 int DRC_VIOLATION_INDEX::ResolveRuleRow( const DRC_RULE_IDENTITY& aIdentity, int aViolationCode,
                                          const DRC_RULE_VIEW& aView )
 {
-    const DRC_RULE_KIND*             kind = DRC_RULE_KINDS::ForViolationCode( aViolationCode );
+    const DRC_RULE_KIND* kind = DRC_RULE_KINDS::ForViolationCode( aViolationCode );
+
+    return ResolveRuleRow( aIdentity, kind ? std::optional<DRC_RULE_KIND_ID>( kind->m_id ) : std::nullopt, aView );
+}
+
+
+std::optional<DRC_RULE_REFERENCE> DRC_VIOLATION_INDEX::RuleReferenceOf( const DRC_ITEM& aViolation )
+{
+    if( aViolation.GetRuleIdentity().m_kind == DRC_RULE_IDENTITY::KIND::NONE )
+        return std::nullopt;
+
+    DRC_RULE_REFERENCE reference;
+    reference.m_identity = aViolation.GetRuleIdentity();
+
+    if( const DRC_RULE_KIND* kind = DRC_RULE_KINDS::ForViolationCode( aViolation.GetErrorCode() ) )
+        reference.m_kind = kind->m_id;
+
+    return reference;
+}
+
+
+DRC_RULE_REFERENCE DRC_VIOLATION_INDEX::RuleReferenceOf( const DRC_RULE_LINK& aLink )
+{
+    DRC_RULE_REFERENCE reference;
+    reference.m_identity = aLink.m_identity;
+    reference.m_kind = DRC_RULE_KINDS::ForConstraint( static_cast<DRC_CONSTRAINT_T>( aLink.m_constraintType ) ).m_id;
+
+    return reference;
+}
+
+
+int DRC_VIOLATION_INDEX::ResolveRuleRow( const DRC_RULE_IDENTITY& aIdentity, std::optional<DRC_RULE_KIND_ID> aKind,
+                                         const DRC_RULE_VIEW& aView )
+{
     const std::vector<DRC_RULE_ROW>& rows = aView.Rows();
 
     for( size_t row = 0; row < rows.size(); ++row )
@@ -97,7 +170,7 @@ int DRC_VIOLATION_INDEX::ResolveRuleRow( const DRC_RULE_IDENTITY& aIdentity, int
             break;
 
         case DRC_RULE_IDENTITY::KIND::NET_CLASS:
-            if( kind && candidate.m_source == DRC_RULE_ROW_SOURCE::NET_CLASS && candidate.m_kind == kind->m_id
+            if( aKind && candidate.m_source == DRC_RULE_ROW_SOURCE::NET_CLASS && candidate.m_kind == *aKind
                 && candidate.m_netClassName == aIdentity.m_name )
             {
                 return static_cast<int>( row );
@@ -106,7 +179,7 @@ int DRC_VIOLATION_INDEX::ResolveRuleRow( const DRC_RULE_IDENTITY& aIdentity, int
             break;
 
         case DRC_RULE_IDENTITY::KIND::BOARD_DEFAULT:
-            if( kind && candidate.m_source == DRC_RULE_ROW_SOURCE::BOARD_DEFAULT && candidate.m_kind == kind->m_id )
+            if( aKind && candidate.m_source == DRC_RULE_ROW_SOURCE::BOARD_DEFAULT && candidate.m_kind == *aKind )
                 return static_cast<int>( row );
 
             break;

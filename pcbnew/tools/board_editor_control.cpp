@@ -21,6 +21,7 @@
 
 #include <dialogs/dialog_altium_export.h>
 #include <dialogs/dialog_pcb_rules.h>
+#include <drc/drc_violation_index.h>
 #include <dialogs/dialog_export_older_version.h>
 #include <jobs/job_pcb_downgrade.h>
 #include "board_editor_control.h"
@@ -683,7 +684,7 @@ int BOARD_EDITOR_CONTROL::DesignRules( const TOOL_EVENT& aEvent [[maybe_unused]]
 }
 
 
-int BOARD_EDITOR_CONTROL::RulesEditor( const TOOL_EVENT& aEvent [[maybe_unused]] )
+int BOARD_EDITOR_CONTROL::RulesEditor( const TOOL_EVENT& aEvent )
 {
     PCB_EDIT_FRAME* frame = getEditFrame<PCB_EDIT_FRAME>();
 
@@ -691,6 +692,10 @@ int BOARD_EDITOR_CONTROL::RulesEditor( const TOOL_EVENT& aEvent [[maybe_unused]]
     frame->GetBoard()->BuildListOfNets();
 
     DIALOG_PCB_RULES dlg( frame );
+
+    // A violation or a report names the rule to show: the Violations menu and the links of the resolution reports
+    if( aEvent.HasParameter() )
+        dlg.ShowRule( aEvent.Parameter<DRC_RULE_REFERENCE>() );
 
     if( dlg.ShowQuasiModal() == wxID_OK )
     {

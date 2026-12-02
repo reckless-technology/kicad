@@ -369,6 +369,12 @@ void PCB_BASE_EDIT_FRAME::CreateDrcOverlay()
 }
 
 
+const DRC_VIOLATION_INDEX* PCB_BASE_EDIT_FRAME::GetDrcViolationIndex() const
+{
+    return m_drcOverlay ? &m_drcOverlay->Index() : nullptr;
+}
+
+
 void PCB_BASE_EDIT_FRAME::UpdateDrcOverlay()
 {
     if( !m_drcOverlay || IsClosing() || !GetCanvas() || !GetCanvas()->GetView() )
@@ -532,6 +538,22 @@ void PCB_BASE_EDIT_FRAME::UpdateHeadsUp()
     }
 
     state.item = m_headsUpItem;
+
+    if( const DRC_VIOLATION_INDEX* violations = GetDrcViolationIndex() )
+    {
+        bool isOverViolation = false;
+
+        for( const KIID& id : state.item.violationIds )
+            isOverViolation |= violations->HasViolations( id );
+
+        // The index holds marker pointers, so bring it up to date before reading them; that costs a pass over the
+        // markers, which is paid only over an object that has violations
+        if( isOverViolation )
+            UpdateDrcOverlay();
+
+        state.violationLines = HeadsUpViolationLines( *violations, *GetBoard(), state.item, state.units );
+    }
+
     state.route = m_headsUpRoute;
     state.move = m_headsUpMove;
 

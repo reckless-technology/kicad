@@ -2913,6 +2913,12 @@ TOOL_ACTION PCB_ACTIONS::boardStatistics( TOOL_ACTION_ARGS()
         .Tooltip( _( "Shows board statistics" ) )
         .Icon( BITMAPS::editor ) );
 
+TOOL_ACTION PCB_ACTIONS::showViolationDetail( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InspectionTool.showViolationDetail" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Violation Details..." ) )
+        .Tooltip( _( "Show the details of a violation and open the rule that decided it" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::inspectClearance( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InspectionTool.InspectClearance" )
         .Scope( AS_GLOBAL )

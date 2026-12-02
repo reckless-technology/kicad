@@ -1568,77 +1568,76 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
                 case PHYSICAL_CLEARANCE_CONSTRAINT:
                 case PHYSICAL_HOLE_CLEARANCE_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s clearance: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                     break;
                 case CREEPAGE_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s creepage: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                     break;
                 case MAX_UNCOUPLED_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s max uncoupled length: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Max() ) ) )
                     break;
 
                 case SKEW_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s max skew: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Max() ) ) )
                     break;
 
                 case THERMAL_RELIEF_GAP_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s gap: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                    REPORT( wxString::Format( _( "Checking %s gap: %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                     break;
 
                 case THERMAL_SPOKE_WIDTH_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s thermal spoke width: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                     break;
 
                 case SOLDER_MASK_EXPANSION_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s solder mask expansion: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                     break;
 
                 case SOLDER_PASTE_ABS_MARGIN_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s solder paste absolute clearance: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                     break;
 
                 case SOLDER_PASTE_REL_MARGIN_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s solder paste relative clearance: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                     break;
 
                 case MIN_RESOLVED_SPOKES_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s min spoke count: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromUnscaledValue( c->constraint.m_Value.Min() ) ) )
                     break;
 
                 case MICROVIA_STACK_DEPTH_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s max microvia stack depth: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               MessageTextFromUnscaledValue( c->constraint.m_Value.Max() ) ) )
                     break;
 
                 case HOLE_ASPECT_RATIO_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s max hole aspect ratio: %.3f." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               c->constraint.m_Value.Max() / 1000.0 ) )
                     break;
 
                 case ZONE_CONNECTION_CONSTRAINT:
                     REPORT( wxString::Format( _( "Checking %s zone connection: %s." ),
-                                              EscapeHTML( c->constraint.GetName() ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
                                               PrintZoneConnection( c->constraint.m_ZoneConnection ) ) )
                     break;
 
@@ -1664,13 +1663,13 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
                             if( c->constraint.m_Value.HasOpt() )
                             {
                                 REPORT( wxString::Format( _( "Checking %s track width: opt %s." ),
-                                                          EscapeHTML( c->constraint.GetName() ),
+                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
                                                           MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                             }
                             else if( c->constraint.m_Value.HasMin() )
                             {
                                 REPORT( wxString::Format( _( "Checking %s track width: min %s." ),
-                                                          EscapeHTML( c->constraint.GetName() ),
+                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
                                                           MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                             }
 
@@ -1678,7 +1677,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
 
                         case ANNULAR_WIDTH_CONSTRAINT:
                             REPORT( wxString::Format( _( "Checking %s annular width: min %s." ),
-                                                      EscapeHTML( c->constraint.GetName() ),
+                                                      DRC_RULE_LINK::NameHtml( c->constraint ),
                                                       MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                             break;
 
@@ -1686,13 +1685,13 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
                             if( c->constraint.m_Value.HasOpt() )
                             {
                                 REPORT( wxString::Format( _( "Checking %s via diameter: opt %s." ),
-                                                          EscapeHTML( c->constraint.GetName() ),
+                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
                                                           MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                             }
                             else if( c->constraint.m_Value.HasMin() )
                             {
                                 REPORT( wxString::Format( _( "Checking %s via diameter: min %s." ),
-                                                          EscapeHTML( c->constraint.GetName() ),
+                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
                                                           MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                             }
                             break;
@@ -1701,13 +1700,13 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
                             if( c->constraint.m_Value.HasOpt() )
                             {
                                 REPORT( wxString::Format( _( "Checking %s hole size: opt %s." ),
-                                                          EscapeHTML( c->constraint.GetName() ),
+                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
                                                           MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                             }
                             else if( c->constraint.m_Value.HasMin() )
                             {
                                 REPORT( wxString::Format( _( "Checking %s hole size: min %s." ),
-                                                          EscapeHTML( c->constraint.GetName() ),
+                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
                                                           MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                             }
 
@@ -1717,7 +1716,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
                         case LINE_WIDTH_CONSTRAINT:
                         case CONNECTION_WIDTH_CONSTRAINT:
                             REPORT( wxString::Format( _( "Checking %s: min %s." ),
-                                                      EscapeHTML( c->constraint.GetName() ),
+                                                      DRC_RULE_LINK::NameHtml( c->constraint ),
                                                       MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                             break;
 
@@ -1725,13 +1724,13 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
                             if( c->constraint.m_Value.HasOpt() )
                             {
                                 REPORT( wxString::Format( _( "Checking %s diff pair gap: opt %s." ),
-                                                          EscapeHTML( c->constraint.GetName() ),
+                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
                                                           MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
                             }
                             else if( c->constraint.m_Value.HasMin() )
                             {
                                 REPORT( wxString::Format( _( "Checking %s clearance: min %s." ),
-                                                          EscapeHTML( c->constraint.GetName() ),
+                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
                                                           MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                             }
 
@@ -1739,34 +1738,29 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
 
                         case HOLE_TO_HOLE_CONSTRAINT:
                             REPORT( wxString::Format( _( "Checking %s hole to hole: min %s." ),
-                                                      EscapeHTML( c->constraint.GetName() ),
+                                                      DRC_RULE_LINK::NameHtml( c->constraint ),
                                                       MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                             break;
 
                         default:
-                            REPORT( wxString::Format( _( "Checking %s." ),
-                                                      EscapeHTML( c->constraint.GetName() ) ) )
+                            REPORT( wxString::Format( _( "Checking %s." ), DRC_RULE_LINK::NameHtml( c->constraint ) ) )
                         }
                     }
                     else
                     {
-                        REPORT( wxString::Format( _( "Checking %s: min %s; opt %s; max %s." ),
-                                                  EscapeHTML( c->constraint.GetName() ),
-                                                  c->constraint.m_Value.HasMin()
-                                                                ? MessageTextFromValue( c->constraint.m_Value.Min() )
-                                                                : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ),
-                                                  c->constraint.m_Value.HasOpt()
-                                                                ? MessageTextFromValue( c->constraint.m_Value.Opt() )
-                                                                : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ),
-                                                  c->constraint.m_Value.HasMax()
-                                                                ? MessageTextFromValue( c->constraint.m_Value.Max() )
-                                                                : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ) ) )
+                        REPORT( wxString::Format(
+                                _( "Checking %s: min %s; opt %s; max %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                                c->constraint.m_Value.HasMin() ? MessageTextFromValue( c->constraint.m_Value.Min() )
+                                                               : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ),
+                                c->constraint.m_Value.HasOpt() ? MessageTextFromValue( c->constraint.m_Value.Opt() )
+                                                               : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ),
+                                c->constraint.m_Value.HasMax() ? MessageTextFromValue( c->constraint.m_Value.Max() )
+                                                               : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ) ) )
                     }
                     break;
                 }
 
-                default:
-                    REPORT( wxString::Format( _( "Checking %s." ), EscapeHTML( c->constraint.GetName() ) ) )
+                default: REPORT( wxString::Format( _( "Checking %s." ), DRC_RULE_LINK::NameHtml( c->constraint ) ) )
                 }
             };
 

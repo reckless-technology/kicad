@@ -70,6 +70,33 @@ struct DRC_RULE_IDENTITY
 };
 
 
+class DRC_CONSTRAINT;
+
+/**
+ * A link in a constraint resolution report to the rule that decided the constraint: the rule's identity, and the type of
+ * the constraint, from which the rules editor finds the kind of rule (a net class or a board default row needs one).
+ * The report writes it into a link's address as the payload of the "$RULE:" remote command.
+ */
+struct DRC_RULE_LINK
+{
+    DRC_RULE_IDENTITY m_identity;
+    int               m_constraintType = 0; ///< a DRC_CONSTRAINT_T
+
+    /// The address text of the link: "<identity kind>,<constraint type>,<name, percent-encoded>"
+    wxString Payload() const;
+
+    /// The link a payload names, or none for text that is not one
+    static std::optional<DRC_RULE_LINK> FromPayload( const wxString& aPayload );
+
+    /**
+     * The name of the rule that decided \a aConstraint as a report writes it (HTML-escaped), a link to the rule where
+     * it has one: a rule of the rules file or a net class. A local override or a constraint of the board's own
+     * settings names no rule and is plain text.
+     */
+    static wxString NameHtml( const DRC_CONSTRAINT& aConstraint );
+};
+
+
 /**
  * What a violation measured: the value its constraint required and the value found.
  *

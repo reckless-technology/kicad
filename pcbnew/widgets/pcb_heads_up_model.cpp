@@ -26,6 +26,7 @@
 
 #include <base_screen.h>
 #include <base_units.h>
+#include <board.h>
 #include <board_item.h>
 #include <eda_units.h>
 #include <layer_ids.h>
@@ -38,6 +39,8 @@
 #include <view/view.h>
 #include <zone.h>
 
+#include <drc/drc_violation_index.h>
+#include <drc/drc_violation_text.h>
 #include <router/pns_routing_settings.h>
 #include <router/pns_sizes_settings.h>
 #include <wx/intl.h>
@@ -282,6 +285,12 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
                            false } );
     }
 
+    if( aState.violationLines )
+    {
+        for( const wxString& text : *aState.violationLines )
+            lines.push_back( { text, false } );
+    }
+
     const wxString none = wxS( "-" );
 
     lines.push_back(
@@ -303,6 +312,18 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
         for( const wxString& row : BuildHeadsUpMoveLines( *aState.move, aState.units ) )
             lines.push_back( { row, false } );
     }
+
+    return lines;
+}
+
+
+std::optional<std::vector<wxString>> HeadsUpViolationLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard,
+                                                            const HEADS_UP_ITEM& aItem, EDA_UNITS aUnits )
+{
+    std::vector<wxString> lines = DRC_VIOLATION_TEXT::HoverLines( aIndex, aBoard, aItem.violationIds, aUnits );
+
+    if( lines.empty() )
+        return std::nullopt;
 
     return lines;
 }
@@ -381,6 +402,8 @@ HEADS_UP_ITEM FindHeadsUpItem( const KIGFX::VIEW& aView, const VECTOR2I& aPositi
 
     if( const BOARD_CONNECTED_ITEM* connected = dynamic_cast<const BOARD_CONNECTED_ITEM*>( best ) )
         found.netName = connected->GetNetname();
+
+    found.violationIds = DRC_VIOLATION_INDEX::IdsFor( best );
 
     if( const FOOTPRINT* footprint =
                 best->Type() == PCB_FOOTPRINT_T ? static_cast<const FOOTPRINT*>( best ) : best->GetParentFootprint() )

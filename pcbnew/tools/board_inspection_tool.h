@@ -82,6 +82,9 @@ public:
     /// Show the clearance resolution for two selected items.
     int InspectClearance( const TOOL_EVENT& aEvent );
 
+    /// Show the detail box of the violations of a VIOLATION_DETAIL_REQUEST, and open the rule it is asked to
+    int ShowViolationDetail( const TOOL_EVENT& aEvent );
+
     int InspectConstraints( const TOOL_EVENT& aEvent );
 
     int ShowFootprintLinks( const TOOL_EVENT& aEvent );

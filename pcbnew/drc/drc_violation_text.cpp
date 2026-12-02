@@ -19,6 +19,7 @@
 
 #include "drc_violation_text.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
@@ -300,8 +301,25 @@ wxString ObjectDetailLine( const OBJECT& aObject, EDA_UNITS aUnits )
 std::vector<wxString> HoverLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard, const KIID& aItemId,
                                   EDA_UNITS aUnits, int aLimit )
 {
-    std::vector<wxString>           lines;
-    const std::vector<PCB_MARKER*>& markers = aIndex.MarkersFor( aItemId );
+    return HoverLines( aIndex, aBoard, std::vector<KIID>{ aItemId }, aUnits, aLimit );
+}
+
+
+std::vector<wxString> HoverLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard,
+                                  const std::vector<KIID>& aItemIds, EDA_UNITS aUnits, int aLimit )
+{
+    std::vector<const PCB_MARKER*> markers;
+
+    for( const KIID& id : aItemIds )
+    {
+        for( const PCB_MARKER* marker : aIndex.MarkersFor( id ) )
+        {
+            if( std::find( markers.begin(), markers.end(), marker ) == markers.end() )
+                markers.push_back( marker );
+        }
+    }
+
+    std::vector<wxString> lines;
 
     for( size_t i = 0; i < markers.size(); ++i )
     {
@@ -316,4 +334,77 @@ std::vector<wxString> HoverLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD
 
     return lines;
 }
+
+
+wxString RuleText( const DRC_RULE_IDENTITY& aIdentity )
+{
+    switch( aIdentity.m_kind )
+    {
+    case DRC_RULE_IDENTITY::KIND::CUSTOM_RULE:
+    case DRC_RULE_IDENTITY::KIND::OTHER_IMPLICIT: return _( "Rule:" ) + wxS( " " ) + aIdentity.m_name;
+    case DRC_RULE_IDENTITY::KIND::NET_CLASS: return _( "Net class:" ) + wxS( " " ) + aIdentity.m_name;
+    case DRC_RULE_IDENTITY::KIND::BOARD_DEFAULT: return _( "Rule: board setup default" );
+    case DRC_RULE_IDENTITY::KIND::NONE: break;
+    }
+
+    return wxString();
+}
+
+
+std::vector<wxString> DetailLines( const DRC_ITEM& aViolation, const BOARD& aBoard, EDA_UNITS aUnits )
+{
+    std::vector<wxString> lines;
+
+    wxString rule = RuleText( aViolation.GetRuleIdentity() );
+    lines.push_back( rule.IsEmpty() ? _( "Rule:" ) + wxS( " " ) + _( "none" ) : rule );
+    lines.push_back( _( "Kind:" ) + wxS( " " ) + KindName( aViolation ) );
+
+    if( aViolation.GetMeasurement().has_value() )
+    {
+        const DRC_MEASUREMENT& measurement = *aViolation.GetMeasurement();
+
+        lines.push_back( _( "Measured:" ) + wxS( " " )
+                         + FormatMeasuredValue( measurement.m_actual, measurement.m_type, aUnits ) );
+        lines.push_back( _( "Required:" ) + wxS( " " )
+                         + ( measurement.m_actual > measurement.m_required ? wxS( "<= " ) : wxS( ">= " ) )
+                         + FormatMeasuredValue( measurement.m_required, measurement.m_type, aUnits ) );
+    }
+
+    std::vector<OBJECT>   objects = objectsOf( aViolation, aBoard );
+    std::vector<wxString> layers;
+
+    for( size_t i = 0; i < objects.size(); ++i )
+    {
+        lines.push_back( wxString::Format( _( "Object %d:" ), static_cast<int>( i + 1 ) ) + wxS( " " )
+                         + ObjectDetailLine( objects[i], aUnits ) );
+
+        if( std::find( layers.begin(), layers.end(), objects[i].m_layers ) == layers.end() )
+            layers.push_back( objects[i].m_layers );
+    }
+
+    if( !layers.empty() )
+    {
+        wxString joined;
+
+        for( const wxString& layer : layers )
+            joined += ( joined.IsEmpty() ? wxString() : wxString( wxS( ", " ) ) ) + layer;
+
+        lines.push_back( _( "Layers:" ) + wxS( " " ) + joined );
+    }
+
+    return lines;
+}
+
+
+wxString MenuLabel( const DRC_ITEM& aViolation, int aNumber, EDA_UNITS aUnits )
+{
+    wxString text = wxString::Format( _( "Violation %d:" ), aNumber ) + wxS( " " ) + KindName( aViolation );
+
+    if( aViolation.GetMeasurement().has_value() )
+        text += wxS( " " ) + FormatMeasurement( *aViolation.GetMeasurement(), aUnits );
+
+    return text;
+}
+
+
 } // namespace DRC_VIOLATION_TEXT

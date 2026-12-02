@@ -41,6 +41,7 @@ MENU_DEF PcbContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionT
 namespace PCB_CONTEXT_SLOT
 {
 constexpr const char* NET_CHAINS = "Net Chains...";
+constexpr const char* VIOLATIONS = "Violations";
 } // namespace PCB_CONTEXT_SLOT
 
 #endif // PCB_CONTEXT_MENU_H
