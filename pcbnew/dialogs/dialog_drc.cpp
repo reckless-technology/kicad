@@ -56,6 +56,7 @@
 #include <widgets/wx_html_report_box.h>
 #include <view/view_controls.h>
 #include <dialogs/panel_setup_rules_base.h>
+#include <dialogs/dialog_design_rule_check.h>
 #include <dialogs/dialog_text_entry.h>
 #include <tools/drc_tool.h>
 #include <tools/zone_filler_tool.h>
@@ -431,9 +432,19 @@ void DIALOG_DRC::OnMenu( wxCommandEvent& event [[maybe_unused]] )
 }
 
 
+/// The severities are set in the Design Rule Checker, beside the rules each one belongs to
+static void showCheckerSettings( PCB_EDIT_FRAME* aFrame )
+{
+    DIALOG_DESIGN_RULE_CHECK checker( aFrame );
+
+    if( checker.ShowModal() == DIALOG_DESIGN_RULE_CHECK::RUN_CHECK )
+        aFrame->GetToolManager()->RunAction( PCB_ACTIONS::compileDRC );
+}
+
+
 void DIALOG_DRC::OnErrorLinkClicked( wxHtmlLinkEvent& event [[maybe_unused]] )
 {
-    m_frame->ShowBoardSetupDialog( _( "Custom Rules" ), this );
+    m_frame->ShowRulesEditorDialog( wxEmptyString, this );
 }
 
 
@@ -1139,7 +1150,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
     }
 
     case ID_EDIT_SEVERITIES:
-        m_frame->ShowBoardSetupDialog( _( "Violation Severity" ), this );
+        showCheckerSettings( m_frame );
 
         // Rebuild model and view
         static_cast<RC_TREE_MODEL*>( aEvent.GetModel() )->Update( m_markersProvider, getSeverities() );
@@ -1186,7 +1197,7 @@ void DIALOG_DRC::OnIgnoredItemRClick( wxListEvent& event )
 
 void DIALOG_DRC::OnEditViolationSeverities( wxHyperlinkEvent& aEvent [[maybe_unused]] )
 {
-    m_frame->ShowBoardSetupDialog( _( "Violation Severity" ), this );
+    showCheckerSettings( m_frame );
 }
 
 

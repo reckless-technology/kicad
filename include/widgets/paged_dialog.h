@@ -68,6 +68,14 @@ public:
 
     static PAGED_DIALOG* GetDialog( wxWindow* aWindow );
 
+    /**
+     * Show an error for a control of a page, as SetError() does in the dialog that holds aPanel. A page hosted
+     * in another kind of dialog (the rules editor) has no info bar to use, so the message goes to a message box
+     * and the control takes the focus.
+     */
+    static void ReportError( wxWindow* aPanel, const wxString& aMessage, wxWindow* aPage, wxWindow* aCtrl,
+                             int aRow = -1, int aCol = -1 );
+
     /// Keep aWindow and its children out of the search index, for text the tree already shows
     /// or that names something the page does not own. Does nothing outside a PAGED_DIALOG.
     static void ExcludeFromSearchIndex( wxWindow* aWindow );

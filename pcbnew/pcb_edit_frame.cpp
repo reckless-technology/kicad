@@ -70,6 +70,7 @@
 #include <dialogs/dialog_exchange_footprints.h>
 #include <dialogs/dialog_migrate_3d_models.h>
 #include <dialog_board_setup.h>
+#include <dialogs/dialog_pcb_rules.h>
 #include <dialogs/dialog_dimension_properties.h>
 #include <board_tables/generated_table_refresh.h>
 #include <pcb_drill_chart.h>
@@ -2073,6 +2074,24 @@ void PCB_EDIT_FRAME::ShowBoardSetupDialog( const wxString& aInitialPage, wxWindo
 }
 
 
+void PCB_EDIT_FRAME::ShowRulesEditorDialog( const wxString& aSettingsPage, wxWindow* aParent )
+{
+    // The rules reach the editor through the board's net classes and settings, which must be current
+    GetBoard()->BuildListOfNets();
+
+    DIALOG_PCB_RULES dlg( this, aParent );
+
+    if( !aSettingsPage.IsEmpty() )
+        dlg.ShowSettingsPage( aSettingsPage );
+
+    // QuasiModal required for Scintilla auto-complete in the rules text
+    dlg.ShowQuasiModal();
+
+    GetCanvas()->Refresh();
+    GetCanvas()->SetFocus();
+}
+
+
 void PCB_EDIT_FRAME::RefreshProjectSettings()
 {
     // Note: We must synchronise time domain properties before nets and classes, otherwise the updates
@@ -3108,10 +3127,10 @@ void PCB_EDIT_FRAME::recompileDesignRules()
     {
         infobar->RemoveAllButtons();
         infobar->AddLink( _( "Edit design rules" ),
-                [&]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                {
-                    ShowBoardSetupDialog( _( "Custom Rules" ) );
-                } );
+                          [&]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                          {
+                              ShowRulesEditorDialog();
+                          } );
         infobar->AddCloseButton();
         infobar->ShowMessage( _( "Could not compile custom design rules." ), wxICON_ERROR,
                               WX_INFOBAR::MESSAGE_TYPE::DRC_RULES_ERROR );

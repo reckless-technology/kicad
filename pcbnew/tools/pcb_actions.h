@@ -561,7 +561,7 @@ public:
     /// Roots of the Altium-style key sequences that only the PCB editor has (Altium-style note, 5.3)
     static TOOL_ACTION sequenceRoute;
     static TOOL_ACTION sequenceNets;
-    static TOOL_ACTION drcRuleEditor;
+    static TOOL_ACTION predefinedSizes;
 
     /// The PCB Rules and Constraints Editor (D R)
     static TOOL_ACTION rulesEditor;

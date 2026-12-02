@@ -22,6 +22,7 @@
 #include <bitmaps.h>
 #include <widgets/unit_binder.h>
 #include <pcb_edit_frame.h>
+#include <dialogs/dialog_pcb_rules.h>
 #include <board.h>
 #include <board_design_settings.h>
 #include <project/net_settings.h>
@@ -111,7 +112,8 @@ protected:
 
     void onShowBoardSetup( wxHyperlinkEvent& event [[maybe_unused]] ) override
     {
-        m_parent->ShowBoardSetupDialog( _( "Teardrops" ) );
+        m_parent->ShowRulesEditorDialog(
+                DIALOG_PCB_RULES::SettingsPageTitle( DIALOG_PCB_RULES::SETTINGS_PAGE::TEARDROPS ), this );
     }
 
     void buildFilterLists();

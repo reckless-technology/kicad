@@ -75,7 +75,7 @@ public:
     int FindSimilar( const TOOL_EVENT& aEvent );
 
     int BoardSetup( const TOOL_EVENT& aEvent );
-    int DesignRules( const TOOL_EVENT& aEvent );
+    int PredefinedSizes( const TOOL_EVENT& aEvent );
 
     /// The PCB Rules and Constraints Editor
     int RulesEditor( const TOOL_EVENT& aEvent );

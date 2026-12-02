@@ -32,7 +32,18 @@ class PCB_EDIT_FRAME;
 class DIALOG_IMPORT_SETTINGS : public DIALOG_IMPORT_SETTINGS_BASE
 {
 public:
-    DIALOG_IMPORT_SETTINGS( wxWindow* aParent, PCB_EDIT_FRAME* aFrame );
+    /// Which dialog the import is for: the two edit different settings, so each offers only its own
+    enum class SCOPE
+    {
+        /// Board Setup: the layers, text and graphics defaults, classes, zones and the via stacks
+        BOARD_SETUP,
+
+        /// The PCB Rules and Constraints Editor: the rules, the limits and defaults, the pre-defined sizes, the
+        /// teardrop and tuning pattern defaults, and the severities
+        RULES_EDITOR
+    };
+
+    DIALOG_IMPORT_SETTINGS( wxWindow* aParent, PCB_EDIT_FRAME* aFrame, SCOPE aScope = SCOPE::BOARD_SETUP );
 
     void OnBrowseClicked( wxCommandEvent& event ) override;
     void OnSelectAll( wxCommandEvent& event ) override;

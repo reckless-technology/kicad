@@ -127,7 +127,7 @@ void PCB_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
     }
     else if( strcmp( idcmd, "$CUSTOM_RULES" ) == 0 )
     {
-        ShowBoardSetupDialog( _( "Custom Rules" ) );
+        ShowRulesEditorDialog();
         return;
     }
     else if( strcmp( idcmd, "$RULE:" ) == 0 )

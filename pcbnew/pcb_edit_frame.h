@@ -388,6 +388,15 @@ public:
 
     void ShowBoardSetupDialog( const wxString& aInitialPage = wxEmptyString, wxWindow* aParent = nullptr );
 
+    /**
+     * Open the PCB Rules and Constraints Editor, the one place the design rules are edited.
+     *
+     * @param aSettingsPage is the title of the page of limits and defaults to open it on (see
+     *                      DIALOG_PCB_RULES::SettingsPages()), or empty for the rules.
+     * @param aParent is the window it is shown over, when another dialog opens it.
+     */
+    void ShowRulesEditorDialog( const wxString& aSettingsPage = wxEmptyString, wxWindow* aParent = nullptr );
+
     void PrepareLayerIndicator( bool aForceRebuild = false );
 
     void ToggleLayersManager();

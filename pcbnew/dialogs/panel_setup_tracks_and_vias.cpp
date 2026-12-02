@@ -405,7 +405,7 @@ bool PANEL_SETUP_TRACKS_AND_VIAS::Validate()
             if( error->m_Field == PCB_VIA::VIA_PARAMETER_ERROR::FIELD::DRILL )
                 errorCol = VIA_DRILL_COL;
 
-            PAGED_DIALOG::GetDialog( this )->SetError( msg, this, m_viaSizesGrid, row, errorCol );
+            PAGED_DIALOG::ReportError( this, msg, this, m_viaSizesGrid, row, errorCol );
             return false;
         }
     }
@@ -447,7 +447,7 @@ bool PANEL_SETUP_TRACKS_AND_VIAS::Validate()
 
         if( !remainder.BeforeFirst( ']' ).ToLong( &listIndex ) || listIndex <= 0 )
         {
-            PAGED_DIALOG::GetDialog( this )->SetError( error.error_message, this, m_diffPairsGrid );
+            PAGED_DIALOG::ReportError( this, error.error_message, this, m_diffPairsGrid );
             return false;
         }
 
@@ -460,9 +460,9 @@ bool PANEL_SETUP_TRACKS_AND_VIAS::Validate()
             col = DP_VIA_GAP_COL;
 
         if( row >= 0 && row < m_diffPairsGrid->GetNumberRows() )
-            PAGED_DIALOG::GetDialog( this )->SetError( error.error_message, this, m_diffPairsGrid, row, col );
+            PAGED_DIALOG::ReportError( this, error.error_message, this, m_diffPairsGrid, row, col );
         else
-            PAGED_DIALOG::GetDialog( this )->SetError( error.error_message, this, m_diffPairsGrid );
+            PAGED_DIALOG::ReportError( this, error.error_message, this, m_diffPairsGrid );
 
         return false;
     }

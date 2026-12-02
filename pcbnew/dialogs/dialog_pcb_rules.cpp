@@ -27,9 +27,14 @@
 #include <optional>
 
 #include <wx/button.h>
+#include <wx/checkbox.h>
+#include <wx/choice.h>
+#include <wx/combobox.h>
 #include <wx/grid.h>
 #include <wx/panel.h>
+#include <wx/radiobut.h>
 #include <wx/sizer.h>
+#include <wx/spinctrl.h>
 #include <wx/splitter.h>
 #include <wx/srchctrl.h>
 #include <wx/stattext.h>
@@ -51,7 +56,23 @@
 #include <eda_units.h>
 #include <ki_exception.h>
 #include <pcb_edit_frame.h>
+#include <widgets/paged_dialog.h>
 #include <widgets/wx_grid.h>
+
+#include <dialog_import_settings.h>
+#include <jobs/scratch_doc.h>
+#include <pcb_io/pcb_io.h>
+#include <pcb_io/pcb_io_mgr.h>
+#include <project.h>
+#include <project/project_file.h>
+#include <settings/settings_manager.h>
+#include <widgets/wx_progress_reporters.h>
+
+#include "panel_setup_constraints.h"
+#include "panel_setup_mask_and_paste.h"
+#include "panel_setup_teardrops.h"
+#include "panel_setup_tracks_and_vias.h"
+#include "panel_setup_tuning_patterns.h"
 
 #include "panel_rule_page.h"
 
@@ -92,6 +113,8 @@ bool DIALOG_PCB_RULES::NODE_KEY::operator==( const NODE_KEY& aOther ) const
     switch( m_type )
     {
     case NODE_TYPE::ROOT: return true;
+    case NODE_TYPE::SETTINGS_GROUP: return true;
+    case NODE_TYPE::SETTINGS: return m_settings == aOther.m_settings;
     case NODE_TYPE::CATEGORY: return m_category == aOther.m_category;
     case NODE_TYPE::KIND: return m_kind == aOther.m_kind;
     case NODE_TYPE::RULE:
@@ -117,13 +140,51 @@ wxString DIALOG_PCB_RULES::TitleFor( EDA_UNITS aUnits )
 }
 
 
-DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
-        DIALOG_SHIM( aParentFrame, wxID_ANY, TitleFor( aParentFrame->GetUserUnits() ), wxDefaultPosition, wxDefaultSize,
+wxString DIALOG_PCB_RULES::SettingsGroupTitle()
+{
+    return _( "Defaults and Limits" );
+}
+
+
+wxString DIALOG_PCB_RULES::SettingsPageTitle( SETTINGS_PAGE aPage )
+{
+    for( const auto& [page, title] : SettingsPages() )
+    {
+        if( page == aPage )
+            return title;
+    }
+
+    return wxEmptyString;
+}
+
+
+std::vector<std::pair<DIALOG_PCB_RULES::SETTINGS_PAGE, wxString>> DIALOG_PCB_RULES::SettingsPages()
+{
+    return { { SETTINGS_PAGE::BOARD_MINIMUMS, _( "Board Minimums" ) },
+             { SETTINGS_PAGE::MASK_AND_PASTE, _( "Solder Mask/Paste" ) },
+             { SETTINGS_PAGE::PREDEFINED_SIZES, _( "Pre-defined Sizes" ) },
+             { SETTINGS_PAGE::TEARDROPS, _( "Teardrops" ) },
+             { SETTINGS_PAGE::TUNING_PATTERNS, _( "Length-tuning Patterns" ) } };
+}
+
+
+DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame, wxWindow* aParentWindow ) :
+        DIALOG_SHIM( aParentWindow ? aParentWindow : static_cast<wxWindow*>( aParentFrame ), wxID_ANY,
+                     TitleFor( aParentFrame->GetUserUnits() ), wxDefaultPosition, wxDefaultSize,
                      wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER, wxT( "DIALOG_PCB_RULES" ) ),
         m_frame( aParentFrame ),
         m_page( nullptr ),
+        m_rightSizer( nullptr ),
+        m_tableButtons( nullptr ),
+        m_settingsHost( nullptr ),
+        m_settingsSizer( nullptr ),
+        m_settingsChanged( false ),
+        m_loadingSettings( false ),
         m_isRebuilding( false )
 {
+    m_stagedSettings = std::make_unique<BOARD_DESIGN_SETTINGS>( m_frame->GetBoard()->GetDesignSettings() );
+    m_originalSettings = std::make_unique<BOARD_DESIGN_SETTINGS>( m_frame->GetBoard()->GetDesignSettings() );
+
     m_document = std::make_unique<DRC_RULE_DOCUMENT>( m_frame->GetBoard() );
     m_document->Load();
     m_view = std::make_unique<DRC_RULE_VIEW>( m_frame->GetBoard(), m_document.get() );
@@ -204,10 +265,20 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
     m_pageHost->SetMinSize( wxSize( -1, 380 ) );
     m_pageHost->Hide();
 
+    // Where a page of limits and defaults goes: it takes the place of the table and the rule's page
+    m_settingsHost = new wxPanel( rightPanel, wxID_ANY );
+    m_settingsSizer = new wxBoxSizer( wxVERTICAL );
+    m_settingsHost->SetSizer( m_settingsSizer );
+    m_settingsHost->Hide();
+
+    m_rightSizer = rightSizer;
+    m_tableButtons = tableButtons;
+
     rightSizer->Add( m_grid, 1, wxEXPAND );
     rightSizer->Add( m_message, 0, wxEXPAND | wxTOP, 4 );
     rightSizer->Add( tableButtons, 0, wxTOP, 6 );
     rightSizer->Add( m_pageHost, 3, wxEXPAND | wxTOP, 8 );
+    rightSizer->Add( m_settingsHost, 1, wxEXPAND );
     rightPanel->SetSizer( rightSizer );
 
     splitter->SplitVertically( leftPanel, rightPanel, 240 );
@@ -220,8 +291,9 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
     m_rulesTextButton = new wxButton( this, wxID_ANY, _( "Rules Text..." ) );
     m_wizardButton = new wxButton( this, wxID_ANY, _( "Rule Wizard..." ) );
     m_prioritiesButton = new wxButton( this, wxID_ANY, _( "Priorities..." ) );
+    m_importButton = new wxButton( this, wxID_ANY, _( "Import..." ) );
 
-    for( wxButton* button : { m_rulesTextButton, m_wizardButton, m_prioritiesButton } )
+    for( wxButton* button : { m_rulesTextButton, m_wizardButton, m_prioritiesButton, m_importButton } )
     {
         button->SetToolTip( _( "Not available yet" ) );
         button->Enable( false );
@@ -235,6 +307,13 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
                              {
                                  onRulesText();
                              } );
+    m_importButton->SetToolTip( _( "Take the rules, limits, defaults and severities of another board" ) );
+    m_importButton->Enable( true );
+    m_importButton->Bind( wxEVT_BUTTON,
+                          [this]( wxCommandEvent& )
+                          {
+                              onImportSettings();
+                          } );
     m_reportButton->Bind( wxEVT_BUTTON,
                           [this]( wxCommandEvent& )
                           {
@@ -465,6 +544,34 @@ void DIALOG_PCB_RULES::rebuildTree( const std::optional<NODE_KEY>& aSelect )
             m_tree->Expand( categoryItem );
     }
 
+    // The limits and defaults the rules are read against: pages, not rules, so a search matches their titles
+    {
+        NODE_KEY groupKey;
+
+        groupKey.m_type = NODE_TYPE::SETTINGS_GROUP;
+
+        wxTreeItemId groupItem = m_tree->AppendItem( root, SettingsGroupTitle(), -1, -1, new TREE_NODE( groupKey ) );
+
+        for( const auto& [page, title] : SettingsPages() )
+        {
+            if( !filter.IsEmpty() && !title.Lower().Contains( filter )
+                && !SettingsGroupTitle().Lower().Contains( filter ) )
+                continue;
+
+            NODE_KEY pageKey;
+
+            pageKey.m_type = NODE_TYPE::SETTINGS;
+            pageKey.m_settings = page;
+
+            m_tree->AppendItem( groupItem, title, -1, -1, new TREE_NODE( pageKey ) );
+        }
+
+        if( !m_tree->ItemHasChildren( groupItem ) )
+            m_tree->Delete( groupItem );
+        else if( !filter.IsEmpty() )
+            m_tree->Expand( groupItem );
+    }
+
     m_tree->Expand( root );
 
     for( const NODE_KEY& key : expanded )
@@ -535,7 +642,8 @@ void DIALOG_PCB_RULES::selectNode( const NODE_KEY& aKey )
 
         if( aKey.m_type == NODE_TYPE::RULE )
             fallback.m_type = NODE_TYPE::KIND;
-        else if( aKey.m_type == NODE_TYPE::KIND || aKey.m_type == NODE_TYPE::CATEGORY )
+        else if( aKey.m_type == NODE_TYPE::KIND || aKey.m_type == NODE_TYPE::CATEGORY
+                 || aKey.m_type == NODE_TYPE::SETTINGS || aKey.m_type == NODE_TYPE::SETTINGS_GROUP )
             fallback = NODE_KEY();
 
         if( !( fallback == aKey ) && findNode( m_tree->GetRootItem(), fallback, found ) )
@@ -593,6 +701,10 @@ void DIALOG_PCB_RULES::fillRows()
 
     case NODE_TYPE::KIND:
     case NODE_TYPE::RULE: m_tableRows = m_view->RowsOfKind( key.m_kind ); break;
+
+    // A page of settings has no rows, and a group of them shows nothing
+    case NODE_TYPE::SETTINGS_GROUP:
+    case NODE_TYPE::SETTINGS: break;
     }
 
     m_grid->CancelPendingChanges();
@@ -660,6 +772,8 @@ void DIALOG_PCB_RULES::showPage()
         }
     }
 
+    showSettingsPage( key );
+
     m_pageHost->Show( m_page != nullptr );
     m_pageHost->GetParent()->Layout();
 
@@ -671,8 +785,225 @@ void DIALOG_PCB_RULES::showPage()
 }
 
 
+wxWindow* DIALOG_PCB_RULES::settingsPanel( SETTINGS_PAGE aPage )
+{
+    if( auto it = m_settingsPanels.find( aPage ); it != m_settingsPanels.end() )
+        return it->second;
+
+    BOARD_DESIGN_SETTINGS& boardSettings = m_frame->GetBoard()->GetDesignSettings();
+    wxWindow*              panel = nullptr;
+
+    switch( aPage )
+    {
+    case SETTINGS_PAGE::BOARD_MINIMUMS:
+        PANEL_SETUP_CONSTRAINTS::CopySettings( boardSettings, *m_stagedSettings );
+        panel = new PANEL_SETUP_CONSTRAINTS( m_settingsHost, m_frame, m_document.get(), *m_stagedSettings );
+        break;
+
+    case SETTINGS_PAGE::MASK_AND_PASTE:
+        PANEL_SETUP_MASK_AND_PASTE::CopySettings( boardSettings, *m_stagedSettings );
+        panel = new PANEL_SETUP_MASK_AND_PASTE( m_settingsHost, m_frame, *m_stagedSettings );
+        break;
+
+    case SETTINGS_PAGE::PREDEFINED_SIZES: panel = new PANEL_SETUP_TRACKS_AND_VIAS( m_settingsHost, m_frame ); break;
+    case SETTINGS_PAGE::TEARDROPS: panel = new PANEL_SETUP_TEARDROPS( m_settingsHost, m_frame ); break;
+
+    case SETTINGS_PAGE::TUNING_PATTERNS:
+        panel = new PANEL_SETUP_TUNING_PATTERNS( m_settingsHost, m_frame, boardSettings.m_SingleTrackMeanderSettings,
+                                                 boardSettings.m_DiffPairMeanderSettings,
+                                                 boardSettings.m_SkewMeanderSettings );
+        break;
+    }
+
+    // The panel reads the board into its fields now, which is not an edit
+    {
+        m_loadingSettings = true;
+        panel->TransferDataToWindow();
+        m_loadingSettings = false;
+    }
+
+    auto markChanged = [this, aPage]( wxEvent& aEvent )
+    {
+        aEvent.Skip();
+
+        if( !m_loadingSettings )
+        {
+            m_settingsDirty.insert( aPage );
+            m_settingsChanged = true;
+        }
+    };
+
+    panel->Bind( wxEVT_TEXT, markChanged );
+    panel->Bind( wxEVT_CHECKBOX, markChanged );
+    panel->Bind( wxEVT_CHOICE, markChanged );
+    panel->Bind( wxEVT_COMBOBOX, markChanged );
+    panel->Bind( wxEVT_SPINCTRL, markChanged );
+    panel->Bind( wxEVT_SPINCTRLDOUBLE, markChanged );
+    panel->Bind( wxEVT_RADIOBUTTON, markChanged );
+    panel->Bind( wxEVT_BUTTON, markChanged );
+    panel->Bind( wxEVT_GRID_CELL_CHANGED, markChanged );
+
+    m_settingsSizer->Add( panel, 1, wxEXPAND );
+    panel->Hide();
+    m_settingsPanels[aPage] = panel;
+    return panel;
+}
+
+
+void DIALOG_PCB_RULES::showSettingsPage( const NODE_KEY& aKey )
+{
+    bool isPage = aKey.m_type == NODE_TYPE::SETTINGS;
+
+    // A page of settings takes the place of the table, its buttons and a rule's page
+    m_grid->Show( !isPage );
+    m_rightSizer->Show( m_tableButtons, !isPage );
+    m_settingsHost->Show( isPage );
+
+    for( auto& [page, panel] : m_settingsPanels )
+        panel->Show( isPage && page == aKey.m_settings );
+
+    if( !isPage )
+        return;
+
+    bool      built = m_settingsPanels.count( aKey.m_settings ) > 0;
+    wxWindow* panel = settingsPanel( aKey.m_settings );
+
+    // The limits are also set on the rules' own rows, so the page reads them again each time it is opened
+    if( built )
+    {
+        BOARD_DESIGN_SETTINGS& boardSettings = m_frame->GetBoard()->GetDesignSettings();
+
+        m_loadingSettings = true;
+
+        if( auto* minimums = dynamic_cast<PANEL_SETUP_CONSTRAINTS*>( panel ) )
+        {
+            PANEL_SETUP_CONSTRAINTS::CopySettings( boardSettings, *m_stagedSettings );
+            minimums->RefreshDefaults();
+        }
+        else if( auto* mask = dynamic_cast<PANEL_SETUP_MASK_AND_PASTE*>( panel ) )
+        {
+            PANEL_SETUP_MASK_AND_PASTE::CopySettings( boardSettings, *m_stagedSettings );
+            mask->RefreshDefaults();
+        }
+
+        m_loadingSettings = false;
+    }
+
+    panel->Show();
+    m_settingsHost->Layout();
+}
+
+
+bool DIALOG_PCB_RULES::commitSettings( bool aOnlyShown )
+{
+    NODE_KEY                   key = selectedKey();
+    std::vector<SETTINGS_PAGE> pages;
+
+    if( aOnlyShown )
+    {
+        // Leaving a page hands its limits to the board, which the table's own rows then read
+        if( key.m_type == NODE_TYPE::SETTINGS && m_settingsDirty.count( key.m_settings ) )
+            pages.push_back( key.m_settings );
+    }
+    else
+    {
+        pages.assign( m_settingsDirty.begin(), m_settingsDirty.end() );
+    }
+
+    BOARD_DESIGN_SETTINGS& boardSettings = m_frame->GetBoard()->GetDesignSettings();
+
+    for( SETTINGS_PAGE page : pages )
+    {
+        wxWindow* panel = m_settingsPanels[page];
+        bool      staged = page == SETTINGS_PAGE::BOARD_MINIMUMS || page == SETTINGS_PAGE::MASK_AND_PASTE;
+
+        // The pages that write to the board as they are read do so on OK and Apply only
+        if( aOnlyShown && !staged )
+            continue;
+
+        if( !panel->TransferDataFromWindow() )
+        {
+            if( !aOnlyShown )
+            {
+                NODE_KEY failing;
+
+                failing.m_type = NODE_TYPE::SETTINGS;
+                failing.m_settings = page;
+                selectNode( failing );
+            }
+
+            return false;
+        }
+
+        if( page == SETTINGS_PAGE::BOARD_MINIMUMS )
+            PANEL_SETUP_CONSTRAINTS::CopySettings( *m_stagedSettings, boardSettings );
+        else if( page == SETTINGS_PAGE::MASK_AND_PASTE )
+            PANEL_SETUP_MASK_AND_PASTE::CopySettings( *m_stagedSettings, boardSettings );
+
+        m_settingsDirty.erase( page );
+    }
+
+    return true;
+}
+
+
+void DIALOG_PCB_RULES::revertSettings()
+{
+    BOARD_DESIGN_SETTINGS& boardSettings = m_frame->GetBoard()->GetDesignSettings();
+
+    PANEL_SETUP_CONSTRAINTS::CopySettings( *m_originalSettings, boardSettings );
+    PANEL_SETUP_MASK_AND_PASTE::CopySettings( *m_originalSettings, boardSettings );
+    boardSettings.m_DRCSeverities = m_originalSettings->m_DRCSeverities;
+}
+
+
+void DIALOG_PCB_RULES::restartEngine()
+{
+    BOARD_DESIGN_SETTINGS& boardSettings = m_frame->GetBoard()->GetDesignSettings();
+
+    if( m_frame->GetBoard()->GetDesignRulesPath().IsEmpty() )
+        return;
+
+    try
+    {
+        boardSettings.m_DRCEngine->InitEngine( m_frame->GetBoard()->GetDesignRulesPath() );
+    }
+    catch( PARSE_ERROR& )
+    {
+        // DRC reports any compile problem when it runs
+    }
+}
+
+
+bool DIALOG_PCB_RULES::ShowSettingsPage( const wxString& aTitle )
+{
+    for( const auto& [page, title] : SettingsPages() )
+    {
+        if( title != aTitle )
+            continue;
+
+        NODE_KEY key;
+
+        key.m_type = NODE_TYPE::SETTINGS;
+        key.m_settings = page;
+
+        // A filter would hide the page
+        if( !m_search->GetValue().IsEmpty() )
+            m_search->ChangeValue( wxEmptyString );
+
+        rebuildTree( key );
+        return selectedKey() == key;
+    }
+
+    return false;
+}
+
+
 bool DIALOG_PCB_RULES::commitPage()
 {
+    if( !commitSettings( true ) )
+        return false;
+
     if( !m_page || !m_page->IsDirty() )
         return true;
 
@@ -776,7 +1107,7 @@ void DIALOG_PCB_RULES::revertValueEdits()
 
 bool DIALOG_PCB_RULES::hasChanges() const
 {
-    return m_document->IsModified() || !m_valueEdits.empty() || ( m_page && m_page->IsDirty() );
+    return m_document->IsModified() || !m_valueEdits.empty() || ( m_page && m_page->IsDirty() ) || m_settingsChanged;
 }
 
 
@@ -1161,6 +1492,150 @@ bool DIALOG_PCB_RULES::SaveRules()
 }
 
 
+void DIALOG_PCB_RULES::onImportSettings()
+{
+    // What the open page holds is written first, so the import does not read the page over its edits
+    if( !commitPage() )
+        return;
+
+    DIALOG_IMPORT_SETTINGS importDlg( this, m_frame, DIALOG_IMPORT_SETTINGS::SCOPE::RULES_EDITOR );
+
+    if( importDlg.ShowModal() == wxID_CANCEL )
+        return;
+
+    wxFileName boardFn( importDlg.GetFilePath() );
+
+    SCRATCH_PROJECT scratch( *m_frame->GetSettingsManager(), boardFn.GetFullPath(), /*aRequireProjectFile=*/true );
+
+    if( !scratch.IsValid() )
+    {
+        DisplayErrorMessage( this, wxString::Format( _( "Error importing settings from board:\n"
+                                                        "Associated project file for %s could not be loaded" ),
+                                                     boardFn.GetFullPath() ) );
+        return;
+    }
+
+    PROJECT*               otherProject = scratch.GetProject();
+    IO_RELEASER<PCB_IO>    pi( PCB_IO_MGR::FindPlugin( PCB_IO_MGR::KICAD_SEXP ) );
+    std::unique_ptr<BOARD> otherBoard;
+
+    try
+    {
+        WX_PROGRESS_REPORTER progressReporter( this, _( "Load PCB" ), 1, PR_CAN_ABORT );
+
+        pi->SetProgressReporter( &progressReporter );
+        otherBoard = pi->LoadBoard( boardFn.GetFullPath() );
+    }
+    catch( const IO_CANCELLED& )
+    {
+        return;
+    }
+    catch( const IO_ERROR& error )
+    {
+        DisplayErrorMessage( this, wxString::Format( _( "Error loading board file:\n%s" ), boardFn.GetFullPath() ),
+                             error.What() );
+        return;
+    }
+
+    BOARD* other = otherBoard.get();
+
+    other->SetProject( otherProject );
+
+    // Always detach before destruction, except from the project that is open: that would drop its settings
+    const bool activeProject = ( otherProject == &m_frame->Prj() );
+
+    struct BOARD_DETACH_GUARD
+    {
+        BOARD* board;
+        bool   skip;
+
+        ~BOARD_DETACH_GUARD()
+        {
+            if( board && !skip )
+                board->ClearProject();
+        }
+    } detachGuard{ other, activeProject };
+
+    BOARD_DESIGN_SETTINGS&       boardSettings = m_frame->GetBoard()->GetDesignSettings();
+    const BOARD_DESIGN_SETTINGS& otherSettings = other->GetDesignSettings();
+
+    auto builtPanel = [this]( SETTINGS_PAGE aPage ) -> wxWindow*
+    {
+        auto it = m_settingsPanels.find( aPage );
+        return it == m_settingsPanels.end() ? nullptr : it->second;
+    };
+
+    // The limits and defaults go to the board and the panel showing them reads them again; Cancel puts them back
+    if( importDlg.m_ConstraintsOpt->GetValue() )
+    {
+        PANEL_SETUP_CONSTRAINTS::CopySettings( otherSettings, boardSettings );
+
+        if( auto* panel = dynamic_cast<PANEL_SETUP_CONSTRAINTS*>( builtPanel( SETTINGS_PAGE::BOARD_MINIMUMS ) ) )
+        {
+            PANEL_SETUP_CONSTRAINTS::CopySettings( boardSettings, *m_stagedSettings );
+            m_loadingSettings = true;
+            panel->RefreshDefaults();
+            m_loadingSettings = false;
+        }
+
+        m_settingsChanged = true;
+    }
+
+    if( importDlg.m_MaskAndPasteOpt->GetValue() )
+    {
+        PANEL_SETUP_MASK_AND_PASTE::CopySettings( otherSettings, boardSettings );
+
+        if( auto* panel = dynamic_cast<PANEL_SETUP_MASK_AND_PASTE*>( builtPanel( SETTINGS_PAGE::MASK_AND_PASTE ) ) )
+        {
+            PANEL_SETUP_MASK_AND_PASTE::CopySettings( boardSettings, *m_stagedSettings );
+            m_loadingSettings = true;
+            panel->RefreshDefaults();
+            m_loadingSettings = false;
+        }
+
+        m_settingsChanged = true;
+    }
+
+    // These pages write to the board on OK and Apply, so the import goes into the page, not the board
+    if( importDlg.m_TracksAndViasOpt->GetValue() )
+    {
+        static_cast<PANEL_SETUP_TRACKS_AND_VIAS*>( settingsPanel( SETTINGS_PAGE::PREDEFINED_SIZES ) )
+                ->ImportSettingsFrom( other );
+        m_settingsDirty.insert( SETTINGS_PAGE::PREDEFINED_SIZES );
+        m_settingsChanged = true;
+    }
+
+    if( importDlg.m_TeardropsOpt->GetValue() )
+    {
+        static_cast<PANEL_SETUP_TEARDROPS*>( settingsPanel( SETTINGS_PAGE::TEARDROPS ) )->ImportSettingsFrom( other );
+        m_settingsDirty.insert( SETTINGS_PAGE::TEARDROPS );
+        m_settingsChanged = true;
+    }
+
+    if( importDlg.m_TuningPatternsOpt->GetValue() )
+    {
+        static_cast<PANEL_SETUP_TUNING_PATTERNS*>( settingsPanel( SETTINGS_PAGE::TUNING_PATTERNS ) )
+                ->ImportSettingsFrom( other );
+        m_settingsDirty.insert( SETTINGS_PAGE::TUNING_PATTERNS );
+        m_settingsChanged = true;
+    }
+
+    if( importDlg.m_SeveritiesOpt->GetValue() )
+    {
+        boardSettings.m_DRCSeverities = otherSettings.m_DRCSeverities;
+        m_settingsChanged = true;
+    }
+
+    if( importDlg.m_CustomRulesOpt->GetValue() )
+    {
+        m_document->LoadFrom( other->GetDesignRulesPath() );
+        documentChanged( selectedKey() );
+    }
+
+    setMessage( _( "Settings imported from the other board. OK or Apply keeps them." ) );
+}
+
+
 void DIALOG_PCB_RULES::onReport()
 {
     if( !commitPage() )
@@ -1175,6 +1650,10 @@ void DIALOG_PCB_RULES::onReport()
     case NODE_TYPE::CATEGORY: title = DRC_RULE_KINDS::CategoryName( selected.m_category ); break;
     case NODE_TYPE::KIND:
     case NODE_TYPE::RULE: title = DRC_RULE_KINDS::Get( selected.m_kind ).GetName(); break;
+
+    // The table is not shown on a page of settings, so its report is the whole table
+    case NODE_TYPE::SETTINGS_GROUP:
+    case NODE_TYPE::SETTINGS: title = _( "Design Rules" ); break;
     }
 
     // The table as it stands, so the report is what is on the screen
@@ -1367,10 +1846,22 @@ bool DIALOG_PCB_RULES::TransferDataFromWindow()
     if( !commitPage() )
         return false;
 
+    // The pages of limits and defaults go to the board before the rules are saved against them
+    if( !commitSettings( false ) )
+        return false;
+
     bool hadValueEdits = !m_valueEdits.empty();
 
     if( !saveRules() )
         return false;
+
+    if( m_settingsChanged )
+    {
+        restartEngine();
+        m_frame->OnModify();
+        m_frame->RefreshProjectSettings();
+        m_settingsChanged = false;
+    }
 
     // A net class or default value was written to the board's settings as it was edited
     if( hadValueEdits )
@@ -1378,6 +1869,9 @@ bool DIALOG_PCB_RULES::TransferDataFromWindow()
         m_frame->OnModify();
         m_valueEdits.clear();
     }
+
+    // Cancel puts back what Apply wrote last, not what the editor opened with
+    m_originalSettings = std::make_unique<BOARD_DESIGN_SETTINGS>( m_frame->GetBoard()->GetDesignSettings() );
 
     m_view->Rebuild();
     fillRows();
@@ -1416,6 +1910,7 @@ void DIALOG_PCB_RULES::onCancel( wxCommandEvent& aEvent )
         return;
     }
 
+    revertSettings();
     revertValueEdits();
     aEvent.Skip();
 }
@@ -1432,6 +1927,7 @@ void DIALOG_PCB_RULES::onClose( wxCloseEvent& aEvent )
         return;
     }
 
+    revertSettings();
     revertValueEdits();
     aEvent.Skip();
 }

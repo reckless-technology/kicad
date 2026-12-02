@@ -28,6 +28,7 @@
 #include <plotters/plotter.h>
 #include <confirm.h>
 #include <pcb_edit_frame.h>
+#include <dialogs/dialog_pcb_rules.h>
 #include <project/project_file.h>
 #include <pcbplot.h>
 #include <pgm_base.h>
@@ -1610,7 +1611,8 @@ void DIALOG_PLOT::onBoardSetup( wxHyperlinkEvent& aEvent [[maybe_unused]] )
 
     if( parent )
     {
-        parent->ShowBoardSetupDialog( _( "Solder Mask/Paste" ) );
+        parent->ShowRulesEditorDialog(
+                DIALOG_PCB_RULES::SettingsPageTitle( DIALOG_PCB_RULES::SETTINGS_PAGE::MASK_AND_PASTE ), this );
 
         // Update warnings on return to this dialog
         reInitDialog();

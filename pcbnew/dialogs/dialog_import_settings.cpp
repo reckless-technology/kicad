@@ -31,7 +31,7 @@
 #include <dialog_import_settings.h>
 
 
-DIALOG_IMPORT_SETTINGS::DIALOG_IMPORT_SETTINGS( wxWindow* aParent, PCB_EDIT_FRAME* aFrame ) :
+DIALOG_IMPORT_SETTINGS::DIALOG_IMPORT_SETTINGS( wxWindow* aParent, PCB_EDIT_FRAME* aFrame, SCOPE aScope ) :
         DIALOG_IMPORT_SETTINGS_BASE( aParent ),
         m_frame( aFrame )
 {
@@ -54,6 +54,43 @@ DIALOG_IMPORT_SETTINGS::DIALOG_IMPORT_SETTINGS( wxWindow* aParent, PCB_EDIT_FRAM
                   m_FormattingOpt,     m_ConstraintsOpt,    m_TracksAndViasOpt,       m_ZonesOpt,
                   m_TeardropsOpt,      m_TuningPatternsOpt, m_NetclassesOpt,          m_ComponentClassesOpt,
                   m_TuningProfilesOpt, m_CustomRulesOpt,    m_SeveritiesOpt };
+
+    // Each dialog offers what it edits: the rules' settings are not in Board Setup, and its are not in the editor
+    const std::vector<wxCheckBox*> rulesOptions = { m_MaskAndPasteOpt, m_ConstraintsOpt,    m_TracksAndViasOpt,
+                                                    m_TeardropsOpt,    m_TuningPatternsOpt, m_CustomRulesOpt,
+                                                    m_SeveritiesOpt };
+    const std::vector<wxCheckBox*> removedFromBoardSetup = { m_MaskAndPasteOpt,   m_ConstraintsOpt, m_TeardropsOpt,
+                                                             m_TuningPatternsOpt, m_CustomRulesOpt, m_SeveritiesOpt };
+
+    auto contains = []( const std::vector<wxCheckBox*>& aList, wxCheckBox* aOption )
+    {
+        return std::find( aList.begin(), aList.end(), aOption ) != aList.end();
+    };
+
+    // The pre-defined sizes are the editor's; Board Setup keeps the via stacks the same option carried
+    if( aScope == SCOPE::BOARD_SETUP )
+        m_TracksAndViasOpt->SetLabel( _( "Microvia stacks" ) );
+
+    std::vector<wxCheckBox*> offered;
+
+    for( wxCheckBox* option : m_options )
+    {
+        bool shown = aScope == SCOPE::RULES_EDITOR ? contains( rulesOptions, option )
+                                                   : !contains( removedFromBoardSetup, option );
+
+        option->Show( shown );
+
+        if( shown )
+            offered.push_back( option );
+    }
+
+    m_options = offered;
+
+    if( aScope == SCOPE::RULES_EDITOR )
+        SetTitle( _( "Import Rules and Defaults From Another Board" ) );
+
+    Layout();
+    GetSizer()->Fit( this );
 
     m_buttonsSizer->Layout();
 
