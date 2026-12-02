@@ -70,7 +70,7 @@ def toggle_and_check( session, editor ):
     press_until( session, window, SCREEN, '%s to go full screen' % editor )
     session.wait_idle( None )
     # the version string in the sheet's title block changes with every commit
-    masks = [ ( 845, 745, 360, 60 ) ] if editor == 'eeschema' else []
+    masks = [ ( 845, 740, 360, 72 ) ] if editor == 'eeschema' else []
     session.check_picture( '%s_full_screen' % editor, None, masks = masks )
 
     # Alt+F5 again: the size it had
