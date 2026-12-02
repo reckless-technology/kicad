@@ -163,6 +163,9 @@ void FOOTPRINT_EDIT_FRAME::doReCreateMenuBar()
     viewMenu->Add( ACTIONS::zoomRedraw );
 
     viewMenu->AppendSeparator();
+    viewMenu->Add( ACTIONS::fullScreen );
+
+    viewMenu->AppendSeparator();
     // Drawing Mode Submenu
     ACTION_MENU* drawingModeSubMenu = new ACTION_MENU( false, selTool );
     drawingModeSubMenu->SetTitle( _( "&Drawing Mode" ) );

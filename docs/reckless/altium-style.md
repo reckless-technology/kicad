@@ -1121,7 +1121,7 @@ in the PCB editor; the schematic's pane has no controls of its own (it follows t
 a flag that keeps it away until the key brings it back. `F4` hides every shown panel (not the toolbars, the canvas or
 the message panel) and the next press shows them again; the hide is not remembered across sessions, so a frame closed
 with its panels away reopens with them away. `Shift+F5` remembers the panel that had the focus and goes back to it.
-`Alt+F5` (full screen) is not built.
+`Alt+F5` (View > Full Screen, `common.Control.fullScreen`) switches the window between full screen and its normal size with wxTopLevelWindow::ShowFullScreen, keeping the menu bar and toolbars; it is in the View menu of the schematic, PCB and footprint editors (#217). What Altium hides in full screen was not recorded.
 
 *Default layout.* the former `IsPropertiesDockedRight` helper decides the side of a layout built from scratch: the
 Properties pane (and, in the schematic and symbol editors, the selection filter that sits under it) is on the right edge
@@ -1264,6 +1264,7 @@ differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's
 | `V` `Z` | Zoom Last | `common.Control.undoZoom` | = |
 | `V` `G` `G` / `R` / `V` / `S` | Grids: cycle, reverse, toggle visible, set | `gridNext`, `gridPrev`, `toggleGrid`, `gridProperties` | = |
 | `V` `U` | Toggle Units | `common.Control.toggleUnits` | = |
+| `V` `S` (also `Alt+F5`) | Full Screen | `common.Control.fullScreen` | new (#217) |
 | `Z` … | Zoom popup: `W` window, `I`, `O`, `E` selected, `L` last, `A` all, `S` sheet | as the `V` rows | = |
 | `C` `C` | Project > Compile | `InspectionTool.runERC` | = |
 | `C` `O` | Project Options | `EditorControl.schematicSetup` | = |
@@ -1367,6 +1368,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `V` `D` (also `Ctrl+PgDn`) | Fit Document | `zoomFitScreen` | = |
 | `V` `A` / `V` `E` / `V` `Z` | Area / Selected / Zoom Last | `zoomTool` / `zoomFitSelection` / `zoomUndo` | = |
 | `V` `B` (also `Ctrl+F`) | Flip Board | `Control.flipBoard` | = |
+| `V` `S` (also `Alt+F5`) | Full Screen | `common.Control.fullScreen` | new (#217) |
 | `V` `U` (also `Q`) | Toggle Units | `toggleUnits` | = |
 | `N` `S` `A` / `N` `H` `A` | Show / hide all connection lines | `Control.showRatsnest` | = |
 | `N` `S` `N` / `N` `H` `N` | Show / hide a net's connection lines | `EditorControl.showNet` / `hideNet` | = |

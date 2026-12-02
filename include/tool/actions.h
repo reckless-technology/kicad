@@ -218,6 +218,7 @@ public:
     static TOOL_ACTION millimetersUnits;
     static TOOL_ACTION updateUnits;
     static TOOL_ACTION toggleUnits;
+    static TOOL_ACTION fullScreen;
     static TOOL_ACTION togglePolarCoords;
     static TOOL_ACTION resetLocalCoords;
 

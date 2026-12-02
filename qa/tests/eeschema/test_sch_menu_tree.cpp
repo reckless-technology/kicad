@@ -91,6 +91,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "V F", "common.Control.zoomFitObjects", true },
         { "V A", "common.Control.zoomTool", true },
         { "V E", "common.Control.zoomFitSelection", true },
+        { "V S", "common.Control.fullScreen", true },
         { "V I", "common.Control.zoomIn", true },
         { "V O", "common.Control.zoomOut", true },
         { "V Z", "common.Control.undoZoom", true },

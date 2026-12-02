@@ -1534,6 +1534,12 @@ TOOL_ACTION ACTIONS::toggleUnits( TOOL_ACTION_ARGS()
         .Tooltip( _( "Switch between imperial and metric units" ) )
         .Icon( BITMAPS::unit_mm ) );
 
+TOOL_ACTION ACTIONS::fullScreen( TOOL_ACTION_ARGS()
+                                         .Name( "common.Control.fullScreen" )
+                                         .Scope( AS_GLOBAL )
+                                         .FriendlyName( _( "Full Screen" ) )
+                                         .Tooltip( _( "Switch the window between full screen and its normal size" ) ) );
+
 TOOL_ACTION ACTIONS::togglePolarCoords( TOOL_ACTION_ARGS()
         .Name( "common.Control.togglePolarCoords" )
         .Scope( AS_GLOBAL )

@@ -657,6 +657,14 @@ int COMMON_TOOLS::ToggleUnits( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int COMMON_TOOLS::ToggleFullScreen( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    // The menu bar and the toolbars stay, so that View > Full Screen is still there to leave it by
+    m_frame->ShowFullScreen( !m_frame->IsFullScreen(), wxFULLSCREEN_NOBORDER | wxFULLSCREEN_NOCAPTION );
+    return 0;
+}
+
+
 int COMMON_TOOLS::TogglePolarCoords( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     m_frame->SetStatusText( wxEmptyString );
@@ -843,6 +851,7 @@ void COMMON_TOOLS::setTransitions()
     Go( &COMMON_TOOLS::SwitchUnits,         ACTIONS::millimetersUnits.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleUnits,         ACTIONS::toggleUnits.MakeEvent() );
     Go( &COMMON_TOOLS::TogglePolarCoords,   ACTIONS::togglePolarCoords.MakeEvent() );
+    Go( &COMMON_TOOLS::ToggleFullScreen, ACTIONS::fullScreen.MakeEvent() );
     Go( &COMMON_TOOLS::ResetLocalCoords,    ACTIONS::resetLocalCoords.MakeEvent() );
 
     // Misc

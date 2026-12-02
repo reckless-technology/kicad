@@ -352,4 +352,43 @@ BOOST_AUTO_TEST_CASE( TheAlignKeysAndCtrlBAndCtrlHAreBoundAsAltiumHasThem )
 }
 
 
+BOOST_AUTO_TEST_CASE( FullScreenIsOnAltF5InEveryEditorAndNothingElseHoldsIt )
+{
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
+    const int            altF5 = static_cast<int>( MD_ALT ) + static_cast<int>( WXK_F5 );
+
+    const TOOL_ACTION* fullScreen = nullptr;
+
+    for( const TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
+    {
+        if( action->GetName() == "common.Control.fullScreen" )
+            fullScreen = action;
+    }
+
+    BOOST_REQUIRE( fullScreen );
+
+    for( const std::string& scope : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
+    {
+        BOOST_CHECK_EQUAL( ACTION_MANAGER::ResolveHotKey( *fullScreen, std::map<std::string, int>(), layer,
+                                                          HOTKEY_BINDING_MAP(), scope )
+                                   .first,
+                           altF5 );
+
+        for( const TOOL_ACTION* other : ACTION_MANAGER::GetActionList() )
+        {
+            std::string otherScope = HotKeyScopeOf( other->GetName() );
+
+            if( other == fullScreen || ( otherScope != "common." && otherScope != scope ) )
+                continue;
+
+            std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey( *other, std::map<std::string, int>(), layer,
+                                                                      HOTKEY_BINDING_MAP(), scope );
+
+            BOOST_CHECK_MESSAGE( keys.first != altF5 && keys.second != altF5, other->GetName()
+                                                                                      << " also holds Alt+F5" );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
