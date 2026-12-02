@@ -19,7 +19,7 @@ track makes the heads-up display list the violation above its net line; the righ
 its entry opens the detail box (rule, kind, measured against required, objects and layers), whose Open Rule opens the
 rules editor on that rule. The detail box and the editor are captured.
 
-The checker is the stock Design Rules Checker dialog until the Altium-style one replaces it.
+The check is run from the Design Rule Checker (T D, Run Design Rule Check...), as in the overlay case.
 """
 
 import os
@@ -29,11 +29,9 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+import case_drc_dialog as checker
 
-RUN_DRC_BUTTON = ( 1088, 713 )
-CLOSE_BUTTON = ( 995, 713 )
 ZOOM_IN_BUTTON = ( 417, 45 )
-DIALOG_TITLE = r'^Design Rules Checker'
 DETAIL_TITLE = r'^Violation Details'
 EDITOR_TITLE = r'^PCB Rules and Constraints Editor'
 
@@ -58,25 +56,14 @@ EDITOR_CANCEL_BUTTON = ( 1306, 946 )
 def case( session, arguments ):
     session.start_editor( 'pcbnew' )
 
-    # The rule names one resistor's neighborhood, as in the overlay case: a rule on the whole board hits the checker's
-    # per-kind limit, and which violations are reported then depends on thread timing
-    rules_path = os.path.join( session.project_directory, 'pic_programmer.kicad_dru' )
+    # The rule names one resistor's neighborhood, as in the overlay case
+    checker.write_rules( session )
 
-    with open( rules_path, 'w' ) as rules:
-        rules.write( '(version 1)\n(rule big_clearance\n  (constraint clearance (min 100mil))\n'
-                     '  (condition "A.memberOfFootprint(\'R14\') || B.memberOfFootprint(\'R14\')"))\n' )
+    checker.run_check( session )
 
-    session.key( 't', 'd' )
-    harness.wait_for( lambda: session.search_windows( DIALOG_TITLE ), 15, 'the Design Rules Checker' )
+    # The panel opened by the run is closed again, and the canvas is as it was
+    session.key( 'v', 'p', 'm' )
     session.wait_idle( None )
-    session.click( *RUN_DRC_BUTTON )
-    session.wait_idle( None, timeout = 120 )
-
-    dialog = session.search_windows( DIALOG_TITLE )
-    session.raise_window( dialog[0] )
-    session.wait_idle( None )
-    session.click( *CLOSE_BUTTON )
-    harness.wait_for( lambda: not session.search_windows( DIALOG_TITLE ), 10, 'the checker to close' )
 
     for _ in range( 3 ):
         session.click( *ZOOM_IN_BUTTON )
