@@ -909,8 +909,6 @@ wxString GetISO8601CurrentDateTime()
 
 int StrNumCmp( const wxString& aString1, const wxString& aString2, CMP_T aCaseSensitivity )
 {
-    int nb1 = 0, nb2 = 0;
-
     auto str1 = aString1.begin();
     auto str2 = aString2.begin();
 
@@ -924,28 +922,36 @@ int StrNumCmp( const wxString& aString1, const wxString& aString2, CMP_T aCaseSe
 
         if( wxIsdigit( c1 ) && wxIsdigit( c2 ) ) // Both characters are digits, do numeric compare.
         {
-            nb1 = 0;
-            nb2 = 0;
+            // Compare the runs as numbers without converting them: a run of any length is ordered by its
+            // length once leading zeros are dropped, then digit by digit, so it cannot overflow an integer.
+            std::string digits1;
+            std::string digits2;
 
             do
             {
                 c1 = *str1;
-                nb1 = nb1 * 10 + (int) c1 - '0';
+
+                if( !digits1.empty() || c1 != '0' )
+                    digits1.push_back( static_cast<char>( (int) c1 - '0' ) );
+
                 ++str1;
             } while( str1 != str1End && wxIsdigit( *str1 ) );
 
             do
             {
                 c2 = *str2;
-                nb2 = nb2 * 10 + (int) c2 - '0';
+
+                if( !digits2.empty() || c2 != '0' )
+                    digits2.push_back( static_cast<char>( (int) c2 - '0' ) );
+
                 ++str2;
             } while( str2 != str2End && wxIsdigit( *str2 ) );
 
-            if( nb1 < nb2 )
-                return -1;
+            if( digits1.size() != digits2.size() )
+                return digits1.size() < digits2.size() ? -1 : 1;
 
-            if( nb1 > nb2 )
-                return 1;
+            if( int digitCompare = digits1.compare( digits2 ); digitCompare != 0 )
+                return digitCompare < 0 ? -1 : 1;
 
             c1 = ( str1 != str1End ) ? *str1 : wxUniChar( 0 );
             c2 = ( str2 != str2End ) ? *str2 : wxUniChar( 0 );
