@@ -339,8 +339,9 @@ MENU_DEF PcbMenuBar()
                             M::Item( _( "&Decrease Layer Opacity" ), PCB_ACTIONS::layerAlphaDec ),
                             M::Item( _( "&Increase Layer Opacity" ), PCB_ACTIONS::layerAlphaInc ) } ) } );
 
-    M project = M::Submenu( _( "Proje&ct" ), { M::Item( _( "&Compile (Run DRC)..." ), PCB_ACTIONS::runDRC ),
+    M project = M::Submenu( _( "Proje&ct" ), { M::Item( _( "&Compile" ), PCB_ACTIONS::compileDRC ),
                                                M::Item( _( "Project &Options..." ), PCB_ACTIONS::boardSetup ),
+                                               M::Item( _( "Browse &Violations" ), PCB_ACTIONS::browseViolations ),
                                                M::Separator(), M::Item( _( "&Next Marker" ), ACTIONS::nextMarker ),
                                                M::Item( _( "&Previous Marker" ), ACTIONS::prevMarker ),
                                                M::Item( _( "&Exclude Marker" ), ACTIONS::excludeMarker ) } );
@@ -360,6 +361,7 @@ MENU_DEF PcbMenuBar()
     M tools = M::Submenu(
             _( "&Tools" ),
             { M::Item( _( "&Design Rule Check..." ), PCB_ACTIONS::runDRC ),
+              M::Item( _( "Reset Error &Markers" ), PCB_ACTIONS::resetErrorMarkers ),
               M::Submenu( _( "Poly&gon Pours" ),
                           { M::Item( _( "Repour &All" ), PCB_ACTIONS::zoneFillAll ),
                             M::Item( _( "&Repour Selected" ), PCB_ACTIONS::zoneFill ),
@@ -387,7 +389,7 @@ MENU_DEF PcbMenuBar()
               M::Separator(),
               M::Item( _( "&Footprint Editor" ), ACTIONS::showFootprintEditor ),
               M::Item( _( "Update Footprints from Librar&y..." ), PCB_ACTIONS::updateFootprints ),
-              M::Item( _( "&Migrate 3D Models..." ), PCB_ACTIONS::migrate3DModels ),
+              M::Item( _( "Migrate &3D Models..." ), PCB_ACTIONS::migrate3DModels ),
               M::Item( _( "Collect 3D Model&s..." ), PCB_ACTIONS::collect3DModels ),
               M::Item( _( "Dr&ill Groups..." ), PCB_ACTIONS::showDrillGroups ),
               M::Separator(),

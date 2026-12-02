@@ -858,7 +858,8 @@ and the global action that held the key idle stays where it was.
   and `ShowViaSizeMenu` (`Shift+V`). The two menus are `TRACK_WIDTH_MENU` shown at the cursor, the first with its track widths and
   the three ways to choose them (starting track, net class, custom), the second with the via sizes; both change the same board
   design settings as the menu does and refresh the route. They are context actions so that idle `Shift+W` (previous track
-  width) and `Shift+V` (cycle layer pair presets) stay as they were; the table binds both explicitly.
+  width) stays as it was and `Shift+V` (cycle layer pair presets, since given to Browse Violations, piece C6) is the idle key of
+  the checker's Messages; the table binds both explicitly.
 - *Look-ahead* is the router setting `fix_all_segments` the other way round: look-ahead off, the default, fixes everything up to
   the cursor on a click, as the owner routes. `1` flips it for the session only. `PNS::ROUTING_SETTINGS` holds the choice beside the
   parameter and never stores it (`GetFixAllSegments()` is what the placers read; `GetStoredFixAllSegments()` is the parameter, and
@@ -1377,7 +1378,9 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `D` `U` | Update Schematics: back annotation, a count of the differences and then an Engineering Change Order (5.13) | Update Schematic from PCB | = |
 | `D` `T` | Manage Layer Sets | layer presets (Appearance panel) | = |
 | `D` `N` | Netlist | `Control.showNetInspector` | = |
-| `T` `D` | Design Rule Check | `DRCTool.runDRC` | = |
+| `T` `D` | Design Rule Check: the Design Rule Checker dialog (Report Options, Rules To Check with Online, Batch and Severity) | `DRCTool.runDRC` | new (C6) |
+| `T` `M` | Reset Error Markers | `DRCTool.resetErrorMarkers` | new (C6) |
+| `Shift+V` | Browse Violations: the Messages panel on the violations (idle; while routing it is the via-size popup) | `DRCTool.browseViolations` | new (C6) |
 | `T` `G` `A` | Polygon Pours > Repour All | `ZoneFiller.zoneFillAll` | = |
 | `T` `G` `R` | Repour Selected | `ZoneFiller.zoneFill` | = |
 | `T` `G` `M` | Polygon Manager | `Control.zonesManager` | = |
@@ -1395,7 +1398,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `R` `B` | Board Information | `InspectionTool.ShowBoardStatistics` | = |
 | `R` `M` (also `Ctrl+M`) | Measure Distance | `measureTool` | = |
 | `R` `P` | Measure Primitives | `InspectionTool.InspectClearance` | = |
-| `C` `C` / `C` `O` | Compile / Project Options | `runDRC` / `boardSetup` | = |
+| `C` `C` / `C` `O` | Compile (the batch check with the saved settings, no dialog) / Project Options | `compileDRC` / `boardSetup` | new (C6) / = |
 
 ### 6.4 PCB direct and in-command keys
 

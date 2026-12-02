@@ -901,6 +901,31 @@ void PCB_EDIT_FRAME::ToggleConstraintsPanel()
 }
 
 
+void PCB_EDIT_FRAME::ShowMessagesPanel()
+{
+    wxAuiPaneInfo& pane = m_auimgr.GetPane( MessagesPaneName() );
+
+    if( !pane.IsOk() )
+        return;
+
+    if( !pane.IsShown() )
+    {
+        pane.Show( true );
+        m_auimgr.Update();
+    }
+
+    if( m_messagesSource )
+        m_messagesSource->Refresh();
+}
+
+
+void PCB_EDIT_FRAME::ForgetUndoItems( const std::unordered_set<const EDA_ITEM*>& aItems )
+{
+    m_undoList.ForgetItems( aItems );
+    m_redoList.ForgetItems( aItems );
+}
+
+
 void PCB_EDIT_FRAME::ToggleMessagesPanel()
 {
     wxAuiPaneInfo& pane = m_auimgr.GetPane( MessagesPaneName() );

@@ -58,6 +58,7 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_dimension_properties_base.cpp
     dialogs/dialog_drc.cpp
     dialogs/dialog_drc_base.cpp
+    dialogs/dialog_design_rule_check.cpp
     dialogs/dialog_drc_job_config.cpp
     dialogs/dialog_board_stats_job.cpp
     dialogs/dialog_board_stats_job_base.cpp
@@ -375,6 +376,7 @@ set( PCBNEW_DRC_SRCS
     drc/rule_editor/drc_re_rule_saver.cpp
     drc/rule_editor/drc_rule_document.cpp
     drc/rule_editor/drc_rule_kinds.cpp
+    drc/drc_check_settings.cpp
     drc/drc_violation_index.cpp
     drc/drc_violation_overlay.cpp
     drc/drc_violation_text.cpp

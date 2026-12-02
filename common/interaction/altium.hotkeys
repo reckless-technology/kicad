@@ -121,6 +121,10 @@ pcbnew.Control.showAppearanceObjects	Ctrl+D
 pcbnew.Control.maskLevelDown	[
 pcbnew.Control.maskLevelUp	]
 pcbnew.Control.showGridMenu	G
+# Browse Violations (design 5.5, piece C6): Shift+V shows the Messages panel on the design rule violations. The key was the
+# layer pair presets' cycle (pcbnew.Control.layerPairPresetCycle), which loses it; while a route is on the stack the
+# router's own ShowViaSizeMenu below still has Shift+V.
+pcbnew.DRCTool.browseViolations	Shift+V
 # Heads-up display (5.7, step 8). Shift+H shows or hides it and Shift+G makes it follow the cursor, which takes the
 # key from gridPrev in the PCB editors; the schematic keeps it. Insert zeroes the delta through
 # pcbnew.Control.resetHeadsUpDelta, which runs common.Control.resetLocalCoords. That action is common.*, so binding
@@ -182,11 +186,11 @@ pcbnew.InteractiveRouter.layerPrevWhileRouting	Num Pad -	-
 pcbnew.Control.layerNextVisible	Num Pad +	+
 pcbnew.Control.layerPrevVisible	Num Pad -	-
 # What the keys above would take from an idle editor stays where it was: a key bound here is taken from every action of the
-# editor that has it, and these are the actions that had Shift+R, Shift+W, Shift+V, Ctrl+L and 9. (The footprint editor's
-# Ctrl+L, which focuses the library tree search, is taken and not given back.)
+# editor that has it, and these are the actions that had Shift+R, Shift+W, Ctrl+L and 9. (Shift+V, the layer pair
+# presets' cycle, goes to Browse Violations above and is not given back. The footprint editor's Ctrl+L, which focuses the
+# library tree search, is taken and not given back.)
 pcbnew.InteractiveEdit.rotateCw	Shift+R
 pcbnew.EditorControl.trackWidthDec	Shift+W
-pcbnew.Control.layerPairPresetCycle	Shift+V
 pcbnew.LengthTuner.Settings	Ctrl+L
 pcbnew.LengthTuner.TuneDiffPairSkew	9
 pcbnew.InteractiveRouter.CustomTrackViaSize	Tab

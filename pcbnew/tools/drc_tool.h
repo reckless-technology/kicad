@@ -21,6 +21,7 @@
 #define DRC_TOOL_H
 
 #include <board_commit.h>
+#include <kiid.h>
 #include <board.h>
 #include <pcb_marker.h>
 #include <geometry/seg.h>
@@ -38,6 +39,8 @@ class DIALOG_DRC;
 class DRC_ITEM;
 class WX_PROGRESS_REPORTER;
 class DRC_ENGINE;
+class DIALOG_DESIGN_RULE_CHECK;
+struct DRC_BATCH_OPTIONS;
 
 
 class DRC_TOOL : public PCB_TOOL_BASE
@@ -58,6 +61,24 @@ public:
     void ShowDRCDialog( wxWindow* aParent );
 
     int ShowDRCDialog( const TOOL_EVENT& aEvent );
+
+    /// T D: the Design Rule Checker dialog, which runs the batch check when it is asked to
+    int ShowCheckerDialog( const TOOL_EVENT& aEvent );
+
+    /// C C: the batch check with the saved settings, and no dialog
+    int CompileDRC( const TOOL_EVENT& aEvent );
+
+    /// T M: delete the violations from the board; waived ones stay
+    int ResetErrorMarkers( const TOOL_EVENT& aEvent );
+
+    /// Shift+V: show the Messages panel on the violations
+    int BrowseViolations( const TOOL_EVENT& aEvent );
+
+    /**
+     * Run the batch check as \a aOptions say, in place of the markers the board has: the markers it finds go to the
+     * board, which fills the Messages panel and the overlay, and the Messages panel is shown when it is done.
+     */
+    void RunBatch( const DRC_BATCH_OPTIONS& aOptions );
 
     DIALOG_DRC* GetDRCDialog() { return m_drcDialog; }
 
@@ -110,12 +131,19 @@ private:
 
     EDA_UNITS userUnits() const { return m_editFrame->GetUserUnits(); }
 
+    /// Delete the board's DRC markers (and the waived ones too when \a aIncludeExclusions), view and all
+    void deleteMarkers( bool aIncludeExclusions );
+
+    /// Go to the next (\a aStep 1) or previous (-1) violation: show and select it
+    void stepMarker( int aStep );
+
 private:
     PCB_EDIT_FRAME*             m_editFrame;
     BOARD*                      m_pcb;
     DIALOG_DRC*                 m_drcDialog;
     bool                        m_drcRunning;
     std::shared_ptr<DRC_ENGINE> m_drcEngine;
+    KIID                        m_lastMarkerId; ///< The violation Next and Previous Marker went to last
 };
 
 
