@@ -101,6 +101,26 @@ wxString ObjectDetailLine( const OBJECT& aObject, EDA_UNITS aUnits );
  */
 std::vector<wxString> HoverLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard, const KIID& aItemId,
                                   EDA_UNITS aUnits, int aLimit = HOVER_LINE_LIMIT );
+
+/**
+ * The hover lines of several items at once (the object under the cursor and the footprint it belongs to), a violation
+ * that names more than one of them listed once, cut at \a aLimit with "and n more".
+ */
+std::vector<wxString> HoverLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard,
+                                  const std::vector<KIID>& aItemIds, EDA_UNITS aUnits, int aLimit = HOVER_LINE_LIMIT );
+
+/// How the detail box and the Messages detail name the rule that decided a violation: "Rule: Clearance_HV",
+/// "Net class: HV", "Rule: board setup default". Empty when no rule did.
+wxString RuleText( const DRC_RULE_IDENTITY& aIdentity );
+
+/**
+ * The lines of the detail box of a violation: the rule, the kind, what was measured and what was required, each
+ * object with its layers, net and position, and the layers all of them are on.
+ */
+std::vector<wxString> DetailLines( const DRC_ITEM& aViolation, const BOARD& aBoard, EDA_UNITS aUnits );
+
+/// The label of a right-click submenu entry: "Violation 1: Clearance Constraint (5mil < 8mil)"
+wxString MenuLabel( const DRC_ITEM& aViolation, int aNumber, EDA_UNITS aUnits );
 } // namespace DRC_VIOLATION_TEXT
 
 #endif // DRC_VIOLATION_TEXT_H

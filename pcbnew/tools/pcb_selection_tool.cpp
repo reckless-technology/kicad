@@ -70,6 +70,11 @@ using namespace std::placeholders;
 #include <core/profile.h>
 #include <math/vector2wx.h>
 #include <interaction/pcb_context_menu.h>
+#include <dialogs/dialog_violation_detail.h>
+#include <drc/drc_violation_index.h>
+#include <drc/drc_violation_text.h>
+#include <pcb_edit_frame.h>
+#include <pcb_marker.h>
 #include <menu_def.h>
 
 struct LAYER_OPACITY_ITEM
@@ -217,6 +222,103 @@ private:
 };
 
 
+enum
+{
+    ID_VIOLATION_FIRST = wxID_HIGHEST + 3100,
+    ID_VIOLATION_LAST = ID_VIOLATION_FIRST + 8, ///< the menu lists nine violations, as Altium's popup does
+    ID_VIOLATIONS_ALL
+};
+
+/// The violations of what is selected, one entry each (Violation 1 to 9, then Show All Violations...), each opening the
+/// detail box. It fills in when the menu opens, from the violations the board shows.
+class VIOLATIONS_MENU : public ACTION_MENU
+{
+public:
+    VIOLATIONS_MENU() :
+            ACTION_MENU( true )
+    {
+        SetTitle( _( "Violations" ) );
+    }
+
+    OPT_TOOL_EVENT eventHandler( const wxMenuEvent& aEvent ) override
+    {
+        const int id = aEvent.GetId();
+
+        if( ( id < ID_VIOLATION_FIRST || id > ID_VIOLATION_LAST ) && id != ID_VIOLATIONS_ALL )
+            return OPT_TOOL_EVENT();
+
+        VIOLATION_DETAIL_REQUEST request;
+        request.m_markerIds = m_markerIds;
+        request.m_first = id == ID_VIOLATIONS_ALL ? 0 : static_cast<size_t>( id - ID_VIOLATION_FIRST );
+
+        TOOL_EVENT event = PCB_ACTIONS::showViolationDetail.MakeEvent();
+        event.SetParameter( request );
+        return event;
+    }
+
+protected:
+    ACTION_MENU* create() const override { return new VIOLATIONS_MENU(); }
+
+    void update() override
+    {
+        Clear();
+        m_markerIds.clear();
+
+        TOOL_MANAGER* toolMgr = getToolManager();
+
+        if( !toolMgr )
+            return;
+
+        PCB_SELECTION_TOOL* selTool = toolMgr->GetTool<PCB_SELECTION_TOOL>();
+        PCB_EDIT_FRAME*     frame = dynamic_cast<PCB_EDIT_FRAME*>( toolMgr->GetToolHolder() );
+
+        if( !selTool || !frame || !frame->GetDrcViolationIndex() )
+            return;
+
+        for( EDA_ITEM* selected : selTool->GetSelection() )
+        {
+            const BOARD_ITEM* item = dynamic_cast<const BOARD_ITEM*>( selected );
+
+            if( !item || item->Type() == PCB_MARKER_T )
+                continue;
+
+            for( const PCB_MARKER* marker : frame->GetDrcViolationIndex()->MarkersForItem( item ) )
+            {
+                if( std::find( m_markerIds.begin(), m_markerIds.end(), marker->m_Uuid ) == m_markerIds.end() )
+                    m_markerIds.push_back( marker->m_Uuid );
+            }
+        }
+
+        for( size_t i = 0; i < m_markerIds.size() && i < 9; ++i )
+        {
+            for( const PCB_MARKER* marker : frame->GetBoard()->Markers() )
+            {
+                if( marker->m_Uuid != m_markerIds[i] )
+                    continue;
+
+                if( std::shared_ptr<DRC_ITEM> record = DRC_VIOLATION_INDEX::RecordOf( marker ) )
+                {
+                    Append( ID_VIOLATION_FIRST + static_cast<int>( i ),
+                            DRC_VIOLATION_TEXT::MenuLabel( *record, static_cast<int>( i + 1 ),
+                                                           frame->GetUserUnits() ) );
+                }
+
+                break;
+            }
+        }
+
+        if( m_markerIds.size() > 1 )
+        {
+            AppendSeparator();
+            Append( ID_VIOLATIONS_ALL, _( "Show All Violations..." ) );
+        }
+    }
+
+private:
+    std::vector<KIID> m_markerIds;
+};
+
+
 /**
  * Private implementation of firewalled private data.
  */
@@ -279,6 +381,10 @@ bool PCB_SELECTION_TOOL::Init()
     std::shared_ptr<NET_CHAINS_MENU> netChainsMenu = std::make_shared<NET_CHAINS_MENU>();
     netChainsMenu->SetTool( this );
     m_menu->RegisterSubMenu( netChainsMenu );
+
+    std::shared_ptr<VIOLATIONS_MENU> violationsMenu = std::make_shared<VIOLATIONS_MENU>();
+    violationsMenu->SetTool( this );
+    m_menu->RegisterSubMenu( violationsMenu );
 
     static const std::vector<KICAD_T> tableCellTypes = { PCB_TABLECELL_T };
 

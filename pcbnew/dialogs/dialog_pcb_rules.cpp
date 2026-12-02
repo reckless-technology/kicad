@@ -42,6 +42,7 @@
 #include <drc/drc_engine.h>
 #include <drc/rule_editor/drc_polygon_connect.h>
 #include <drc/rule_editor/drc_re_custom_rule_constraint_data.h>
+#include <drc/drc_violation_index.h>
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
 #include <drc/rule_editor/drc_rule_texts.h>
 #include <drc/rule_editor/drc_rule_document.h>
@@ -341,6 +342,30 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
 
 
 DIALOG_PCB_RULES::~DIALOG_PCB_RULES() = default;
+
+
+bool DIALOG_PCB_RULES::ShowRule( const DRC_RULE_REFERENCE& aReference )
+{
+    const int row = DRC_VIOLATION_INDEX::ResolveRuleRow( aReference.m_identity, aReference.m_kind, *m_view );
+
+    if( row < 0 )
+        return false;
+
+    const DRC_RULE_ROW& rule = m_view->Rows()[row];
+    NODE_KEY            key;
+
+    key.m_type = NODE_TYPE::RULE;
+    key.m_kind = rule.m_kind;
+    key.m_ruleName = rule.m_name;
+    key.m_source = rule.m_source;
+
+    // A search left in the box could hide the rule's node
+    if( !m_search->GetValue().IsEmpty() )
+        m_search->ChangeValue( wxEmptyString );
+
+    rebuildTree( key );
+    return true;
+}
 
 
 void DIALOG_PCB_RULES::setMessage( const wxString& aMessage )

@@ -26,6 +26,7 @@
 #include <wx/string.h>
 
 #include <eda_units.h>
+#include <kiid.h>
 #include <gal/color4d.h>
 #include <layer_ids.h>
 #include <math/vector2d.h>
@@ -33,6 +34,8 @@
 #include <tools/pcb_move_placement.h>
 
 class BASE_SCREEN;
+class BOARD;
+class DRC_VIOLATION_INDEX;
 
 namespace KIGFX
 {
@@ -153,6 +156,9 @@ struct HEADS_UP_ITEM
     wxString netName;
     wxString reference;
 
+    /// The ids whose violations the display lists (DRC_VIOLATION_INDEX::IdsFor). Empty for none.
+    std::vector<KIID> violationIds;
+
     bool operator==( const HEADS_UP_ITEM& aOther ) const = default;
 };
 
@@ -171,7 +177,12 @@ struct HEADS_UP_STATE
     double gridY = 0.0; ///< internal units
     bool   isSnapEnabled = false;
 
-    HEADS_UP_ITEM                 item;
+    HEADS_UP_ITEM item;
+
+    /// What the violations at the cursor say, one line each (DRC_VIOLATION_TEXT::HoverLines), shown above the net line.
+    /// None when the cursor is over nothing with a violation.
+    std::optional<std::vector<wxString>> violationLines;
+
     std::optional<HEADS_UP_ROUTE> route;
     std::optional<HEADS_UP_MOVE>  move;
 
@@ -203,6 +214,13 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState );
 /// The lines of a move: "Moving 1 Object(s)", the offset, then the rotation and side of a single footprint. A prompt
 /// with no objects on the cursor is the prompt alone.
 std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNITS aUnits );
+
+/**
+ * The violation lines for what is under the cursor: a pure function of the violation index and the texts of the
+ * violation (DRC_VIOLATION_TEXT), none when the item has no violation.
+ */
+std::optional<std::vector<wxString>> HeadsUpViolationLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard,
+                                                            const HEADS_UP_ITEM& aItem, EDA_UNITS aUnits );
 
 /// The routing line alone
 wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits );

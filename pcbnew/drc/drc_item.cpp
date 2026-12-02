@@ -20,6 +20,8 @@
 
 #include "core/kicad_algo.h"
 #include <algorithm>
+#include <cctype>
+#include <string>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
 #include <board.h>
@@ -27,6 +29,7 @@
 #include <pad_utils.h>
 #include <pcb_marker.h>
 #include <i18n_utility.h>
+#include <string_utils.h>
 
 
 int ConvertPadCheckToDrcCode( PAD_UTILS::PAD_CHECK_CODE aCode )
@@ -660,6 +663,110 @@ DRC_RULE_IDENTITY DRC_RULE_IDENTITY::FromRule( const DRC_RULE* aRule )
     }
 
     return identity;
+}
+
+
+namespace
+{
+/// Percent-encode every byte that is not a letter or a digit, so a name can sit in an attribute and a command line
+wxString encodeName( const wxString& aName )
+{
+    wxString                 encoded;
+    const wxScopedCharBuffer utf8 = aName.utf8_str();
+
+    for( size_t i = 0; i < utf8.length(); ++i )
+    {
+        const unsigned char byte = static_cast<unsigned char>( utf8.data()[i] );
+
+        if( std::isalnum( byte ) )
+            encoded += wxUniChar( byte );
+        else
+            encoded += wxString::Format( wxS( "%%%02X" ), byte );
+    }
+
+    return encoded;
+}
+
+
+wxString decodeName( const std::string& aEncoded )
+{
+    std::string bytes;
+
+    for( size_t i = 0; i < aEncoded.size(); ++i )
+    {
+        if( aEncoded[i] == '%' && i + 2 < aEncoded.size()
+            && std::isxdigit( static_cast<unsigned char>( aEncoded[i + 1] ) )
+            && std::isxdigit( static_cast<unsigned char>( aEncoded[i + 2] ) ) )
+        {
+            bytes += static_cast<char>( std::stoi( aEncoded.substr( i + 1, 2 ), nullptr, 16 ) );
+            i += 2;
+        }
+        else
+        {
+            bytes += aEncoded[i];
+        }
+    }
+
+    return wxString::FromUTF8( bytes.c_str(), bytes.size() );
+}
+} // namespace
+
+
+wxString DRC_RULE_LINK::Payload() const
+{
+    return wxString::Format( wxS( "%d,%d,%s" ), static_cast<int>( m_identity.m_kind ), m_constraintType,
+                             encodeName( m_identity.m_name ) );
+}
+
+
+std::optional<DRC_RULE_LINK> DRC_RULE_LINK::FromPayload( const wxString& aPayload )
+{
+    const std::string text = aPayload.ToStdString();
+    const size_t      first = text.find( ',' );
+    const size_t      second = first == std::string::npos ? first : text.find( ',', first + 1 );
+
+    if( second == std::string::npos )
+        return std::nullopt;
+
+    DRC_RULE_LINK link;
+    int           identityKind = 0;
+
+    try
+    {
+        identityKind = std::stoi( text.substr( 0, first ) );
+        link.m_constraintType = std::stoi( text.substr( first + 1, second - first - 1 ) );
+    }
+    catch( const std::exception& )
+    {
+        return std::nullopt;
+    }
+
+    if( identityKind < 0 || identityKind > static_cast<int>( DRC_RULE_IDENTITY::KIND::OTHER_IMPLICIT ) )
+        return std::nullopt;
+
+    link.m_identity.m_kind = static_cast<DRC_RULE_IDENTITY::KIND>( identityKind );
+    link.m_identity.m_name = decodeName( text.substr( second + 1 ) );
+
+    return link;
+}
+
+
+wxString DRC_RULE_LINK::NameHtml( const DRC_CONSTRAINT& aConstraint )
+{
+    const wxString name = EscapeHTML( aConstraint.GetName() );
+
+    DRC_RULE_LINK link;
+    link.m_identity = DRC_RULE_IDENTITY::FromRule( aConstraint.GetParentRule() );
+    link.m_constraintType = static_cast<int>( aConstraint.m_Type );
+
+    // A local override names no rule, and an implicit rule of the keepouts or a tuning profile has no row in the editor
+    if( link.m_identity.m_kind == DRC_RULE_IDENTITY::KIND::NONE
+        || link.m_identity.m_kind == DRC_RULE_IDENTITY::KIND::OTHER_IMPLICIT )
+    {
+        return name;
+    }
+
+    return wxS( "<a href='$RULE: \"" ) + link.Payload() + wxS( "\"'>" ) + name + wxS( "</a>" );
 }
 
 

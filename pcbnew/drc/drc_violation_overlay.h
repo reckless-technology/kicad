@@ -122,6 +122,9 @@ public:
      */
     const std::unordered_set<KIID>& Violators() const { return m_violators; }
 
+    /// The index of the violations shown: empty while the DRC layer is hidden. The hover lines and the menu read it.
+    const DRC_VIOLATION_INDEX& Index() const { return m_index; }
+
     /// The ids a violation names that are shown on the board, so that a marker naming one has no glyph of its own
     const std::unordered_set<KIID>& ShownIds() const { return m_shownIds; }
 

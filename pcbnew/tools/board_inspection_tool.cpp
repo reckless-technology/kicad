@@ -67,6 +67,7 @@
 #include <wx/choice.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
+#include <dialogs/dialog_violation_detail.h>
 #include <drc/drc_item.h>
 #include <pad.h>
 #include <pcb_track.h>
@@ -914,6 +915,20 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 }
 
 
+int BOARD_INSPECTION_TOOL::ShowViolationDetail( const TOOL_EVENT& aEvent )
+{
+    if( !aEvent.HasParameter() )
+        return 0;
+
+    DIALOG_VIOLATION_DETAIL dialog( m_frame, aEvent.Parameter<VIOLATION_DETAIL_REQUEST>() );
+
+    if( dialog.ShowModal() == DIALOG_VIOLATION_DETAIL::ID_OPEN_RULE && dialog.GetRuleToOpen() )
+        m_toolMgr->RunAction( PCB_ACTIONS::rulesEditor, *dialog.GetRuleToOpen() );
+
+    return 0;
+}
+
+
 int BOARD_INSPECTION_TOOL::InspectClearance( const TOOL_EVENT& aEvent )
 {
     wxCHECK( m_frame, 0 );
@@ -1163,7 +1178,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
                 r->Report( "" );
                 r->Report( wxString::Format( _( "Overridden by larger physical clearance from %s;"
                                                 "clearance: %s." ),
-                                             EscapeHTML( constraint.GetName() ),
+                                             DRC_RULE_LINK::NameHtml( constraint ),
                                              m_frame->StringFromValue( clearance, true ) ) );
             }
 
@@ -1179,7 +1194,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
                     r->Report( "" );
                     r->Report( wxString::Format( _( "Overridden by larger physical hole clearance "
                                                     "from %s; clearance: %s." ),
-                                                 EscapeHTML( constraint.GetName() ),
+                                                 DRC_RULE_LINK::NameHtml( constraint ),
                                                  m_frame->StringFromValue( clearance, true ) ) );
                 }
             }
@@ -3397,6 +3412,7 @@ void BOARD_INSPECTION_TOOL::setTransitions()
 
     Go( &BOARD_INSPECTION_TOOL::ShowBoardStatistics, PCB_ACTIONS::boardStatistics.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::InspectClearance,    PCB_ACTIONS::inspectClearance.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::ShowViolationDetail, PCB_ACTIONS::showViolationDetail.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::InspectConstraints,  PCB_ACTIONS::inspectConstraints.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::DiffFootprint,       PCB_ACTIONS::diffFootprint.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::CompareBoardWithFile,

@@ -46,6 +46,7 @@ set( PCBNEW_DIALOGS
     dialogs/panel_rule_scope.cpp
     dialogs/dialog_rule_priorities.cpp
     dialogs/dialog_rule_wizard.cpp
+    dialogs/dialog_violation_detail.cpp
     dialogs/dialog_query_helper.cpp
     dialogs/dialog_cleanup_graphics.cpp
     dialogs/dialog_cleanup_graphics_base.cpp

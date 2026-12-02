@@ -33,6 +33,7 @@
 class APPEARANCE_CONTROLS;
 class PCB_LAYER_TAB_BAR;
 class PCB_HEADS_UP;
+class DRC_VIOLATION_INDEX;
 class DRC_VIOLATION_OVERLAY;
 class LAYER_PAIR_SETTINGS;
 class BOARD_ITEM_CONTAINER;
@@ -268,6 +269,10 @@ public:
 
     /// Make the violation overlay and put it in the canvas. CreateHeadsUp() calls it.
     void CreateDrcOverlay();
+
+    /// The violations shown on the board (nullptr before the canvas has made the overlay); the hover lines and the
+    /// right-click Violations menu read it.
+    const DRC_VIOLATION_INDEX* GetDrcViolationIndex() const;
 
     /**
      * Read the board's DRC markers again if they, the units or the colors changed, recolor the violating objects and

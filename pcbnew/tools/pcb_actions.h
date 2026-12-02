@@ -699,6 +699,9 @@ public:
     static TOOL_ACTION closeFootprintTab;
 
     static TOOL_ACTION inspectClearance;
+
+    /// Show the detail box of violations; the parameter is a VIOLATION_DETAIL_REQUEST (the right-click Violations menu)
+    static TOOL_ACTION showViolationDetail;
     static TOOL_ACTION inspectConstraints;
     static TOOL_ACTION diffFootprint;
     static TOOL_ACTION compareBoardWithFile;

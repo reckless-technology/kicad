@@ -28,6 +28,7 @@
  */
 
 #include <api/api_handler_pcb.h>
+#include <optional>
 #include <wx/tokenzr.h>
 #include <api/api_utils.h>
 #include <api/common/commands/cross_probe_commands.pb.h>
@@ -41,6 +42,7 @@
 #include <pcb_group.h>
 #include <zone.h>
 #include <collectors.h>
+#include <drc/drc_violation_index.h>
 #include <kiface_base.h>
 #include <kiway_mail.h>
 #include <string_utils.h>
@@ -93,6 +95,7 @@ using namespace kiapi::common::commands;
  * $CONFIG       Show the Manage Footprint Libraries dialog
  * $CUSTOM_RULES Show the "Custom Rules" page of the Board Setup dialog
  * $DRC          Show the DRC dialog
+ * $RULE: "identity,constraint,name" Show a rule in the rules editor (the links of the resolution reports)
  */
 void PCB_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
 {
@@ -125,6 +128,16 @@ void PCB_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
     else if( strcmp( idcmd, "$CUSTOM_RULES" ) == 0 )
     {
         ShowBoardSetupDialog( _( "Custom Rules" ) );
+        return;
+    }
+    else if( strcmp( idcmd, "$RULE:" ) == 0 )
+    {
+        if( text )
+        {
+            if( std::optional<DRC_RULE_LINK> link = DRC_RULE_LINK::FromPayload( wxString::FromUTF8( text ) ) )
+                GetToolManager()->RunAction( PCB_ACTIONS::rulesEditor, DRC_VIOLATION_INDEX::RuleReferenceOf( *link ) );
+        }
+
         return;
     }
     else if( strcmp( idcmd, "$DRC" ) == 0 )

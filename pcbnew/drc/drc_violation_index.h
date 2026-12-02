@@ -22,13 +22,16 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include <kiid.h>
 
 #include <drc/drc_item.h>
+#include <drc/rule_editor/drc_rule_kinds.h>
 
 class BOARD;
+class BOARD_ITEM;
 class PCB_MARKER;
 class DRC_RULE_VIEW;
 
@@ -39,6 +42,20 @@ class DRC_RULE_VIEW;
  * The overlay, the hover lines and the context menu read this; it holds no state of its own beyond the map, so it is
  * rebuilt from the board's markers whenever they change. Excluded (waived) markers are left out unless asked for.
  */
+/**
+ * A rule to open in the rules editor: its identity, and the kind of constraint that named it, which a net class or a
+ * board default row needs to be found (a custom rule is found by its name alone). It is the parameter of the rules
+ * editor action, and what a link in a resolution report carries.
+ */
+struct DRC_RULE_REFERENCE
+{
+    DRC_RULE_IDENTITY               m_identity;
+    std::optional<DRC_RULE_KIND_ID> m_kind;
+
+    bool operator==( const DRC_RULE_REFERENCE& aOther ) const = default;
+};
+
+
 class DRC_VIOLATION_INDEX
 {
 public:
@@ -54,6 +71,15 @@ public:
     /// The markers that name \a aItemId as the main or the auxiliary item; empty for an item with none
     const std::vector<PCB_MARKER*>& MarkersFor( const KIID& aItemId ) const;
 
+    /**
+     * The ids whose violations belong to \a aItem: its own, and for a pad its footprint's (a violation of a whole
+     * footprint is shown on its pads).
+     */
+    static std::vector<KIID> IdsFor( const BOARD_ITEM* aItem );
+
+    /// The markers of every id of #IdsFor, each once
+    std::vector<PCB_MARKER*> MarkersForItem( const BOARD_ITEM* aItem ) const;
+
     bool HasViolations( const KIID& aItemId ) const { return !MarkersFor( aItemId ).empty(); }
 
     /// The DRC record behind a marker, or nullptr when the marker is not a DRC one
@@ -66,6 +92,16 @@ public:
      * class in the rows of the violation's kind, and a board default as that kind's default row.
      */
     static int ResolveRuleRow( const DRC_RULE_IDENTITY& aIdentity, int aViolationCode, const DRC_RULE_VIEW& aView );
+
+    /// The same, for a kind already known (a resolution report names the constraint, not a violation)
+    static int ResolveRuleRow( const DRC_RULE_IDENTITY& aIdentity, std::optional<DRC_RULE_KIND_ID> aKind,
+                               const DRC_RULE_VIEW& aView );
+
+    /// The reference a report's link names: its identity, and the kind of its constraint
+    static DRC_RULE_REFERENCE RuleReferenceOf( const DRC_RULE_LINK& aLink );
+
+    /// The reference of the rule that decided \a aViolation, or none when none did
+    static std::optional<DRC_RULE_REFERENCE> RuleReferenceOf( const DRC_ITEM& aViolation );
 
 private:
     std::vector<PCB_MARKER*>                 m_markers;

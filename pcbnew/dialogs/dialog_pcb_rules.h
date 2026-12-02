@@ -32,6 +32,7 @@
 
 class BOARD_ITEM;
 class DRC_RULE_DOCUMENT;
+struct DRC_RULE_REFERENCE;
 class PANEL_RULE_PAGE;
 class PCB_EDIT_FRAME;
 class WX_GRID;
@@ -72,6 +73,14 @@ public:
 
     /// Write the rules file and compile the rules, as Apply does. False, with the error shown, when it cannot be saved.
     bool SaveRules();
+
+    /**
+     * Select the rule a violation or a report named, as its row in the tree: a rule of the file by its name, a net
+     * class or a default by its kind.
+     *
+     * @return false when no row is that rule (it was removed, or it never was one), and the selection is unchanged.
+     */
+    bool ShowRule( const DRC_RULE_REFERENCE& aReference );
 
     /// The board items the last Test Queries matched, to be selected when the editor closes with OK
     const std::vector<BOARD_ITEM*>& GetMatchedItems() const { return m_matchedItems; }

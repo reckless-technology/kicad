@@ -22,6 +22,7 @@
 #include "pcb_menus.h"
 
 #include <board_connected_item.h>
+#include <drc/drc_violation_index.h>
 #include <pcb_edit_frame.h>
 #include <tool/actions.h>
 #include <tool/selection_conditions.h>
@@ -124,6 +125,27 @@ MENU_DEF PcbContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionT
             M::Item( _( "Distribute Vertical Centers" ), A::distributeVerticallyCenters, twoItems ) );
 
     M slotChains = slotOf( PCB_CONTEXT_SLOT::NET_CHAINS, onNet );
+
+    // The violations of the objects selected, as the board shows them; the submenu itself fills in when it opens
+    const SELECTION_CONDITION isOnViolation = [aFrame]( const SELECTION& aSelection )
+    {
+        const DRC_VIOLATION_INDEX* violations = aFrame ? aFrame->GetDrcViolationIndex() : nullptr;
+
+        if( !violations )
+            return false;
+
+        for( const EDA_ITEM* selected : aSelection )
+        {
+            const BOARD_ITEM* item = dynamic_cast<const BOARD_ITEM*>( selected );
+
+            if( item && item->Type() != PCB_MARKER_T && !violations->MarkersForItem( item ).empty() )
+                return true;
+        }
+
+        return false;
+    };
+
+    M slotViolations = slotOf( PCB_CONTEXT_SLOT::VIOLATIONS, isOnViolation );
 
     return M::Submenu(
             wxEmptyString,
@@ -304,6 +326,7 @@ MENU_DEF PcbContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionT
               M::Item( _( "Applicable Unary Rules..." ), A::inspectConstraints, S::Count( 1 ) ),
               M::Item( _( "Applicable Binary Rules..." ), A::inspectClearance, S::Count( 2 ) ),
               M::Separator(),
+              slotViolations,
               M::Submenu( _( "Violations" ), S::MoreThan( 0 ) && S::OnlyTypes( markerTypes ),
                           { M::Item( _( "Exclude Marker" ), ACTIONS::excludeMarker ),
                             M::Item( _( "Next Marker" ), ACTIONS::nextMarker ),
