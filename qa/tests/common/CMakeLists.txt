@@ -203,6 +203,7 @@ set( QA_COMMON_SRCS
     io/pads/test_pads_unit_converter.cpp
 
     test_kigit_common.cpp
+    test_api_handler_deregistration.cpp
     test_scratch_doc.cpp
     test_kigit_orphan_registry.cpp
     test_throttle.cpp

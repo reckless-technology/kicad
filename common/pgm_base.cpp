@@ -42,6 +42,7 @@
 #include <wx/tooltip.h>
 
 #include <advanced_config.h>
+#include <api/api_handler.h>
 #include <api/api_plugin_manager.h>
 #include <api/api_server.h>
 #include <api/python_manager.h>
@@ -241,6 +242,15 @@ wxApp& PGM_BASE::App()
 {
     wxASSERT( wxTheApp );
     return *wxTheApp;
+}
+
+
+void PGM_BASE::DeregisterApiHandler( API_HANDLER* aHandler )
+{
+    if( m_api_server )
+        m_api_server->DeregisterHandler( aHandler );
+    else if( aHandler )
+        aHandler->setApiServer( nullptr );
 }
 
 

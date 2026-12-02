@@ -56,6 +56,7 @@ class LIBRARY_MANAGER;
 
 class API_PLUGIN_MANAGER;
 class KICAD_API_SERVER;
+class API_HANDLER;
 
 /**
  * A small class to handle the list of existing translations.
@@ -142,6 +143,14 @@ public:
     KICAD_API_SERVER& GetApiServer() { return *m_api_server; }
 
     KICAD_API_SERVER* ApiServerOrNull() const { return m_api_server.get(); }
+
+    /**
+     * Remove a handler from the API server, if there is one.
+     *
+     * A frame's destructor calls this, and it may run after the program has torn the server down (wxWidgets deletes the
+     * windows still open when a start fails) or when the server was never made, so it must not assume the server exists.
+     */
+    void DeregisterApiHandler( API_HANDLER* aHandler );
 
     virtual void SetTextEditor( const wxString& aFileName );
 

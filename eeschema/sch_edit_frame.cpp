@@ -637,8 +637,8 @@ SCH_EDIT_FRAME::~SCH_EDIT_FRAME()
 
     if( Kiface().IsSingle() )
     {
-        Pgm().GetApiServer().DeregisterHandler( m_apiHandlerCommon.get() );
-        Pgm().GetApiServer().DeregisterHandler( m_apiLibrariesHandler.get() );
+        Pgm().DeregisterApiHandler( m_apiHandlerCommon.get() );
+        Pgm().DeregisterApiHandler( m_apiLibrariesHandler.get() );
     }
 
     // A forced teardown (wx deletes every top level window at session end) skips doCloseWindow,
@@ -1304,7 +1304,7 @@ void SCH_EDIT_FRAME::doCloseWindow()
     m_crossProbeFlashing = false;
     m_crossProbeFlashTimer.Stop();
 
-    Pgm().GetApiServer().DeregisterHandler( m_apiHandler.get() );
+    Pgm().DeregisterApiHandler( m_apiHandler.get() );
     wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &SCH_EDIT_FRAME::onPluginAvailabilityChanged, this );
 
     // Unregister the autosave saver before any cleanup that might invalidate m_schematic

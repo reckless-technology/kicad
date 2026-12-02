@@ -850,8 +850,8 @@ PCB_EDIT_FRAME::~PCB_EDIT_FRAME()
 
     if( Kiface().IsSingle() )
     {
-        Pgm().GetApiServer().DeregisterHandler( m_apiHandlerCommon.get() );
-        Pgm().GetApiServer().DeregisterHandler( m_apiLibrariesHandler.get() );
+        Pgm().DeregisterApiHandler( m_apiHandlerCommon.get() );
+        Pgm().DeregisterApiHandler( m_apiLibrariesHandler.get() );
     }
 
     if( ADVANCED_CFG::GetCfg().m_ShowEventCounters )
@@ -1900,7 +1900,7 @@ void PCB_EDIT_FRAME::doCloseWindow()
 
     GetCanvas()->StopDrawing();
 
-    Pgm().GetApiServer().DeregisterHandler( m_apiHandler.get() );
+    Pgm().DeregisterApiHandler( m_apiHandler.get() );
     wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &PCB_EDIT_FRAME::onPluginAvailabilityChanged, this );
 
     // Clean up mode-less dialogs.
