@@ -40,7 +40,13 @@ namespace
 {
 bool canRunDisplayTests( boost::unit_test::test_unit_id )
 {
+#ifdef __WXMSW__
+    // Parked (#391): the module's application object is a wxAppConsole, which wxMSW casts to wxApp when it creates a
+    // top-level window, and a wxApp installed per test leaves the Cadstar import tests after it hanging.
+    return false;
+#else
     return KI_TEST::CanDoDisplayTests();
+#endif
 }
 
 
