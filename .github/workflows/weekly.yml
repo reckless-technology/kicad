@@ -163,7 +163,7 @@ jobs:
       UBSAN_SYMBOLIZER_PATH: /usr/lib/llvm-20/bin/llvm-symbolizer
       ASAN_OPTIONS: detect_leaks=1:halt_on_error=0:log_path=${{ github.workspace }}/sanitizer-logs/asan
       LSAN_OPTIONS: suppressions=${{ github.workspace }}/tools/lsan.supp:print_suppressions=0
-      UBSAN_OPTIONS: print_stacktrace=1:log_path=${{ github.workspace }}/sanitizer-logs/ubsan
+      UBSAN_OPTIONS: suppressions=${{ github.workspace }}/tools/ubsan.supp:print_stacktrace=1:log_path=${{ github.workspace }}/sanitizer-logs/ubsan
     steps:
       - name: Check out
         uses: actions/checkout@v4

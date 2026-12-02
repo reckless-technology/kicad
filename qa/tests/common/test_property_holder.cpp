@@ -30,6 +30,8 @@
 // Code under test
 #include <property_holder.h>
 
+#include <algorithm>
+#include <iterator>
 #include <string>
 #include <vector>
 #include <memory>
@@ -601,16 +603,18 @@ BOOST_AUTO_TEST_CASE( SafeCastingInvalid )
     BOOST_CHECK_EQUAL( nullptr, PROPERTY_HOLDER::SafeCast( static_cast<void*>( nullptr ) ) );
     BOOST_CHECK_EQUAL( nullptr, PROPERTY_HOLDER::SafeCast( static_cast<const void*>( nullptr ) ) );
 
-    // Random memory should return null. Use uint64_t to match the size of the magic value
-    // that SafeCast reads, avoiding buffer overflow when reading the magic field.
-    uint64_t randomValue = 12345;
-    void* randomPtr = &randomValue;
+    // Random memory should return null. The buffer is as large and as aligned as the holder SafeCast
+    // reads through, so the read stays inside it.
+    alignas( PROPERTY_HOLDER ) unsigned char randomBytes[sizeof( PROPERTY_HOLDER )];
+    std::fill( std::begin( randomBytes ), std::end( randomBytes ), static_cast<unsigned char>( 0x39 ) );
+    void* randomPtr = randomBytes;
     BOOST_CHECK_EQUAL( nullptr, PROPERTY_HOLDER::SafeCast( randomPtr ) );
 
     // Memory with wrong magic value should return null
-    struct FakeHolder {
+    struct alignas( PROPERTY_HOLDER ) FakeHolder
+    {
         uint64_t wrong_magic = 0x1234567890ABCDEFULL;
-        int some_data = 42;
+        unsigned char some_data[sizeof( PROPERTY_HOLDER )] = { 42 };
     };
 
     FakeHolder fake;

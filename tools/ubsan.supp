@@ -1,0 +1,5 @@
+# UndefinedBehaviorSanitizer suppressions for the weekly analysis run (weekly.yml).
+#
+# The vendored lemon parser generator sorts with a comparison function cast to a different pointer
+# type; it is third-party code, so it is suppressed rather than patched.
+function:thirdparty/lemon/lemon.c
