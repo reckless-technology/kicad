@@ -563,6 +563,9 @@ public:
     /// The PCB Rules and Constraints Editor (D R)
     static TOOL_ACTION rulesEditor;
 
+    /// The Rule Wizard (D W)
+    static TOOL_ACTION ruleWizard;
+
     static TOOL_ACTION editFpInFpEditor;
     static TOOL_ACTION editLibFpInFpEditor;
 

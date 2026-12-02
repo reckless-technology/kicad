@@ -20,6 +20,7 @@
 
 #include "dialog_pcb_rules.h"
 #include "dialog_rule_priorities.h"
+#include "dialog_rule_wizard.h"
 
 #include <algorithm>
 #include <optional>
@@ -41,6 +42,7 @@
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
 #include <drc/rule_editor/drc_rule_document.h>
 #include <drc/rule_editor/drc_rule_editor_utils.h>
+#include <drc/rule_editor/drc_rule_wizard.h>
 #include <eda_units.h>
 #include <ki_exception.h>
 #include <pcb_edit_frame.h>
@@ -236,6 +238,26 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
                                   dialog.ShowModal();
                                   documentChanged( selectedKey() );
                               } );
+
+    m_wizardButton->SetToolTip( _( "Add a rule step by step: its type, its scope and its priority" ) );
+    m_wizardButton->Enable( true );
+    m_wizardButton->Bind( wxEVT_BUTTON,
+                          [this]( wxCommandEvent& )
+                          {
+                              if( !commitPage() )
+                                  return;
+
+                              NODE_KEY         key = selectedKey();
+                              DRC_RULE_KIND_ID kind = ( key.m_type == NODE_TYPE::KIND || key.m_type == NODE_TYPE::RULE )
+                                                              ? key.m_kind
+                                                              : DRC_RULE_KIND_ID::CLEARANCE;
+
+                              DIALOG_RULE_WIZARD wizard( this, m_frame->GetBoard(), m_document.get(), m_view.get(),
+                                                         kind, true );
+
+                              if( wizard.Run() )
+                                  AddRuleFromWizard( wizard.GetRule() );
+                          } );
 
     bottom->AddStretchSpacer( 1 );
 
@@ -1074,6 +1096,30 @@ void DIALOG_PCB_RULES::applyPriority( int aGridRow, int aPriority )
 }
 
 
+bool DIALOG_PCB_RULES::AddRuleFromWizard( const DRC_WIZARD_RULE& aRule )
+{
+    if( DRC_RULE_WIZARD::Add( *m_document, *m_view, aRule ) < 0 )
+        return false;
+
+    NODE_KEY created;
+
+    created.m_type = NODE_TYPE::RULE;
+    created.m_kind = aRule.m_kind;
+    created.m_ruleName = aRule.m_name;
+    created.m_source = DRC_RULE_ROW_SOURCE::DOCUMENT_RULE;
+
+    setMessage( wxEmptyString );
+    documentChanged( created );
+    return true;
+}
+
+
+bool DIALOG_PCB_RULES::SaveRules()
+{
+    return saveRules();
+}
+
+
 void DIALOG_PCB_RULES::onNewRule( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     if( !commitPage() )
@@ -1089,55 +1135,15 @@ void DIALOG_PCB_RULES::onNewRule( wxCommandEvent& aEvent [[maybe_unused]] )
     if( kind.m_panelTypes.empty() || m_document->HasUnparsedText() )
         return;
 
-    DRC_RULE_EDITOR_CONSTRAINT_NAME panel = kind.m_panelTypes.front();
+    DRC_WIZARD_RULE rule;
 
-    // <Kind>_<n>, the first free number
-    wxString stem = DRC_RULE_KINDS::RuleNameStem( kind );
-    wxString name;
+    rule.m_kind = kind.m_id;
+    rule.m_name = DRC_RULE_WIZARD::UniqueName( *m_document, kind );
 
-    for( int n = 1;; ++n )
-    {
-        name = wxString::Format( wxS( "%s_%d" ), stem, n );
-
-        if( m_document->IsRuleNameUnique( name, panel, -1 ) )
-        {
-            bool isTaken = false;
-
-            for( const DRC_RE_LOADED_PANEL_ENTRY& entry : m_document->Entries() )
-                isTaken = isTaken || entry.ruleName == name;
-
-            if( !isTaken )
-                break;
-        }
-    }
-
-    DRC_RE_BASE_CONSTRAINT_DATA                  base( m_document->NextId(), name );
-    std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> data = DRC_RULE_EDITOR_UTILS::CreateConstraintData( panel, base );
-
-    data->SetConstraintCode( DRC_RULE_EDITOR_UTILS::ConstraintToKicadDrc( panel ) );
-    data->SetIsNew( false );
-
-    // The kind's default value: what the board's default row holds, where there is one
-    if( auto numeric = std::dynamic_pointer_cast<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>( data ) )
-    {
-        for( int viewRow : m_view->RowsOfKind( kind.m_id ) )
-        {
-            const DRC_RULE_ROW& row = m_view->Rows()[viewRow];
-
-            if( row.m_source == DRC_RULE_ROW_SOURCE::BOARD_DEFAULT && !row.m_values.empty() )
-            {
-                numeric->SetNumericInputValue( pcbIUScale.IUTomm( row.m_values.front().m_value ) );
-                break;
-            }
-        }
-    }
-
-    DRC_RE_LOADED_PANEL_ENTRY entry( panel, data, name, wxEmptyString, data->GetSeverity(), LSET( data->GetLayers() ) );
-
-    entry.wasEdited = true;
-
-    if( m_document->Add( entry ) < 0 )
+    if( DRC_RULE_WIZARD::Add( *m_document, *m_view, rule ) < 0 )
         return;
+
+    wxString name = rule.m_name;
 
     NODE_KEY created;
 

@@ -43,6 +43,7 @@ set( PCBNEW_DIALOGS
     dialogs/panel_rule_page.cpp
     dialogs/panel_rule_scope.cpp
     dialogs/dialog_rule_priorities.cpp
+    dialogs/dialog_rule_wizard.cpp
     dialogs/dialog_query_helper.cpp
     dialogs/dialog_cleanup_graphics.cpp
     dialogs/dialog_cleanup_graphics_base.cpp
@@ -379,6 +380,7 @@ set( PCBNEW_DRC_SRCS
     drc/drc_violation_overlay.cpp
     drc/drc_violation_text.cpp
     drc/rule_editor/drc_rule_view.cpp
+    drc/rule_editor/drc_rule_wizard.cpp
     drc/rule_editor/panel_drc_rule_editor_base.cpp
     drc/rule_editor/panel_drc_rule_editor.cpp
     drc/rule_editor/drc_re_bitmap_overlay_panel.cpp

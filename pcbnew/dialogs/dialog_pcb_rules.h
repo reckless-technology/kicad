@@ -28,6 +28,7 @@
 #include <dialog_shim.h>
 #include <drc/rule_editor/drc_rule_kinds.h>
 #include <drc/rule_editor/drc_rule_view.h>
+#include <drc/rule_editor/drc_rule_wizard.h>
 
 class BOARD_ITEM;
 class DRC_RULE_DOCUMENT;
@@ -62,6 +63,15 @@ public:
 
     /// The title, with the unit in brackets: "PCB Rules and Constraints Editor [mil]"
     static wxString TitleFor( EDA_UNITS aUnits );
+
+    /**
+     * Add the rule the Rule Wizard collected, at its priority, and select it. The rule is staged like any edit: it
+     * reaches the rules file on OK or Apply.
+     */
+    bool AddRuleFromWizard( const DRC_WIZARD_RULE& aRule );
+
+    /// Write the rules file and compile the rules, as Apply does. False, with the error shown, when it cannot be saved.
+    bool SaveRules();
 
     /// The board items the last Test Queries matched, to be selected when the editor closes with OK
     const std::vector<BOARD_ITEM*>& GetMatchedItems() const { return m_matchedItems; }

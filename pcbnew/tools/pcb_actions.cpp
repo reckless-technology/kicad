@@ -2254,6 +2254,12 @@ TOOL_ACTION PCB_ACTIONS::rulesEditor( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Rules..." ) )
         .Tooltip( _( "Edit the design rules: the PCB Rules and Constraints Editor" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::ruleWizard( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.DRETool.ruleWizard" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Rule Wizard..." ) )
+        .Tooltip( _( "Add a design rule step by step: its type, its scope and its priority" ) ) );
+
 // PCB_CONTROL
 //
 
