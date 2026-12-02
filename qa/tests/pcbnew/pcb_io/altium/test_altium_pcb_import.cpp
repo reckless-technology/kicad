@@ -462,6 +462,47 @@ BOOST_AUTO_TEST_CASE( CourtyardsAreClosed )
 }
 
 
+// Imported zones keep Altium's stored fill, so their cached filled area must be computed at import
+BOOST_AUTO_TEST_CASE( ImportedZonesReportFilledArea )
+{
+    int filledZones = 0;
+
+    for( const char* name : { "HiFive/HiFive1.B01.PcbDoc", "eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc",
+                              "zone_priorities/zone_priorities.PcbDoc", "issue24456/Fastino_Ground_Isolator.PcbDoc",
+                              "issue25362/OpenRex_V1I1_PCB_reduced.PcbDoc" } )
+    {
+        std::unique_ptr<BOARD> board =
+                m_altiumPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/" + name, nullptr );
+
+        BOOST_REQUIRE( board );
+
+        for( ZONE* zone : board->Zones() )
+        {
+            double recomputed = 0.0;
+
+            for( PCB_LAYER_ID layer : zone->GetLayerSet() )
+            {
+                if( zone->HasFilledPolysForLayer( layer ) )
+                    recomputed += zone->GetFilledPolysList( layer )->Area();
+            }
+
+            if( recomputed <= 0.0 )
+                continue;
+
+            filledZones++;
+
+            BOOST_TEST_CONTEXT( name << " zone " << zone->m_Uuid.AsStdString() )
+            {
+                BOOST_CHECK_GT( zone->GetFilledArea(), 0.0 );
+                BOOST_CHECK_CLOSE( zone->GetFilledArea(), recomputed, 0.01 );
+            }
+        }
+    }
+
+    BOOST_CHECK_GT( filledZones, 0 );
+}
+
+
 // A board outline with jogs from rounding in the file must still build into one closed shape
 BOOST_AUTO_TEST_CASE( OutlineBuilds )
 {
