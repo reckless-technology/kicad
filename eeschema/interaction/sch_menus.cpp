@@ -225,7 +225,7 @@ MENU_DEF SchMenuBar()
               M::Item( _( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ),
               M::Item( _( "Zoom &Out" ), ACTIONS::zoomOutCenter ).ByKey( ACTIONS::zoomOut ),
               M::Item( _( "&Zoom Last" ), ACTIONS::zoomUndo ), M::Item( _( "&Redraw" ), ACTIONS::zoomRedraw ),
-              M::Separator(),
+              M::Separator(), M::Item( _( "Full &Screen" ), ACTIONS::fullScreen ), M::Separator(),
               M::Submenu( _( "&Grids" ), { M::Item( _( "Next &Grid" ), ACTIONS::gridNext ),
                                            M::Item( _( "&Reverse Grid" ), ACTIONS::gridPrev ),
                                            M::Item( _( "Grid &Visible" ), ACTIONS::toggleGrid ),

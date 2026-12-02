@@ -44,6 +44,8 @@ pcbnew.Sequence.nets	N
 common.Control.toggleUnits	Q
 common.Control.zoomCenter	Home
 common.Control.zoomRedraw	End
+# View > Full Screen (#217), as in Altium's PCB editor
+common.Control.fullScreen	Alt+F5
 common.Control.zoomIn	PgUp
 common.Control.zoomOut	PgDn
 # G and Shift+G cycle the grid, in the schematic editor; the PCB editors take G for the grid list and Shift+G for the

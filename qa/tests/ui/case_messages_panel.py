@@ -27,8 +27,8 @@ import kicad_ui_harness as harness
 
 # The View menu's Panels submenu, opened with the Right key, and its Messages entry
 VIEW_MENU = ( 103, 14 )
-PANELS_ENTRY = ( 130, 340 )
-MESSAGES_ENTRY = ( 320, 583 )
+PANELS_ENTRY = ( 130, 369 )
+MESSAGES_ENTRY = ( 320, 612 )
 
 # The checker dialog (modeless) over the canvas, and the Messages rows below the canvas
 REFILL_ZONES_BOX = ( 479, 266 )

@@ -86,6 +86,9 @@ public:
     int SwitchUnits( const TOOL_EVENT& aEvent );
     int ToggleUnits( const TOOL_EVENT& aEvent );
     int TogglePolarCoords( const TOOL_EVENT& aEvent );
+
+    /// Switch the frame between full screen and its normal size (View > Full Screen)
+    int ToggleFullScreen( const TOOL_EVENT& aEvent );
     int ResetLocalCoords( const TOOL_EVENT& aEvent );
 
     void SetLastUnits( EDA_UNITS aUnit );

@@ -98,6 +98,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "V A", "common.Control.zoomTool", true },
         { "V E", "common.Control.zoomFitSelection", true },
         { "V Z", "common.Control.undoZoom", true },
+        { "V S", "common.Control.fullScreen", true },
         { "V B", "pcbnew.Control.flipBoard", true },
         { "V U", "common.Control.toggleUnits", true },
         { "N S A", "pcbnew.Control.showRatsnest", true },

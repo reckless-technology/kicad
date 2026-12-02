@@ -24,6 +24,7 @@
 #include <hotkeys_basic.h>
 #include <hotkey_defaults.h>
 #include <tool/action_manager.h>
+#include <tool/tool_event.h>
 #include <tool/tool_action.h>
 
 // Every action the default table names is an action this program registers (Altium-style note, section 8). This
@@ -268,6 +269,45 @@ BOOST_AUTO_TEST_CASE( TabIsPropertiesInTheLoopsAndNoLongerNextItemOrSkip )
 
         BOOST_CHECK_MESSAGE( compiled.first == WXK_TAB, name << " holds Tab in the compiled defaults" );
         BOOST_CHECK_MESSAGE( tabled.first == 0 && tabled.second == 0, name << " keeps Tab in the table" );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( FullScreenIsOnAltF5InEveryEditorAndNothingElseHoldsIt )
+{
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
+    const int            altF5 = static_cast<int>( MD_ALT ) + static_cast<int>( WXK_F5 );
+
+    const TOOL_ACTION* fullScreen = nullptr;
+
+    for( const TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
+    {
+        if( action->GetName() == "common.Control.fullScreen" )
+            fullScreen = action;
+    }
+
+    BOOST_REQUIRE( fullScreen );
+
+    for( const std::string& scope : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
+    {
+        BOOST_CHECK_EQUAL( ACTION_MANAGER::ResolveHotKey( *fullScreen, std::map<std::string, int>(), layer,
+                                                          HOTKEY_BINDING_MAP(), scope )
+                                   .first,
+                           altF5 );
+
+        for( const TOOL_ACTION* other : ACTION_MANAGER::GetActionList() )
+        {
+            std::string otherScope = HotKeyScopeOf( other->GetName() );
+
+            if( other == fullScreen || ( otherScope != "common." && otherScope != scope ) )
+                continue;
+
+            std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey( *other, std::map<std::string, int>(), layer,
+                                                                      HOTKEY_BINDING_MAP(), scope );
+
+            BOOST_CHECK_MESSAGE( keys.first != altF5 && keys.second != altF5, other->GetName()
+                                                                                      << " also holds Alt+F5" );
+        }
     }
 }
 
