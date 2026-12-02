@@ -378,6 +378,28 @@ PANEL_COMMON_SETTINGS_BASE::PANEL_COMMON_SETTINGS_BASE( wxWindow* parent, wxWind
 
 	bEditingSizer->Add( m_NonImmediateActions, 0, wxBOTTOM|wxRIGHT|wxLEFT, 5 );
 
+	wxBoxSizer* bKeySequenceDelaySizer;
+	bKeySequenceDelaySizer = new wxBoxSizer( wxHORIZONTAL );
+
+	m_staticTextKeySequenceDelay = new wxStaticText( this, wxID_ANY, _("Key sequence popup delay:"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticTextKeySequenceDelay->Wrap( -1 );
+	m_staticTextKeySequenceDelay->SetToolTip( _("The time in milliseconds a typed key sequence waits for its next key before showing the popup of choices. 0 shows the popup at once.") );
+
+	bKeySequenceDelaySizer->Add( m_staticTextKeySequenceDelay, 0, wxALIGN_CENTER_VERTICAL|wxLEFT|wxRIGHT, 5 );
+
+	m_keySequenceDelay = new wxSpinCtrlDouble( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, 2000, 300, 50 );
+	m_keySequenceDelay->SetDigits( 0 );
+	m_keySequenceDelay->SetToolTip( _("The time in milliseconds a typed key sequence waits for its next key before showing the popup of choices. 0 shows the popup at once.") );
+
+	bKeySequenceDelaySizer->Add( m_keySequenceDelay, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT, 5 );
+
+	m_staticTextKeySequenceDelayUnit = new wxStaticText( this, wxID_ANY, _("ms"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticTextKeySequenceDelayUnit->Wrap( -1 );
+	bKeySequenceDelaySizer->Add( m_staticTextKeySequenceDelayUnit, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT, 5 );
+
+
+	bEditingSizer->Add( bKeySequenceDelaySizer, 0, wxBOTTOM|wxRIGHT|wxLEFT, 5 );
+
 
 	rightSizer->Add( bEditingSizer, 0, wxEXPAND|wxTOP|wxLEFT, 5 );
 
