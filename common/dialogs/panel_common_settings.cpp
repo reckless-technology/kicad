@@ -286,6 +286,7 @@ bool PANEL_COMMON_SETTINGS::TransferDataFromWindow()
     commonSettings->m_Input.hotkey_feedback      = m_hotkeyFeedback->GetValue();
     commonSettings->m_Input.immediate_actions    = !m_NonImmediateActions->GetValue();
     commonSettings->m_Input.warp_mouse_on_move   = m_warpMouseOnMove->GetValue();
+    commonSettings->m_Input.key_sequence_hint_delay_ms = static_cast<int>( m_keySequenceDelay->GetValue() );
 
     commonSettings->m_Backup.enabled             = m_cbBackupEnabled->GetValue();
     commonSettings->m_Backup.limit_total_size    = m_backupLimitTotalSize->GetValue() * 1024ULL * 1024ULL;
@@ -423,6 +424,7 @@ void PANEL_COMMON_SETTINGS::applySettingsToPanel( COMMON_SETTINGS& aSettings )
     m_hotkeyFeedback->SetValue( aSettings.m_Input.hotkey_feedback );
     m_warpMouseOnMove->SetValue( aSettings.m_Input.warp_mouse_on_move );
     m_NonImmediateActions->SetValue( !aSettings.m_Input.immediate_actions );
+    m_keySequenceDelay->SetValue( aSettings.m_Input.key_sequence_hint_delay_ms );
 
     m_cbRememberOpenFiles->SetValue( aSettings.m_Session.remember_open_files );
 

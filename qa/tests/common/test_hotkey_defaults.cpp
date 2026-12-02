@@ -23,8 +23,10 @@
 #include <hotkey_store.h>
 #include <hotkeys_basic.h>
 #include <hotkey_defaults.h>
+#include <pgm_base.h>
 #include <settings/common_settings.h>
 #include <tool/action_manager.h>
+#include <tool/key_sequence_controller.h>
 #include <tool/selection_tool.h>
 #include <tool/tool_action.h>
 #include <tool/tool_event.h>
@@ -577,6 +579,26 @@ BOOST_AUTO_TEST_CASE( TheKeySequenceHintDelayHasADefaultARangeAndOldFilesLoadThe
     BOOST_CHECK_EQUAL( loadWith( "\"key_sequence_hint_delay_ms\": 0," ), 0 );
     BOOST_CHECK_EQUAL( loadWith( "\"key_sequence_hint_delay_ms\": 750," ), 750 );
 }
+
+BOOST_AUTO_TEST_CASE( ThePopupReadsTheDelayAtEachKeyWithoutARestart )
+{
+    // The Preferences page stores the control's value in the program's common settings, and the controller reads that
+    // object each time it arms the popup, so a change shows at once in every open frame
+    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
+
+    BOOST_REQUIRE( settings );
+
+    const int original = settings->m_Input.key_sequence_hint_delay_ms;
+
+    for( int delay : { 0, 50, 650, 2000 } )
+    {
+        settings->m_Input.key_sequence_hint_delay_ms = delay;
+        BOOST_CHECK_EQUAL( KEY_SEQUENCE_CONTROLLER::HintDelayMilliseconds(), delay );
+    }
+
+    settings->m_Input.key_sequence_hint_delay_ms = original;
+}
+
 
 BOOST_AUTO_TEST_CASE( TheRightClickSettingIsOnUnlessSetExplicitly )
 {

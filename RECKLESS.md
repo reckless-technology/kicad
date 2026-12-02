@@ -143,7 +143,9 @@ controller. An action of the active tool keeps its letter inside a command
 through the ordinary rule that a context action beats a global one. `MENU_DEF` has two additions for the engine: an
 entry can be `KeyOnly()` (the menu builders skip it: the second way to type an action, or a popup such as `Z`) and a leaf
 can `ByKey()` run another action than its menu entry (View > Zoom In zooms about the window center, `V` `I` about the
-cursor). After `input.key_sequence_hint_delay_ms` (300, 0 for at once; in `kicad_common.json`, no preferences page yet)
+cursor). After `input.key_sequence_hint_delay_ms` (300, 0 for at once; set in Preferences > Common > Editing, "Key
+sequence popup delay", 0 to 2000 ms in steps of 50, and read at each key, so a change applies in every open editor
+without a restart; the file accepts up to 5000)
 without the next key the popup of the pending menu is shown at the cursor, built by the menu bar's own builder, and its
 native mnemonics take over (the engine has consumed the keys typed so far, so none is lost while it maps); a sequence
 completed before the delay shows nothing. The keys typed so far show in the status bar's tool field (`P ›`). On macOS

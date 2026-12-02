@@ -99,6 +99,9 @@ class PANEL_COMMON_SETTINGS_BASE : public RESETTABLE_PANEL
 		wxStaticLine* m_staticline6;
 		wxCheckBox* m_warpMouseOnMove;
 		wxCheckBox* m_NonImmediateActions;
+		wxStaticText* m_staticTextKeySequenceDelay;
+		wxSpinCtrlDouble* m_keySequenceDelay;
+		wxStaticText* m_staticTextKeySequenceDelayUnit;
 		wxStaticText* m_staticText24;
 		wxStaticLine* m_staticline5;
 		wxCheckBox* m_cbRememberOpenFiles;
