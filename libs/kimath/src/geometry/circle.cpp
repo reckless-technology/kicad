@@ -18,6 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+#include <limits>
+
 #include <geometry/circle.h>
 #include <geometry/seg.h>
 #include <geometry/shape.h>     // for MIN_PRECISION_IU
@@ -367,8 +370,20 @@ std::vector<VECTOR2I> CIRCLE::IntersectLine( const SEG& aLine ) const
     VECTOR2I mTo1vec = ( aLine.B - aLine.A ).Resize( mTo1dist );
     VECTOR2I mTo2vec = -mTo1vec;
 
-    retval.push_back( mTo1vec + m );
-    retval.push_back( mTo2vec + m );
+    // The center of a nearly straight arc sits near the coordinate limit, so the sum can leave the range of
+    // int. Add in 64 bits and clamp the result to the coordinate range.
+    auto addClamped = []( const VECTOR2I& aFirst, const VECTOR2I& aSecond )
+    {
+        const VECTOR2L sum = VECTOR2L( aFirst ) + VECTOR2L( aSecond );
+
+        return VECTOR2I( static_cast<int>( std::clamp<int64_t>( sum.x, std::numeric_limits<int>::lowest(),
+                                                                std::numeric_limits<int>::max() ) ),
+                         static_cast<int>( std::clamp<int64_t>( sum.y, std::numeric_limits<int>::lowest(),
+                                                                std::numeric_limits<int>::max() ) ) );
+    };
+
+    retval.push_back( addClamped( mTo1vec, m ) );
+    retval.push_back( addClamped( mTo2vec, m ) );
 
     return retval;
 }
