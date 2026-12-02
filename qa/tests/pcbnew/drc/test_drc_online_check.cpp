@@ -1,0 +1,550 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation, either version 3 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * On-line DRC: after a commit, the providers of the kinds whose Online flag is set run on the items of the edit, the
+ * markers of those items are replaced and every other marker is left alone.  The window's part (the timer, the box,
+ * the status bar) is the UI case ui_online_drc; what is decided without a window is here.
+ */
+
+#include <qa_utils/wx_utils/unit_test_utils.h>
+#include <pcbnew_utils/board_test_utils.h>
+
+#include <algorithm>
+#include <map>
+#include <random>
+#include <set>
+#include <string>
+#include <vector>
+
+#include <board.h>
+#include <board_design_settings.h>
+#include <drc/drc_check_settings.h>
+#include <drc/drc_engine.h>
+#include <drc/drc_item.h>
+#include <drc/drc_online_check.h>
+#include <drc/rule_editor/drc_rule_kinds.h>
+#include <footprint.h>
+#include <pad.h>
+#include <pcb_marker.h>
+#include <pcb_text.h>
+#include <pcb_track.h>
+#include <pcbnew_settings.h>
+#include <settings/settings_manager.h>
+#include <widgets/pcb_heads_up_model.h>
+
+
+namespace
+{
+
+/// A marker as the board holds it: its code and the items it names, which is what says what it is about
+std::string markerKey( const PCB_MARKER* aMarker )
+{
+    std::vector<std::string> ids;
+
+    for( const KIID& id : aMarker->GetRCItem()->GetIDs() )
+        ids.push_back( id.AsStdString() );
+
+    std::sort( ids.begin(), ids.end() );
+
+    std::string key = std::to_string( aMarker->GetRCItem()->GetErrorCode() );
+
+    for( const std::string& id : ids )
+        key += " " + id;
+
+    return key;
+}
+
+
+struct ONLINE_DRC_FIXTURE
+{
+    SETTINGS_MANAGER       m_settingsManager;
+    std::unique_ptr<BOARD> m_board;
+
+    DRC_ENGINE& engine() { return *m_board->GetDesignSettings().m_DRCEngine; }
+
+    void load()
+    {
+        KI_TEST::LoadBoard( m_settingsManager, "../../../demos/pic_programmer/pic_programmer", m_board );
+
+        // The demo is clean: crowd it, so that there are violations of every copper kind to replace
+        std::mt19937                       random( 290 );
+        std::uniform_int_distribution<int> offset( pcbIUScale.mmToIU( -1.5 ), pcbIUScale.mmToIU( 1.5 ) );
+
+        for( FOOTPRINT* footprint : m_board->Footprints() )
+            footprint->Move( VECTOR2I( offset( random ), offset( random ) ) );
+
+        for( PCB_TRACK* track : m_board->Tracks() )
+            track->Move( VECTOR2I( offset( random ), offset( random ) ) );
+
+        m_board->BuildConnectivity();
+        m_board->IncrementTimeStamp();
+    }
+
+    /// Check the whole board and make its markers the board's: the state after a batch run of the on-line kinds
+    DRC_ONLINE_RESULT checkWholeBoard( DRC_ONLINE_PROGRESS& aProgress )
+    {
+        DRC_ONLINE_PENDING pending;
+        pending.AddWholeBoard();
+
+        DRC_ONLINE_RESULT result = DRC_ONLINE_CHECK::Collect(
+                m_board.get(), engine(), EDA_UNITS::MM, pending,
+                DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() ), aProgress, nullptr );
+        DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), result );
+        return result;
+    }
+
+    std::multiset<std::string> markerKeys()
+    {
+        std::multiset<std::string> keys;
+
+        for( PCB_MARKER* marker : m_board->Markers() )
+            keys.insert( markerKey( marker ) );
+
+        return keys;
+    }
+
+    /// The footprint with the most markers on its pads
+    FOOTPRINT* mostViolatedFootprint()
+    {
+        FOOTPRINT* best = nullptr;
+        size_t     bestCount = 0;
+
+        for( FOOTPRINT* footprint : m_board->Footprints() )
+        {
+            DRC_ITEM_SCOPE scope( { footprint } );
+            size_t         count = 0;
+
+            for( PCB_MARKER* marker : m_board->Markers() )
+            {
+                if( scope.Involves( static_cast<DRC_ITEM&>( *marker->GetRCItem() ) ) )
+                    ++count;
+            }
+
+            if( count > bestCount )
+            {
+                best = footprint;
+                bestCount = count;
+            }
+        }
+
+        return best;
+    }
+};
+
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( DRCOnlineCheck )
+
+
+// The master switch ships off: on-line DRC is built and tested but a person turns it on.
+BOOST_AUTO_TEST_CASE( TheMasterSwitchDefaultsToOff )
+{
+    PCBNEW_SETTINGS settings;
+
+    BOOST_CHECK( !settings.m_OnlineDrc );
+}
+
+
+// Every kind that can run on-line is on until it is turned off, so that the switch does something when it is turned on.
+BOOST_FIXTURE_TEST_CASE( KindsThatCanRunOnLineAreOnByDefault, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+
+    BOOST_CHECK( codes.contains( DRCE_CLEARANCE ) );
+    BOOST_CHECK( codes.contains( DRCE_TRACK_WIDTH ) );
+    BOOST_CHECK( !codes.contains( DRCE_UNCONNECTED_ITEMS ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( PendingKeepsIdsAndSkipsWhatCannotMatter )
+{
+    BOARD      board;
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    PAD*       pad = new PAD( footprint );
+    footprint->Add( pad );
+    board.Add( footprint );
+
+    PCB_TEXT* silk = new PCB_TEXT( &board );
+    silk->SetLayer( F_SilkS );
+    board.Add( silk );
+
+    PCB_MARKER* marker = new PCB_MARKER( DRC_ITEM::Create( DRCE_CLEARANCE ), VECTOR2I( 0, 0 ), F_Cu );
+    board.Add( marker );
+
+    DRC_ONLINE_PENDING pending;
+
+    BOOST_CHECK( pending.IsEmpty() );
+
+    // A marker, and text that is not on copper, are not an edit the check cares about
+    BOOST_CHECK( !pending.AddEdit( { marker, silk }, {}, {} ) );
+    BOOST_CHECK( pending.IsEmpty() );
+
+    BOOST_CHECK( pending.AddEdit( {}, {}, { footprint } ) );
+    BOOST_CHECK( pending.GetIds().contains( footprint->m_Uuid ) );
+    BOOST_CHECK( pending.GetIds().contains( pad->m_Uuid ) );
+    BOOST_CHECK( pending.GetRootIds().contains( footprint->m_Uuid ) );
+    BOOST_CHECK( !pending.GetRootIds().contains( pad->m_Uuid ) );
+
+    // The ids are copies: the item is gone and they are still there, with nothing left to dangle
+    KIID footprintId = footprint->m_Uuid;
+    board.Remove( footprint );
+    delete footprint;
+
+    BOOST_CHECK( pending.GetIds().contains( footprintId ) );
+    BOOST_CHECK( board.ResolveItem( footprintId, true ) == nullptr );
+
+    DRC_ONLINE_PENDING other;
+    other.AddWholeBoard();
+    pending.Merge( other );
+
+    BOOST_CHECK( pending.IsWholeBoard() );
+
+    pending.Clear();
+    BOOST_CHECK( pending.IsEmpty() );
+}
+
+
+// The scoped run after an edit replaces the markers of the edit's items and leaves all the others as they were: the
+// very same objects, and the board then holds what a run over the whole board finds.
+BOOST_FIXTURE_TEST_CASE( AScopedRunReplacesOnlyTheScopesMarkers, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    DRC_ONLINE_PROGRESS progress;
+    DRC_ONLINE_RESULT   whole = checkWholeBoard( progress );
+
+    BOOST_REQUIRE( whole.m_wasRun );
+    BOOST_REQUIRE( !m_board->Markers().empty() );
+
+    FOOTPRINT* moved = mostViolatedFootprint();
+    BOOST_REQUIRE( moved );
+
+    DRC_ITEM_SCOPE scope( { moved } );
+
+    std::set<PCB_MARKER*> others;
+    size_t                inScope = 0;
+
+    for( PCB_MARKER* marker : m_board->Markers() )
+    {
+        if( scope.Involves( static_cast<DRC_ITEM&>( *marker->GetRCItem() ) ) )
+            ++inScope;
+        else
+            others.insert( marker );
+    }
+
+    BOOST_REQUIRE_GT( inScope, 0u );
+    BOOST_REQUIRE( !others.empty() );
+
+    // The commit: the footprint is moved a long way, so its violations are gone and it has new ones only by luck
+    moved->Move( VECTOR2I( pcbIUScale.mmToIU( 400 ), 0 ) );
+    m_board->BuildConnectivity();
+    m_board->IncrementTimeStamp();
+
+    DRC_ONLINE_PENDING pending;
+    BOOST_REQUIRE( pending.AddEdit( {}, {}, { moved } ) );
+
+    DRC_ONLINE_PROGRESS scopedProgress;
+    DRC_ONLINE_RESULT result = DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, pending,
+                                                          DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() ),
+                                                          scopedProgress, nullptr );
+
+    BOOST_CHECK( result.m_wasRun );
+    BOOST_CHECK( !result.m_isIncomplete );
+    BOOST_CHECK_EQUAL( result.m_staleMarkers.size(), inScope );
+
+    // Nothing outside the scope is stale
+    for( PCB_MARKER* stale : result.m_staleMarkers )
+        BOOST_CHECK( !others.contains( stale ) );
+
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), result );
+
+    std::set<PCB_MARKER*> now( m_board->Markers().begin(), m_board->Markers().end() );
+
+    for( PCB_MARKER* marker : others )
+        BOOST_CHECK_MESSAGE( now.contains( marker ), "a marker outside the scope was replaced" );
+
+    // What the scope's markers now say is what a run over the whole board says of the scope's items.  (Markers of
+    // other items are not compared: a move can give a track another item's net, which is no edit of that track.)
+    std::multiset<std::string> replaced;
+
+    for( PCB_MARKER* marker : m_board->Markers() )
+    {
+        if( scope.Involves( static_cast<DRC_ITEM&>( *marker->GetRCItem() ) ) )
+            replaced.insert( markerKey( marker ) );
+    }
+
+    DRC_ONLINE_PROGRESS freshProgress;
+    DRC_ONLINE_PENDING  everything;
+    everything.AddWholeBoard();
+
+    DRC_ONLINE_RESULT fresh = DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything,
+                                                         DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() ),
+                                                         freshProgress, nullptr );
+
+    std::multiset<std::string> freshKeys;
+
+    for( PCB_MARKER* marker : fresh.m_newMarkers )
+    {
+        if( scope.Involves( static_cast<DRC_ITEM&>( *marker->GetRCItem() ) ) )
+            freshKeys.insert( markerKey( marker ) );
+    }
+
+    BOOST_CHECK( replaced == freshKeys );
+
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), fresh );
+}
+
+
+// A kind whose Online flag is off does not run, and its markers are left alone by an edit.
+BOOST_FIXTURE_TEST_CASE( AKindThatIsNotOnLineDoesNotRun, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    DRC_ONLINE_PROGRESS progress;
+    checkWholeBoard( progress );
+
+    std::set<int> clearanceCodes;
+
+    for( int code : DRC_RULE_KINDS::Get( DRC_RULE_KIND_ID::CLEARANCE ).m_violationCodes )
+        clearanceCodes.insert( code );
+
+    std::set<PCB_MARKER*> clearanceMarkers;
+
+    for( PCB_MARKER* marker : m_board->Markers() )
+    {
+        if( clearanceCodes.contains( marker->GetRCItem()->GetErrorCode() ) )
+            clearanceMarkers.insert( marker );
+    }
+
+    BOOST_REQUIRE( !clearanceMarkers.empty() );
+
+    m_board->GetDesignSettings().SetRuleOnline( DRC_CHECK_SETTINGS::OnlineKey( DRC_RULE_KIND_ID::CLEARANCE ), false );
+
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+
+    for( int code : clearanceCodes )
+        BOOST_CHECK( !codes.contains( code ) );
+
+    // The edit touches everything, so every clearance marker is in the scope's reach; none may be touched
+    DRC_ONLINE_PENDING pending;
+    pending.AddWholeBoard();
+
+    DRC_ONLINE_PROGRESS scopedProgress;
+    DRC_ONLINE_RESULT   result = DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, pending, codes,
+                                                            scopedProgress, nullptr );
+
+    for( PCB_MARKER* stale : result.m_staleMarkers )
+        BOOST_CHECK( !clearanceMarkers.contains( stale ) );
+
+    for( PCB_MARKER* found : result.m_newMarkers )
+        BOOST_CHECK( !clearanceCodes.contains( found->GetRCItem()->GetErrorCode() ) );
+
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), result );
+
+    for( PCB_MARKER* marker : clearanceMarkers )
+    {
+        const auto& markers = m_board->Markers();
+        BOOST_CHECK( std::find( markers.begin(), markers.end(), marker ) != markers.end() );
+    }
+
+    // With no kind on-line, nothing runs at all
+    for( const DRC_RULE_KIND& kind : DRC_RULE_KINDS::All() )
+    {
+        if( DRC_CHECK_SETTINGS::CanRunOnline( kind.m_id ) )
+            m_board->GetDesignSettings().SetRuleOnline( DRC_CHECK_SETTINGS::OnlineKey( kind.m_id ), false );
+    }
+
+    BOOST_CHECK( DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() ).empty() );
+
+    DRC_ONLINE_PROGRESS idleProgress;
+    DRC_ONLINE_RESULT   idle = DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, pending,
+                                                          DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() ),
+                                                          idleProgress, nullptr );
+
+    BOOST_CHECK( !idle.m_wasRun );
+    BOOST_CHECK( idle.m_staleMarkers.empty() && idle.m_newMarkers.empty() );
+}
+
+
+// A run that is cancelled keeps what it found and says it is incomplete; the engine is fit for the next run, which
+// finds what the whole board has.
+BOOST_FIXTURE_TEST_CASE( ACancelledRunKeepsWhatItFoundAndTheNextRunIsWhole, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    DRC_ONLINE_PENDING everything;
+    everything.AddWholeBoard();
+
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+
+    DRC_ONLINE_PROGRESS cancelled;
+    cancelled.SetRefreshHandler(
+            [&]()
+            {
+                cancelled.RequestCancel();
+            } );
+
+    DRC_ONLINE_RESULT partial =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything, codes, cancelled, nullptr );
+
+    BOOST_CHECK( partial.m_isIncomplete );
+    BOOST_CHECK( engine().GetItemScope() == nullptr );
+
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), partial );
+
+    DRC_ONLINE_PROGRESS whole;
+    DRC_ONLINE_RESULT   full = checkWholeBoard( whole );
+
+    BOOST_CHECK( !full.m_isIncomplete );
+
+    DRC_ONLINE_PROGRESS reference;
+    DRC_ONLINE_RESULT   again =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything, codes, reference, nullptr );
+
+    std::multiset<std::string> afterCancel = markerKeys();
+    std::multiset<std::string> fresh;
+
+    for( PCB_MARKER* marker : again.m_newMarkers )
+        fresh.insert( markerKey( marker ) );
+
+    BOOST_CHECK( afterCancel == fresh );
+
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), again );
+}
+
+
+// Superseding: a run cancelled by a newer edit is done again with the newer edit's items added, and the board then
+// holds what the whole board holds.  An item deleted before the run starts is not in the scope, and its markers go.
+BOOST_FIXTURE_TEST_CASE( ASupersededRunIsDoneAgainAndADeletedItemHasNoScope, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    DRC_ONLINE_PROGRESS progress;
+    checkWholeBoard( progress );
+
+    FOOTPRINT* first = mostViolatedFootprint();
+    BOOST_REQUIRE( first );
+
+    FOOTPRINT* second = nullptr;
+
+    for( FOOTPRINT* footprint : m_board->Footprints() )
+    {
+        if( footprint != first )
+            second = footprint;
+    }
+
+    BOOST_REQUIRE( second );
+
+    DRC_ONLINE_PENDING pending;
+    BOOST_REQUIRE( pending.AddEdit( {}, {}, { first } ) );
+
+    // The first run is superseded by a second commit before it gets anywhere
+    DRC_ONLINE_PROGRESS     superseded;
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+    superseded.RequestCancel();
+
+    DRC_ONLINE_RESULT stopped =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, pending, codes, superseded, nullptr );
+
+    BOOST_CHECK( stopped.m_isIncomplete );
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), stopped );
+
+    // Meanwhile the first item was deleted and the second moved: only ids remain of the first
+    KIID firstId = first->m_Uuid;
+    m_board->Remove( first );
+    delete first;
+
+    second->Move( VECTOR2I( pcbIUScale.mmToIU( 1.0 ), 0 ) );
+    m_board->BuildConnectivity();
+    m_board->IncrementTimeStamp();
+
+    DRC_ONLINE_PENDING newer;
+    BOOST_REQUIRE( newer.AddEdit( {}, {}, { second } ) );
+    newer.Merge( pending );
+
+    DRC_ONLINE_PROGRESS again;
+    DRC_ONLINE_RESULT   result =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, newer, codes, again, nullptr );
+
+    BOOST_CHECK( !result.m_isIncomplete );
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), result );
+
+    for( PCB_MARKER* marker : m_board->Markers() )
+    {
+        for( const KIID& id : marker->GetRCItem()->GetIDs() )
+            BOOST_CHECK( id != firstId );
+    }
+
+    BOOST_CHECK( engine().GetItemScope() == nullptr );
+}
+
+
+// The box the long run shows: DRC, the count and the Checking line, the same line the status bar carries.
+BOOST_AUTO_TEST_CASE( TheRunBoxSaysViolationsAndWhatIsBeingChecked )
+{
+    DRC_RUN_BOX_STATE state;
+    state.violations = 3;
+    state.checking = wxS( "Clearance Constraint" );
+    state.fraction = 0.4;
+
+    std::vector<wxString> lines = BuildDrcRunBoxLines( state );
+
+    BOOST_REQUIRE_EQUAL( lines.size(), 3u );
+    BOOST_CHECK_EQUAL( lines[0], wxS( "DRC" ) );
+    BOOST_CHECK_EQUAL( lines[1], wxS( "Violations : 3" ) );
+    BOOST_CHECK_EQUAL( lines[2], wxS( "Checking : Clearance Constraint" ) );
+    BOOST_CHECK_EQUAL( BuildDrcCheckingLine( state.checking ), lines[2] );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheProgressReportsItsPhasesAndStopsWhenCancelled )
+{
+    DRC_ONLINE_PROGRESS progress;
+    int                 refreshes = 0;
+
+    progress.SetNumPhases( 4 );
+    progress.SetRefreshHandler(
+            [&]()
+            {
+                ++refreshes;
+            } );
+
+    BOOST_CHECK_EQUAL( progress.GetFraction(), 0.0 );
+
+    progress.AdvancePhase( wxS( "Testing copper clearances" ) );
+    progress.SetCurrentProgress( 0.5 );
+
+    BOOST_CHECK_EQUAL( progress.GetPhaseText(), wxS( "Testing copper clearances" ) );
+    BOOST_CHECK_CLOSE( progress.GetFraction(), 0.375, 0.001 );
+
+    BOOST_CHECK( progress.KeepRefreshing() );
+    BOOST_CHECK_EQUAL( refreshes, 1 );
+
+    progress.RequestCancel();
+
+    BOOST_CHECK( progress.IsCancelled() );
+    BOOST_CHECK( !progress.KeepRefreshing() );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()

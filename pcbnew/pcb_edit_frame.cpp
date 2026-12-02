@@ -2672,6 +2672,13 @@ void PCB_EDIT_FRAME::OnBoardCompositeUpdate( BOARD&, std::vector<BOARD_ITEM*>& a
 {
     if( m_messagesSource && ( anyMarker( aAddedItems ) || anyMarker( aRemovedItems ) || anyMarker( aChangedItems ) ) )
         m_messagesSource->ScheduleRefresh();
+
+    // On-line DRC: the committed edit, for the check to run on a moment from now
+    if( m_toolManager )
+    {
+        if( DRC_TOOL* drcTool = m_toolManager->GetTool<DRC_TOOL>() )
+            drcTool->NoteBoardEdit( aAddedItems, aRemovedItems, aChangedItems );
+    }
 }
 
 

@@ -33,6 +33,7 @@
 class APPEARANCE_CONTROLS;
 class PCB_LAYER_TAB_BAR;
 class PCB_HEADS_UP;
+class PCB_DRC_RUN_BOX;
 class DRC_VIOLATION_INDEX;
 class DRC_VIOLATION_OVERLAY;
 class LAYER_PAIR_SETTINGS;
@@ -280,6 +281,9 @@ public:
      */
     void UpdateDrcOverlay();
 
+    /// The box a long on-line design rule check shows over the canvas, null before the canvas has one
+    PCB_DRC_RUN_BOX* GetDrcRunBox() { return m_drcRunBox.get(); }
+
     /// Show or hide the display as the stored setting says.
     void ApplyHeadsUpSetting();
 
@@ -353,6 +357,7 @@ protected:
     APPEARANCE_CONTROLS*                 m_appearancePanel;
     PCB_LAYER_TAB_BAR*                   m_layerTabBar;
     std::unique_ptr<PCB_HEADS_UP>        m_headsUp;
+    std::unique_ptr<PCB_DRC_RUN_BOX>       m_drcRunBox;
     std::unique_ptr<DRC_VIOLATION_OVERLAY> m_drcOverlay;
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
     std::optional<HEADS_UP_MOVE>         m_headsUpMove;

@@ -26,9 +26,12 @@
 #include <pcb_marker.h>
 #include <geometry/seg.h>
 #include <geometry/shape_poly_set.h>
+#include <atomic>
+#include <chrono>
 #include <memory>
 #include <vector>
 #include <tools/pcb_tool_base.h>
+#include <drc/drc_online_check.h>
 
 
 #define DRC_TOOL_NAME "pcbnew.DRCTool"
@@ -41,6 +44,7 @@ class WX_PROGRESS_REPORTER;
 class DRC_ENGINE;
 class DIALOG_DESIGN_RULE_CHECK;
 struct DRC_BATCH_OPTIONS;
+class wxTimer;
 
 
 class DRC_TOOL : public PCB_TOOL_BASE
@@ -79,6 +83,29 @@ public:
      * board, which fills the Messages panel and the overlay, and the Messages panel is shown when it is done.
      */
     void RunBatch( const DRC_BATCH_OPTIONS& aOptions );
+
+    /**
+     * Note a committed edit, from the board's change notification.  With on-line DRC on, the items of the edit are
+     * checked a moment later, once no other edit follows; a run in flight is superseded by it.  Nothing happens
+     * with the switch off.
+     */
+    void NoteBoardEdit( const std::vector<BOARD_ITEM*>& aAdded, const std::vector<BOARD_ITEM*>& aRemoved,
+                        const std::vector<BOARD_ITEM*>& aChanged );
+
+    /// Check the whole board on-line (the rules were changed), once the engine has been given the rules again
+    void RequestOnlineWholeBoard();
+
+    /// True while the Preferences switch "On-line DRC" is on
+    bool IsOnlineEnabled() const;
+
+    /// True while an on-line run is in flight
+    bool IsOnlineRunning() const { return m_isOnlineRunning; }
+
+    /// Run what is pending now, without the wait for further edits: for the editor's idle moments and for tests
+    void RunOnlinePending();
+
+    /// Cancel the on-line run in flight, if any; the markers found so far stay
+    void CancelOnlineRun();
 
     DIALOG_DRC* GetDRCDialog() { return m_drcDialog; }
 
@@ -134,6 +161,18 @@ private:
     /// Delete the board's DRC markers (and the waived ones too when \a aIncludeExclusions), view and all
     void deleteMarkers( bool aIncludeExclusions );
 
+    /// Wait the debounce time and then run what is pending
+    void armOnlineTimer();
+
+    /// The run itself, on the interface thread; returns whether anything was checked
+    bool runOnline();
+
+    /// Called from the run's progress: show the box after 250 ms, look for a Cancel, let the screen repaint
+    void pumpOnlineRun( DRC_ONLINE_PROGRESS& aProgress );
+
+    /// Replace the stale markers with the new ones on the board, the view, the overlay and Messages
+    void replaceOnlineMarkers( DRC_ONLINE_RESULT& aResult );
+
     /// Go to the next (\a aStep 1) or previous (-1) violation: show and select it
     void stepMarker( int aStep );
 
@@ -144,6 +183,17 @@ private:
     bool                        m_drcRunning;
     std::shared_ptr<DRC_ENGINE> m_drcEngine;
     KIID                        m_lastMarkerId; ///< The violation Next and Previous Marker went to last
+
+    std::unique_ptr<wxTimer> m_onlineTimer;
+    DRC_ONLINE_PENDING       m_onlinePending;
+    DRC_ONLINE_PROGRESS*     m_onlineProgress = nullptr; ///< The run in flight, so that a new edit can supersede it
+    bool                     m_isOnlineRunning = false;
+    bool                     m_isOnlineSuperseded = false;
+    bool                     m_isOnlineEngineStale = true; ///< The rules are read again before the next run
+    bool                     m_isOnlineBoxShown = false;
+    std::atomic<int>         m_onlineViolations = 0;
+    std::chrono::steady_clock::time_point m_onlineRunStart;
+    std::chrono::steady_clock::time_point m_onlineLastPump;
 };
 
 

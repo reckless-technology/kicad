@@ -248,8 +248,9 @@ public:
     /**
      * Whether the check of a rule kind runs on-line, after each edit (design section 5.1, the Online column).
      *
-     * \a aRuleKey names the kind as DRC_RULE_KINDS::RuleNameStem() spells it. A kind never set is off: on-line DRC
-     * ships switched off until its scoped run is inside the 100 ms budget.
+     * \a aRuleKey names the kind as DRC_RULE_KINDS::RuleNameStem() spells it. Only a flag the person set is
+     * stored; DRC_CHECK_SETTINGS::IsOnline() gives a kind never set its default, which is on for every kind that can
+     * run on-line.  The master switch for on-line DRC, which ships off, is in the editor's settings.
      */
     bool IsRuleOnline( const std::string& aRuleKey ) const;
 

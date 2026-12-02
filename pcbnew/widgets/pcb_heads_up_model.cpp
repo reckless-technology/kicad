@@ -121,6 +121,19 @@ wxString formatDistance( EDA_UNITS aUnits, double aValue, bool aAddUnitLabel )
 } // namespace
 
 
+wxString BuildDrcCheckingLine( const wxString& aChecking )
+{
+    return wxString::Format( _( "Checking : %s" ), aChecking );
+}
+
+
+std::vector<wxString> BuildDrcRunBoxLines( const DRC_RUN_BOX_STATE& aState )
+{
+    return { _( "DRC" ), wxString::Format( _( "Violations : %d" ), aState.violations ),
+             BuildDrcCheckingLine( aState.checking ) };
+}
+
+
 wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits )
 {
     wxString corner;

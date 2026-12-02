@@ -173,6 +173,18 @@ std::string DRC_CHECK_SETTINGS::OnlineKey( DRC_RULE_KIND_ID aKind )
 }
 
 
+bool DRC_CHECK_SETTINGS::IsOnline( const BOARD_DESIGN_SETTINGS& aSettings, DRC_RULE_KIND_ID aKind )
+{
+    if( !CanRunOnline( aKind ) )
+        return false;
+
+    // A kind the person never set takes the catalog's default (design decision 19): on, for every kind that can be
+    auto found = aSettings.m_RuleOnline.find( OnlineKey( aKind ) );
+
+    return found == aSettings.m_RuleOnline.end() || found->second;
+}
+
+
 std::vector<DRC_CHECK_ROW_STATE> DRC_CHECK_SETTINGS::BuildRows( const BOARD_DESIGN_SETTINGS& aSettings )
 {
     std::vector<DRC_CHECK_ROW_STATE> rows;
@@ -191,7 +203,7 @@ std::vector<DRC_CHECK_ROW_STATE> DRC_CHECK_SETTINGS::BuildRows( const BOARD_DESI
             row.m_violationCodes = kind.m_violationCodes;
             row.m_key = OnlineKey( kind.m_id );
             row.m_canRunOnline = CanRunOnline( kind.m_id );
-            row.m_isOnline = row.m_canRunOnline && aSettings.IsRuleOnline( row.m_key );
+            row.m_isOnline = IsOnline( aSettings, kind.m_id );
 
             readSeverity( aSettings, row.m_violationCodes, row.m_isBatch, row.m_severity );
             rows.push_back( row );
@@ -242,8 +254,15 @@ void DRC_CHECK_SETTINGS::Apply( const std::vector<DRC_CHECK_ROW_STATE>& aRows, B
             }
         }
 
-        if( !row.m_key.empty() && row.m_canRunOnline && row.m_isOnline != aSettings.IsRuleOnline( row.m_key ) )
-            aSettings.SetRuleOnline( row.m_key, row.m_isOnline );
+        if( !row.m_key.empty() && row.m_canRunOnline )
+        {
+            auto found = aSettings.m_RuleOnline.find( row.m_key );
+            bool wasOnline = found == aSettings.m_RuleOnline.end() || found->second;
+
+            // A flag at its default stays unset, so that a project the person never changed has nothing to save
+            if( row.m_isOnline != wasOnline )
+                aSettings.SetRuleOnline( row.m_key, row.m_isOnline );
+        }
     }
 }
 
@@ -276,7 +295,7 @@ std::vector<DRC_RULE_KIND_ID> DRC_CHECK_SETTINGS::OnlineKinds( const BOARD_DESIG
 
     for( const DRC_RULE_KIND& kind : DRC_RULE_KINDS::All() )
     {
-        if( CanRunOnline( kind.m_id ) && aSettings.IsRuleOnline( OnlineKey( kind.m_id ) ) )
+        if( IsOnline( aSettings, kind.m_id ) )
             kinds.push_back( kind.m_id );
     }
 

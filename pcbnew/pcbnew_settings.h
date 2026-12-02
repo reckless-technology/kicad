@@ -313,6 +313,7 @@ public:
 
     /// @todo Implement real auto zone filling (not just after zone properties are edited)
     bool      m_AutoRefillZones; // Fill zones after editing the zone using the Zone Properties dialog
+    bool      m_OnlineDrc;       // Run the on-line design rule check after each committed edit (off by default)
 
     bool      m_AllowFreePads;  // True: unlocked pads can be moved freely with respect to the footprint.
                                 // False (default): all pads are treated as locked for the purposes of

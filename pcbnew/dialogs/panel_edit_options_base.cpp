@@ -372,6 +372,11 @@ PANEL_EDIT_OPTIONS_BASE::PANEL_EDIT_OPTIONS_BASE( wxWindow* parent, wxWindowID i
 
 	bMiscellaneous->Add( m_autoRefillZones, 0, wxBOTTOM|wxRIGHT|wxLEFT, 5 );
 
+	m_onlineDrc = new wxCheckBox( pcbPage, wxID_ANY, _("On-line DRC"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_onlineDrc->SetToolTip( _("If checked, the design rule check runs on the items of each committed edit and updates the violation markers") );
+
+	bMiscellaneous->Add( m_onlineDrc, 0, wxBOTTOM|wxRIGHT|wxLEFT, 5 );
+
 
 	pcbOptionsSizer->Add( bMiscellaneous, 1, wxEXPAND|wxALL, 5 );
 

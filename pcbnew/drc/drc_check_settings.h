@@ -119,6 +119,9 @@ public:
      */
     static bool CanRunOnline( DRC_RULE_KIND_ID aKind );
 
+    /// True when the kind runs on-line: it can, and the person has not turned it off (a kind never set is on)
+    static bool IsOnline( const BOARD_DESIGN_SETTINGS& aSettings, DRC_RULE_KIND_ID aKind );
+
     /// Every row of every page, in page order, read from \a aSettings
     static std::vector<DRC_CHECK_ROW_STATE> BuildRows( const BOARD_DESIGN_SETTINGS& aSettings );
 

@@ -809,7 +809,16 @@ have it.
   Regions, Footprint Origins, 3D Body Snap Points) are shown disabled with a tooltip.
 - **Move Component** taken by a click on a pad grabs the part at that pad's center; Esc puts the part back and leaves the
   command asking for a part, and a second Esc ends it.
-- **Not built yet:** `Shift+R` (component re-route), the Axes alignment line and the live DRC count.
+- **On-line DRC (C8)** is Preferences > PCB Editor > Editing Options > "On-line DRC", stored as `editing.online_drc`, and
+  **off by default**: the scoped run of one moved footprint measured above the 100 ms budget (see the design note).
+  With it on, a commit's added, removed and changed items are noted from the board's change notification, and 150 ms
+  after the last commit the providers of the kinds whose Online box is ticked in the Design Rule Checker run on them.
+  The markers of those items are replaced and no others; waivers are kept. It never starts while a mouse button is down,
+  and a run that passes 250 ms shows a DRC box (Violations, Checking, a bar, Cancel) and the status bar says
+  Checking. A click or a key during a run cancels it (the markers found so far stay, and the status bar says the run
+  was incomplete); a commit during a run supersedes it and the whole is done again. Accepting the rules editor with
+  a changed rule checks the whole board. Every kind that can run on-line is on until it is turned off.
+- **Not built yet:** `Shift+R` (component re-route), the Axes alignment line and the live DRC count while an object is dragged.
 
 ### 5.8 Routing
 
