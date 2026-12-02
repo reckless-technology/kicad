@@ -470,12 +470,17 @@ private:
      *
      * @param aWhere is the point to test, in board coordinates.
      * @param aCollector receives the surviving candidates, best first.
+     * @param aGuide is the guide the collector reads while it collects and afterwards (GetGuide()). The collector
+     *               keeps only a pointer to it, so the caller owns it and it must outlive every use of the collector.
      * @param aOptions carries the caller's variations and returns the pre-filter count.
      * @param aClientFilter narrows the candidates before the heuristics run.
      * @return false if the disambiguation heuristics threw.
      */
-    bool collectAtPoint( const VECTOR2I& aWhere, GENERAL_COLLECTOR& aCollector,
+    bool collectAtPoint( const VECTOR2I& aWhere, GENERAL_COLLECTOR& aCollector, const GENERAL_COLLECTORS_GUIDE& aGuide,
                          POINT_COLLECT& aOptions, CLIENT_SELECTION_FILTER aClientFilter );
+
+    /// The guide a point pick collects with: the frame's guide, ignoring zone fills when they are not shown.
+    GENERAL_COLLECTORS_GUIDE getPointCollectorsGuide() const;
 
     /**
      * Select an item under the cursor unless there is something already selected.
@@ -527,8 +532,11 @@ private:
     /**
      * Collect PCB_TABLECELL items at @p aPosition into @p aCollector, scoped to either
      * the active footprint (in the footprint editor) or the full board.
+     *
+     * @param aGuide is kept by pointer in @p aCollector, so the caller owns it and it must outlive the collector's use.
      */
-    void collectTableCellsAt( const VECTOR2I& aPosition, GENERAL_COLLECTOR& aCollector );
+    void collectTableCellsAt( const VECTOR2I& aPosition, GENERAL_COLLECTOR& aCollector,
+                              const GENERAL_COLLECTORS_GUIDE& aGuide );
 
     /**
      * @return the single PCB_TABLECELL in the current selection, or nullptr if the

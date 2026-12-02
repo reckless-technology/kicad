@@ -832,8 +832,9 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
             m_frame->ClearFocus();
             m_toolMgr->ProcessEvent( EVENTS::InhibitSelectionEditing );
 
-            GENERAL_COLLECTOR hoverCells;
-            collectTableCellsAt( evt->DragOrigin(), hoverCells );
+            const GENERAL_COLLECTORS_GUIDE cellGuide = getCollectorsGuide();
+            GENERAL_COLLECTOR              hoverCells;
+            collectTableCellsAt( evt->DragOrigin(), hoverCells, cellGuide );
 
             if( hoverCells.GetCount() )
             {
@@ -1226,7 +1227,10 @@ bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere, bool aOnDrag, bool
 
     m_selection.ClearReferencePoint();
 
-    if( !collectAtPoint( aWhere, collector, options, aClientFilter ) )
+    // The collector keeps a pointer to its guide, so the guide must outlive every later use of the collector.
+    const GENERAL_COLLECTORS_GUIDE guide = getPointCollectorsGuide();
+
+    if( !collectAtPoint( aWhere, collector, guide, options, aClientFilter ) )
         return false;
 
     // Nothing survived a filter that had something to take.  Every step after it leaves an
@@ -1438,8 +1442,9 @@ bool PCB_SELECTION_TOOL::extendTableCellSelectionTo( const VECTOR2I& aPosition )
         return false;
     }
 
-    GENERAL_COLLECTOR clickCells;
-    collectTableCellsAt( aPosition, clickCells );
+    const GENERAL_COLLECTORS_GUIDE cellGuide = getCollectorsGuide();
+    GENERAL_COLLECTOR              clickCells;
+    collectTableCellsAt( aPosition, clickCells, cellGuide );
 
     if( clickCells.GetCount() != 1 )
         return false;
@@ -1515,14 +1520,14 @@ bool PCB_SELECTION_TOOL::extendTableCellSelectionTo( const VECTOR2I& aPosition )
 }
 
 
-void PCB_SELECTION_TOOL::collectTableCellsAt( const VECTOR2I& aPosition,
-                                              GENERAL_COLLECTOR& aCollector )
+void PCB_SELECTION_TOOL::collectTableCellsAt( const VECTOR2I& aPosition, GENERAL_COLLECTOR& aCollector,
+                                              const GENERAL_COLLECTORS_GUIDE& aGuide )
 {
     BOARD_ITEM* scope = ( m_isFootprintEditor && board()->GetFirstFootprint() )
                                 ? static_cast<BOARD_ITEM*>( board()->GetFirstFootprint() )
                                 : static_cast<BOARD_ITEM*>( board() );
 
-    aCollector.Collect( scope, { PCB_TABLECELL_T }, aPosition, getCollectorsGuide() );
+    aCollector.Collect( scope, { PCB_TABLECELL_T }, aPosition, aGuide );
 }
 
 
@@ -1557,8 +1562,9 @@ bool PCB_SELECTION_TOOL::toggleTableCellSelection( const VECTOR2I& aPosition )
             return false;
     }
 
-    GENERAL_COLLECTOR clickCells;
-    collectTableCellsAt( aPosition, clickCells );
+    const GENERAL_COLLECTORS_GUIDE cellGuide = getCollectorsGuide();
+    GENERAL_COLLECTOR              clickCells;
+    collectTableCellsAt( aPosition, clickCells, cellGuide );
 
     if( clickCells.GetCount() != 1 )
         return false;
@@ -1900,8 +1906,7 @@ int PCB_SELECTION_TOOL::SelectPolyArea( const TOOL_EVENT& aEvent [[maybe_unused]
 }
 
 
-bool PCB_SELECTION_TOOL::collectAtPoint( const VECTOR2I& aWhere, GENERAL_COLLECTOR& aCollector,
-                                        POINT_COLLECT& aOptions, CLIENT_SELECTION_FILTER aClientFilter )
+GENERAL_COLLECTORS_GUIDE PCB_SELECTION_TOOL::getPointCollectorsGuide() const
 {
     GENERAL_COLLECTORS_GUIDE   guide = getCollectorsGuide();
     const PCB_DISPLAY_OPTIONS& displayOpts = m_frame->GetDisplayOptions();
@@ -1910,9 +1915,17 @@ bool PCB_SELECTION_TOOL::collectAtPoint( const VECTOR2I& aWhere, GENERAL_COLLECT
     // zone can ever be picked.
     guide.SetIgnoreZoneFills( displayOpts.m_ZoneDisplayMode != ZONE_DISPLAY_MODE::SHOW_FILLED );
 
-    aCollector.Collect( board(), m_isFootprintEditor ? GENERAL_COLLECTOR::FootprintItems
-                                                     : GENERAL_COLLECTOR::AllBoardItems,
-                        aWhere, guide );
+    return guide;
+}
+
+
+bool PCB_SELECTION_TOOL::collectAtPoint( const VECTOR2I& aWhere, GENERAL_COLLECTOR& aCollector,
+                                         const GENERAL_COLLECTORS_GUIDE& aGuide, POINT_COLLECT& aOptions,
+                                         CLIENT_SELECTION_FILTER aClientFilter )
+{
+    aCollector.Collect( board(),
+                        m_isFootprintEditor ? GENERAL_COLLECTOR::FootprintItems : GENERAL_COLLECTOR::AllBoardItems,
+                        aWhere, aGuide );
 
     for( int i = aCollector.GetCount() - 1; i >= 0; --i )
     {
@@ -2009,7 +2022,9 @@ std::vector<BOARD_ITEM*> PCB_SELECTION_TOOL::CollectPoint( const VECTOR2I&      
     POINT_COLLECT     options;
 
     // A hover shows what it can even when the heuristics gave up narrowing.
-    collectAtPoint( aWhere, collector, options, aClientFilter );
+    const GENERAL_COLLECTORS_GUIDE guide = getPointCollectorsGuide();
+
+    collectAtPoint( aWhere, collector, guide, options, aClientFilter );
 
     std::vector<BOARD_ITEM*> items;
 

@@ -269,7 +269,7 @@ class UiSession:
 
         # Keep only what the toolkits need to find their libraries, then point everything else into the scratch tree.
         # DISPLAY and WAYLAND_DISPLAY are never inherited: the suite never touches the real display.
-        for name in ( 'PATH', 'LD_LIBRARY_PATH', 'TMPDIR' ):
+        for name in ( 'PATH', 'LD_LIBRARY_PATH', 'TMPDIR', 'ASAN_OPTIONS', 'UBSAN_OPTIONS', 'LSAN_OPTIONS' ):
             if name in os.environ:
                 env[name] = os.environ[name]
 
