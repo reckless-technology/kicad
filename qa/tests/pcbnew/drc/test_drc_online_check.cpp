@@ -31,6 +31,7 @@
 #include <random>
 #include <set>
 #include <string>
+#include <stdexcept>
 #include <vector>
 
 #include <board.h>
@@ -270,10 +271,10 @@ BOOST_FIXTURE_TEST_CASE( AScopedRunReplacesOnlyTheScopesMarkers, ONLINE_DRC_FIXT
 
     BOOST_CHECK( result.m_wasRun );
     BOOST_CHECK( !result.m_isIncomplete );
-    BOOST_CHECK_EQUAL( result.m_staleMarkers.size(), inScope );
+    BOOST_CHECK_EQUAL( result.m_staleMarkerIds.size(), inScope );
 
     // Nothing outside the scope is stale
-    for( PCB_MARKER* stale : result.m_staleMarkers )
+    for( PCB_MARKER* stale : DRC_ONLINE_CHECK::MarkersStillOnBoard( m_board.get(), result.m_staleMarkerIds ) )
         BOOST_CHECK( !others.contains( stale ) );
 
     DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), result );
@@ -303,10 +304,10 @@ BOOST_FIXTURE_TEST_CASE( AScopedRunReplacesOnlyTheScopesMarkers, ONLINE_DRC_FIXT
 
     std::multiset<std::string> freshKeys;
 
-    for( PCB_MARKER* marker : fresh.m_newMarkers )
+    for( const std::unique_ptr<PCB_MARKER>& marker : fresh.m_newMarkers )
     {
         if( scope.Involves( static_cast<DRC_ITEM&>( *marker->GetRCItem() ) ) )
-            freshKeys.insert( markerKey( marker ) );
+            freshKeys.insert( markerKey( marker.get() ) );
     }
 
     BOOST_CHECK( replaced == freshKeys );
@@ -353,10 +354,10 @@ BOOST_FIXTURE_TEST_CASE( AKindThatIsNotOnLineDoesNotRun, ONLINE_DRC_FIXTURE )
     DRC_ONLINE_RESULT   result = DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, pending, codes,
                                                             scopedProgress, nullptr );
 
-    for( PCB_MARKER* stale : result.m_staleMarkers )
+    for( PCB_MARKER* stale : DRC_ONLINE_CHECK::MarkersStillOnBoard( m_board.get(), result.m_staleMarkerIds ) )
         BOOST_CHECK( !clearanceMarkers.contains( stale ) );
 
-    for( PCB_MARKER* found : result.m_newMarkers )
+    for( const std::unique_ptr<PCB_MARKER>& found : result.m_newMarkers )
         BOOST_CHECK( !clearanceCodes.contains( found->GetRCItem()->GetErrorCode() ) );
 
     DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), result );
@@ -382,7 +383,7 @@ BOOST_FIXTURE_TEST_CASE( AKindThatIsNotOnLineDoesNotRun, ONLINE_DRC_FIXTURE )
                                                           idleProgress, nullptr );
 
     BOOST_CHECK( !idle.m_wasRun );
-    BOOST_CHECK( idle.m_staleMarkers.empty() && idle.m_newMarkers.empty() );
+    BOOST_CHECK( idle.m_staleMarkerIds.empty() && idle.m_newMarkers.empty() );
 }
 
 
@@ -424,8 +425,8 @@ BOOST_FIXTURE_TEST_CASE( ACancelledRunKeepsWhatItFoundAndTheNextRunIsWhole, ONLI
     std::multiset<std::string> afterCancel = markerKeys();
     std::multiset<std::string> fresh;
 
-    for( PCB_MARKER* marker : again.m_newMarkers )
-        fresh.insert( markerKey( marker ) );
+    for( const std::unique_ptr<PCB_MARKER>& marker : again.m_newMarkers )
+        fresh.insert( markerKey( marker.get() ) );
 
     BOOST_CHECK( afterCancel == fresh );
 
@@ -498,6 +499,182 @@ BOOST_FIXTURE_TEST_CASE( ASupersededRunIsDoneAgainAndADeletedItemHasNoScope, ONL
     BOOST_CHECK( engine().GetItemScope() == nullptr );
 }
 
+
+// Two commits in quick succession while a run is in flight (issue 386), the second deleting an item.  The run holds the
+// board: the editor dispatches nothing while it runs, so the commits are noted (as ids) and the run is superseded from
+// inside it, and the board changes only once the run has returned.  Between the run and its replacement of the markers
+// something else deletes one of the markers the run means to replace: the run, which holds ids and no pointers into
+// the board, leaves it alone.  The run done again covers both commits and names nothing deleted, and the engine,
+// which the editor shares, keeps no progress reporter of a run that has ended.
+BOOST_FIXTURE_TEST_CASE( TwoCommitsWhileARunIsInFlightIncludingADeletedItem, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    DRC_ONLINE_PROGRESS progress;
+    checkWholeBoard( progress );
+
+    FOOTPRINT* first = mostViolatedFootprint();
+    BOOST_REQUIRE( first );
+
+    FOOTPRINT* second = nullptr;
+
+    for( FOOTPRINT* footprint : m_board->Footprints() )
+    {
+        if( footprint != first && !second )
+            second = footprint;
+    }
+
+    BOOST_REQUIRE( second );
+
+    // The deleted item: a track with a violation, so that markers name it
+    PCB_TRACK* doomed = nullptr;
+
+    for( PCB_MARKER* marker : m_board->Markers() )
+    {
+        for( const KIID& id : marker->GetRCItem()->GetIDs() )
+        {
+            if( BOARD_ITEM* item = m_board->ResolveItem( id, true ); item && item->Type() == PCB_TRACE_T && !doomed )
+                doomed = static_cast<PCB_TRACK*>( item );
+        }
+    }
+
+    BOOST_REQUIRE( doomed );
+
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+
+    // The first commit, and its run
+    first->Move( VECTOR2I( pcbIUScale.mmToIU( 1.27 ), 0 ) );
+    m_board->BuildConnectivity();
+    m_board->IncrementTimeStamp();
+
+    DRC_ONLINE_PENDING pending;
+    BOOST_REQUIRE( pending.AddEdit( {}, {}, { first } ) );
+
+    // While it runs, two commits in quick succession: as the editor notes them, by id, superseding the run
+    DRC_ONLINE_PENDING  newer;
+    DRC_ONLINE_PROGRESS inFlight;
+    int                 refreshes = 0;
+    size_t              markersDuringRun = 0;
+
+    inFlight.SetRefreshHandler(
+            [&]()
+            {
+                if( ++refreshes != 1 )
+                    return;
+
+                markersDuringRun = m_board->Markers().size();
+
+                BOOST_CHECK( newer.AddEdit( {}, {}, { second } ) );
+                BOOST_CHECK( newer.AddEdit( {}, { doomed }, {} ) );
+                inFlight.RequestCancel();
+            } );
+
+    DRC_ONLINE_RESULT superseded =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, pending, codes, inFlight, nullptr );
+
+    BOOST_REQUIRE_GT( refreshes, 0 );
+    BOOST_CHECK( superseded.m_isIncomplete );
+    BOOST_CHECK( !superseded.m_error );
+    BOOST_CHECK_EQUAL( m_board->Markers().size(), markersDuringRun );
+    BOOST_CHECK( engine().GetItemScope() == nullptr );
+    BOOST_CHECK( !engine().IsCancelled() );
+
+    // The commits land now that the run has returned: the second footprint moves and the track is deleted
+    KIID doomedId = doomed->m_Uuid;
+
+    second->Move( VECTOR2I( 0, pcbIUScale.mmToIU( 1.27 ) ) );
+    m_board->Remove( doomed );
+    delete doomed;
+    doomed = nullptr;
+    m_board->BuildConnectivity();
+    m_board->IncrementTimeStamp();
+
+    // And something else deletes one of the markers the superseded run is to replace, before it replaces them
+    std::vector<PCB_MARKER*> stale =
+            DRC_ONLINE_CHECK::MarkersStillOnBoard( m_board.get(), superseded.m_staleMarkerIds );
+    BOOST_REQUIRE( !stale.empty() );
+
+    m_board->Delete( stale.front() );
+    size_t markersBefore = m_board->Markers().size();
+    size_t staleLeft = stale.size() - 1;
+    size_t found = superseded.m_newMarkers.size();
+
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), superseded );
+    BOOST_CHECK_EQUAL( m_board->Markers().size(), markersBefore - staleLeft + found );
+
+    // The run done again, with everything the three commits named
+    newer.Merge( pending );
+
+    DRC_ONLINE_PROGRESS again;
+    DRC_ONLINE_RESULT   result =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, newer, codes, again, nullptr );
+
+    BOOST_CHECK( result.m_wasRun );
+    BOOST_CHECK( !result.m_isIncomplete );
+    DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), result );
+
+    for( PCB_MARKER* marker : m_board->Markers() )
+    {
+        for( const KIID& id : marker->GetRCItem()->GetIDs() )
+            BOOST_CHECK_MESSAGE( id != doomedId, "a marker names the deleted track" );
+    }
+
+    BOOST_CHECK( engine().GetItemScope() == nullptr );
+    BOOST_CHECK( !engine().IsCancelled() );
+}
+
+
+// What the run's refresh throws (the editor's repaint, say) cannot unwind a provider past its worker tasks: the run is
+// cancelled instead, ends incomplete with the exception in its result, and leaves the engine with no reporter and no
+// handler of a run that has ended.  The next run is whole.
+BOOST_FIXTURE_TEST_CASE( AnExceptionInTheRefreshCancelsTheRunAndLeavesTheEngineClean, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+
+    for( int throwAt : { 1, 2, 5 } )
+    {
+        DRC_ONLINE_PENDING everything;
+        everything.AddWholeBoard();
+
+        int refreshes = 0;
+
+        {
+            DRC_ONLINE_PROGRESS throwing;
+            throwing.SetRefreshHandler(
+                    [&]()
+                    {
+                        if( ++refreshes == throwAt )
+                            throw std::runtime_error( "the refresh failed" );
+                    } );
+
+            DRC_ONLINE_RESULT stopped;
+
+            BOOST_CHECK_NO_THROW( stopped = DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM,
+                                                                       everything, codes, throwing, nullptr ) );
+
+            if( refreshes >= throwAt )
+            {
+                BOOST_CHECK( stopped.m_isIncomplete );
+                BOOST_CHECK( stopped.m_error );
+                BOOST_CHECK( throwing.IsCancelled() );
+            }
+
+            DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), stopped );
+        }
+
+        // The progress is gone: the engine must not still be reading it
+        BOOST_CHECK( !engine().IsCancelled() );
+        BOOST_CHECK( engine().GetItemScope() == nullptr );
+    }
+
+    DRC_ONLINE_PROGRESS whole;
+    DRC_ONLINE_RESULT   full = checkWholeBoard( whole );
+
+    BOOST_CHECK( !full.m_isIncomplete );
+    BOOST_CHECK( !full.m_error );
+}
 
 // The box the long run shows: DRC, the count and the Checking line, the same line the status bar carries.
 BOOST_AUTO_TEST_CASE( TheRunBoxSaysViolationsAndWhatIsBeingChecked )

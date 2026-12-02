@@ -21,6 +21,7 @@
 #define DRC_ONLINE_CHECK_H
 
 #include <atomic>
+#include <exception>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -95,6 +96,10 @@ private:
  * The providers report from their worker threads and the interface thread asks whether to go on, so everything here
  * is guarded.  RequestCancel() is what Cancel, a new commit and a superseding run call; the engine's providers stop at
  * their next report.
+ *
+ * The refresh handler runs in the middle of a provider, while the provider's worker tasks are still running and hold
+ * its locals.  Nothing it throws may unwind the provider past those tasks, so KeepRefreshing() catches it, keeps it for
+ * GetError() and cancels the run instead: the provider then stops the ordinary way, waiting for its tasks.
  */
 class DRC_ONLINE_PROGRESS : public PROGRESS_REPORTER
 {
@@ -105,6 +110,9 @@ public:
     void SetRefreshHandler( std::function<void()> aHandler ) { m_refreshHandler = std::move( aHandler ); }
 
     void RequestCancel() { m_isCancelled = true; }
+
+    /// What the refresh handler threw, which cancelled the run; null if it threw nothing
+    std::exception_ptr GetError() const { return m_error; }
 
     /// The phase the run is in now: the Checking line
     wxString GetPhaseText() const;
@@ -136,26 +144,36 @@ private:
     double                m_currentProgress = 0.0;
     std::atomic<bool>     m_isCancelled = false;
     std::function<void()> m_refreshHandler;
+    std::exception_ptr    m_error; ///< Written and read on the interface thread only
 };
 
 
-/// What an on-line run found and what it replaces
+/**
+ * What an on-line run found and what it replaces.
+ *
+ * It holds no pointer into the board: the markers it replaces are named by their ids, and are looked for on the board
+ * when they are replaced, so a marker something else has deleted since is simply not there.  The markers it found are
+ * its own until the caller hands them to the board.
+ */
 struct DRC_ONLINE_RESULT
 {
     /// False when nothing was run: no kind is on-line, or nothing of the board was in the scope
     bool m_wasRun = false;
 
-    /// Cancelled or superseded: the markers found so far are kept, and the status bar says so
+    /// Cancelled, superseded or stopped by an error: the markers found so far are kept, and the status bar says so
     bool m_isIncomplete = false;
 
-    /// The markers of the scope's items from before, still on the board; the caller removes and frees them
-    std::vector<PCB_MARKER*> m_staleMarkers;
+    /// The ids of the scope's markers from before; the caller removes and frees those still on the board
+    std::vector<KIID> m_staleMarkerIds;
 
-    /// The markers the run found, not yet on the board; the caller adds them
-    std::vector<PCB_MARKER*> m_newMarkers;
+    /// The markers the run found, not yet on the board; the caller moves them to it
+    std::vector<std::unique_ptr<PCB_MARKER>> m_newMarkers;
 
     /// How many violations the run has found, for the box (also set while it runs, by the handler)
     int m_violationCount = 0;
+
+    /// What stopped the run, if it was stopped by an exception rather than finished or cancelled; null otherwise
+    std::exception_ptr m_error;
 };
 
 
@@ -179,10 +197,17 @@ public:
     /**
      * Run the providers of \a aCodes on what \a aPending names.  \a aEngine must have been initialized for the board.
      * \a aOnViolation, when given, is told the count after each violation found.
+     *
+     * Nothing escapes: an exception from the engine's run or from \a aProgress's refresh handler ends the run as
+     * incomplete, with the exception in the result.  On every way out the engine is left with no progress reporter and
+     * no violation handler: the ones this sets refer to \a aProgress and to this call's own locals.
      */
     static DRC_ONLINE_RESULT Collect( BOARD* aBoard, DRC_ENGINE& aEngine, EDA_UNITS aUnits,
                                       const DRC_ONLINE_PENDING& aPending, const std::unordered_set<int>& aCodes,
                                       DRC_ONLINE_PROGRESS& aProgress, const std::function<void( int )>& aOnViolation );
+
+    /// The markers of \a aIds still on \a aBoard
+    static std::vector<PCB_MARKER*> MarkersStillOnBoard( const BOARD* aBoard, const std::vector<KIID>& aIds );
 
     /// Delete the stale markers and add the new ones to \a aBoard, which has no view to tell
     static void ApplyToBoard( BOARD* aBoard, DRC_ONLINE_RESULT& aResult );

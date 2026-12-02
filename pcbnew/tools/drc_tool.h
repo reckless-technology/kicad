@@ -173,6 +173,21 @@ private:
     /// Replace the stale markers with the new ones on the board, the view, the overlay and Messages
     void replaceOnlineMarkers( DRC_ONLINE_RESULT& aResult );
 
+    /// The on-line run in flight, from its start to its end on every way out: the tool holds the run's progress, and
+    /// keeps the batch run and the next on-line run out, exactly as long as the progress lives
+    class ONLINE_RUN_GUARD
+    {
+    public:
+        ONLINE_RUN_GUARD( DRC_TOOL& aTool, DRC_ONLINE_PROGRESS& aProgress );
+        ~ONLINE_RUN_GUARD();
+
+        ONLINE_RUN_GUARD( const ONLINE_RUN_GUARD& ) = delete;
+        ONLINE_RUN_GUARD& operator=( const ONLINE_RUN_GUARD& ) = delete;
+
+    private:
+        DRC_TOOL& m_tool;
+    };
+
     /// Go to the next (\a aStep 1) or previous (-1) violation: show and select it
     void stepMarker( int aStep );
 
@@ -186,7 +201,7 @@ private:
 
     std::unique_ptr<wxTimer> m_onlineTimer;
     DRC_ONLINE_PENDING       m_onlinePending;
-    DRC_ONLINE_PROGRESS*     m_onlineProgress = nullptr; ///< The run in flight, so that a new edit can supersede it
+    DRC_ONLINE_PROGRESS*     m_onlineProgress = nullptr; ///< The run in flight (ONLINE_RUN_GUARD), for a new edit
     bool                     m_isOnlineRunning = false;
     bool                     m_isOnlineSuperseded = false;
     bool                     m_isOnlineEngineStale = true; ///< The rules are read again before the next run
@@ -194,6 +209,7 @@ private:
     std::atomic<int>         m_onlineViolations = 0;
     std::chrono::steady_clock::time_point m_onlineRunStart;
     std::chrono::steady_clock::time_point m_onlineLastPump;
+    std::chrono::steady_clock::time_point m_onlineLastRepaint;
 };
 
 
