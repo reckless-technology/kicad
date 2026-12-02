@@ -400,6 +400,16 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "DRC.scroll_on_crossprobe",
             &m_DRCDialog.scroll_on_crossprobe, true ) );
 
+    m_params.emplace_back( new PARAM<bool>( "DRC.refill_zones", &m_DRCDialog.refill_zones, true ) );
+
+    m_params.emplace_back( new PARAM<bool>( "DRC.test_parity", &m_DRCDialog.test_parity, true ) );
+
+    m_params.emplace_back( new PARAM<bool>( "DRC.create_violations", &m_DRCDialog.create_violations, true ) );
+
+    m_params.emplace_back( new PARAM<bool>( "DRC.create_report_file", &m_DRCDialog.create_report_file, false ) );
+
+    m_params.emplace_back( new PARAM<int>( "DRC.violation_limit", &m_DRCDialog.violation_limit, 500, 1, 100000 ) );
+
     m_params.emplace_back( new PARAM<COLOR4D>( "diff_phase_skew.zero_color",
             &m_DiffPhaseSkewSettings.m_ZeroSkewColor, COLOR4D( 1.0, 1.0, 1.0, 1.0 ) ) );
 

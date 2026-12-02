@@ -158,6 +158,7 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
         { PCB_ACTIONS::routerToggleLoopRemoval, MD_SHIFT + 'D', 0 },
         { PCB_ACTIONS::routerShowTrackWidthMenu, MD_SHIFT + 'W', 0 },
         { PCB_ACTIONS::routerShowViaSizeMenu, MD_SHIFT + 'V', 0 },
+        { PCB_ACTIONS::browseViolations, MD_SHIFT + 'V', 0 },
         { PCB_ACTIONS::amplDecreaseWhileTuning, ',', 0 },
         { PCB_ACTIONS::amplIncreaseWhileTuning, '.', 0 },
         { PCB_ACTIONS::spacingDecreaseWhileTuning, '3', 0 },
@@ -288,6 +289,24 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
 }
 
 
+BOOST_AUTO_TEST_CASE( ShiftVBrowsesViolationsIdleAndShowsTheViaSizesWhileRouting )
+{
+    const auto byKey = keysOfPcbEditor( BuildDefaultHotKeyLayer() );
+
+    // With a route running the via-size popup is the router's: the router's own action is the one that runs
+    const KEY_RESULT routing = pressKey( byKey, MD_SHIFT + 'V', { ROUTER } );
+
+    BOOST_CHECK_EQUAL( routing.contextAction, "pcbnew.InteractiveRouter.ShowViaSizeMenu" );
+
+    // Idle, the key is Browse Violations and nothing else
+    const KEY_RESULT idle = pressKey( byKey, MD_SHIFT + 'V', {} );
+
+    BOOST_CHECK( idle.contextAction.empty() );
+    BOOST_CHECK_EQUAL( idle.globalActions.size(), 1u );
+    BOOST_CHECK_EQUAL( idle.globalActions.front(), PCB_ACTIONS::browseViolations.GetName() );
+}
+
+
 BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
 {
     const auto byKey = keysOfPcbEditor( BuildDefaultHotKeyLayer() );
@@ -310,11 +329,12 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
     BOOST_CHECK_EQUAL( three.globalActions.size(), 1u );
     BOOST_CHECK( isAmong( three, ACTIONS::show3DViewer.GetName() ) );
 
-    // The keys the router took keep what they did: rotate, the width and the layer pair, the tuner's settings and the
-    // skew tuner; the tuner's own keys are gone from the global actions
+    // The keys the router took keep what they did: rotate, the width, the tuner's settings and the skew tuner; Shift+V
+    // browses the violations, which took it from the layer pair presets' cycle; the tuner's own keys are gone from the
+    // global actions
     BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'R' ), PCB_ACTIONS::rotateCw.GetName() ) );
     BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'W' ), PCB_ACTIONS::trackWidthDec.GetName() ) );
-    BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'V' ), PCB_ACTIONS::layerPairPresetsCycle.GetName() ) );
+    BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'V' ), PCB_ACTIONS::browseViolations.GetName() ) );
     BOOST_CHECK( isAmong( idleGlobals( MD_CTRL + 'L' ), PCB_ACTIONS::lengthTunerSettings.GetName() ) );
     BOOST_CHECK( isAmong( idleGlobals( '9' ), PCB_ACTIONS::tuneSkew.GetName() ) );
 

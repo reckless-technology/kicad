@@ -28,6 +28,21 @@
 #include <tools/drc_tool.h>
 #include <kiface_base.h>
 #include <dialog_drc.h>
+#include <dialog_design_rule_check.h>
+#include <confirm.h>
+#include <wx/filename.h>
+#include <wx/utils.h>
+#include <optional>
+#include <unordered_set>
+#include <view/view.h>
+#include <pcb_draw_panel_gal.h>
+#include <drc/drc_check_settings.h>
+#include <drc/drc_report.h>
+#include <widgets/messages_pane.h>
+#include <widgets/pcb_messages_source.h>
+#include <widgets/wx_progress_reporters.h>
+#include <wildcards_and_files_ext.h>
+#include <ki_exception.h>
 #include <footprint.h>
 #include <board_commit.h>
 #include <board_design_settings.h>
@@ -155,30 +170,29 @@ void DRC_TOOL::RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones
     m_drcRunning = true;
     m_drcEngine->SetSchematicNetlist( nullptr );
 
-    if( m_drcDialog )
+    // The window the zone filler's progress belongs to: the old dialog when one is up, else the editor
+    wxWindow* parent = m_drcDialog ? static_cast<wxWindow*>( m_drcDialog ) : static_cast<wxWindow*>( m_editFrame );
+
+    if( aRefillZones )
     {
-        if( aRefillZones )
-        {
-            aProgressReporter->AdvancePhase( _( "Refilling all zones..." ) );
+        aProgressReporter->AdvancePhase( _( "Refilling all zones..." ) );
 
-            zoneFiller->FillAllZones( m_drcDialog, aProgressReporter );
+        zoneFiller->FillAllZones( parent, aProgressReporter );
+    }
+
+    m_drcEngine->SetDrawingSheet( m_editFrame->GetCanvas()->GetDrawingSheet() );
+
+    if( aTestFootprints && !Kiface().IsSingle() )
+    {
+        if( m_editFrame->FetchNetlistFromSchematic( netlist, _( "Schematic parity tests require a "
+                                                                "fully annotated schematic." ) ) )
+        {
+            netlistFetched = true;
+            m_drcEngine->SetSchematicNetlist( &netlist );
         }
 
-        m_drcEngine->SetDrawingSheet( m_editFrame->GetCanvas()->GetDrawingSheet() );
-
-        if( aTestFootprints && !Kiface().IsSingle() )
-        {
-            if( m_editFrame->FetchNetlistFromSchematic( netlist,
-                                                        _( "Schematic parity tests require a "
-                                                           "fully annotated schematic." ) ) )
-            {
-                netlistFetched = true;
-                m_drcEngine->SetSchematicNetlist( &netlist );
-            }
-
-            if( m_drcDialog )
-                m_drcDialog->Raise();
-        }
+        if( m_drcDialog )
+            m_drcDialog->Raise();
     }
 
     m_drcEngine->SetProgressReporter( aProgressReporter );
@@ -232,35 +246,46 @@ void DRC_TOOL::updatePointers( bool aDRCWasCancelled )
 
 int DRC_TOOL::PrevMarker( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    if( m_drcDialog )
-    {
-        m_drcDialog->Show( true );
-        m_drcDialog->Raise();
-        m_drcDialog->PrevMarker();
-    }
-    else
-    {
-        ShowDRCDialog( nullptr );
-    }
-
+    stepMarker( -1 );
     return 0;
 }
 
 
 int DRC_TOOL::NextMarker( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    if( m_drcDialog )
+    stepMarker( 1 );
+    return 0;
+}
+
+
+void DRC_TOOL::stepMarker( int aStep )
+{
+    std::vector<PCB_MARKER*> markers;
+
+    for( PCB_MARKER* marker : m_editFrame->GetBoard()->Markers() )
     {
-        m_drcDialog->Show( true );
-        m_drcDialog->Raise();
-        m_drcDialog->NextMarker();
-    }
-    else
-    {
-        ShowDRCDialog( nullptr );
+        if( marker->GetMarkerType() == MARKER_BASE::MARKER_DRC && !marker->IsExcluded() && marker->GetRCItem() )
+            markers.push_back( marker );
     }
 
-    return 0;
+    if( markers.empty() )
+        return;
+
+    int last = -1;
+
+    for( size_t index = 0; index < markers.size(); ++index )
+    {
+        if( markers[index]->m_Uuid == m_lastMarkerId )
+            last = static_cast<int>( index );
+    }
+
+    int count = static_cast<int>( markers.size() );
+    int next = last < 0 ? ( aStep > 0 ? 0 : count - 1 ) : ( last + aStep + count ) % count;
+
+    m_lastMarkerId = markers[next]->m_Uuid;
+
+    if( PCB_MESSAGES_SOURCE* source = m_editFrame->GetMessagesSource() )
+        source->ShowViolation( m_lastMarkerId );
 }
 
 
@@ -281,10 +306,11 @@ int DRC_TOOL::CrossProbe( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 void DRC_TOOL::CrossProbe( const PCB_MARKER* aMarker )
 {
-    if( !IsDRCDialogShown() )
-        ShowDRCDialog( nullptr );
+    // A double-click on a marker: the violation is in the Messages panel now, not in a dialog
+    m_editFrame->ShowMessagesPanel();
 
-    m_drcDialog->SelectMarker( aMarker );
+    if( PCB_MESSAGES_SOURCE* source = m_editFrame->GetMessagesSource() )
+        source->ShowViolation( aMarker->m_Uuid );
 }
 
 
@@ -294,6 +320,165 @@ int DRC_TOOL::ExcludeMarker( const TOOL_EVENT& aEvent [[maybe_unused]] )
         m_drcDialog->ExcludeMarker();
 
     return 0;
+}
+
+
+int DRC_TOOL::ShowCheckerDialog( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    Activate();
+
+    DIALOG_DESIGN_RULE_CHECK dialog( m_editFrame );
+
+    if( dialog.ShowQuasiModal() == DIALOG_DESIGN_RULE_CHECK::RUN_CHECK )
+        RunBatch( DRC_BATCH_OPTIONS::FromSettings( m_editFrame->GetPcbNewSettings() ) );
+
+    m_editFrame->GetCanvas()->SetFocus();
+    return 0;
+}
+
+
+int DRC_TOOL::CompileDRC( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    RunBatch( DRC_BATCH_OPTIONS::FromSettings( m_editFrame->GetPcbNewSettings() ) );
+    return 0;
+}
+
+
+int DRC_TOOL::ResetErrorMarkers( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( m_drcRunning )
+        return 0;
+
+    deleteMarkers( false );
+
+    m_editFrame->GetCanvas()->Refresh();
+    return 0;
+}
+
+
+int DRC_TOOL::BrowseViolations( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    m_editFrame->ShowMessagesPanel();
+
+    if( MESSAGES_PANE* pane = m_editFrame->GetMessagesPane(); pane && pane->GetRowCount() > 0 )
+    {
+        if( pane->GetSelectedRow() < 0 )
+            pane->SelectRow( 0 );
+    }
+
+    return 0;
+}
+
+
+void DRC_TOOL::deleteMarkers( bool aIncludeExclusions )
+{
+    std::vector<PCB_MARKER*> doomed;
+
+    for( PCB_MARKER* marker : m_editFrame->GetBoard()->Markers() )
+    {
+        if( marker->GetSeverity() != RPT_SEVERITY_EXCLUSION || aIncludeExclusions )
+            doomed.push_back( marker );
+    }
+
+    if( doomed.empty() )
+        return;
+
+    // The selection and the undo lists must not keep what is about to be freed
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+    std::unordered_set<const EDA_ITEM*> freed( doomed.begin(), doomed.end() );
+    m_editFrame->ForgetUndoItems( freed );
+
+    KIGFX::VIEW* view = m_editFrame->GetCanvas()->GetView();
+
+    for( PCB_MARKER* marker : doomed )
+    {
+        view->Remove( marker );
+        m_editFrame->GetBoard()->Delete( marker );
+    }
+
+    // The overlay keeps the markers it draws until it is told: a repaint before the next idle would read freed ones
+    m_editFrame->UpdateDrcOverlay();
+
+    if( PCB_MESSAGES_SOURCE* source = m_editFrame->GetMessagesSource() )
+        source->Refresh();
+}
+
+
+void DRC_TOOL::RunBatch( const DRC_BATCH_OPTIONS& aOptions )
+{
+    ZONE_FILLER_TOOL* zoneFiller = m_toolMgr->GetTool<ZONE_FILLER_TOOL>();
+    BOARD*            board = m_editFrame->GetBoard();
+
+    if( m_drcRunning || zoneFiller->IsBusy() )
+    {
+        wxBell();
+        return;
+    }
+
+    board->RecordDRCExclusions();
+
+    // This is not the time to have stale or buggy rules.  Ensure they're up-to-date and that they at least parse.
+    try
+    {
+        m_drcEngine->InitEngine( board->GetDesignRulesPath() );
+    }
+    catch( PARSE_ERROR& )
+    {
+        DisplayErrorMessage( m_editFrame, _( "DRC incomplete: could not compile custom design rules." ) );
+        return;
+    }
+
+    deleteMarkers( true );
+
+    bool isCancelled = false;
+
+    {
+        WX_PROGRESS_REPORTER reporter( m_editFrame, _( "Running Design Rule Check" ),
+                                       static_cast<int>( m_drcEngine->GetTestProviders().size() ) + 2, PR_CAN_ABORT );
+
+        m_drcEngine->SetViolationLimit( aOptions.m_violationLimit );
+
+        RunTests( &reporter, aOptions.m_refillZones, aOptions.m_reportAllTrackErrors, aOptions.m_testParity );
+
+        m_drcEngine->SetViolationLimit( std::nullopt );
+        isCancelled = reporter.IsCancelled();
+    }
+
+    if( aOptions.m_createReportFile )
+    {
+        wxFileName reportName( board->GetFileName() );
+
+        reportName.SetName( reportName.GetName() + wxS( "-drc" ) );
+        reportName.SetExt( FILEEXT::ReportFileExtension );
+
+        DRC_REPORT writer( board, m_editFrame->GetUserUnits(),
+                           std::make_shared<DRC_ITEMS_PROVIDER>( board, MARKER_BASE::MARKER_DRC,
+                                                                 MARKER_BASE::MARKER_DRAWING_SHEET ),
+                           std::make_shared<DRC_ITEMS_PROVIDER>( board, MARKER_BASE::MARKER_RATSNEST ),
+                           std::make_shared<DRC_ITEMS_PROVIDER>( board, MARKER_BASE::MARKER_PARITY ) );
+
+        if( writer.WriteTextReport( reportName.GetFullPath() ) )
+        {
+            m_editFrame->SetStatusText(
+                    wxString::Format( _( "Design rule check report written to %s" ), reportName.GetFullPath() ) );
+        }
+        else
+        {
+            DisplayError( m_editFrame,
+                          wxString::Format( _( "Failed to create file '%s'." ), reportName.GetFullPath() ) );
+        }
+    }
+
+    // Report only: the violations were found and written, and none stays on the board
+    if( !aOptions.m_createViolations )
+        deleteMarkers( false );
+
+    if( isCancelled )
+        m_editFrame->SetStatusText( _( "Design rule check canceled" ) );
+
+    m_editFrame->GetCanvas()->Refresh();
+    m_editFrame->ShowMessagesPanel();
 }
 
 
@@ -405,7 +590,10 @@ void DRC_TOOL::FixDRCError( const std::shared_ptr<RC_ITEM>& aDRCItem )
 
 void DRC_TOOL::setTransitions()
 {
-    Go( &DRC_TOOL::ShowDRCDialog,              PCB_ACTIONS::runDRC.MakeEvent() );
+    Go( &DRC_TOOL::ShowCheckerDialog, PCB_ACTIONS::runDRC.MakeEvent() );
+    Go( &DRC_TOOL::CompileDRC, PCB_ACTIONS::compileDRC.MakeEvent() );
+    Go( &DRC_TOOL::ResetErrorMarkers, PCB_ACTIONS::resetErrorMarkers.MakeEvent() );
+    Go( &DRC_TOOL::BrowseViolations, PCB_ACTIONS::browseViolations.MakeEvent() );
     Go( &DRC_TOOL::PrevMarker,                 ACTIONS::prevMarker.MakeEvent() );
     Go( &DRC_TOOL::NextMarker,                 ACTIONS::nextMarker.MakeEvent() );
     Go( &DRC_TOOL::ExcludeMarker,              ACTIONS::excludeMarker.MakeEvent() );

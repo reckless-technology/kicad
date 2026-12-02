@@ -192,6 +192,13 @@ public:
         bool report_all_track_errors;
         bool crossprobe;
         bool scroll_on_crossprobe;
+
+        // The Design Rule Checker's Report Options (design section 5.1)
+        bool refill_zones;       ///< Refill all pours before checking
+        bool test_parity;        ///< Test for parity between the board and the schematic
+        bool create_violations;  ///< Off: report only, no markers are left on the board
+        bool create_report_file; ///< Write the text report beside the project after a run
+        int  violation_limit;    ///< Stop reporting a kind of violation when this many are found
     };
 
     struct FOOTPRINT_CHOOSER

@@ -837,8 +837,29 @@ TOOL_ACTION PCB_ACTIONS::sequenceNets( TOOL_ACTION_ARGS()
 TOOL_ACTION PCB_ACTIONS::runDRC( TOOL_ACTION_ARGS()
         .Name( "pcbnew.DRCTool.runDRC" )
         .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Design Rules Checker" ) )
-        .Tooltip( _( "Show the design rules checker window" ) )
+        .FriendlyName( _( "Design Rule Checker..." ) )
+        .Tooltip( _( "Show the Design Rule Checker: what to check, and run the check" ) )
+        .Icon( BITMAPS::erc ) );
+
+TOOL_ACTION PCB_ACTIONS::compileDRC( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.DRCTool.compileDRC" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Compile (Run DRC)" ) )
+        .Tooltip( _( "Run the batch design rule check with the saved settings, without the dialog" ) )
+        .Icon( BITMAPS::erc ) );
+
+TOOL_ACTION PCB_ACTIONS::resetErrorMarkers( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.DRCTool.resetErrorMarkers" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Reset Error Markers" ) )
+        .Tooltip( _( "Delete the design rule check's violations from the board; waived violations stay" ) )
+        .Icon( BITMAPS::delete_cursor ) );
+
+TOOL_ACTION PCB_ACTIONS::browseViolations( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.DRCTool.browseViolations" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Browse Violations" ) )
+        .Tooltip( _( "Show the Messages panel on the design rule violations" ) )
         .Icon( BITMAPS::erc ) );
 
 // PCB_DESIGN_BLOCK_CONTROL

@@ -408,6 +408,33 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
                 }
             }, {} ) );
 
+    // Which kinds of rule the on-line check runs: only the kinds set are written
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "rule_online",
+            [&]() -> nlohmann::json
+            {
+                nlohmann::json ret = nlohmann::json::object();
+
+                for( const auto& [key, isOnline] : m_RuleOnline )
+                    ret[key] = isOnline;
+
+                return ret;
+            },
+            [&]( const nlohmann::json& aJson )
+            {
+                m_RuleOnline.clear();
+
+                if( !aJson.is_object() )
+                    return;
+
+                for( const auto& [key, value] : aJson.items() )
+                {
+                    if( value.is_boolean() )
+                        m_RuleOnline[key] = value.get<bool>();
+                }
+            },
+            nlohmann::json::object() ) );
+
     m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "drc_exclusions",
             [&]() -> nlohmann::json
             {
@@ -1257,6 +1284,7 @@ void BOARD_DESIGN_SETTINGS::initFromOther( const BOARD_DESIGN_SETTINGS& aOther )
     m_MinSilkTextHeight           = aOther.m_MinSilkTextHeight;
     m_MinSilkLineWidth            = aOther.m_MinSilkLineWidth;
     m_DRCSeverities               = aOther.m_DRCSeverities;
+    m_RuleOnline = aOther.m_RuleOnline;
     m_DrcExclusions               = aOther.m_DrcExclusions;
     m_ZoneKeepExternalFillets     = aOther.m_ZoneKeepExternalFillets;
     m_MaxError                    = aOther.m_MaxError;
@@ -1367,6 +1395,8 @@ bool BOARD_DESIGN_SETTINGS::operator==( const BOARD_DESIGN_SETTINGS& aOther ) co
     if( m_MinSilkTextHeight      != aOther.m_MinSilkTextHeight ) return false;
     if( m_MinSilkLineWidth       != aOther.m_MinSilkLineWidth ) return false;
     if( m_DRCSeverities          != aOther.m_DRCSeverities ) return false;
+    if( m_RuleOnline != aOther.m_RuleOnline )
+        return false;
     if( m_DrcExclusions          != aOther.m_DrcExclusions ) return false;
     if( m_ZoneKeepExternalFillets     != aOther.m_ZoneKeepExternalFillets ) return false;
     if( m_MaxError                    != aOther.m_MaxError ) return false;
@@ -1641,6 +1671,14 @@ bool BOARD_DESIGN_SETTINGS::LoadFromFile( const wxString& aDirectory )
     }
 
     return ret;
+}
+
+
+bool BOARD_DESIGN_SETTINGS::IsRuleOnline( const std::string& aRuleKey ) const
+{
+    auto found = m_RuleOnline.find( aRuleKey );
+
+    return found != m_RuleOnline.end() && found->second;
 }
 
 

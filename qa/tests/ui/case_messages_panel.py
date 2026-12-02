@@ -24,42 +24,18 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-
-# The View menu's Panels submenu, opened with the Right key, and its Messages entry
-VIEW_MENU = ( 103, 14 )
-PANELS_ENTRY = ( 130, 340 )
-MESSAGES_ENTRY = ( 320, 583 )
-
-# The checker dialog (modeless) over the canvas, and the Messages rows below the canvas
-REFILL_ZONES_BOX = ( 479, 266 )
-RUN_DRC_BUTTON = ( 1088, 713 )
-CLOSE_BUTTON = ( 995, 713 )
+import case_drc_dialog as checker
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcbnew', extra_editor = checker.EDITOR_SETTINGS )
 
     # A rule no pair of pads on the demo board can meet, so the run reports clearance violations
     with open( os.path.join( session.project_directory, 'pic_programmer.kicad_dru' ), 'w' ) as rules:
         rules.write( '(version 1)\n(rule wide_gap (constraint clearance (min 100mil)))\n' )
 
-    # The Messages panel starts hidden and empty of violations; open it from View > Panels first
-    session.key( 't', 'd' )
-    session.wait_for_window( 'Design Rules Checker' )
-    session.wait_idle()
-    session.click( *REFILL_ZONES_BOX )
-    session.click( *RUN_DRC_BUTTON )
-    # the run adds its markers while it goes: wait for the screen to hold still for five seconds
-    session.wait_idle( timeout = 240, interval = 1.0, equal_captures = 5 )
-    session.click( *CLOSE_BUTTON )
-    session.wait_idle()
-
-    session.click( *VIEW_MENU )
-    session.wait_idle()
-    session.click( *PANELS_ENTRY )
-    session.key( 'Right' )
-    session.wait_idle()
-    session.click( *MESSAGES_ENTRY )
+    # The Design Rule Checker's run opens the Messages panel on the violations
+    checker.run_check( session )
     session.wait_idle( interval = 1.0, equal_captures = 3 )
 
     board = session.region( 'pcbnew_board' )
@@ -80,7 +56,8 @@ def case( session, arguments ):
     session.wait_idle( board )
     after = session.capture( 'board_after', board )
     session.check( session.pictures_differ( before, after ), 'a double-click on a row did not zoom the board' )
-    session.check_picture( 'zoomed', board )
+    # The heads-up display's cursor numbers follow the pointer and the viewport, and are not what this checks
+    session.check_picture( 'zoomed', board, masks = [ ( 0, 0, 400, 100 ) ] )
     session.check_picture( 'selected', properties )
 
 

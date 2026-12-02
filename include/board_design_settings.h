@@ -246,6 +246,16 @@ public:
     SEVERITY GetSeverity( int aDRCErrorCode ) const;
 
     /**
+     * Whether the check of a rule kind runs on-line, after each edit (design section 5.1, the Online column).
+     *
+     * \a aRuleKey names the kind as DRC_RULE_KINDS::RuleNameStem() spells it. A kind never set is off: on-line DRC
+     * ships switched off until its scoped run is inside the 100 ms budget.
+     */
+    bool IsRuleOnline( const std::string& aRuleKey ) const;
+
+    void SetRuleOnline( const std::string& aRuleKey, bool aIsOnline ) { m_RuleOnline[aRuleKey] = aIsOnline; }
+
+    /**
      * Return true if the DRC error code's severity is RPT_SEVERITY_ERROR.
      */
     bool Ignore( int aDRCErrorCode ) const;
@@ -701,6 +711,7 @@ public:
 
     std::shared_ptr<DRC_ENGINE>  m_DRCEngine;
     std::map<int, SEVERITY>      m_DRCSeverities;           // Map from DRCErrorCode to SEVERITY
+    std::map<std::string, bool>                    m_RuleOnline; // Map from rule kind key to its on-line flag
     std::set<DRC_EXCLUSION, DRC_EXCLUSION_COMPARE> m_DrcExclusions;
 
     // When smoothing the zone's outline there's the question of external fillets (that is, those

@@ -23,6 +23,7 @@
 
 #include "pcb_base_edit_frame.h"
 #include "zones.h"
+#include <unordered_set>
 #include <board.h>
 #include <mail_type.h>
 #include <settings/app_settings.h>
@@ -139,6 +140,12 @@ public:
 
     /// Show/hide the dockable Messages pane (the DRC violations), refreshing it when shown.
     void ToggleMessagesPanel();
+
+    /// Show the Messages pane (if it is hidden) with its rows up to date
+    void ShowMessagesPanel();
+
+    /// Drop \a aItems from the undo and redo lists, before they are freed
+    void ForgetUndoItems( const std::unordered_set<const EDA_ITEM*>& aItems );
 
     /// The Messages pane, or nullptr
     MESSAGES_PANE* GetMessagesPane() const { return m_messagesPane; }
