@@ -3199,6 +3199,12 @@ TOOL_ACTION PCB_ACTIONS::syncSelectionWithNets( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveSelection.SyncSelectionWithNets" )
         .Scope( AS_GLOBAL ) );
 
+TOOL_ACTION PCB_ACTIONS::selectBoard( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectBoard" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select Board Shape and Contents" ) )
+        .Tooltip( _( "Selects the board outline and everything on the board" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::selectNet( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveSelection.SelectNet" )
         .Scope( AS_GLOBAL )

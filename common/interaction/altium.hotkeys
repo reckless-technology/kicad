@@ -76,6 +76,24 @@ common.Control.magneticSnapToggle	Shift+E
 # The key list: the context menu of the running command at the cursor, with the keys of its commands (5.5)
 common.Control.showToolContextMenu	Shift+F1	`
 #
+# Align, direct keys (#225), as recorded in Altium: Shift+Ctrl+L, R, T, B for the four edges, H and V for distributing.
+# Altium has no direct keys for the centers. The keys were stock KiCad's for Bezier, Orthogonal Dimension, Paste Special and others, which lose
+# them in the PCB editor. Ctrl+H is Select
+# Connected Copper and Ctrl+B Select Board Shape and Contents in the PCB editor; neither does anything alone in
+# the schematic editor, so its Ctrl+H (the hierarchy navigator, stock) is left alone.
+pcbnew.AlignAndDistribute.alignLeft	Ctrl+Shift+L
+pcbnew.AlignAndDistribute.alignRight	Ctrl+Shift+R
+pcbnew.AlignAndDistribute.alignTop	Ctrl+Shift+T
+pcbnew.AlignAndDistribute.alignBottom	Ctrl+Shift+B
+pcbnew.AlignAndDistribute.distributeHorizontallyGaps	Ctrl+Shift+H
+pcbnew.AlignAndDistribute.distributeVerticallyGaps	Ctrl+Shift+V
+# The router's Place Via Stack had Ctrl+Shift+V while routing; distributing vertically takes it
+pcbnew.InteractiveRouter.PlaceViaStack	
+pcbnew.InteractiveSelection.SelectConnection	Ctrl+H
+pcbnew.InteractiveSelection.SelectBoard	Ctrl+B
+eeschema.Align.alignBottom	Ctrl+Shift+B
+eeschema.AlignToGrid	Ctrl+Shift+D
+#
 # Schematic editor (6.2)
 eeschema.InteractiveDrawingLineWireBus.drawWires	Ctrl+W
 eeschema.InteractiveDrawingLineWireBus.switchPosture	Space

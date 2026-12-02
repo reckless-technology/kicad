@@ -37,6 +37,9 @@ MENU_DEF PcbPlaceMenu();
 /// The Align menu of the tree (the `A` sequence), which the right-click menu's Align submenu is too.
 MENU_DEF PcbAlignMenu();
 
+/// The same entries as Edit > Align under the mnemonic G, for the keys only: Altium's E G
+MENU_DEF PcbAlignKeysMenu();
+
 /**
  * What the note's PCB table has that the tree leaves out on purpose: the entries marked "new" or "-", the ones that
  * belong to the footprint editor, and the aliases of an entry the tree already has.

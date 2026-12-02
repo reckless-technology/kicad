@@ -172,6 +172,30 @@ BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped 
 }
 
 
+BOOST_AUTO_TEST_CASE( EditAlignIsAlsoReachedByEGAsInAltium )
+{
+    MENU_DEF bar = SchMenuBar();
+
+    const std::vector<std::pair<char, const char*>> entries = {
+        { 'L', "eeschema.Align.alignLeft" },    { 'R', "eeschema.Align.alignRight" },
+        { 'T', "eeschema.Align.alignTop" },     { 'B', "eeschema.Align.alignBottom" },
+        { 'C', "eeschema.Align.alignCenterX" }, { 'V', "eeschema.Align.alignCenterY" },
+        { 'G', "eeschema.AlignToGrid" },
+    };
+
+    for( const auto& [letter, actionName] : entries )
+    {
+        const MENU_DEF* viaEdit = KEY_SEQUENCE::Resolve( bar, { 'E', 'G', wxUniChar( letter ) } );
+        const MENU_DEF* viaPopup = KEY_SEQUENCE::Resolve( bar, { 'A', wxUniChar( letter ) } );
+
+        BOOST_REQUIRE_MESSAGE( viaEdit && viaEdit->m_action, "E G " << letter << " runs nothing" );
+        BOOST_REQUIRE_MESSAGE( viaPopup && viaPopup->m_action, "A " << letter << " runs nothing" );
+        BOOST_CHECK_EQUAL( viaEdit->m_action->GetName(), std::string( actionName ) );
+        BOOST_CHECK_EQUAL( viaPopup->m_action->GetName(), std::string( actionName ) );
+    }
+}
+
+
 BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuAndIsBoundToItsLetterInTheProfileTable )
 {
     MENU_DEF bar = SchMenuBar();

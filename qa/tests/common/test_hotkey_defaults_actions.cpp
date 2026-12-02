@@ -24,6 +24,7 @@
 #include <hotkeys_basic.h>
 #include <hotkey_defaults.h>
 #include <tool/action_manager.h>
+#include <tool/tool_event.h>
 #include <tool/tool_action.h>
 
 // Every action the default table names is an action this program registers (Altium-style note, section 8). This
@@ -269,6 +270,85 @@ BOOST_AUTO_TEST_CASE( TabIsPropertiesInTheLoopsAndNoLongerNextItemOrSkip )
         BOOST_CHECK_MESSAGE( compiled.first == WXK_TAB, name << " holds Tab in the compiled defaults" );
         BOOST_CHECK_MESSAGE( tabled.first == 0 && tabled.second == 0, name << " keeps Tab in the table" );
     }
+}
+
+
+BOOST_AUTO_TEST_CASE( TheAlignKeysAndCtrlBAndCtrlHAreBoundAsAltiumHasThem )
+{
+    DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
+
+    struct EXPECTED_KEY
+    {
+        std::string m_name;
+        int         m_key;
+    };
+
+    // Shift+Ctrl+L, R, T, B, H and V align and distribute in the PCB editor, B (and D, to grid) in the schematic editor;
+    // Ctrl+H and Ctrl+B select connected copper and the board in the PCB editor (#225)
+    const std::vector<EXPECTED_KEY> expected = {
+        { "pcbnew.AlignAndDistribute.alignLeft", MD_CTRL + MD_SHIFT + 'L' },
+        { "pcbnew.AlignAndDistribute.alignRight", MD_CTRL + MD_SHIFT + 'R' },
+        { "pcbnew.AlignAndDistribute.alignTop", MD_CTRL + MD_SHIFT + 'T' },
+        { "pcbnew.AlignAndDistribute.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
+        { "pcbnew.AlignAndDistribute.distributeHorizontallyGaps", MD_CTRL + MD_SHIFT + 'H' },
+        { "pcbnew.AlignAndDistribute.distributeVerticallyGaps", MD_CTRL + MD_SHIFT + 'V' },
+        { "pcbnew.InteractiveSelection.SelectConnection", MD_CTRL + 'H' },
+        { "pcbnew.InteractiveSelection.SelectBoard", MD_CTRL + 'B' },
+        { "eeschema.Align.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
+        { "eeschema.AlignToGrid", MD_CTRL + MD_SHIFT + 'D' },
+    };
+
+    const std::vector<std::string> prefixes( { HOTKEY_DEFAULTS_QA_PREFIXES } );
+    size_t                         checked = 0;
+
+    for( const EXPECTED_KEY& entry : expected )
+    {
+        std::string scope = HotKeyScopeOf( entry.m_name );
+
+        if( std::find( prefixes.begin(), prefixes.end(), scope ) == prefixes.end() )
+            continue;
+
+        const TOOL_ACTION* action = nullptr;
+
+        for( const TOOL_ACTION* candidate : ACTION_MANAGER::GetActionList() )
+        {
+            if( candidate->GetName() == entry.m_name )
+                action = candidate;
+        }
+
+        BOOST_REQUIRE_MESSAGE( action, entry.m_name << " is not registered" );
+
+        std::pair<int, int> keys = ACTION_MANAGER::ResolveHotKey( *action, std::map<std::string, int>(), layer,
+                                                                  HOTKEY_BINDING_MAP(), scope );
+
+        BOOST_CHECK_MESSAGE( keys.first == entry.m_key, entry.m_name << " is on " << keys.first << ", not on "
+                                                                     << KeyNameFromKeyCode( entry.m_key ) );
+        ++checked;
+
+        // No other action of the editor, nor of common, holds the key, as primary or alternate
+        for( const TOOL_ACTION* other : ACTION_MANAGER::GetActionList() )
+        {
+            std::string otherScope = HotKeyScopeOf( other->GetName() );
+
+            if( other == action || ( otherScope != "common." && otherScope != scope ) )
+                continue;
+
+            std::pair<int, int> otherKeys = ACTION_MANAGER::ResolveHotKey( *other, std::map<std::string, int>(), layer,
+                                                                           HOTKEY_BINDING_MAP(), scope );
+
+            BOOST_CHECK_MESSAGE( otherKeys.first != entry.m_key && otherKeys.second != entry.m_key,
+                                 other->GetName() << " also holds " << KeyNameFromKeyCode( entry.m_key )
+                                                  << ", the key of " << entry.m_name );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( checked, std::count_if( expected.begin(), expected.end(),
+                                               [&]( const EXPECTED_KEY& aEntry )
+                                               {
+                                                   return std::find( prefixes.begin(), prefixes.end(),
+                                                                     HotKeyScopeOf( aEntry.m_name ) )
+                                                          != prefixes.end();
+                                               } ) );
 }
 
 

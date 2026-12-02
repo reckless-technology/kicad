@@ -71,7 +71,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "M I", "pcbnew.InteractiveEdit.flip", true },
         { "M O", "pcbnew.InteractiveEdit.rotateCcw", true },
         { "S A", "common.Interactive.selectAll", true },
-        { "S B", "common.Interactive.selectAll", true },
+        { "S B", "pcbnew.InteractiveSelection.SelectBoard", true },
         { "S C", "pcbnew.InteractiveSelection.SelectConnection", true },
         { "S N", "pcbnew.InteractiveSelection.SelectNet", true },
         { "S P", "pcbnew.InteractiveSelection.SelectConnection", true },
@@ -205,6 +205,50 @@ BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped 
     BOOST_CHECK_EQUAL( tableRows().size() - engineRows().size(), 1u ); // the pad
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SequenceProblems( bar, PcbSequenceRoots(), engineRows() ),
                                         "a sequence of the note's table 6.3 does not run the action the note names" );
+}
+
+
+BOOST_AUTO_TEST_CASE( EditAlignIsAlsoReachedByEGAsInAltium )
+{
+    MENU_DEF bar = PcbMenuBar();
+
+    const std::vector<std::pair<char, const char*>> entries = {
+        { 'L', "pcbnew.AlignAndDistribute.alignLeft" },
+        { 'R', "pcbnew.AlignAndDistribute.alignRight" },
+        { 'T', "pcbnew.AlignAndDistribute.alignTop" },
+        { 'B', "pcbnew.AlignAndDistribute.alignBottom" },
+        { 'C', "pcbnew.AlignAndDistribute.alignCenterX" },
+        { 'V', "pcbnew.AlignAndDistribute.alignCenterY" },
+        { 'D', "pcbnew.AlignAndDistribute.distributeHorizontallyGaps" },
+        { 'S', "pcbnew.AlignAndDistribute.distributeVerticallyGaps" },
+    };
+
+    for( const auto& [letter, actionName] : entries )
+    {
+        const MENU_DEF* viaEdit = KEY_SEQUENCE::Resolve( bar, { 'E', 'G', wxUniChar( letter ) } );
+        const MENU_DEF* viaPopup = KEY_SEQUENCE::Resolve( bar, { 'A', wxUniChar( letter ) } );
+
+        BOOST_REQUIRE_MESSAGE( viaEdit && viaEdit->m_action, "E G " << letter << " runs nothing" );
+        BOOST_REQUIRE_MESSAGE( viaPopup && viaPopup->m_action, "A " << letter << " runs nothing" );
+        BOOST_CHECK_EQUAL( viaEdit->m_action->GetName(), std::string( actionName ) );
+        BOOST_CHECK_EQUAL( viaPopup->m_action->GetName(), std::string( actionName ) );
+    }
+
+    // The E G copy is for the keys only: the Edit menu draws one Align submenu
+    const MENU_DEF* keys = KEY_SEQUENCE::Resolve( bar, { 'E', 'G' } );
+
+    BOOST_REQUIRE( keys );
+    BOOST_CHECK( keys->m_isKeyOnly );
+}
+
+
+BOOST_AUTO_TEST_CASE( SelectBoardIsAnActionOfItsOwn )
+{
+    MENU_DEF        bar = PcbMenuBar();
+    const MENU_DEF* board = KEY_SEQUENCE::Resolve( bar, { 'S', 'B' } );
+
+    BOOST_REQUIRE( board && board->m_action );
+    BOOST_CHECK_EQUAL( board->m_action->GetName(), std::string( "pcbnew.InteractiveSelection.SelectBoard" ) );
 }
 
 

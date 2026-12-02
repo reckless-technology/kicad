@@ -71,6 +71,7 @@ public:
     /// Select tracks between junctions or expands an existing selection to pads or the
     /// entire connection.
     static TOOL_ACTION selectConnection;
+    static TOOL_ACTION selectBoard;
 
     /// Removes all tracks from the selected items to the first pad
     static TOOL_ACTION unrouteSelected;

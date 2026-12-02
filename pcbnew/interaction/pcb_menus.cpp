@@ -129,18 +129,35 @@ MENU_DEF PcbPlaceMenu()
 }
 
 
-MENU_DEF PcbAlignMenu()
+namespace
+{
+MENU_DEF buildPcbAlignMenu( const wxString& aLabel )
 {
     using M = MENU_DEF;
 
-    return M::Submenu(
-            _( "&Align" ),
-            { M::Item( _( "&Left" ), PCB_ACTIONS::alignLeft ), M::Item( _( "&Right" ), PCB_ACTIONS::alignRight ),
-              M::Item( _( "&Top" ), PCB_ACTIONS::alignTop ), M::Item( _( "&Bottom" ), PCB_ACTIONS::alignBottom ),
-              M::Item( _( "Horizontal &Centers" ), PCB_ACTIONS::alignCenterX ),
-              M::Item( _( "&Vertical Centers" ), PCB_ACTIONS::alignCenterY ),
-              M::Item( _( "&Distribute Horizontally" ), PCB_ACTIONS::distributeHorizontallyGaps ),
-              M::Item( _( "Di&stribute Vertically" ), PCB_ACTIONS::distributeVerticallyGaps ) } );
+    return M::Submenu( aLabel, { M::Item( _( "&Left" ), PCB_ACTIONS::alignLeft ),
+                                 M::Item( _( "&Right" ), PCB_ACTIONS::alignRight ),
+                                 M::Item( _( "&Top" ), PCB_ACTIONS::alignTop ),
+                                 M::Item( _( "&Bottom" ), PCB_ACTIONS::alignBottom ),
+                                 M::Item( _( "Horizontal &Centers" ), PCB_ACTIONS::alignCenterX ),
+                                 M::Item( _( "&Vertical Centers" ), PCB_ACTIONS::alignCenterY ),
+                                 M::Item( _( "&Distribute Horizontally" ), PCB_ACTIONS::distributeHorizontallyGaps ),
+                                 M::Item( _( "Di&stribute Vertically" ), PCB_ACTIONS::distributeVerticallyGaps ) } );
+}
+} // namespace
+
+
+MENU_DEF PcbAlignMenu()
+{
+    return buildPcbAlignMenu( _( "&Align" ) );
+}
+
+
+MENU_DEF PcbAlignKeysMenu()
+{
+    // Altium's Edit > Align is reached by E G; the menu is Edit > Align (E A, also the A popup), so this is the same
+    // entries again under G, for the keys only
+    return buildPcbAlignMenu( _( "Ali&gn" ) ).KeyOnly();
 }
 
 
@@ -247,12 +264,13 @@ MENU_DEF PcbMenuBar()
               M::Submenu( _( "&Select" ),
                           { M::Item( _( "&All" ), ACTIONS::selectAll ), M::Item( _( "&Net" ), PCB_ACTIONS::selectNet ),
                             M::Item( _( "Connected Co&pper" ), PCB_ACTIONS::selectConnection ),
-                            M::Item( _( "&Board" ), ACTIONS::selectAll ).KeyOnly(),
+                            M::Item( _( "&Board" ), PCB_ACTIONS::selectBoard ),
                             M::Item( _( "Physical &Connection" ), PCB_ACTIONS::selectConnection ).KeyOnly(),
                             M::Item( _( "&Inside Area" ), ACTIONS::selectSetRect ),
                             M::Item( _( "Lasso S&elect" ), ACTIONS::selectSetLasso ) } ),
               M::Submenu( _( "DeSelect (&X)" ), { M::Item( _( "&All" ), ACTIONS::unselectAll ) } ),
               PcbAlignMenu(),
+              PcbAlignKeysMenu(),
               M::Submenu( _( "&Jump" ),
                           { M::Item( _( "&Absolute Origin" ), PCB_ACTIONS::jumpToAbsoluteOrigin ),
                             M::Item( _( "Current &Origin" ), PCB_ACTIONS::jumpToCurrentOrigin ), M::Separator(),
