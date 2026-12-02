@@ -85,8 +85,13 @@ int JOBS_RUNNER::runSpecialExecute( const JOBSET_JOB* aJob, REPORTER* aReporter,
         aIs >> memOut;
 
         wxMemoryBuffer buf;
-        buf.AppendData( memOut.GetOutputStreamBuffer()->GetBufferStart(),
-                        memOut.GetOutputStreamBuffer()->GetIntPosition() );
+
+        // Empty output has no buffer start, and memcpy must not be handed a null pointer even for zero bytes
+        if( memOut.GetOutputStreamBuffer()->GetIntPosition() > 0 )
+        {
+            buf.AppendData( memOut.GetOutputStreamBuffer()->GetBufferStart(),
+                            memOut.GetOutputStreamBuffer()->GetIntPosition() );
+        }
 
         return buf;
     };
