@@ -47,6 +47,9 @@ public:
 
     void RefreshFromDocument();
 
+    /// The text in the editor now, which is not the document's until OK
+    wxString GetText() const;
+
     const DRC_RULE_DOCUMENT& GetSearchDocument() const;
 
 private:

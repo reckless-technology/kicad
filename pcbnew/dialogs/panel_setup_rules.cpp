@@ -46,6 +46,19 @@
 #include <properties/property.h>
 #include <properties/property_mgr.h>
 
+namespace
+{
+/// The dialog the panel sits in: Board Setup's, or the Rules Text dialog of the rules editor, which is not a paged one
+wxEvtHandler* hostingDialog( wxWindow* aPanel )
+{
+    if( PAGED_DIALOG* paged = PAGED_DIALOG::GetDialog( aPanel ) )
+        return paged;
+
+    return wxGetTopLevelParent( aPanel );
+}
+} // namespace
+
+
 PANEL_SETUP_RULES::PANEL_SETUP_RULES( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame, DRC_RULE_DOCUMENT* aDocument ) :
         PANEL_SETUP_RULES_BASE( aParentWindow ),
         m_frame( aFrame ),
@@ -61,7 +74,7 @@ PANEL_SETUP_RULES::PANEL_SETUP_RULES( wxWindow* aParentWindow, PCB_EDIT_FRAME* a
             // onAcceptFn
             [this]( wxKeyEvent& aEvent [[maybe_unused]] )
             {
-                wxPostEvent( PAGED_DIALOG::GetDialog( this ),
+                wxPostEvent( hostingDialog( this ),
                              wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
             },
             // onCharFn
@@ -114,7 +127,7 @@ void PANEL_SETUP_RULES::onCharHook( wxKeyEvent& aEvent )
     // Route Escape through the dialog's cancel handler so unsaved rules get a discard prompt
     if( aEvent.GetKeyCode() == WXK_ESCAPE && !m_textEditor->AutoCompActive() )
     {
-        wxPostEvent( PAGED_DIALOG::GetDialog( this ), wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_CANCEL ) );
+        wxPostEvent( hostingDialog( this ), wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_CANCEL ) );
         return;
     }
 
@@ -128,6 +141,12 @@ bool PANEL_SETUP_RULES::IsModified() const
         return false;
 
     return m_originalText != m_textEditor->GetText();
+}
+
+
+wxString PANEL_SETUP_RULES::GetText() const
+{
+    return m_textEditor->GetText();
 }
 
 
@@ -440,7 +459,8 @@ void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
     }
     else
     {
-        PAGED_DIALOG::GetDialog( this )->SetModified();
+        if( PAGED_DIALOG* dialog = PAGED_DIALOG::GetDialog( this ) )
+            dialog->SetModified();
     }
 
     m_textEditor->SearchAnchor();

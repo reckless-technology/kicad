@@ -33,6 +33,7 @@ class BOARD_ITEM;
 class DRC_RE_BASE_CONSTRAINT_DATA;
 class DRC_RULE_DOCUMENT;
 class PANEL_CLEARANCE_MATRIX;
+class PANEL_POLYGON_CONNECT;
 class PANEL_DRC_RULE_EDITOR;
 class PANEL_RULE_SCOPE;
 class PCB_EDIT_FRAME;
@@ -112,6 +113,9 @@ private:
     void refreshNote();
     void markDirty();
     void refreshMatrix();
+    void     refreshConnect();
+    void     onConnectChanged();
+    wxString connectBody();
     int  draftClearance();
 
     void onTestQueries();
@@ -139,6 +143,8 @@ private:
     PANEL_DRC_RULE_EDITOR* m_editor = nullptr;
     PANEL_CLEARANCE_MATRIX* m_matrix = nullptr; ///< Only on a Clearance rule's page
     int                     m_matrixValue = 0;  ///< The rule's clearance the matrix was last given
+    PANEL_POLYGON_CONNECT*  m_connect = nullptr; ///< Only on a Polygon or Power Plane Connect Style rule's page
+    bool                    m_isSyncingConnect = false;
 
     std::vector<std::unique_ptr<UNIT_BINDER>> m_valueBinders;
     std::vector<wxTextCtrl*>                  m_valueCtrls;

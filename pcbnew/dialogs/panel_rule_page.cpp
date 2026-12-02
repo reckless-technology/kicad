@@ -30,6 +30,8 @@
 #include <drc/drc_rule_condition.h>
 #include <drc/drc_rule_parser.h>
 #include <drc/rule_editor/drc_re_base_constraint_data.h>
+#include <drc/rule_editor/drc_polygon_connect.h>
+#include <drc/rule_editor/drc_re_custom_rule_constraint_data.h>
 #include <drc/rule_editor/drc_re_loaded_rule.h>
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
 #include <drc/rule_editor/drc_rule_document.h>
@@ -53,6 +55,7 @@
 #include <wx/textctrl.h>
 
 #include "panel_clearance_matrix.h"
+#include "panel_polygon_connect.h"
 #include "panel_rule_scope.h"
 
 
@@ -258,6 +261,26 @@ void PANEL_RULE_PAGE::buildDocumentRulePage()
     constraints->SetFont( constraints->GetFont().Bold() );
     top->Add( constraints, 0, wxLEFT | wxRIGHT | wxTOP, 8 );
     top->Add( new wxStaticLine( this ), 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 6 );
+
+    // A Polygon Connect Style rule, or a Power Plane one (the same with a layer clause), has its four values on a form
+    // of their own above its text
+    auto customData = std::dynamic_pointer_cast<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( m_draft );
+
+    if( isText && customData
+        && ( m_row.m_kind == DRC_RULE_KIND_ID::POLYGON_CONNECT_STYLE
+             || m_row.m_kind == DRC_RULE_KIND_ID::POWER_PLANE_CONNECT_STYLE )
+        && DRC_POLYGON_CONNECT::IsConnectBody( customData->GetRuleText() ) )
+    {
+        m_connect = new PANEL_POLYGON_CONNECT( this, m_frame );
+        m_connect->SetValues( DRC_POLYGON_CONNECT::Read( customData->GetRuleText() ) );
+        m_connect->SetChangeCallback(
+                [this]()
+                {
+                    onConnectChanged();
+                } );
+        top->Add( m_connect, 0, wxLEFT | wxRIGHT, 6 );
+    }
+
     top->Add( m_editor, 0, wxEXPAND | wxLEFT | wxRIGHT, 6 );
 
     // A Clearance rule has the matrix of clearances for each pair of kinds of object (piece R8)
@@ -473,6 +496,51 @@ void PANEL_RULE_PAGE::onFormChanged()
     }
 
     refreshMatrix();
+    refreshConnect();
+    markDirty();
+    refreshNote();
+}
+
+
+/// The text of a rule shown on the connect form, as the editor holds it now
+wxString PANEL_RULE_PAGE::connectBody()
+{
+    m_editor->SetRuleIdentity( GetRuleName(), m_commentCtrl->GetValue() );
+    m_editor->TransferDataFromWindow();
+
+    auto custom = std::dynamic_pointer_cast<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( m_draft );
+
+    return custom ? custom->GetRuleText() : wxString();
+}
+
+
+/// The text was typed in: the form shows what it says
+void PANEL_RULE_PAGE::refreshConnect()
+{
+    if( !m_connect || m_isSyncingConnect )
+        return;
+
+    m_isSyncingConnect = true;
+    m_connect->SetValues( DRC_POLYGON_CONNECT::Read( connectBody() ) );
+    m_isSyncingConnect = false;
+}
+
+
+/// A value of the form was changed: the text takes it, and keeps everything else it says
+void PANEL_RULE_PAGE::onConnectChanged()
+{
+    if( m_isSettingUp || m_isSyncingConnect )
+        return;
+
+    m_isSyncingConnect = true;
+
+    wxString body = DRC_POLYGON_CONNECT::Write( connectBody(), m_connect->GetValues() );
+
+    std::dynamic_pointer_cast<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( m_draft )->SetRuleText( body );
+    m_editor->TransferDataToWindow();
+    m_editor->SetRuleIdentity( GetRuleName(), m_commentCtrl->GetValue() );
+    m_isSyncingConnect = false;
+
     markDirty();
     refreshNote();
 }

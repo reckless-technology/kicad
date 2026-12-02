@@ -21,6 +21,7 @@
 #include "dialog_pcb_rules.h"
 #include "dialog_rule_priorities.h"
 #include "dialog_rule_wizard.h"
+#include "dialog_rule_text.h"
 
 #include <algorithm>
 #include <optional>
@@ -39,7 +40,10 @@
 #include <board_design_settings.h>
 #include <confirm.h>
 #include <drc/drc_engine.h>
+#include <drc/rule_editor/drc_polygon_connect.h>
+#include <drc/rule_editor/drc_re_custom_rule_constraint_data.h>
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
+#include <drc/rule_editor/drc_rule_texts.h>
 #include <drc/rule_editor/drc_rule_document.h>
 #include <drc/rule_editor/drc_rule_editor_utils.h>
 #include <drc/rule_editor/drc_rule_wizard.h>
@@ -185,8 +189,7 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
     m_deleteButton = new wxButton( rightPanel, wxID_ANY, _( "Delete Rule(s)..." ) );
     m_duplicateButton = new wxButton( rightPanel, wxID_ANY, _( "Duplicate Rule" ) );
     m_reportButton = new wxButton( rightPanel, wxID_ANY, _( "Report..." ) );
-    m_reportButton->SetToolTip( _( "Not available yet" ) );
-    m_reportButton->Enable( false );
+    m_reportButton->SetToolTip( _( "The table as text, to copy or save" ) );
 
     tableButtons->Add( m_newButton, 0, wxRIGHT, 6 );
     tableButtons->Add( m_deleteButton, 0, wxRIGHT, 6 );
@@ -223,6 +226,19 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame ) :
         button->Enable( false );
         bottom->Add( button, 0, wxRIGHT, 6 );
     }
+
+    m_rulesTextButton->SetToolTip( _( "The whole rule document as text, to edit" ) );
+    m_rulesTextButton->Enable( true );
+    m_rulesTextButton->Bind( wxEVT_BUTTON,
+                             [this]( wxCommandEvent& )
+                             {
+                                 onRulesText();
+                             } );
+    m_reportButton->Bind( wxEVT_BUTTON,
+                          [this]( wxCommandEvent& )
+                          {
+                              onReport();
+                          } );
 
     m_prioritiesButton->SetToolTip( _( "Change the order the rules of a kind are read in" ) );
     m_prioritiesButton->Enable( true );
@@ -1117,6 +1133,44 @@ bool DIALOG_PCB_RULES::AddRuleFromWizard( const DRC_WIZARD_RULE& aRule )
 bool DIALOG_PCB_RULES::SaveRules()
 {
     return saveRules();
+}
+
+
+void DIALOG_PCB_RULES::onReport()
+{
+    if( !commitPage() )
+        return;
+
+    NODE_KEY selected = selectedKey();
+    wxString title;
+
+    switch( selected.m_type )
+    {
+    case NODE_TYPE::ROOT: title = _( "Design Rules" ); break;
+    case NODE_TYPE::CATEGORY: title = DRC_RULE_KINDS::CategoryName( selected.m_category ); break;
+    case NODE_TYPE::KIND:
+    case NODE_TYPE::RULE: title = DRC_RULE_KINDS::Get( selected.m_kind ).GetName(); break;
+    }
+
+    // The table as it stands, so the report is what is on the screen
+    DIALOG_RULE_REPORT dialog( this, _( "Rules Report" ),
+                               DRC_RULE_TEXTS::Report( *m_view, *m_document, title, m_tableRows ) );
+
+    dialog.ShowModal();
+}
+
+
+void DIALOG_PCB_RULES::onRulesText()
+{
+    if( !commitPage() )
+        return;
+
+    NODE_KEY selected = selectedKey();
+
+    DIALOG_RULE_TEXT dialog( this, m_frame, m_document.get() );
+
+    if( dialog.ShowModal() == wxID_OK )
+        documentChanged( selected );
 }
 
 

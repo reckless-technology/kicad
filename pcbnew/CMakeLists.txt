@@ -40,6 +40,8 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_board_reannotate.cpp
     dialogs/dialog_pcb_rules.cpp
     dialogs/panel_clearance_matrix.cpp
+    dialogs/panel_polygon_connect.cpp
+    dialogs/dialog_rule_text.cpp
     dialogs/panel_rule_page.cpp
     dialogs/panel_rule_scope.cpp
     dialogs/dialog_rule_priorities.cpp
@@ -375,7 +377,9 @@ set( PCBNEW_DRC_SRCS
     drc/rule_editor/drc_re_rule_loader.cpp
     drc/rule_editor/drc_re_rule_saver.cpp
     drc/rule_editor/drc_rule_document.cpp
+    drc/rule_editor/drc_polygon_connect.cpp
     drc/rule_editor/drc_rule_kinds.cpp
+    drc/rule_editor/drc_rule_texts.cpp
     drc/drc_violation_index.cpp
     drc/drc_violation_overlay.cpp
     drc/drc_violation_text.cpp

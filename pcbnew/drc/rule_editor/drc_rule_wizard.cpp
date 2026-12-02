@@ -26,6 +26,8 @@
 #include <lseq.h>
 #include <lset.h>
 
+#include "drc_polygon_connect.h"
+#include "drc_re_custom_rule_constraint_data.h"
 #include "drc_re_loaded_rule.h"
 #include "drc_re_numeric_input_constraint_data.h"
 #include "drc_rule_document.h"
@@ -185,7 +187,9 @@ int DRC_RULE_WIZARD::Add( DRC_RULE_DOCUMENT& aDocument, DRC_RULE_VIEW& aView, co
     if( !CanAdd( kind ) || aDocument.HasUnparsedText() )
         return -1;
 
-    DRC_RULE_EDITOR_CONSTRAINT_NAME panel = kind.m_panelTypes.front();
+    // A Polygon Connect Style rule is written as text, which its form edits: the spoke count's own page is one value
+    bool                            isConnect = kind.m_id == DRC_RULE_KIND_ID::POLYGON_CONNECT_STYLE;
+    DRC_RULE_EDITOR_CONSTRAINT_NAME panel = isConnect ? CUSTOM_RULE : kind.m_panelTypes.front();
 
     wxString name = aRule.m_name.IsEmpty() ? UniqueName( aDocument, kind ) : aRule.m_name;
 
@@ -194,7 +198,11 @@ int DRC_RULE_WIZARD::Add( DRC_RULE_DOCUMENT& aDocument, DRC_RULE_VIEW& aView, co
     DRC_RE_BASE_CONSTRAINT_DATA                  base( aDocument.NextId(), name );
     std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> data = DRC_RULE_EDITOR_UTILS::CreateConstraintData( panel, base );
 
-    data->SetConstraintCode( DRC_RULE_EDITOR_UTILS::ConstraintToKicadDrc( panel ) );
+    if( isConnect )
+        std::dynamic_pointer_cast<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( data )->SetRuleText( DRC_POLYGON_CONNECT::DefaultBody() );
+    else
+        data->SetConstraintCode( DRC_RULE_EDITOR_UTILS::ConstraintToKicadDrc( panel ) );
+
     data->SetIsNew( false );
     data->SetComment( aRule.m_comment );
 
