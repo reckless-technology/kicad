@@ -915,13 +915,14 @@ BOOST_AUTO_TEST_CASE( SingleItemRulePreflight )
                 BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "Item 'B'" ) ),
                                      reporter.GetMessages() );
 
-                DRC_RULES_PARSER throwingParser( source, wxS( "single item preflight" ) );
-                BOOST_CHECK_EXCEPTION( throwingParser.Parse( rules, nullptr ), PARSE_ERROR,
-                        [conditionFirst]( const PARSE_ERROR& error )
-                        {
-                            return error.What().Contains( wxS( "Item 'B' is not available" ) )
-                                   && error.lineNumber == ( conditionFirst ? 3 : 4 );
-                        } );
+                // With no reporter the rule is marked rejected, with its line, and nothing is thrown
+                rules.clear();
+                DRC_RULES_PARSER quietParser( source, wxS( "single item preflight" ) );
+                BOOST_REQUIRE_NO_THROW( quietParser.Parse( rules, nullptr ) );
+                BOOST_REQUIRE_EQUAL( rules.size(), 1 );
+                BOOST_CHECK( rules[0]->IsRejected() );
+                BOOST_CHECK( rules[0]->m_RejectedReason.Contains( wxS( "Item 'B' is not available" ) ) );
+                BOOST_CHECK_EQUAL( rules[0]->m_RejectedLine, conditionFirst ? 3 : 4 );
             }
         }
     }
@@ -947,11 +948,10 @@ BOOST_AUTO_TEST_CASE( PairConditionsInSingleItemRules )
         {
             std::vector<std::shared_ptr<DRC_RULE>> rules;
             DRC_RULES_PARSER parser( wxS( "(version 1)(rule test " ) + body + wxS( ")" ), wxS( "preflight" ) );
-            BOOST_CHECK_EXCEPTION( parser.Parse( rules, nullptr ), PARSE_ERROR,
-                    []( const PARSE_ERROR& error )
-                    {
-                        return error.What().Contains( wxS( "Item 'B' is not available" ) );
-                    } );
+            BOOST_REQUIRE_NO_THROW( parser.Parse( rules, nullptr ) );
+            BOOST_REQUIRE_EQUAL( rules.size(), 1 );
+            BOOST_CHECK( rules[0]->IsRejected() );
+            BOOST_CHECK( rules[0]->m_RejectedReason.Contains( wxS( "Item 'B' is not available" ) ) );
         }
     }
 

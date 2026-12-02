@@ -40,6 +40,17 @@
  * constraints may be split across multiple panel entries, with the
  * condition and severity duplicated to each.
  */
+/**
+ * A rule the parser read but cannot honor. The editor keeps it as text it cannot represent.
+ */
+struct DRC_RE_REJECTED_RULE
+{
+    wxString name;
+    int      line = 0; ///< One-based line in the loaded text
+    wxString reason;
+};
+
+
 class DRC_RULE_LOADER
 {
 public:
@@ -89,6 +100,12 @@ public:
      * @return The text outside the rules of the last loaded file, for DRC_RULE_SAVER.
      */
     const DRC_RE_FILE_TRIVIA& GetFileTrivia() const { return m_fileTrivia; }
+
+    /**
+     * @return The rules of the last loaded text that the parser rejected one by one. Each is in the
+     *         entries as a custom rule holding its own text, so nothing is lost and the others still load.
+     */
+    const std::vector<DRC_RE_REJECTED_RULE>& GetRejectedRules() const { return m_rejectedRules; }
 
     /**
      * Extract the complete original text of a rule from file content.
@@ -158,6 +175,8 @@ private:
 
     DRC_PANEL_MATCHER  m_matcher;
     DRC_RE_FILE_TRIVIA m_fileTrivia;
+
+    std::vector<DRC_RE_REJECTED_RULE> m_rejectedRules;
 };
 
 

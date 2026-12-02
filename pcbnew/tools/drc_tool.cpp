@@ -813,6 +813,17 @@ void DRC_TOOL::RunBatch( const DRC_BATCH_OPTIONS& aOptions )
         return;
     }
 
+    if( !m_drcEngine->GetRejectedRules().empty() )
+    {
+        wxString details;
+
+        for( const std::shared_ptr<DRC_RULE>& rule : m_drcEngine->GetRejectedRules() )
+            details << wxString::Format( _( "Line %d: %s" ), rule->m_RejectedLine, rule->m_RejectedReason ) << '\n';
+
+        DisplayErrorMessage( m_editFrame, _( "Some custom design rules were ignored. The other rules are in effect." ),
+                             details );
+    }
+
     deleteMarkers( true );
 
     bool isCancelled = false;

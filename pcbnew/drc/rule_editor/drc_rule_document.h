@@ -28,6 +28,7 @@
 #include <drc/drc_constraint_types.h>
 
 #include "drc_re_loaded_rule.h"
+#include "drc_re_rule_loader.h"
 #include "drc_rule_editor_enums.h"
 
 class BOARD;
@@ -130,6 +131,12 @@ public:
     bool HasUnparsedText() const { return m_hasRawText; }
 
     /**
+     * The rules of the loaded text the parser rejected one by one, with line and reason. They are in the entries
+     * as custom rules holding their own text.
+     */
+    const std::vector<DRC_RE_REJECTED_RULE>& GetRejectedRules() const { return m_rejectedRules; }
+
+    /**
      * Position of the constraint clause for aCode in rule text, or npos. The code must end at
      * a delimiter so a code that starts like another is not matched.
      */
@@ -153,6 +160,7 @@ private:
     DRC_RE_FILE_TRIVIA                     m_trivia;
     wxString                               m_rawText;
     bool                                   m_hasRawText;
+    std::vector<DRC_RE_REJECTED_RULE>      m_rejectedRules;
     bool                                   m_textCurrent;
     bool                                   m_modified;
     int                                    m_nextId;

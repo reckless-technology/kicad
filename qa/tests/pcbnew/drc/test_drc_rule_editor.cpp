@@ -3106,4 +3106,70 @@ BOOST_AUTO_TEST_CASE( RuleLoaderSpatialLengthStaysStructured )
     BOOST_CHECK_EQUAL( entries[0].panelType, ABSOLUTE_LENGTH );
 }
 
+BOOST_AUTO_TEST_CASE( OneBadDisallowRuleDoesNotSinkTheFile )
+{
+    // A single-item constraint has no B, so the rule is rejected, but the rules around it must still load
+    const wxString text = wxS( "(version 2)\n"
+                               "(rule \"good one\"\n"
+                               "\t(constraint clearance (min 0.3mm)))\n"
+                               "(rule \"bad one\"\n"
+                               "\t(constraint disallow track)\n"
+                               "\t(condition \"B.NetClass == 'X'\"))\n"
+                               "(rule \"good two\"\n"
+                               "\t(constraint hole_size (min 0.2mm)))\n" );
+
+    for( bool hasReporter : { false, true } )
+    {
+        std::vector<std::shared_ptr<DRC_RULE>> rules;
+        WX_STRING_REPORTER                     reporter;
+
+        DRC_RULES_PARSER parser( text, wxS( "one bad rule" ) );
+        BOOST_REQUIRE_NO_THROW( parser.Parse( rules, hasReporter ? &reporter : nullptr ) );
+
+        BOOST_REQUIRE_EQUAL( rules.size(), 3 );
+        BOOST_CHECK( !rules[0]->IsRejected() );
+        BOOST_CHECK( rules[1]->IsRejected() );
+        BOOST_CHECK( !rules[2]->IsRejected() );
+        BOOST_CHECK_EQUAL( rules[1]->m_RejectedLine, 6 );
+        BOOST_CHECK( rules[1]->m_RejectedReason.Contains( wxS( "Item 'B' is not available" ) ) );
+        BOOST_CHECK( rules[1]->m_RejectedReason.Contains( wxS( "bad one" ) ) );
+
+        if( hasReporter )
+            BOOST_CHECK( reporter.GetMessages().Contains( wxS( "Item 'B' is not available" ) ) );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( LoaderKeepsABadDisallowRuleAsCustomText )
+{
+    const wxString text = wxS( "(version 2)\n"
+                               "(rule \"good one\"\n"
+                               "\t(constraint clearance (min 0.3mm)))\n"
+                               "(rule \"bad one\"\n"
+                               "\t(constraint disallow track)\n"
+                               "\t(condition \"B.NetClass == 'X'\"))\n"
+                               "(rule \"good two\"\n"
+                               "\t(constraint hole_size (min 0.2mm)))\n" );
+
+    DRC_RULE_LOADER loader;
+    bool            parsed = false;
+
+    std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( text, &parsed );
+
+    BOOST_CHECK( parsed );
+    BOOST_REQUIRE_EQUAL( entries.size(), 3 );
+
+    BOOST_REQUIRE_EQUAL( loader.GetRejectedRules().size(), 1 );
+    BOOST_CHECK( loader.GetRejectedRules()[0].name == wxS( "bad one" ) );
+    BOOST_CHECK_EQUAL( loader.GetRejectedRules()[0].line, 6 );
+    BOOST_CHECK( loader.GetRejectedRules()[0].reason.Contains( wxS( "Item 'B' is not available" ) ) );
+
+    BOOST_CHECK( entries[1].ruleName == wxS( "bad one" ) );
+    BOOST_CHECK( entries[1].panelType == CUSTOM_RULE );
+    BOOST_CHECK( entries[1].originalRuleText.Contains( wxS( "B.NetClass == 'X'" ) ) );
+    BOOST_CHECK( entries[0].panelType != CUSTOM_RULE );
+    BOOST_CHECK( entries[2].panelType != CUSTOM_RULE );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -69,6 +69,12 @@ public:
 
     bool IsImplicit() const { return m_implicitSource != DRC_IMPLICIT_SOURCE::NONE; }
 
+    /**
+     * A rule the parser read but cannot honor, such as a single-item constraint whose condition refers to B.
+     * The parser keeps it so that callers can report it, and the engine leaves it out of the ruleset.
+     */
+    bool IsRejected() const { return !m_RejectedReason.IsEmpty(); }
+
     void SetImplicitSource( const DRC_IMPLICIT_SOURCE aImplicitSource ) { m_implicitSource = aImplicitSource; }
 
     DRC_IMPLICIT_SOURCE GetImplicitSource() const { return m_implicitSource; }
@@ -84,6 +90,8 @@ public:
     DRC_RULE_CONDITION*         m_Condition;
     std::vector<DRC_CONSTRAINT> m_Constraints;
     SEVERITY                    m_Severity;
+    wxString                    m_RejectedReason;   ///< Why the parser rejected the rule; empty when it is usable
+    int                         m_RejectedLine = 0; ///< One-based source line of the rejection, 0 when unknown
 
 private:
     DRC_IMPLICIT_SOURCE m_implicitSource;

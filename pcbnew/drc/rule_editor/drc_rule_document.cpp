@@ -83,6 +83,7 @@ bool DRC_RULE_DOCUMENT::load( const wxString& aPath )
     m_trivia = DRC_RE_FILE_TRIVIA();
     m_rawText.clear();
     m_hasRawText = false;
+    m_rejectedRules.clear();
     m_textCurrent = false;
 
     if( !exists )
@@ -106,8 +107,12 @@ bool DRC_RULE_DOCUMENT::parseInto( const wxString& aText )
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( aText, &parsed );
 
     if( !parsed )
+    {
+        m_rejectedRules.clear();
         return false;
+    }
 
+    m_rejectedRules = loader.GetRejectedRules();
     m_entries = std::move( entries );
     m_trivia = loader.GetFileTrivia();
     prepareEntries();
