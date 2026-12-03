@@ -38,6 +38,9 @@ OK_BUTTON = ( 940, 712 )
 EDITING_REGION = ( 650, 180, 330, 160 )
 CANVAS_REGION = ( 40, 120, 1000, 800 )
 NEW_DELAY_MS = 1500
+# A search that has not shown its result after this many seconds is typed again, up to this many times
+SEARCH_APPLY_TIME = 8
+SEARCH_ATTEMPTS = 3
 # A point on the board, where the popup is drawn
 CANVAS_POINT = ( 500, 450 )
 
@@ -71,12 +74,36 @@ def case( session, arguments ):
     dialog, x, y, width, height = open_preferences()
     window = ( x, y, width, height )
 
+    def search_for( words, name ):
+        """
+        Type a search and wait until the dialog shows its result. The dialog reads the settings pages for the search on
+        idle events after it opens, and puts the focus back where it was after each page, so on a loaded machine a
+        click on the search box can be undone and the typing lost (#397): when the picture still does not match after a
+        wait, click, select all and type again (the typing replaces whatever the box holds).
+        """
+        reference = os.path.join( harness.REFERENCE_DIR, '%s.%s.png' % ( session.case_name, name ) )
+
+        for attempt in range( SEARCH_ATTEMPTS ):
+            session.click( x + SEARCH_BOX[ 0 ], y + SEARCH_BOX[ 1 ] )
+            session.key( 'ctrl+a', refocus = False )
+            type_text( words )
+            session.wait_idle( window )
+
+            if session.update_references or not os.path.exists( reference ):
+                return
+
+            deadline = time.monotonic() + SEARCH_APPLY_TIME
+            capture_name = '%s_attempt%d' % ( name, attempt )
+
+            while time.monotonic() < deadline:
+                if session.compare_files( session.capture( capture_name, window ), reference ) == 0:
+                    return
+
+                time.sleep( 0.5 )
+
     # The search finds the page by either word, and the page shows the stored default
     for words, name in ( ( 'key sequence', 'searched_key_sequence' ), ( 'delay', 'searched_delay' ) ):
-        session.click( x + SEARCH_BOX[ 0 ], y + SEARCH_BOX[ 1 ] )
-        session.key( 'ctrl+a', refocus = False )
-        type_text( words )
-        session.wait_idle( window )
+        search_for( words, name )
         session.check_picture( name, window )
 
     # Set the delay on the page and close with OK
