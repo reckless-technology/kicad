@@ -276,6 +276,7 @@ private:
     PCB_SELECTION_TOOL*   m_selectionTool;
     bool                  m_dragging;         // Indicates objects are currently being dragged
     bool                  m_inMoveWithReference; // True while doMoveSelection runs a Move with Reference
+    bool                  m_isRerouteHandOverPending = false; // Shift+R: the router's footprint drag runs next
     bool                  m_isMovingComponent;   // True for a Move Component: pick up at the click, dim the rest
     COMPONENT_PUSH_MODE   m_componentPushMode = COMPONENT_PUSH_MODE::IGNORE_OTHERS; // `R` while moving, per session
     wxString              m_moveNotice;          // What the heads-up display says of a key the move refused

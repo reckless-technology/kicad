@@ -1344,6 +1344,12 @@ TOOL_ACTION PCB_ACTIONS::toggleConnectingCopperWhileMoving( TOOL_ACTION_ARGS()
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Toggle Connecting Copper While Moving" ) )
         .Tooltip( _( "Move the tracks and vias that join the moving components along with them, or leave them" ) ) );
+TOOL_ACTION PCB_ACTIONS::toggleComponentRerouteWhileMoving( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveEdit.toggleComponentRerouteWhileMoving" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Toggle Component Re-route While Moving" ) )
+        .Tooltip( _( "Have the tracks of the moving component follow it, or stay where they are" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::cycleComponentPushWhileMoving( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveEdit.cycleComponentPushWhileMoving" )
         .Scope( AS_CONTEXT )

@@ -480,6 +480,14 @@ void PCB_BASE_EDIT_FRAME::SetHeadsUpRoute( const std::optional<HEADS_UP_ROUTE>& 
 }
 
 
+std::optional<MOVE_HAND_OVER> PCB_BASE_EDIT_FRAME::TakeMoveHandOver()
+{
+    std::optional<MOVE_HAND_OVER> handOver = m_moveHandOver;
+    m_moveHandOver.reset();
+    return handOver;
+}
+
+
 void PCB_BASE_EDIT_FRAME::SetHeadsUpMove( const std::optional<HEADS_UP_MOVE>& aMove )
 {
     if( aMove == m_headsUpMove )

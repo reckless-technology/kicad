@@ -1641,6 +1641,78 @@ BOOST_FIXTURE_TEST_CASE( PNSComponentDraggerBasicDrag, PNS_TEST_FIXTURE )
 }
 
 
+/**
+ * Component Re-route (Shift+R while moving) hands the footprint to the router's drag. This is the part of it that
+ * keeps the tracks connected: after the pad is dragged, the track that began at the pad begins at its new place and
+ * still ends where it did.
+ */
+BOOST_FIXTURE_TEST_CASE( PNSComponentDraggerKeepsTheTrackOnThePad, PNS_TEST_FIXTURE )
+{
+    std::unique_ptr<PNS::NODE> world( new PNS::NODE );
+    world->SetMaxClearance( 10000000 );
+    world->SetRuleResolver( &m_ruleResolver );
+
+    PNS::NET_HANDLE net1 = (PNS::NET_HANDLE) 1;
+
+    const VECTOR2I padPos( 0, 0 );
+    const VECTOR2I traceEnd( 5000000, 0 );
+
+    PNS::SOLID* pad = new PNS::SOLID;
+    pad->SetShape( new SHAPE_CIRCLE( padPos, 500000 ) );
+    pad->SetPos( padPos );
+    pad->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+    pad->SetNet( net1 );
+    pad->SetRoutable( true );
+
+    PNS::SEGMENT* trace = new PNS::SEGMENT( SEG( padPos, traceEnd ), net1 );
+    trace->SetWidth( 250000 );
+    trace->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+
+    world->AddRaw( pad );
+    world->AddRaw( trace );
+
+    PNS::COMPONENT_DRAGGER dragger( m_router );
+    dragger.SetWorld( world.get() );
+
+    PNS::ITEM_SET itemsToDrag;
+    itemsToDrag.Add( pad );
+
+    BOOST_REQUIRE( dragger.Start( padPos, itemsToDrag ) );
+
+    // The part is carried 1 mm along the track and 1 mm across it
+    const VECTOR2I carried( 1000000, 1000000 );
+
+    BOOST_REQUIRE( dragger.Drag( padPos + carried ) );
+
+    PNS::NODE* node = dragger.CurrentNode();
+    BOOST_REQUIRE( node != nullptr );
+
+    PNS::NODE::ITEM_VECTOR removed, added;
+    node->GetUpdatedItems( removed, added );
+
+    // Every track the drag leaves on the net starts at the pad's new place or runs on from another such track, and
+    // the far end of the run is still where it was
+    bool isAtPad = false;
+    bool isAtFarEnd = false;
+
+    for( PNS::ITEM* item : added )
+    {
+        if( item->Kind() != PNS::ITEM::SEGMENT_T )
+            continue;
+
+        const PNS::SEGMENT* segment = static_cast<PNS::SEGMENT*>( item );
+
+        isAtPad |= segment->Seg().A == padPos + carried || segment->Seg().B == padPos + carried;
+        isAtFarEnd |= segment->Seg().A == traceEnd || segment->Seg().B == traceEnd;
+    }
+
+    BOOST_CHECK_MESSAGE( isAtPad, "no track begins at the pad's new place" );
+    BOOST_CHECK_MESSAGE( isAtFarEnd, "the far end of the track moved" );
+
+    world->KillChildren();
+}
+
+
 // Dragging the apex of an isolated arc outward keeps a single arc in the chain and
 // changes its radius. Exercises the LINE::DragArc geometric core added for in-router
 // arc dragging.

@@ -465,7 +465,7 @@ BOOST_AUTO_TEST_CASE( SnapTogglesAreAltiumsInOrderWithTheUnsupportedOnesDisabled
         BOOST_CHECK( toggle.m_isSupported || !toggle.m_unsupportedReason.IsEmpty() );
     }
 
-    BOOST_CHECK_EQUAL( supported, 5 );
+    BOOST_CHECK_EQUAL( supported, 6 );
 }
 
 

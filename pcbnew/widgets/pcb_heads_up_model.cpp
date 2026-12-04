@@ -199,6 +199,12 @@ std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNI
     if( aMove.pushMode )
         lines.push_back( wxString::Format( _( "Moving [Push : %s]" ), ComponentPushModeName( *aMove.pushMode ) ) );
 
+    if( aMove.isComponentRerouteOn )
+    {
+        lines.push_back( wxString::Format( _( "Moving [Component Re-route : %s]" ),
+                                           *aMove.isComponentRerouteOn ? _( "On" ) : _( "Off" ) ) );
+    }
+
     lines.push_back( wxString::Format( _( "Offset dX %s  dY %s" ), formatDistance( aUnits, aMove.offset.x, false ),
                                        formatDistance( aUnits, aMove.offset.y, true ) ) );
 

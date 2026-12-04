@@ -316,6 +316,18 @@ public:
     NET_LINE_CONNECT_MODE GetNetLineConnectMode() const { return m_netLineConnectMode; }
     void                  SetNetLineConnectMode( NET_LINE_CONNECT_MODE aMode ) { m_netLineConnectMode = aMode; }
 
+    /// Whether the tracks of a moving component follow it (`Shift+R` while moving). It lasts for the session.
+    bool IsComponentRerouteOn() const { return m_isComponentRerouteOn; }
+    void SetComponentRerouteOn( bool aIsOn ) { m_isComponentRerouteOn = aIsOn; }
+
+    /// Whether a moving part's pick point aligns to the axes of other objects (Axes in the Ctrl+E snap panel).
+    bool IsAxisAlignmentOn() const { return m_isAxisAlignmentOn; }
+    void SetAxisAlignmentOn( bool aIsOn ) { m_isAxisAlignmentOn = aIsOn; }
+
+    /// A move and the router's footprint drag pass the parts to one another through this (Shift+R while moving).
+    void SetMoveHandOver( const std::optional<MOVE_HAND_OVER>& aHandOver ) { m_moveHandOver = aHandOver; }
+    std::optional<MOVE_HAND_OVER> TakeMoveHandOver();
+
     /// The status bar's refresh, which every cursor move, layer change and tool event reaches; the display follows it.
     void UpdateStatusBar() override;
 
@@ -365,6 +377,9 @@ protected:
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
     std::optional<HEADS_UP_MOVE>         m_headsUpMove;
     NET_LINE_CONNECT_MODE                m_netLineConnectMode = NET_LINE_CONNECT_MODE::PAD_TO_PAD;
+    bool                                   m_isComponentRerouteOn = false;
+    bool                                   m_isAxisAlignmentOn = false;
+    std::optional<MOVE_HAND_OVER>          m_moveHandOver;
     VECTOR2D                             m_headsUpLookupPosition;
     PCB_LAYER_ID                         m_headsUpLookupLayer;
     bool                                 m_isHeadsUpLookupValid;

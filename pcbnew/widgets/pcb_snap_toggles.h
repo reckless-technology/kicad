@@ -72,6 +72,7 @@ const std::vector<SNAP_TOGGLE>& SnapToggles();
 struct SNAP_TOGGLE_SETTINGS
 {
     bool              m_isGridSnapping = true;
+    bool              m_isAxisAlignment = false; ///< Axes: the pick point lines up with other objects' hotspots
     MAGNETIC_SETTINGS m_magnetic;
 };
 

@@ -452,6 +452,7 @@ set( PCBNEW_CLASS_SRCS
     tools/constraint_edit_tool.cpp
     tools/pcb_jump_targets.cpp
     tools/pcb_move_modes.cpp
+    tools/pcb_axis_alignment.cpp
     tools/pcb_move_placement.cpp
     tools/pcb_connecting_copper.cpp
     tools/pcb_jump_tool.cpp
