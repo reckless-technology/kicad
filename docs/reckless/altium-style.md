@@ -1388,6 +1388,9 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `D` `I` | Import Changes from schematic | `common.Control.updatePcbFromSchematic` | = |
 | `D` `U` | Update Schematics: back annotation, a count of the differences and then an Engineering Change Order (5.13) | Update Schematic from PCB | = |
 | `D` `T` | Manage Layer Sets | layer presets (Appearance panel) | = |
+| `D` `S` `D` | Board Shape > Define from Selected Objects: the selected closed shapes become the board shape on Edge.Cuts, replacing the old outline | `Control.boardShapeFromSelection` | new (#292) |
+| `D` `S` `P` | Board Shape > Create Primitives From Board Shape: copies of the Edge.Cuts shapes on the active user layer (Dwgs.User otherwise) | `Control.boardShapePrimitives` | new (#292) |
+| `D` `S` `C` | Board Shape > Define Board Cutout: the selected closed shapes join Edge.Cuts as cutouts; nothing selected draws a polygon on Edge.Cuts | `Control.boardShapeCutout` | new (#292) |
 | `D` `N` | Netlist | `Control.showNetInspector` | = |
 | `T` `D` | Design Rule Check: the Design Rule Checker dialog (Report Options, Rules To Check with Online, Batch and Severity) | `DRCTool.runDRC` | new (C6) |
 | `T` `M` | Reset Error Markers | `DRCTool.resetErrorMarkers` | new (C6) |
@@ -1435,6 +1438,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `Ctrl+PgDn` | any | fit | `zoomFitScreen` | = |
 | `Home` / `End` | any | center on cursor / redraw | `zoomCenter` / `zoomRedraw` | = |
 | `Ctrl+F` | any | flip board view | `Control.flipBoard` | = |
+
 | `2` / `3` | idle | 2D / 3D | `show3DViewer` and its inverse | new (5.10) |
 | `F5` | any | net color override | `Control.netColorMode` | = |
 | `Ctrl+R` | selection | rubber stamp | `duplicate` | = |
@@ -1736,3 +1740,17 @@ look-ahead off.
   then, and the in-place editor (step 11) must keep that true.
 - **Same key, different meaning.** The context aliases rely on `RunHotKey`'s priority for the active tool. Each
   alias needs a test or a manual check that the idle meaning does not fire mid-command, and the reverse.
+
+### 5.15 Board Shape, origin, grids and Board Planning Mode (#292)
+
+**Board Shape (`D` `S`).** KiCad's board shape is the graphics on Edge.Cuts, so the commands are changes of layer. Define
+from Selected Objects (`D` `S` `D`) moves the selected board-level shapes that are closed (rectangle, circle, polygon,
+closed Bezier), or that chain into closed outlines (lines and arcs), to Edge.Cuts, unfilled and with the board's edge
+width, and removes the shapes that were on Edge.Cuts and are not part of the selection; lines that do not close are
+refused with a message and nothing changes. Define Board Cutout (`D` `S` `C`) is the same without the removal: a closed
+shape inside the outline is a hole in the board polygon. With nothing selected it starts the polygon tool on Edge.Cuts,
+which is Altium's draw-a-cutout. Create Primitives From Board Shape (`D` `S` `P`) copies every Edge.Cuts shape to the
+active layer when that is a user layer, and to Dwgs.User otherwise. Each is one undo step. The logic is in
+`pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built:** Create Board Region
+(`D` `S` `R`), because KiCad has no rigid and flex regions of the layer stack, and Define from 3D Body (`D` `S` `B`).
+

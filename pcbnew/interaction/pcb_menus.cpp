@@ -377,7 +377,14 @@ MENU_DEF PcbMenuBar()
                              M::Item( _( "&Classes..." ), PCB_ACTIONS::boardSetup ).KeyOnly(), M::Separator(),
                              M::Item( _( "&Import Changes From Schematic..." ), ACTIONS::updatePcbFromSchematic ),
                              M::Item( _( "&Update Schematic from PCB..." ), ACTIONS::updateSchematicFromPcb ),
-                             M::Separator(), M::Item( _( "&Net Inspector" ), PCB_ACTIONS::showNetInspector ) } );
+                             M::Separator(), M::Item( _( "&Net Inspector" ), PCB_ACTIONS::showNetInspector ),
+                             M::Separator(),
+                             M::Submenu( _( "Board &Shape" ),
+                                         { M::Item( _( "&Define from Selected Objects" ),
+                                                    PCB_ACTIONS::boardShapeFromSelection ),
+                                           M::Item( _( "Create &Primitives From Board Shape" ),
+                                                    PCB_ACTIONS::boardShapePrimitives ),
+                                           M::Item( _( "Define Board &Cutout" ), PCB_ACTIONS::boardShapeCutout ) } ) } );
 
     M tools = M::Submenu(
             _( "&Tools" ),
