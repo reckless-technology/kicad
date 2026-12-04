@@ -1240,6 +1240,41 @@ kept by `SELECTION_TOOL` (`include/tool/selection_tool.h`) in a `SELECTION_MEMOR
   the schematic by `SCH_RENDER_SETTINGS::m_IsItemMaskActive`; it stays until a recall without Mask, turning the option off, or
   another document.
 
+### 5.15 Measuring and Board Information (#302)
+
+Measured from Altium Designer 21.7.2 and built in the PCB editor. The Reports menu is Project Reports (a submenu of the
+reports KiCad already had: Board Statistics, Footprint Associations, Footprint Diff, Inspect Constraints, Clearance
+Resolution), then Measure Distance, Measure Primitives and Measure Selected Objects, then Board Information. The
+capture's Bill of Materials and Netlist Status have no PCB-side command here and are not in the menu.
+
+- **Measure Distance** (`Ctrl+M`, `R` `M`; `BOARD_MEASURE_TOOL::MeasureDistance`, which replaces the viewer tools' ruler in
+  the PCB editor only). The status bar and the heads-up display say "Select Measure Start Point", then "Select Measure
+  End Point"; while the end point moves the display adds `Distance:20.853mm (820.975mil)  Dx:17.272mm (680mil)
+  Dy:11.684mm (460mil)`, the current unit first. The second click opens a "Measure Distance" box (Distance, X Distance,
+  Y Distance, then "Press Shift+C to clear previous measurements") and the command asks for a start point again, until the
+  right button or Esc. The arithmetic and the wording are in `tools/pcb_measure_model.{h,cpp}`, with no window.
+- **Measure Primitives** (`R` `P`) asks for "Choose First Primitive" and "Choose Second Primitive" and shows a
+  "Clearance" box: `Clearance between Pad R1-1(x,y) on Multi-Layer and Pad ... / 1.12mm (44.094mil)`. The distance is the
+  design rule checker's: the two items' effective shapes on one layer (the active one when both are on it), `SHAPE::Collide`
+  for the distance and `SHAPE::NearestPoints` for where it is. **Measure Selected Objects** (`R` `S`) does the same for the
+  two selected objects. The old `R` `P` (the rules' clearance resolution for two objects) is Project Reports > Clearance
+  Resolution.
+- **Tags.** A measurement leaves a line with its length and, for a distance, two dimension tags (the X and Y legs of the
+  right angle). They are `PCB_MEASURE_TAGS`, a persistent view item on the general-purpose overlay layer, above the selection, and stay until `Shift+C`
+  (Clear Net Highlighting also clears them; no second binding) or a new board. Their text is made when they are drawn, so `Q`
+  changes it with the rest. The capture's yellow line and cyan dimensions are the palette's amber and cream ink on a dark
+  canvas, and its dim amber and muted ink on a light one (`MeasureTagColors`): they differ from each other and from the
+  board by luminance, never by hue (measured on the screen in `ui_measure_distance`, on the canvas's black: 1.68:1 between the two, 9.25:1 for the line
+  and 15.50:1 for the dimensions against the canvas).
+- **Board Information** (`R` `B`) opens the Board Report: a checklist, all off to begin with, All On, All Off, "Selected
+  objects only", Report and Close. Report is off until something is ticked and shows the report in a box with Copy and
+  Save. Items: Board Specifications, Layer Information, Layer Pair (vias by layer span), Copper Area (per copper layer,
+  overlaps once), Hole and Slot Sizes, Annular Rings, Pad Mask and Paste Expansions (`tools/pcb_board_report.{h,cpp}`).
+  Left out of the capture's list for now: rule violations, net lengths, hole-to-hole distances and the stackup's
+  thicknesses.
+- **`Q`** was already `common.Control.toggleUnits` in every editor; the UI case checks that it changes the heads-up
+  display, the status bar and the snap readout together.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in
@@ -1434,9 +1469,12 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `O` `D` (also `Ctrl+D`) | View Options | Appearance panel, Objects tab | new, small |
 | `O` `T` | Routing Options | `InteractiveRouter.SettingsDialog` | = |
 | `O` `W` | Favorite Routing Widths: the rules editor on its Pre-defined Sizes page | `DRETool.predefinedSizes` | = |
-| `R` `B` | Board Information | `InspectionTool.ShowBoardStatistics` | = |
+| `R` `B` | Board Information (the Board Report) | `InspectionTool.ShowBoardReport` | new (#302) |
 | `R` `M` (also `Ctrl+M`) | Measure Distance | `measureTool` | = |
-| `R` `P` | Measure Primitives | `InspectionTool.InspectClearance` | = |
+| `R` `P` | Measure Primitives | `InspectionTool.MeasurePrimitives` | new (#302) |
+| `R` `S` | Measure Selected Objects | `InspectionTool.MeasureSelectedObjects` | new (#302) |
+| `R` `R` `B` | Project Reports > Board Statistics (the old Board Information) | `InspectionTool.ShowBoardStatistics` | = |
+| `R` `R` `R` | Project Reports > Clearance Resolution (the rules' answer for two objects) | `InspectionTool.InspectClearance` | = |
 | `C` `C` / `C` `O` | Compile (the batch check with the saved settings, no dialog) / Project Options | `compileDRC` / `boardSetup` | new (C6) / = |
 
 ### 6.4 PCB direct and in-command keys

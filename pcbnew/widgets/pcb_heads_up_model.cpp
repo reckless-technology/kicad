@@ -365,6 +365,12 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
             lines.push_back( { row, false } );
     }
 
+    if( aState.measure )
+    {
+        for( const wxString& row : BuildHeadsUpMeasureLines( *aState.measure, aState.units ) )
+            lines.push_back( { row, false } );
+    }
+
     return lines;
 }
 

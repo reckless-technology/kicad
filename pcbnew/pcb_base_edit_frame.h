@@ -329,6 +329,9 @@ public:
     /// The move in progress for the display's move lines, or nothing when none is.
     void SetHeadsUpMove( const std::optional<HEADS_UP_MOVE>& aMove );
 
+    /// The prompt and the distance of a measuring command for the display's measuring lines, or nothing.
+    void SetHeadsUpMeasure( const std::optional<HEADS_UP_MEASURE>& aMeasure );
+
     /// How a moving part's net lines are shown (`N` while moving cycles it). It lasts for the session.
     NET_LINE_CONNECT_MODE GetNetLineConnectMode() const { return m_netLineConnectMode; }
     void                  SetNetLineConnectMode( NET_LINE_CONNECT_MODE aMode ) { m_netLineConnectMode = aMode; }
@@ -384,6 +387,7 @@ protected:
     std::unique_ptr<DRC_VIOLATION_OVERLAY> m_drcOverlay;
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
     std::optional<HEADS_UP_MOVE>         m_headsUpMove;
+    std::optional<HEADS_UP_MEASURE>        m_headsUpMeasure;
     NET_LINE_CONNECT_MODE                m_netLineConnectMode = NET_LINE_CONNECT_MODE::PAD_TO_PAD;
     VECTOR2D                             m_headsUpLookupPosition;
     PCB_LAYER_ID                         m_headsUpLookupLayer;

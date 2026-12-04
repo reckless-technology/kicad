@@ -477,6 +477,8 @@ void PCB_VIEWER_TOOLS::setTransitions()
 
     Go( &PCB_VIEWER_TOOLS::FootprintAutoZoom,  PCB_ACTIONS::fpAutoZoom.MakeEvent() );
 
-    Go( &PCB_VIEWER_TOOLS::MeasureTool,       ACTIONS::measureTool.MakeEvent() );
+    // The PCB editor measures with BOARD_MEASURE_TOOL (Altium-style prompts, tags and result boxes)
+    if( !frame()->IsType( FRAME_PCB_EDITOR ) )
+        Go( &PCB_VIEWER_TOOLS::MeasureTool,   ACTIONS::measureTool.MakeEvent() );
     // clang-format on
 }

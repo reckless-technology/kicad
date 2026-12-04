@@ -32,6 +32,7 @@
 #include <geometry/geometry_utils.h>
 #include <layer_ids.h>
 #include <math/vector2d.h>
+#include <tools/pcb_measure_model.h>
 #include <tools/pcb_move_modes.h>
 #include <tools/pcb_move_placement.h>
 
@@ -197,6 +198,7 @@ struct HEADS_UP_STATE
 
     std::optional<HEADS_UP_ROUTE> route;
     std::optional<HEADS_UP_MOVE>  move;
+    std::optional<HEADS_UP_MEASURE> measure; ///< a measuring command's prompt and the distance it is showing
 
     /// The highlighted net when exactly one net is highlighted
     std::optional<HEADS_UP_HIGHLIGHT> highlight;

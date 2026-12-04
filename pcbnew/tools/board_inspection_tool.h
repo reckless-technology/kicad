@@ -49,6 +49,9 @@ public:
      */
     int ShowBoardStatistics( const TOOL_EVENT& aEvent );
 
+    /// Board Information: the Board Report checklist and its report
+    int ShowBoardReport( const TOOL_EVENT& aEvent );
+
     /// Highlight net belonging to the item under the cursor.
     int HighlightNet( const TOOL_EVENT& aEvent );
     int HighlightNetChain( const TOOL_EVENT& aEvent );

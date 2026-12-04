@@ -3012,6 +3012,33 @@ TOOL_ACTION PCB_ACTIONS::inspectClearance( TOOL_ACTION_ARGS()
         .Tooltip( _( "Show clearance resolution for the active layer between two selected objects" ) )
         .Icon( BITMAPS::mw_add_gap ) );
 
+TOOL_ACTION PCB_ACTIONS::measurePrimitives( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InspectionTool.MeasurePrimitives" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Measure Primitives" ) )
+        .Tooltip( _( "Measure the clearance between the edges of two primitives" ) )
+        .Icon( BITMAPS::mw_add_gap ) );
+
+TOOL_ACTION PCB_ACTIONS::measureSelectedObjects( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InspectionTool.MeasureSelectedObjects" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Measure Selected Objects" ) )
+        .Tooltip( _( "Measure the clearance between the edges of the two selected objects" ) )
+        .Icon( BITMAPS::mw_add_gap ) );
+
+TOOL_ACTION PCB_ACTIONS::clearMeasurements( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InspectionTool.ClearMeasurements" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Clear Measurements" ) )
+        .Tooltip( _( "Remove the tags the measuring commands left on the board" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::boardReport( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InspectionTool.ShowBoardReport" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Board Information..." ) )
+        .Tooltip( _( "Choose what to report about the board, and report it" ) )
+        .Icon( BITMAPS::editor ) );
+
 TOOL_ACTION PCB_ACTIONS::inspectConstraints( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InspectionTool.InspectConstraints" )
         .Scope( AS_GLOBAL )

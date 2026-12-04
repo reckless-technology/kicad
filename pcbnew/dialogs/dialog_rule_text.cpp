@@ -103,6 +103,8 @@ DIALOG_RULE_REPORT::DIALOG_RULE_REPORT( wxWindow* aParent, const wxString& aTitl
     m_text = new wxTextCtrl( this, wxID_ANY, aReport, wxDefaultPosition, wxDefaultSize,
                              wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP );
     m_text->SetFont( wxFont( 10, wxFONTFAMILY_TELETYPE, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL ) );
+    m_text->ShowPosition( 0 ); // a long report opens at its top, not scrolled to the end SetValue leaves it at
+    OptOut( m_text );          // and says what it was given, not what the last report said
     top->Add( m_text, 1, wxEXPAND | wxALL, 8 );
 
     wxBoxSizer* row = new wxBoxSizer( wxHORIZONTAL );

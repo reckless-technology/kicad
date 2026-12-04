@@ -625,6 +625,16 @@ void PCB_BASE_EDIT_FRAME::SetHeadsUpMove( const std::optional<HEADS_UP_MOVE>& aM
 }
 
 
+void PCB_BASE_EDIT_FRAME::SetHeadsUpMeasure( const std::optional<HEADS_UP_MEASURE>& aMeasure )
+{
+    if( aMeasure == m_headsUpMeasure )
+        return;
+
+    m_headsUpMeasure = aMeasure;
+    UpdateHeadsUp();
+}
+
+
 void PCB_BASE_EDIT_FRAME::UpdateStatusBar()
 {
     PCB_BASE_FRAME::UpdateStatusBar();
@@ -719,6 +729,7 @@ HEADS_UP_STATE PCB_BASE_EDIT_FRAME::buildHeadsUpState()
 
     state.route = m_headsUpRoute;
     state.move = m_headsUpMove;
+    state.measure = m_headsUpMeasure;
 
     // The net a highlight holds on to, worked out once per highlight and per edit of the board
     const auto* paintSettings = dynamic_cast<const KIGFX::PCB_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
