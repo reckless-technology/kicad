@@ -342,6 +342,13 @@ bool PCB_BASE_EDIT_FRAME::IsLayerTabBarShown()
 }
 
 
+void PCB_BASE_EDIT_FRAME::RefreshLayerTabBar()
+{
+    if( m_layerTabBar )
+        m_layerTabBar->OnLayerStateChanged();
+}
+
+
 void PCB_BASE_EDIT_FRAME::ToggleLayerTabBar()
 {
     PCB_VIEWERS_SETTINGS_BASE* settings = GetViewerSettingsBase();

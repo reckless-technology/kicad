@@ -286,4 +286,75 @@ BOOST_AUTO_TEST_CASE( TheLayerKeysFromAHiddenLayerReachTheEndsAndNothingVisibleR
 }
 
 
+BOOST_AUTO_TEST_CASE( HideAndShowSetsActOnTheirLayersOnly )
+{
+    const LSET enabled = fourLayerBoard();
+
+    const LSET withoutSilk = ApplyLayerTabCommand( LAYER_TAB_COMMAND::HIDE_SET, UNDEFINED_LAYER, enabled, enabled,
+                                                   LAYER_TAB_SET::SILKSCREEN );
+
+    BOOST_CHECK( !withoutSilk.test( F_SilkS ) );
+    BOOST_CHECK( !withoutSilk.test( B_SilkS ) );
+    BOOST_CHECK( withoutSilk.test( F_Mask ) );
+    BOOST_CHECK_EQUAL( withoutSilk.count() + 2, enabled.count() );
+
+    // Showing a set adds it to what is visible and leaves the rest as it was
+    const LSET copperAdded = ApplyLayerTabCommand( LAYER_TAB_COMMAND::SHOW_SET, UNDEFINED_LAYER, LSET( { F_Mask } ),
+                                                   enabled, LAYER_TAB_SET::COPPER );
+
+    BOOST_CHECK( copperAdded == LSET( { F_Mask, F_Cu, In1_Cu, In2_Cu, B_Cu } ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheSetsPartitionTheEnabledLayers )
+{
+    const LSET enabled = fourLayerBoard();
+    LSET       all;
+
+    for( LAYER_TAB_SET set : AllLayerTabSets() )
+    {
+        const LSET layers = LayerTabSetLayers( set, enabled );
+
+        BOOST_CHECK( ( all & layers ).none() );
+        all |= layers;
+    }
+
+    // Rescue holds the items of a rescued file and has no tab, so no set has it
+    LSET withoutRescue = enabled;
+    withoutRescue.reset( Rescue );
+
+    BOOST_CHECK( all == withoutRescue );
+    BOOST_CHECK( LayerTabSetLayers( LAYER_TAB_SET::USER, enabled ).test( User_1 ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( LayerNumbersCountTheEnabledLayersInTabOrder )
+{
+    const LSET enabled = fourLayerBoard();
+
+    BOOST_CHECK_EQUAL( LayerTabNumber( F_Cu, enabled ), 1 );
+    BOOST_CHECK_EQUAL( LayerTabNumber( B_Cu, enabled ), 4 );
+    BOOST_CHECK_EQUAL( LayerTabNumber( F_SilkS, enabled ), 5 );
+    BOOST_CHECK_EQUAL( LayerTabNumber( In5_Cu, enabled ), 0 );
+}
+
+
+BOOST_AUTO_TEST_CASE( NameLengthsGiveLongMediumAndShortLabels )
+{
+    const wxString userName = wxS( "inner_one" );
+
+    BOOST_CHECK_EQUAL( LayerTabLabel( In1_Cu, userName, LAYER_NAME_LENGTH::LONG, 0 ), userName );
+    BOOST_CHECK_EQUAL( LayerTabLabel( In1_Cu, userName, LAYER_NAME_LENGTH::MEDIUM, 0 ), wxS( "In1.Cu" ) );
+    BOOST_CHECK_EQUAL( LayerTabLabel( In1_Cu, userName, LAYER_NAME_LENGTH::SHORT, 0 ), wxS( "In1" ) );
+    BOOST_CHECK_EQUAL( LayerTabLabel( F_SilkS, wxS( "F.Silkscreen" ), LAYER_NAME_LENGTH::SHORT, 0 ), wxS( "F.Silk" ) );
+    BOOST_CHECK_EQUAL( LayerTabLabel( User_3, wxS( "User.3" ), LAYER_NAME_LENGTH::SHORT, 0 ), wxS( "U3" ) );
+    BOOST_CHECK_EQUAL( LayerTabLabel( F_Cu, wxS( "F.Cu" ), LAYER_NAME_LENGTH::LONG, 3 ), wxS( "[3] F.Cu" ) );
+
+    BOOST_CHECK( LayerNameLengthFromSetting( 0 ) == LAYER_NAME_LENGTH::SHORT );
+    BOOST_CHECK( LayerNameLengthFromSetting( 1 ) == LAYER_NAME_LENGTH::MEDIUM );
+    BOOST_CHECK( LayerNameLengthFromSetting( 2 ) == LAYER_NAME_LENGTH::LONG );
+    BOOST_CHECK( LayerNameLengthFromSetting( 9 ) == LAYER_NAME_LENGTH::LONG );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

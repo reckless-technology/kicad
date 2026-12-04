@@ -3098,6 +3098,7 @@ void PCB_EDIT_FRAME::CommonSettingsChanged( int aFlags )
 {
     PCB_BASE_EDIT_FRAME::CommonSettingsChanged( aFlags );
     m_appearancePanel->CommonSettingsChanged( aFlags );
+    RefreshLayerTabBar();
 
     PrepareLayerIndicator();
 

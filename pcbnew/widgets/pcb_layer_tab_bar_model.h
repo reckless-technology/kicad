@@ -22,6 +22,8 @@
 
 #include <vector>
 
+#include <wx/string.h>
+
 #include <layer_ids.h>
 #include <lseq.h>
 #include <lset.h>
@@ -58,21 +60,75 @@ bool IsLayerTabBarShown( int aSetting );
 /// The value to store when the View menu item is chosen: the opposite of what is showing now, stored explicitly.
 int ToggledLayerTabBarSetting( int aSetting );
 
+/// The groups of layers the Hide Layers and Show Layers submenus act on (Altium-style note, 5.7).
+enum class LAYER_TAB_SET
+{
+    COPPER,
+    SILKSCREEN,
+    MASK,
+    PASTE,
+    MECHANICAL, ///< fabrication, courtyard and adhesive
+    KEEP_OUT,   ///< Edge.Cuts and the margin
+    USER        ///< the drawing, comment, Eco and numbered user layers
+};
+
+/// Every set in the order the submenus list them
+const std::vector<LAYER_TAB_SET>& AllLayerTabSets();
+
+/// The menu label of a set, in the plural: "Copper Layers"
+wxString LayerTabSetLabel( LAYER_TAB_SET aSet );
+
+/// The layers of the board that belong to a set
+LSET LayerTabSetLayers( LAYER_TAB_SET aSet, const LSET& aEnabled );
+
 /// The right-click commands that change which layers are visible. Choosing a preset is not one of them.
 enum class LAYER_TAB_COMMAND
 {
     HIDE_THIS_LAYER,
     SHOW_ALL_LAYERS,
-    SHOW_ONLY_COPPER_LAYERS
+    SHOW_ONLY_COPPER_LAYERS,
+    HIDE_SET, ///< hide every layer of a set
+    SHOW_SET  ///< show every layer of a set, leaving the rest as they are
 };
 
 /**
  * The visible layers after a command.
  *
  * @param aLayer the tab that was right-clicked; only HIDE_THIS_LAYER reads it.
+ * @param aSet the set HIDE_SET and SHOW_SET act on; no other command reads it.
  */
-LSET ApplyLayerTabCommand( LAYER_TAB_COMMAND aCommand, PCB_LAYER_ID aLayer, const LSET& aVisible,
-                           const LSET& aEnabled );
+LSET ApplyLayerTabCommand( LAYER_TAB_COMMAND aCommand, PCB_LAYER_ID aLayer, const LSET& aVisible, const LSET& aEnabled,
+                           LAYER_TAB_SET aSet = LAYER_TAB_SET::COPPER );
+
+/// How much of a layer's name its tab shows, as the right-click menu offers and the settings store
+enum class LAYER_NAME_LENGTH
+{
+    SHORT = 0,
+    MEDIUM = 1,
+    LONG = 2
+};
+
+/// The stored value as a length: anything out of range reads as the long names, which the tabs always had
+LAYER_NAME_LENGTH LayerNameLengthFromSetting( int aSetting );
+
+/**
+ * The layer's number in the board's stack: the copper layers first, from the front, then the other layers in the order
+ * of their tabs, counted over every layer the board has so that hiding a layer renumbers nothing.
+ *
+ * @return the number from 1, or 0 for a layer the board does not have.
+ */
+int LayerTabNumber( PCB_LAYER_ID aLayer, const LSET& aEnabled );
+
+/**
+ * The text of a tab.
+ *
+ * Long is the name the board gives the layer, which the user may have set. Medium is KiCad's standard name for it
+ * ("F.SilkS", "In1.Cu"). Short drops the rest to a few letters ("F.Silk", "In1", "Edge").
+ *
+ * @param aBoardName the name the board gives the layer.
+ * @param aNumber the layer's number, shown in square brackets before the name; 0 shows none.
+ */
+wxString LayerTabLabel( PCB_LAYER_ID aLayer, const wxString& aBoardName, LAYER_NAME_LENGTH aLength, int aNumber );
 
 /**
  * The layer to make active when the active layer is hidden: the next tab, or the one before when it was the last, or

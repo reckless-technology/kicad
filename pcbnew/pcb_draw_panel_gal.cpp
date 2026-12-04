@@ -595,8 +595,20 @@ int PCB_DRAW_PANEL_GAL::applyStackDrawOrder( PCB_LAYER_ID aActiveLayer )
 
     const int copperLayerCount = board->GetCopperLayerCount();
 
-    const std::vector<int> order =
-            StackDrawOrder( copperLayerCount, aActiveLayer, m_view->IsMirroredX(), settings->m_StackDrawOrderMode );
+    // The user's layer drawing order, shared by both editors, and the board's power layers as its planes
+    const PCBNEW_SETTINGS* pcbSettings = frame->GetPcbNewSettings();
+    LSET                   planeLayers;
+
+    for( PCB_LAYER_ID layer : board->GetEnabledLayers().CuStack() )
+    {
+        if( board->GetLayerType( layer ) == LT_POWER )
+            planeLayers.set( layer );
+    }
+
+    const std::vector<int> order = StackDrawOrder(
+            copperLayerCount, aActiveLayer, m_view->IsMirroredX(), settings->m_StackDrawOrderMode,
+            pcbSettings ? LayerDrawingOrderFromKeys( pcbSettings->m_LayerDrawingOrder ) : DefaultLayerDrawingOrder(),
+            planeLayers );
 
     if( order.empty() )
         return 0;

@@ -21,7 +21,9 @@
 
 #include <algorithm>
 
+#include <wx/bitmap.h>
 #include <wx/dcbuffer.h>
+#include <wx/dcmemory.h>
 #include <wx/menu.h>
 #include <wx/settings.h>
 #include <wx/translation.h>
@@ -29,6 +31,10 @@
 #include <board.h>
 #include <pcb_base_edit_frame.h>
 #include <pcb_draw_panel_gal.h>
+#include <pcb_edit_frame.h>
+#include <pcbnew_settings.h>
+#include <tool/tool_manager.h>
+#include <tools/pcb_actions.h>
 #include <settings/color_settings.h>
 #include <widgets/appearance_controls.h>
 #include <widgets/pcb_layer_tab_bar_model.h>
@@ -40,8 +46,22 @@ namespace
 enum MENU_ID
 {
     ID_HIDE_THIS_LAYER = wxID_HIGHEST + 4200,
+    ID_HIGHLIGHT_THIS_LAYER,
     ID_SHOW_ALL_LAYERS,
     ID_SHOW_ONLY_COPPER_LAYERS,
+    ID_HIDE_SET_FIRST,
+    ID_HIDE_SET_LAST = ID_HIDE_SET_FIRST + 15,
+    ID_SHOW_SET_FIRST,
+    ID_SHOW_SET_LAST = ID_SHOW_SET_FIRST + 15,
+    ID_LAYER_STACK_MANAGER,
+    ID_CONFIGURE_DRILL_SYMBOLS,
+    ID_LAYER_DRAWING_ORDER,
+    ID_SHOW_TAB_BAR,
+    ID_NAMES_SHORT,
+    ID_NAMES_MEDIUM,
+    ID_NAMES_LONG,
+    ID_SHOW_LAYER_NUMBERS,
+    ID_FLIPPED,
     ID_PRESET_FIRST,
     ID_PRESET_LAST = ID_PRESET_FIRST + 255
 };
@@ -125,11 +145,21 @@ PCB_LAYER_TAB_BAR::LAYOUT PCB_LAYER_TAB_BAR::computeLayout() const
     const std::vector<PCB_LAYER_ID> order =
             LayerTabOrder( m_frame->GetAppearancePanel()->GetVisibleLayerSet(), board->GetEnabledLayers() );
 
+    auto tabLabel = [&]( PCB_LAYER_ID aLayer )
+    {
+        const PCB_VIEWERS_SETTINGS_BASE* settings = m_frame->GetViewerSettingsBase();
+        const bool                       isNumbered = settings && settings->m_IsLayerTabNumberShown;
+
+        return LayerTabLabel( aLayer, board->GetLayerName( aLayer ),
+                              LayerNameLengthFromSetting( settings ? settings->m_LayerTabNameLength : 2 ),
+                              isNumbered ? LayerTabNumber( aLayer, board->GetEnabledLayers() ) : 0 );
+    };
+
     int x = 0;
 
     for( PCB_LAYER_ID layer : order )
     {
-        const wxString name = board->GetLayerName( layer );
+        const wxString name = tabLabel( layer );
         const int      width = tabPadding + chipSize + chipGap + dc.GetTextExtent( name ).x + tabPadding;
 
         layout.tabs.push_back( { layer, name, wxRect( x, tabTop, width, tabHeight ) } );
@@ -421,23 +451,103 @@ void PCB_LAYER_TAB_BAR::showPresetsMenu()
 }
 
 
+namespace
+{
+/// A small square in a layer's color for a menu item, outlined so that it shows on any menu background
+wxBitmap swatchBitmap( wxWindow* aWindow, const wxColour& aColor )
+{
+    const int  size = aWindow->FromDIP( 14 );
+    wxBitmap   bitmap( size, size );
+    wxMemoryDC dc( bitmap );
+
+    dc.SetBackground( wxBrush( wxSystemSettings::GetColour( wxSYS_COLOUR_MENU ) ) );
+    dc.Clear();
+    dc.SetPen( wxPen( wxSystemSettings::GetColour( wxSYS_COLOUR_MENUTEXT ) ) );
+    dc.SetBrush( wxBrush( aColor ) );
+    dc.DrawRectangle( 1, 1, size - 2, size - 2 );
+    dc.SelectObject( wxNullBitmap );
+
+    return bitmap;
+}
+} // namespace
+
+
 void PCB_LAYER_TAB_BAR::showContextMenu( PCB_LAYER_ID aLayer )
 {
-    wxMenu menu;
+    // The order is the one Altium Designer 21.7.2 has (capture round 5)
+    wxMenu                     menu;
+    BOARD*                     board = m_frame->GetBoard();
+    PCB_VIEWERS_SETTINGS_BASE* settings = m_frame->GetViewerSettingsBase();
+    const bool                 isBoardEditor = dynamic_cast<PCB_EDIT_FRAME*>( m_frame ) != nullptr;
 
-    if( aLayer != UNDEFINED_LAYER )
+    if( aLayer != UNDEFINED_LAYER && board )
     {
-        wxMenuItem* hide = menu.Append( ID_HIDE_THIS_LAYER, _( "Hide This Layer" ) );
-        hide->Enable( m_frame->GetBoard() != nullptr );
+        const wxString layerName = board->GetLayerName( aLayer );
+        const wxColour color = m_frame->GetColorSettings()->GetColor( aLayer ).WithAlpha( 1.0 ).ToColour();
+
+        // The items are made with their swatch before they join the menu, which is the order a native menu wants it in.
+        // A check item takes no picture on GTK, so Highlight is a plain item: choosing it on the highlighted layer again
+        // takes the highlight off.
+        wxMenuItem* hide = new wxMenuItem( &menu, ID_HIDE_THIS_LAYER, wxString::Format( _( "Hide %s" ), layerName ) );
+        hide->SetBitmap( swatchBitmap( this, color ) );
+        menu.Append( hide );
+
+        wxMenuItem* highlight =
+                new wxMenuItem( &menu, ID_HIGHLIGHT_THIS_LAYER, wxString::Format( _( "Highlight %s" ), layerName ) );
+        highlight->SetBitmap( swatchBitmap( this, color ) );
+        menu.Append( highlight );
+
+        menu.AppendSeparator();
     }
 
-    menu.Append( ID_SHOW_ALL_LAYERS, _( "Show All Layers" ) );
-    menu.Append( ID_SHOW_ONLY_COPPER_LAYERS, _( "Show Only Copper Layers" ) );
-    menu.AppendSeparator();
+    wxMenu* hideLayers = new wxMenu;
+    int     index = 0;
+
+    for( LAYER_TAB_SET set : AllLayerTabSets() )
+        hideLayers->Append( ID_HIDE_SET_FIRST + index++, LayerTabSetLabel( set ) );
+
+    menu.AppendSubMenu( hideLayers, _( "Hide Layers" ) );
+
+    wxMenu* showLayers = new wxMenu;
+    showLayers->Append( ID_SHOW_ALL_LAYERS, _( "All Layers" ) );
+    showLayers->Append( ID_SHOW_ONLY_COPPER_LAYERS, _( "Only Copper Layers" ) );
+    showLayers->AppendSeparator();
+    index = 0;
+
+    for( LAYER_TAB_SET set : AllLayerTabSets() )
+        showLayers->Append( ID_SHOW_SET_FIRST + index++, LayerTabSetLabel( set ) );
+
+    showLayers->AppendSeparator();
 
     wxMenu* presets = new wxMenu;
     appendPresets( presets );
-    menu.AppendSubMenu( presets, _( "Layer Presets" ) );
+    showLayers->AppendSubMenu( presets, _( "Layer Presets" ) );
+    menu.AppendSubMenu( showLayers, _( "Show Layers" ) );
+    menu.AppendSeparator();
+
+    // Board Setup and the drill groups belong to the board editor
+    menu.Append( ID_LAYER_STACK_MANAGER, _( "Layer Stack Manager..." ) )->Enable( isBoardEditor );
+    menu.Append( ID_CONFIGURE_DRILL_SYMBOLS, _( "Configure Drill Symbols..." ) )->Enable( isBoardEditor );
+    menu.AppendSeparator();
+
+    menu.Append( ID_LAYER_DRAWING_ORDER, _( "Layer Drawing Order..." ) );
+
+    wxMenu* tabOptions = new wxMenu;
+    tabOptions->AppendCheckItem( ID_SHOW_TAB_BAR, _( "Show Layer Tab Bar" ) )->Check( true );
+    menu.AppendSubMenu( tabOptions, _( "Layer Tabs options" ) );
+    menu.AppendSeparator();
+
+    const LAYER_NAME_LENGTH length = LayerNameLengthFromSetting( settings ? settings->m_LayerTabNameLength : 2 );
+
+    menu.AppendRadioItem( ID_NAMES_SHORT, _( "Use Short Layer Names" ) )->Check( length == LAYER_NAME_LENGTH::SHORT );
+    menu.AppendRadioItem( ID_NAMES_MEDIUM, _( "Use Medium Layer Names" ) )
+            ->Check( length == LAYER_NAME_LENGTH::MEDIUM );
+    menu.AppendRadioItem( ID_NAMES_LONG, _( "Use Long Layer Names" ) )->Check( length == LAYER_NAME_LENGTH::LONG );
+    menu.AppendCheckItem( ID_SHOW_LAYER_NUMBERS, _( "Show Layer Numbers" ) )
+            ->Check( settings && settings->m_IsLayerTabNumberShown );
+    menu.AppendSeparator();
+
+    menu.AppendCheckItem( ID_FLIPPED, _( "Flipped" ) )->Check( m_frame->GetDisplayOptions().m_FlipBoardView );
 
     m_menuLayer = aLayer;
     PopupMenu( &menu );
@@ -451,8 +561,9 @@ void PCB_LAYER_TAB_BAR::onMenuCommand( wxCommandEvent& aEvent )
     if( !board )
         return;
 
-    APPEARANCE_CONTROLS* appearance = m_frame->GetAppearancePanel();
-    const int            id = aEvent.GetId();
+    APPEARANCE_CONTROLS*       appearance = m_frame->GetAppearancePanel();
+    PCB_VIEWERS_SETTINGS_BASE* settings = m_frame->GetViewerSettingsBase();
+    const int                  id = aEvent.GetId();
 
     if( id >= ID_PRESET_FIRST && id <= ID_PRESET_LAST )
     {
@@ -464,16 +575,96 @@ void PCB_LAYER_TAB_BAR::onMenuCommand( wxCommandEvent& aEvent )
         return;
     }
 
+    switch( id )
+    {
+    case ID_HIGHLIGHT_THIS_LAYER:
+    {
+        // Highlighting is the high contrast display in its hidden mode with this layer made active: the layer keeps its
+        // color and the others are not drawn, which separates it by luminance whatever its hue. The dimmed mode was
+        // tried first and measured: it left the bottom copper layer's blue (the theme's darkest color) only 1.5 times as
+        // bright as the dimmed top layer, where hidden gives 4 times. Choosing the entry again, on the layer already
+        // highlighted, puts the display back to normal.
+        PCB_DISPLAY_OPTIONS options = m_frame->GetDisplayOptions();
+
+        if( m_menuLayer == m_frame->GetActiveLayer() && options.m_ContrastModeDisplay != HIGH_CONTRAST_MODE::NORMAL )
+        {
+            options.m_ContrastModeDisplay = HIGH_CONTRAST_MODE::NORMAL;
+        }
+        else
+        {
+            m_frame->SetActiveLayer( m_menuLayer );
+            options.m_ContrastModeDisplay = HIGH_CONTRAST_MODE::HIDDEN;
+        }
+
+        m_frame->SetDisplayOptions( options );
+        return;
+    }
+
+    case ID_LAYER_STACK_MANAGER:
+        // Board Setup's physical stackup page stands in until the layer stack manager is built (#247)
+        if( PCB_EDIT_FRAME* editor = dynamic_cast<PCB_EDIT_FRAME*>( m_frame ) )
+            editor->ShowBoardSetupDialog( _( "Physical Stackup" ) );
+
+        return;
+
+    case ID_CONFIGURE_DRILL_SYMBOLS: m_frame->GetToolManager()->RunAction( PCB_ACTIONS::showDrillGroups ); return;
+
+    case ID_LAYER_DRAWING_ORDER: m_frame->ShowPreferences( _( "Display Options" ), _( "PCB Editor" ) ); return;
+
+    case ID_SHOW_TAB_BAR: m_frame->ToggleLayerTabBar(); return;
+
+    case ID_NAMES_SHORT:
+    case ID_NAMES_MEDIUM:
+    case ID_NAMES_LONG:
+        if( settings )
+            settings->m_LayerTabNameLength = id == ID_NAMES_SHORT ? 0 : id == ID_NAMES_MEDIUM ? 1 : 2;
+
+        m_frame->RefreshLayerTabBar();
+        return;
+
+    case ID_SHOW_LAYER_NUMBERS:
+        if( settings )
+            settings->m_IsLayerTabNumberShown = !settings->m_IsLayerTabNumberShown;
+
+        m_frame->RefreshLayerTabBar();
+        return;
+
+    case ID_FLIPPED:
+    {
+        PCB_DISPLAY_OPTIONS options = m_frame->GetDisplayOptions();
+        options.m_FlipBoardView = !options.m_FlipBoardView;
+        m_frame->SetDisplayOptions( options );
+        return;
+    }
+
+    default: break;
+    }
+
     LAYER_TAB_COMMAND command = LAYER_TAB_COMMAND::SHOW_ALL_LAYERS;
+    LAYER_TAB_SET     set = LAYER_TAB_SET::COPPER;
 
     if( id == ID_HIDE_THIS_LAYER )
+    {
         command = LAYER_TAB_COMMAND::HIDE_THIS_LAYER;
+    }
     else if( id == ID_SHOW_ONLY_COPPER_LAYERS )
+    {
         command = LAYER_TAB_COMMAND::SHOW_ONLY_COPPER_LAYERS;
+    }
+    else if( id >= ID_HIDE_SET_FIRST && id <= ID_HIDE_SET_LAST )
+    {
+        command = LAYER_TAB_COMMAND::HIDE_SET;
+        set = AllLayerTabSets()[static_cast<size_t>( id - ID_HIDE_SET_FIRST )];
+    }
+    else if( id >= ID_SHOW_SET_FIRST && id <= ID_SHOW_SET_LAST )
+    {
+        command = LAYER_TAB_COMMAND::SHOW_SET;
+        set = AllLayerTabSets()[static_cast<size_t>( id - ID_SHOW_SET_FIRST )];
+    }
 
     const LSET visible = appearance->GetVisibleLayerSet();
     const LSET enabled = board->GetEnabledLayers();
-    const LSET newVisible = ApplyLayerTabCommand( command, m_menuLayer, visible, enabled );
+    const LSET newVisible = ApplyLayerTabCommand( command, m_menuLayer, visible, enabled, set );
 
     // The active layer must stay one that has a tab
     const PCB_LAYER_ID active = m_frame->GetActiveLayer();

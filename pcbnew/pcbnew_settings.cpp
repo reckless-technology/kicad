@@ -23,6 +23,7 @@
 #include <layer_ids.h>
 #include <lset.h>
 #include <pcbnew_settings.h>
+#include <pcb_stack_draw_order.h>
 #include <pgm_base.h>
 #include <router/pns_routing_settings.h>
 #include <settings/common_settings.h>
@@ -52,6 +53,13 @@ void PCB_VIEWERS_SETTINGS_BASE::addMatchPropertiesParam()
 void PCB_VIEWERS_SETTINGS_BASE::addLayerTabBarParam()
 {
     m_params.emplace_back( new PARAM<int>( "aui.layer_tab_bar", &m_LayerTabBarMode, -1, -1, 1 ) );
+}
+
+
+void PCB_VIEWERS_SETTINGS_BASE::addLayerTabLabelParams()
+{
+    m_params.emplace_back( new PARAM<int>( "aui.layer_tab_name_length", &m_LayerTabNameLength, 2, 0, 2 ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.layer_tab_numbers", &m_IsLayerTabNumberShown, false ) );
 }
 
 
@@ -102,8 +110,12 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
 {
     addMatchPropertiesParam();
     addLayerTabBarParam();
+    addLayerTabLabelParams();
     addStackDrawOrderParam();
     addHeadsUpParams();
+
+    m_params.emplace_back( new PARAM_LIST<wxString>( "display.layer_drawing_order", &m_LayerDrawingOrder,
+                                                     LayerDrawingOrderToKeys( DefaultLayerDrawingOrder() ) ) );
 
     m_MagneticItems.pads      = MAGNETIC_OPTIONS::CAPTURE_CURSOR_IN_TRACK_TOOL;
     m_MagneticItems.tracks    = MAGNETIC_OPTIONS::CAPTURE_CURSOR_IN_TRACK_TOOL;

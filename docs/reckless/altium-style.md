@@ -506,8 +506,8 @@ highlight does not use this level: Altium keeps a separate one for it (see "As b
 **Layer tab bar.** New widget, `PCB_LAYER_TAB_BAR`, an AUI pane docked under the canvas in the PCB and footprint
 editors: at the left a swatch in the active layer's color that opens the layer presets (Altium's `LS`), then one tab
 per visible layer in stack order (copper first, then the paired technical layers, then the rest), each a color chip
-and the layer name, the active one bold. Click makes a layer active; right-click offers hide this layer, show all,
-show only copper, and the presets; it scrolls when it overflows. It listens to the same events the Appearance panel
+and the layer name, the active one bold. Click makes a layer active; right-click shows Altium's menu (see
+"As built (layer tab menu, #221)" below); it scrolls when it overflows. It listens to the same events the Appearance panel
 does (`layerChanged`, visibility and color changes) and holds no state of its own. A View menu item and a setting
 show or hide it. This is the most visible "it looks right" piece and is self-contained.
 
@@ -671,7 +671,8 @@ profile), and `PCB_DRAW_PANEL_GAL::applyStackDrawOrder` applies it inside `SetTo
      drawing with the layer that owns it. Altium's Internal Plane Layers are KiCad's inner copper, listed with the
      copper. Visible Grids is KiCad's grid, which draws apart from the layers.
 
-  Altium lets the user reorder this list, and KiCad has no equivalent yet; it is a possible later feature.
+  Altium lets the user reorder this list; Kictium does too, see "As built (layer drawing order, #220)" below. The list
+  above is the default.
 - **How it is applied.** Each board layer travels with its sub-layers (copper: net names, pad and via copper, clearance,
   point and zone; the user layers and Edge.Cuts: zone and point; the rest: zone), in the order KiCad already gave them
   within one layer. The view's layer table is taken in its current order, the stack's layers are lifted out and put back
@@ -687,6 +688,40 @@ profile), and `PCB_DRAW_PANEL_GAL::applyStackDrawOrder` applies it inside `SetTo
   (on in the Altium-style profile, off in stock), 0 is off, 1 is on. A canvas with no editor frame (dialog previews)
   keeps KiCad's order. Stock KiCad gets no order from the function and so runs its old code unchanged.
 - **Tests.** `qa/tests/pcbnew/test_pcb_stack_draw_order.cpp`.
+
+**As built (layer drawing order, #220).** The 16 classes of Altium's list are `LAYER_DRAWING_CLASS`
+(`pcbnew/pcb_stack_draw_order.h`), and the stored order is a list of their keys in `display.layer_drawing_order` of the PCB
+editor's settings (`PCBNEW_SETTINGS::m_LayerDrawingOrder`), one list per user that both editors read.
+`StackLayersNearestFirst` walks the classes in order and each class puts its layers in, a layer already put in staying
+where it went. The default order is Altium's list as shipped, which differs from the first build of #168 in one place:
+Altium puts Keep Out Layer before Mechanical Layers, so Edge.Cuts and the margin now draw over the fabrication,
+courtyard and adhesive layers and not under them. Top and Bottom mean the side toward the viewer and the side away from
+it, so a list means the same flipped. Signal Layers are the copper layers, Internal Plane Layers those the board makes
+`LT_POWER` layers (Board Setup, Board Editor Layers), so a plane can be drawn apart from the signal copper. Multi Layer,
+Connect Layer, Drill Guide, Drill Drawing and Visible Grids own no board layer here: KiCad draws what they stand for in
+groups of its own, so they keep a place in the list and the saved order and moving one changes nothing. A saved list is
+read leniently (`LayerDrawingOrderFromKeys`): unknown and repeated keys are dropped, a missing class goes in before its
+default successor, nothing saved is the default. The page is Preferences > PCB Editor > Display Options, with the list and
+Promote, Demote and Default beside it; OK saves it and `PCB_BASE_FRAME::CommonSettingsChanged` seats the layers again.
+Tests: `PcbStackDrawOrder` in `test_pcb_stack_draw_order.cpp` and `ui_layer_drawing_order`.
+
+**As built (layer tab menu, #221).** The right-click menu of a tab, in the order of Altium Designer 21.7.2 (capture
+round 5, `PCB_LAYER_TAB_BAR::showContextMenu`):
+
+| Entry | In Kictium |
+|---|---|
+| Hide [layer], Highlight [layer] | each with the layer's color swatch. Hide is the old Hide This Layer. Highlight is the high contrast display in its hidden mode with that layer made active: the others are not drawn, so the layer stands out by luminance whatever its hue (the dimmed mode left the bottom layer's blue only 1.5 times as bright as the dimmed top layer, hidden gives 4); choosing it again puts the display back |
+| Hide Layers >, Show Layers > | Hide Layers: each set of layers (copper, silkscreen, solder mask, solder paste, fabrication/courtyard/adhesive, board outline and margin, user layers). Show Layers: All Layers, Only Copper Layers, the same sets, then the layer presets |
+| Layer Stack Manager... | Board Setup on its Physical Stackup page, until #247 builds the real one. Board editor only |
+| Configure Drill Symbols... | the Drill Groups dialog (`PCB_ACTIONS::showDrillGroups`), where symbols are assigned. Board editor only |
+| Layer Drawing Order... | Preferences > PCB Editor > Display Options, which holds the list |
+| Layer Tabs options > | Show Layer Tab Bar (the View menu's item); Altium's capture does not show what its submenu holds |
+| Use Short / Medium / Long Layer Names | `aui.layer_tab_name_length`: long is the board's own layer name (the default, as before), medium KiCad's standard name (`In1.Cu`), short a few letters (`In1`, `F.Silk`) |
+| Show Layer Numbers | `aui.layer_tab_numbers`, off by default: `[n]` before the name, n counting the board's enabled layers in tab order |
+| Flipped | View > Flip Board's flag (`m_FlipBoardView`) |
+
+The model (sets, name lengths, numbers) is `pcb_layer_tab_bar_model.{h,cpp}`, tested in `test_layer_tab_bar_model.cpp`.
+UI cases: `ui_layer_tab_menu`, `ui_layer_tab_names`.
 
 **As built (step 8).** The model is `pcbnew/widgets/pcb_heads_up_model.{h,cpp}` (no window: the lines a state says, the
 routing line, the item under a point, the setting), the item is `pcb_heads_up.{h,cpp}`, and the frame side is
