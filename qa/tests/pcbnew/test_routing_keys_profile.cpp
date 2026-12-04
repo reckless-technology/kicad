@@ -458,4 +458,65 @@ BOOST_AUTO_TEST_CASE( LookAheadIsASessionsChoiceAndTheStoredSettingDoesNotMove )
 }
 
 
+BOOST_AUTO_TEST_CASE( TheRouterStartsInShoveAndAChosenModeIsKept )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+
+    // Nothing is stored: the profile's starting mode is in force, and the file says so with -1
+    BOOST_CHECK_EQUAL( settings.ModeSetting(), PNS::ROUTING_SETTINGS::MODE_FOLLOWS_PROFILE );
+    BOOST_CHECK_EQUAL( static_cast<int>( settings.Mode() ), static_cast<int>( PNS::RM_Shove ) );
+    BOOST_CHECK( settings.FormatAsString().find( "\"mode\": -1" ) != std::string::npos );
+
+    // A mode the user chooses is stored and kept, Walk around (which was KiCad's own start) and Highlight too
+    settings.SetMode( PNS::RM_Walkaround );
+
+    BOOST_CHECK_EQUAL( static_cast<int>( settings.Mode() ), static_cast<int>( PNS::RM_Walkaround ) );
+    BOOST_CHECK( settings.FormatAsString().find( "\"mode\": 2" ) != std::string::npos );
+
+    settings.SetMode( PNS::RM_MarkObstacles );
+
+    BOOST_CHECK_EQUAL( static_cast<int>( settings.Mode() ), static_cast<int>( PNS::RM_MarkObstacles ) );
+    BOOST_CHECK( settings.FormatAsString().find( "\"mode\": 0" ) != std::string::npos );
+
+    // An explicit Shove is a choice too, and is stored as 1, not as the sentinel
+    settings.SetMode( PNS::RM_Shove );
+
+    BOOST_CHECK_EQUAL( settings.ModeSetting(), 1 );
+}
+
+
+BOOST_AUTO_TEST_CASE( CtrlShiftWheelStepsTheLayersIdleAndWhileRouting )
+{
+    const int bothModifiers = MD_CTRL | MD_SHIFT;
+
+    auto wheel = []( int aModifiers, int aRotation )
+    {
+        TOOL_EVENT event( TC_MOUSE, TA_MOUSE_WHEEL, aModifiers );
+        event.SetParameter<int>( aRotation );
+        return event;
+    };
+
+    // Idle the wheel steps through the visible layers, as + and - do
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, 120 ), false ),
+                       &PCB_ACTIONS::layerNextVisible );
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, -120 ), false ),
+                       &PCB_ACTIONS::layerPrevVisible );
+
+    // While routing it is the action numpad + and - reach in the router, which inserts the via
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, 120 ), true ), &PCB_ACTIONS::layerNext );
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, -120 ), true ),
+                       &PCB_ACTIONS::layerPrev );
+
+    // Any other modifiers, and no rotation, are not the layer change
+    BOOST_CHECK( !PCB_ACTIONS::LayerActionForWheel( wheel( MD_CTRL, 120 ), false ) );
+    BOOST_CHECK( !PCB_ACTIONS::LayerActionForWheel( wheel( MD_SHIFT, 120 ), false ) );
+    BOOST_CHECK( !PCB_ACTIONS::LayerActionForWheel( wheel( MD_SHIFT | MD_ALT, 120 ), false ) );
+    BOOST_CHECK( !PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers | MD_ALT, 120 ), true ) );
+    BOOST_CHECK( !PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, 0 ), false ) );
+
+    // A mouse move is not a wheel
+    BOOST_CHECK( !PCB_ACTIONS::LayerActionForWheel( TOOL_EVENT( TC_MOUSE, TA_MOUSE_MOTION, bothModifiers ), false ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

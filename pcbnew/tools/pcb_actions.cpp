@@ -2845,6 +2845,23 @@ TOOL_ACTION PCB_ACTIONS::layerPrevVisible( TOOL_ACTION_ARGS()
         .Tooltip( _( "Make the previous visible layer, copper or not, the active layer" ) )
         .Flags( AF_NOTIFY ) );
 
+const TOOL_ACTION* PCB_ACTIONS::LayerActionForWheel( const TOOL_EVENT& aEvent, bool aIsRouting )
+{
+    if( aEvent.Action() != TA_MOUSE_WHEEL || aEvent.Modifier() != ( MD_CTRL | MD_SHIFT ) )
+        return nullptr;
+
+    const int rotation = aEvent.Parameter<int>();
+
+    if( rotation == 0 )
+        return nullptr;
+
+    if( aIsRouting )
+        return rotation > 0 ? &layerNext : &layerPrev;
+
+    return rotation > 0 ? &layerNextVisible : &layerPrevVisible;
+}
+
+
 TOOL_ACTION PCB_ACTIONS::layerToggle( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.layerToggle" )
         .Scope( AS_GLOBAL )

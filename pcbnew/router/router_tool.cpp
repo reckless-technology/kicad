@@ -2142,6 +2142,11 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
             updateHeadsUpRoute();
             m_startItem = nullptr;
         }
+        else if( PCB_ACTIONS::LayerActionForWheel( *evt, true ) )
+        {
+            // Ctrl+Shift+wheel changes layer as numpad + and - do, and inserts the via
+            m_toolMgr->RunAction( *PCB_ACTIONS::LayerActionForWheel( *evt, true ) );
+        }
         else if( evt->IsAction( &ACT_PlaceViaStack ) )
         {
             onViaStackCommand( *evt );
@@ -2940,6 +2945,10 @@ int ROUTER_TOOL::MainLoop( const TOOL_EVENT& aEvent )
 
             if( evt->HasPosition() )
                 performRouting( evt->Position() );
+        }
+        else if( const TOOL_ACTION* layerAction = PCB_ACTIONS::LayerActionForWheel( *evt, false ) )
+        {
+            m_toolMgr->RunAction( *layerAction );
         }
         else if( evt->IsAction( &ACT_PlaceThroughVia ) || evt->IsAction( &ACT_PlaceThroughViaStayOnLayer ) )
         {

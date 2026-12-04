@@ -815,6 +815,8 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
 
                 m_toolMgr->RunAction( ACTIONS::increment, params );
             }
+            if( const TOOL_ACTION* layerAction = PCB_ACTIONS::LayerActionForWheel( *evt, false ) )
+                m_toolMgr->RunAction( *layerAction );
         }
         else if( evt->IsDrag( BUT_LEFT ) )
         {

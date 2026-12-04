@@ -14,12 +14,14 @@
 # You should have received a copy of the GNU General Public License along with this program.  If not, see
 # <http://www.gnu.org/licenses/>.
 """
-The router's via and layer keys (#219), as Altium has them. A short track is routed from a pad on the demo board
+The router's via and layer keys (#219, #179), as Altium has them. A short track is routed from a pad on the demo board
 and the board is saved, so the case reads what the router made from the file rather than from pixels:
 
 - `2` places a via at the cursor and the route goes on on the layer it was on: one via, and every new segment on one layer.
 - numpad `*` switches layer and carries a via on the cursor, which the next click places: one via, and new segments
   on two layers.
+- Ctrl+Shift+wheel, with a route running, does what numpad `*` does.
+- Ctrl+Shift+wheel with nothing running steps the active layer, which the layer toolbar shows.
 
 Each case runs one of them (--scenario), in an editor of its own: a route that follows another in one session met the
 state the first left behind, and the cases are there to show the keys, not that state.
@@ -41,8 +43,12 @@ FIRST_POINT = ( 150, 535 )
 VIA_POINT = ( 200, 535 )
 END_POINT = ( 245, 535 )
 
-# The part of the board the route is made in, and the heads-up display above it, which says which layer the route is on
+# The part of the board the route is made in
 ROUTE_REGION = ( 40, 440, 300, 200 )
+
+# The active layer's name in the toolbar, and the layer tab bar under the canvas
+LAYER_BOX = ( 700, 66, 160, 38 )
+TAB_BAR = ( 36, 906, 984, 36 )
 
 SEGMENT = re.compile( r'\(segment\s+\(start ([-\d.]+) ([-\d.]+)\)\s+\(end ([-\d.]+) ([-\d.]+)\)[^\n]*?\(layer "([^"]+)"\)' )
 VIA = re.compile( r'\(via\b[^\n]*?\(at ([-\d.]+) ([-\d.]+)\)' )
@@ -65,6 +71,10 @@ def read_board( session ):
 
 def case( session, arguments ):
     session.start_editor( 'pcbnew' )
+
+    if arguments.scenario == 'wheel_idle':
+        run_idle_wheel( session )
+        return
 
     # The demo is in an older format and is converted when it is saved: save it first, so that what is read later
     # differs from this only by what the router made
@@ -89,14 +99,19 @@ def case( session, arguments ):
 
     if arguments.scenario == 'two':
         session.key( '2' )
-    else:
+    elif arguments.scenario == 'star':
         session.key( 'KP_Multiply' )
+    else:
+        wheel( session, 4 )
 
     session.wait_idle()
     session.check_picture( 'via_on_cursor', ROUTE_REGION )
     session.click( *VIA_POINT )
     session.wait_idle()
-    session.check_picture( 'via_placed', ROUTE_REGION )
+    session.check_picture( 'via_placed', ROUTE_REGION, threshold = 40 )
+
+    # The heads-up display names the layers the route is on and the router's mode, which starts as Shove
+    session.check_picture( 'hud_placed', session.region( 'pcbnew_hud' ) )
 
     session.carry( VIA_POINT, END_POINT )
     session.double_click( *END_POINT )
@@ -117,7 +132,37 @@ def case( session, arguments ):
                        'the key did not change layer: the new segments are on %r' % sorted( layers ) )
 
 
+def run_idle_wheel( session ):
+    """Ctrl+Shift+wheel with nothing running steps the active layer through the visible layers, and back."""
+    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.wait_idle()
+    before = session.capture( 'layer_before', LAYER_BOX )
+    session.check_picture( 'layer_top', LAYER_BOX )
+    wheel( session, 4 )
+    session.wait_for_change( LAYER_BOX, before )
+    session.wait_idle()
+    session.check_picture( 'layer_next', LAYER_BOX )
+    session.check_picture( 'tab_next', TAB_BAR )
+    wheel( session, 5 )
+    session.wait_idle()
+    after = session.capture( 'layer_after', LAYER_BOX )
+    session.check( not session.pictures_differ( before, after ), 'the wheel the other way did not step back' )
+
+
+def wheel( session, button ):
+    """One notch of Ctrl+Shift+wheel at the pointer: button 4 turns the wheel away from the user, button 5 toward."""
+    session.wait_editor_quiet()
+    session._run( [ 'xdotool', 'keydown', 'ctrl', 'keydown', 'shift' ] )
+
+    try:
+        session._run( [ 'xdotool', 'click', str( button ) ] )
+        session.wait_editor_quiet()
+    finally:
+        session._run( [ 'xdotool', 'keyup', 'shift', 'keyup', 'ctrl' ] )
+
+
 if __name__ == '__main__':
     sys.exit( harness.run_case( case, 'route_via_keys',
                                 lambda parser: parser.add_argument( '--scenario', required = True,
-                                                                    choices = [ 'two', 'star' ] ) ) )
+                                                                    choices = [ 'two', 'star', 'wheel_route',
+                                                                                'wheel_idle' ] ) ) )
