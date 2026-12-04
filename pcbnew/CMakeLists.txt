@@ -556,6 +556,9 @@ set( PCBNEW_CLASS_SRCS
     tools/board_measure_tool.cpp
     tools/pcb_board_report.cpp
     tools/pcb_measure_model.cpp
+    tools/live_highlight.cpp
+    tools/live_highlight_ramp.cpp
+    tools/live_net_outline.cpp
     tools/board_reannotate_tool.cpp
     tools/convert_tool.cpp
     tools/diff_phase_skew_tool.cpp

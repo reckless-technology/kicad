@@ -637,6 +637,26 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
 
     std::lock_guard<std::mutex> lock( m_refreshMutex, std::adopt_lock );
 
+    // The time of every call that got the lock, to measure an animation's cost
+    struct BUSY_TIMER
+    {
+        explicit BUSY_TIMER( PAINT_STATISTICS& aStatistics ) :
+                m_statistics( aStatistics ),
+                m_start( std::chrono::steady_clock::now() )
+        {
+        }
+
+        ~BUSY_TIMER()
+        {
+            m_statistics.m_busyMicroseconds +=
+                    std::chrono::duration_cast<std::chrono::microseconds>( std::chrono::steady_clock::now() - m_start )
+                            .count();
+        }
+
+        PAINT_STATISTICS&                     m_statistics;
+        std::chrono::steady_clock::time_point m_start;
+    } busyTimer( m_paintStatistics );
+
     if( !m_drawingEnabled )
         return false;
 
@@ -780,6 +800,7 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
         }
 
         m_lastCursorPosition = cursorPos;
+        ++m_paintStatistics.m_frames;
         m_cursorVisibilityDirty = false;
 
         // A cursor move alone reuses the cached scene and skips the view traversal and upload

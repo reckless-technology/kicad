@@ -29,6 +29,7 @@
 #include <pcb_base_edit_frame.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <tool/tool_manager.h>
+#include <tools/live_highlight.h>
 #include <tools/pcb_actions.h>
 #include <tools/pcb_selection_tool.h>
 #include <widgets/panel_selection_filter.h>
@@ -102,6 +103,9 @@ PCB_BASE_EDIT_FRAME::PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAM
               }
 
               UpdateDrcOverlay();
+
+              if( m_liveHighlight )
+                  m_liveHighlight->OnIdle();
           } );
 
     Bind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( PCB_BASE_EDIT_FRAME::onDarkModeToggle ), this );
@@ -427,6 +431,9 @@ void PCB_BASE_EDIT_FRAME::CreateHeadsUp()
                        } );
 
     CreateDrcOverlay();
+
+    if( GetFrameType() == FRAME_PCB_EDITOR )
+        m_liveHighlight = std::make_unique<LIVE_HIGHLIGHT>( this );
 
     m_drcRunBox = std::make_unique<PCB_DRC_RUN_BOX>();
     GetCanvas()->AddPersistentItem( m_drcRunBox.get() );

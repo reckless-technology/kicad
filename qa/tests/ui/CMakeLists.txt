@@ -141,3 +141,6 @@ kicad_add_ui_test( ui_cross_select_nets case_cross_select_options.py --option ne
 kicad_add_ui_test( ui_cross_select_pins case_cross_select_options.py --option pins )
 kicad_add_ui_test( ui_navigation_preferences case_navigation_preferences.py )
 kicad_add_ui_test( ui_undo_granularity        case_undo_granularity.py )
+foreach( scenario shift always off )
+    kicad_add_ui_test( ui_live_net_highlight_${scenario} case_live_net_highlight.py --scenario ${scenario} )
+endforeach()

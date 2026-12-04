@@ -25,6 +25,11 @@
 #include <config_map.h>
 #include <panel_display_options.h>
 #include <dialogs/panel_gal_options.h>
+#include <widgets/color_swatch.h>
+#include <wx/checkbox.h>
+#include <wx/intl.h>
+#include <wx/sizer.h>
+#include <wx/stattext.h>
 
 
 static const UTIL::CFG_MAP<TRACK_CLEARANCE_MODE> clearanceModeMap =
@@ -45,6 +50,36 @@ PANEL_DISPLAY_OPTIONS::PANEL_DISPLAY_OPTIONS( wxWindow* aParent, APP_SETTINGS_BA
     m_galOptionsSizer->Add( m_galOptsPanel, 1, wxEXPAND|wxRIGHT, 5 );
 
     m_optionsBook->SetSelection( m_isPCBEdit ? 1 : 0 );
+
+    if( m_isPCBEdit )
+    {
+        // Live highlighting: Altium's Board Insight Display > Live Highlighting. It goes under the hover options.
+        wxWindow* page = m_hoverOn->GetParent();
+        wxSizer*  sizer = m_hoverOn->GetContainingSizer();
+
+        m_liveHighlightOn =
+                new wxCheckBox( page, wxID_ANY, _( "Highlight the net under the cursor (live highlighting)" ) );
+        m_liveHighlightOn->SetToolTip( _( "Altium-style live highlighting: the net of the object under the cursor is "
+                                          "outlined and everything else dims, easing in and out" ) );
+        sizer->Add( m_liveHighlightOn, 0, wxBOTTOM | wxLEFT | wxRIGHT, 5 );
+
+        m_liveHighlightShiftOnly =
+                new wxCheckBox( page, wxID_ANY, _( "Live highlighting only when the Shift key is down" ) );
+        m_liveHighlightShiftOnly->SetToolTip( _( "Hovering highlights a net only while Shift is held" ) );
+        sizer->Add( m_liveHighlightShiftOnly, 0, wxBOTTOM | wxLEFT | wxRIGHT, 5 );
+
+        wxBoxSizer*   colorRow = new wxBoxSizer( wxHORIZONTAL );
+        wxStaticText* colorLabel = new wxStaticText( page, wxID_ANY, _( "Live highlighting outline color" ) );
+        colorRow->Add( colorLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
+
+        m_liveHighlightColor = new COLOR_SWATCH( page, KIGFX::COLOR4D( 1.0, 0.96, 0.62, 1.0 ), wxID_ANY,
+                                                 KIGFX::COLOR4D( 0.0, 0.0, 0.0, 1.0 ),
+                                                 KIGFX::COLOR4D( 1.0, 0.96, 0.62, 1.0 ), SWATCH_SMALL );
+        m_liveHighlightColor->SetToolTip( _( "The outline drawn round the highlighted net, with a dark or light edge "
+                                             "under it so that it shows on any board" ) );
+        colorRow->Add( m_liveHighlightColor, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
+        sizer->Add( colorRow, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5 );
+    }
 }
 
 
@@ -71,6 +106,9 @@ void PANEL_DISPLAY_OPTIONS::loadPCBSettings( PCBNEW_SETTINGS* aCfg )
     m_hoverOn->SetValue( aCfg->m_IsHoverOn );
     m_hoverDelay->SetValue( aCfg->m_HoverDelayMilliseconds );
     m_hoverOpacity->SetValue( aCfg->m_HoverOpacityPercent );
+    m_liveHighlightOn->SetValue( aCfg->m_IsLiveHighlightOn );
+    m_liveHighlightShiftOnly->SetValue( aCfg->m_IsLiveHighlightShiftOnly );
+    m_liveHighlightColor->SetSwatchColor( aCfg->m_LiveHighlightOutlineColor, false );
 }
 
 
@@ -119,6 +157,9 @@ bool PANEL_DISPLAY_OPTIONS::TransferDataFromWindow()
             cfg->m_IsHoverOn = m_hoverOn->GetValue();
             cfg->m_HoverDelayMilliseconds = m_hoverDelay->GetValue();
             cfg->m_HoverOpacityPercent = m_hoverOpacity->GetValue();
+            cfg->m_IsLiveHighlightOn = m_liveHighlightOn->GetValue();
+            cfg->m_IsLiveHighlightShiftOnly = m_liveHighlightShiftOnly->GetValue();
+            cfg->m_LiveHighlightOutlineColor = m_liveHighlightColor->GetSwatchColor().WithAlpha( 1.0 );
         }
     }
 

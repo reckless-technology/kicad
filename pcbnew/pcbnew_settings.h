@@ -22,6 +22,7 @@
 
 #include <core/mirror.h> // for FLIP_DIRECTION
 #include <geometry/eda_angle.h>
+#include <gal/color4d.h>
 #include <geometry/geometry_utils.h>
 #include <settings/app_settings.h>
 #include <settings/snap_settings.h>
@@ -119,6 +120,12 @@ public:
     bool m_IsHoverOn = true;
     int  m_HoverDelayMilliseconds = 500;
     int  m_HoverOpacityPercent = 75;
+
+    /// Altium's live net highlighting (#222): the net under the cursor is outlined and the rest dimmed, ramping in and
+    /// out. By default only while Shift is held; the outline is pale yellow.
+    bool           m_IsLiveHighlightOn = true;
+    bool           m_IsLiveHighlightShiftOnly = true;
+    KIGFX::COLOR4D m_LiveHighlightOutlineColor = KIGFX::COLOR4D( 1.0, 0.96, 0.62, 1.0 );
 
     PCB_VIEWERS_SETTINGS_BASE( const std::string& aFilename, int aSchemaVersion ):
         APP_SETTINGS_BASE( aFilename, aSchemaVersion ),

@@ -281,6 +281,25 @@ public:
     /// The share of its brightness an item a net highlight does not highlight keeps
     static constexpr float HIGHLIGHT_KEPT_BRIGHTNESS = 0.6f;
 
+    /**
+     * Altium's live net highlighting (#222): the net under the cursor stays as it is and everything else dims to
+     * HIGHLIGHT_KEPT_BRIGHTNESS, by \a aLevel (0 dims nothing, 1 dims fully) while the highlight ramps. It is separate
+     * from the highlight a Ctrl+click holds, and the two can be on together.
+     *
+     * @param aNetCode is the net, or -1 for none.
+     */
+    void SetLiveHighlight( int aNetCode, double aLevel )
+    {
+        m_liveHighlightNetCode = aNetCode;
+        m_liveHighlightLevel = aLevel;
+    }
+
+    int    GetLiveHighlightNetCode() const { return m_liveHighlightNetCode; }
+    double GetLiveHighlightLevel() const { return m_liveHighlightLevel; }
+
+    /// The share of its brightness an item the live highlight does not highlight keeps at the live level
+    double GetLiveKeptBrightness() const;
+
 protected:
     /// Set the high-contrast factor and what follows it, without recomputing the colors
     void applyHighContrastDimming( double aDimmingFactor );
@@ -329,6 +348,8 @@ protected:
 
     /// The share of its opacity an item keeps while the mask dims it
     double m_itemMaskKeep = ITEM_MASK_OPACITY;
+    int    m_liveHighlightNetCode = -1;
+    double m_liveHighlightLevel = 0.0;
 
     std::unordered_set<KIID> m_maskedItems;
 

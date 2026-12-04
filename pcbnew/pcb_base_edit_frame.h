@@ -35,6 +35,7 @@
 class APPEARANCE_CONTROLS;
 class PCB_LAYER_TAB_BAR;
 class PCB_HEADS_UP;
+class LIVE_HIGHLIGHT;
 class PCB_DRC_RUN_BOX;
 class DRC_VIOLATION_INDEX;
 class DRC_VIOLATION_OVERLAY;
@@ -274,6 +275,9 @@ public:
     /// Make the heads-up display, a child window of the canvas, hidden. Call ApplyHeadsUpSetting() after it.
     void CreateHeadsUp();
 
+    /// Altium's live net highlighting, or nullptr in an editor without it
+    LIVE_HIGHLIGHT* GetLiveHighlight() const { return m_liveHighlight.get(); }
+
     /// Whether the hover box of Board Insight is showing now
     bool IsHoverShown() const;
 
@@ -396,6 +400,7 @@ protected:
     APPEARANCE_CONTROLS*                 m_appearancePanel;
     PCB_LAYER_TAB_BAR*                   m_layerTabBar;
     std::unique_ptr<PCB_HEADS_UP>        m_headsUp;
+    std::unique_ptr<LIVE_HIGHLIGHT>      m_liveHighlight; ///< Altium's live net highlighting (#222), board editor only
     std::unique_ptr<PCB_HEADS_UP>        m_hoverBox; ///< Board Insight's hover mode: a second display, at the cursor
     wxTimer                              m_hoverTimer;
     wxPoint                              m_hoverRestPointer; ///< where the pointer was when the canvas last saw it move

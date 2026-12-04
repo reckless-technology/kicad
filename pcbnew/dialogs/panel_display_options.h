@@ -23,6 +23,8 @@
 class PCBNEW_SETTINGS;
 class APP_SETTINGS_BASE;
 class PANEL_GAL_OPTIONS;
+class COLOR_SWATCH;
+class wxCheckBox;
 
 
 class PANEL_DISPLAY_OPTIONS : public PANEL_DISPLAY_OPTIONS_BASE
@@ -41,6 +43,11 @@ private:
 
 private:
     bool               m_isPCBEdit;
+
+    // Board Insight's live net highlighting (#222), added to the board editor's page in the constructor
+    wxCheckBox*        m_liveHighlightOn = nullptr;
+    wxCheckBox*        m_liveHighlightShiftOnly = nullptr;
+    COLOR_SWATCH*      m_liveHighlightColor = nullptr;
     PANEL_GAL_OPTIONS* m_galOptsPanel;
 };
 
