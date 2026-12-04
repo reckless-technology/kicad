@@ -135,3 +135,4 @@ kicad_add_ui_test( ui_cross_select_focus case_cross_select_options.py --option f
 kicad_add_ui_test( ui_cross_select_nets case_cross_select_options.py --option nets )
 kicad_add_ui_test( ui_cross_select_pins case_cross_select_options.py --option pins )
 kicad_add_ui_test( ui_navigation_preferences case_navigation_preferences.py )
+kicad_add_ui_test( ui_undo_granularity        case_undo_granularity.py )
