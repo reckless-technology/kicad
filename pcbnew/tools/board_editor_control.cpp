@@ -680,6 +680,13 @@ int BOARD_EDITOR_CONTROL::BoardSetup( const TOOL_EVENT& aEvent [[maybe_unused]] 
 }
 
 
+int BOARD_EDITOR_CONTROL::LayerStackManager( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    getEditFrame<PCB_EDIT_FRAME>()->ShowLayerStackManagerDialog();
+    return 0;
+}
+
+
 int BOARD_EDITOR_CONTROL::PredefinedSizes( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     getEditFrame<PCB_EDIT_FRAME>()->ShowRulesEditorDialog(
@@ -2663,6 +2670,7 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::OpenNonKicadBoard,      PCB_ACTIONS::openNonKicadBoard.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ExportFootprints,       PCB_ACTIONS::exportFootprints.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::BoardSetup,             PCB_ACTIONS::boardSetup.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::LayerStackManager, PCB_ACTIONS::layerStackManager.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::PredefinedSizes, PCB_ACTIONS::predefinedSizes.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::RulesEditor, PCB_ACTIONS::rulesEditor.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::RuleWizard, PCB_ACTIONS::ruleWizard.MakeEvent() );

@@ -395,6 +395,9 @@ public:
      *                      DIALOG_PCB_RULES::SettingsPages()), or empty for the rules.
      * @param aParent is the window it is shown over, when another dialog opens it.
      */
+    /// Open the Layer Stack Manager (`D` `K`), quasi-modal like Board Setup
+    void ShowLayerStackManagerDialog( wxWindow* aParent = nullptr );
+
     void ShowRulesEditorDialog( const wxString& aSettingsPage = wxEmptyString, wxWindow* aParent = nullptr );
 
     void PrepareLayerIndicator( bool aForceRebuild = false );

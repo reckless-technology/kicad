@@ -36,6 +36,7 @@
 
 #include "panel_board_stackup.h"
 #include "panel_board_finish.h"
+#include "stackup_model.h"
 #include <panel_setup_layers.h>
 #include "board_stackup_reporter.h"
 #include <bitmaps.h>
@@ -1396,54 +1397,11 @@ bool PANEL_SETUP_BOARD_STACKUP::TransferDataFromWindow()
     // on this page, because the logic for confirming deletion of board items on deleted layers is
     // on that panel and it doesn't make sense to split it up.
 
-    BOARD_STACKUP& brd_stackup = m_brdSettings->GetStackupDescriptor();
-    STRING_FORMATTER old_stackup;
-
-    // FormatBoardStackup() (using FormatInternalUnits()) expects a "C" locale
-    // to execute some tests. So switch to the suitable locale
-    LOCALE_IO dummy;
-    brd_stackup.FormatBoardStackup( &old_stackup, m_board );
-
-    // copy enabled items to the new board stackup
-    brd_stackup.RemoveAll();
-
-    for( BOARD_STACKUP_ITEM* item : m_stackup.GetList() )
-    {
-        if( item->IsEnabled() )
-            brd_stackup.Add( new BOARD_STACKUP_ITEM( *item ) );
-    }
-
-    STRING_FORMATTER new_stackup;
-    brd_stackup.FormatBoardStackup( &new_stackup, m_board );
-
-    bool modified = old_stackup.GetString() != new_stackup.GetString();
-    int thickness = brd_stackup.BuildBoardThicknessFromStackup();
-
-    if( m_brdSettings->GetBoardThickness() != thickness )
-    {
-        m_brdSettings->SetBoardThickness( thickness );
-        modified = true;
-    }
-
-    if( brd_stackup.m_HasDielectricConstrains != m_impedanceControlled->GetValue() )
-    {
-        brd_stackup.m_HasDielectricConstrains = m_impedanceControlled->GetValue();
-        modified = true;
-    }
-
-    if( !m_brdSettings->m_HasStackup )
-    {
-        m_brdSettings->m_HasStackup = true;
-        modified = true;
-    }
+    // The write is shared with the Layer Stack Manager, so the two cannot drift apart
+    const bool modified = CommitStackupToBoard( m_board, m_stackup );
 
     if( modified )
-    {
-        // Backdrill stub length comes from layer distances, so a chart reporting stubs is
-        // stale the moment the stackup changes
-        m_frame->GetBoard()->BumpDrillModelGeneration();
         m_frame->OnModify();
-    }
 
     return true;
 }
@@ -1607,24 +1565,7 @@ void PANEL_SETUP_BOARD_STACKUP::onMaterialChange( wxCommandEvent& event )
     if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC
             && !item->GetColor( sub_item ).StartsWith( "#" ) /* User defined color */ )
     {
-        if( substrate.m_Name.IsSameAs( "PTFE" )
-              || substrate.m_Name.IsSameAs( "Teflon" ) )
-        {
-            item->SetColor( "PTFE natural", sub_item );
-        }
-        else if( substrate.m_Name.IsSameAs( "Polyimide" )
-              || substrate.m_Name.IsSameAs( "Kapton" ) )
-        {
-            item->SetColor( "Polyimide", sub_item );
-        }
-        else if( substrate.m_Name.IsSameAs( "Al" ) )
-        {
-            item->SetColor( "Aluminum", sub_item );
-        }
-        else
-        {
-            item->SetColor( "FR4 natural", sub_item );
-        }
+        item->SetColor( DefaultDielectricColorName( substrate.m_Name ), sub_item );
     }
 
     wxBitmapComboBox* picker = static_cast<wxBitmapComboBox*>( m_rowUiItemsList[row].m_ColorCtrl );

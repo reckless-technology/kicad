@@ -50,6 +50,12 @@ wxString inline NotSpecifiedPrm()
 }
 
 /**
+ * @return the standard color name a dielectric of a material starts with, which Board Setup gives it when the material
+ *         is picked from the list.
+ */
+wxString DefaultDielectricColorName( const wxString& aMaterialName );
+
+/**
  * @return true if the param value is specified:
  * not empty
  * not NotSpecifiedPrm() value or its translation

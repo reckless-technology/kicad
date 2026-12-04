@@ -17,7 +17,7 @@ The rules editor holds the settings Board Setup's Design Rules pages used to hol
 D then R opens the editor on the demo, and each page of the Defaults and Limits group is opened through the tree's search
 box and captured: Board Minimums, Solder Mask/Paste, Pre-defined Sizes, Teardrops and Length-tuning Patterns. A minimum
 is typed on the first page and kept with Apply, and after the board is saved the project holds it. O then W opens the
-editor on Pre-defined Sizes, and D then K opens Board Setup, which is captured with its tree open: no Design Rules
+editor on Pre-defined Sizes, and C then O opens Board Setup, which is captured with its tree open: no Design Rules
 branch, no Pre-defined Sizes, Teardrops, Custom Rules or Violation Severity page.
 """
 
@@ -90,8 +90,9 @@ def case( session, arguments ):
     editor.click( *CANCEL )
     harness.wait_for( lambda: not session.search_windows( DIALOG_TITLE ), 10, 'the editor to close' )
 
-    # Board Setup has no Design Rules branch any more
-    session.key( 'd', 'k' )
+    # Board Setup has no Design Rules branch any more. C then O is Project > Project Options; D then K is the Layer
+    # Stack Manager now (ui_layer_stack_manager)
+    session.key( 'c', 'o' )
     setup = harness.wait_for( lambda: session.search_windows( BOARD_SETUP_TITLE ), 15, 'Board Setup' )[0]
     session.wait_idle( None )
     session.check_picture( 'board_setup', session.window_geometry( setup ) )

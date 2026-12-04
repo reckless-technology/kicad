@@ -524,6 +524,7 @@ public:
     static TOOL_ACTION openNonKicadBoard;
     static TOOL_ACTION exportFootprints;
     static TOOL_ACTION boardSetup;
+    static TOOL_ACTION layerStackManager;
 
     static TOOL_ACTION importNetlist;
 

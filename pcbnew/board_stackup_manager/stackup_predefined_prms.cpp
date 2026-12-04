@@ -136,3 +136,18 @@ const wxString FAB_LAYER_COLOR::GetColorAsString() const
     return wxString::Format( wxT( "R%dG%dB%d" ),
                              int( m_color.r*255 ), int( m_color.g*255 ), int( m_color.b*255 ) );
 }
+
+
+wxString DefaultDielectricColorName( const wxString& aMaterialName )
+{
+    if( aMaterialName.IsSameAs( "PTFE" ) || aMaterialName.IsSameAs( "Teflon" ) )
+        return wxT( "PTFE natural" );
+
+    if( aMaterialName.IsSameAs( "Polyimide" ) || aMaterialName.IsSameAs( "Kapton" ) )
+        return wxT( "Polyimide" );
+
+    if( aMaterialName.IsSameAs( "Al" ) )
+        return wxT( "Aluminum" );
+
+    return wxT( "FR4 natural" );
+}

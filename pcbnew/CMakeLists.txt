@@ -38,6 +38,7 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_board_statistics_base.cpp
     board_positional_reannotate.cpp
     dialogs/dialog_board_reannotate.cpp
+    dialogs/dialog_layer_stack_manager.cpp
     dialogs/dialog_pcb_rules.cpp
     dialogs/panel_clearance_matrix.cpp
     dialogs/panel_polygon_connect.cpp
@@ -282,6 +283,8 @@ set( PCBNEW_BRDSTACKUP_MGR
     board_stackup_manager/panel_board_finish.cpp
     board_stackup_manager/panel_board_finish_base.cpp
     board_stackup_manager/panel_board_stackup.cpp
+    board_stackup_manager/stackup_model.cpp
+    board_stackup_manager/via_types.cpp
     board_stackup_manager/panel_board_stackup_base.cpp
     board_stackup_manager/board_stackup_reporter.cpp
     board_stackup_manager/dialog_dielectric_list_manager_base.cpp

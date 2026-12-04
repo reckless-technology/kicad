@@ -1399,7 +1399,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `N` `S` `N` / `N` `H` `N` | Show / hide a net's connection lines | `EditorControl.showNet` / `hideNet` | = |
 | `G` | Snap grid popup | grid list at the cursor | new, small (5.7) |
 | `D` `R` | Design Rules: the rules editor, see [`rules-editor.md`](rules-editor.md) | `DRETool.rulesEditor` | new (R3 to R10) |
-| `D` `K` | Layer Stack Manager | `boardSetup` (Board Stackup page) | = |
+| `D` `K` | Layer Stack Manager: the stackup as a table, and the via types, see [`layer-stack-manager.md`](layer-stack-manager.md) | `EditorControl.layerStackManager` | new (#247, part 1) |
 | `D` `C` | Classes | `boardSetup` (Net Classes page) | = |
 | `D` `I` | Import Changes from schematic | `common.Control.updatePcbFromSchematic` | = |
 | `D` `U` | Update Schematics: back annotation, a count of the differences and then an Engineering Change Order (5.13) | Update Schematic from PCB | = |
@@ -1418,7 +1418,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `T` `C` | Cross Probe | `InteractiveSelection.SelectOnSchematic` | = |
 | `T` `B` | 3D Body Placement | footprint 3D Models tab | new (5.10) |
 | `T` `P` / `O` `P` | Preferences | `openPreferences` | = |
-| `O` `K` | Layer Stack Manager | `boardSetup` | = |
+| `O` `K` | Layer Stack Manager, as `D` `K` | `EditorControl.layerStackManager` | new (#247, part 1) |
 | `O` `D` (also `Ctrl+D`) | View Options | Appearance panel, Objects tab | new, small |
 | `O` `T` | Routing Options | `InteractiveRouter.SettingsDialog` | = |
 | `O` `W` | Favorite Routing Widths: the rules editor on its Pre-defined Sizes page | `DRETool.predefinedSizes` | = |

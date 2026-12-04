@@ -1851,6 +1851,12 @@ TOOL_ACTION PCB_ACTIONS::boardSetup( TOOL_ACTION_ARGS()
         .Tooltip( _( "Edit board setup including layers, design rules and various defaults" ) )
         .Icon( BITMAPS::options_board ) );
 
+TOOL_ACTION PCB_ACTIONS::layerStackManager( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.EditorControl.layerStackManager" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Layer Stack Manager..." ) )
+        .Tooltip( _( "Edit the board's layer stack: copper, dielectric, mask and silkscreen layers, and the via types" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::importNetlist( TOOL_ACTION_ARGS()
         .Name( "pcbnew.EditorControl.importNetlist" )
         .Scope( AS_GLOBAL )
