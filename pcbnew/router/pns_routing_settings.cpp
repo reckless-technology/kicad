@@ -32,7 +32,7 @@ const int pnsSchemaVersion = 0;
 ROUTING_SETTINGS::ROUTING_SETTINGS( JSON_SETTINGS* aParent, const std::string& aPath ) :
         NESTED_SETTINGS( "pns", pnsSchemaVersion, aParent, aPath )
 {
-    m_routingMode = RM_Walkaround;
+    m_routingModeSetting = MODE_FOLLOWS_PROFILE;
     m_optimizerEffort = OE_MEDIUM;
     m_removeLoops = true;
     m_smartPads = true;
@@ -62,8 +62,8 @@ ROUTING_SETTINGS::ROUTING_SETTINGS( JSON_SETTINGS* aParent, const std::string& a
     m_keepDPCouplingWhenDragging = true;
     m_spreadTracksDistance = 0;
 
-    m_params.emplace_back( new PARAM<int>( "mode", reinterpret_cast<int*>( &m_routingMode ),
-            static_cast<int>( RM_Walkaround ) ) );
+    m_params.emplace_back( new PARAM<int>( "mode", &m_routingModeSetting, MODE_FOLLOWS_PROFILE, MODE_FOLLOWS_PROFILE,
+                                           static_cast<int>( RM_Walkaround ) ) );
 
     m_params.emplace_back( new PARAM<int>( "effort", reinterpret_cast<int*>( &m_optimizerEffort ),
             static_cast<int>( OE_MEDIUM ) ) );

@@ -842,7 +842,12 @@ All by rebinding unless marked new. Target keys are in section 6.4.
   (`V`, `Ctrl+L`, numpad `+`, `*`, `-`) still continue on the other side.
 - Conflict modes: Altium's Push and HugNPush both map to Shove; Walkaround to Walk around; Ignore to Highlight
   collisions with "allow DRC violations"; Stop at first obstacle to Highlight collisions without it. Jumping over
-  obstacles and shoving vias are settings in the router dialog (`O` `T`, section 6).
+  obstacles and shoving vias are settings in the router dialog (`O` `T`, section 6). The router starts in Shove
+  (#179): the `tools.pns.mode` setting is -1 by default, which follows the profile (Shove), and 0, 1 or 2 name Highlight
+  collisions, Shove or Walk around outright. Choosing a mode in the router stores it, and it is kept.
+- `Ctrl+Shift`+wheel changes the active layer (#179): idle through the visible layers as `+` and `-` do, and while
+  routing as numpad `+` and `-` do, which inserts the via (`PCB_ACTIONS::LayerActionForWheel`). Turning the wheel away
+  from the user is the next layer.
 - Finishing: `Ctrl`+click attempt finish (5.6); right-click or `Esc` drops the route and stays in the tool;
   "use starting track width" in the width menu is Altium's pick-up-width-from-existing-routes and should start on;
   starting a route with a click on a pad, track or empty space is unchanged.

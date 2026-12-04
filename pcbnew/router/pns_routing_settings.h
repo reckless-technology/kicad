@@ -61,11 +61,24 @@ class ROUTING_SETTINGS : public NESTED_SETTINGS
 public:
     ROUTING_SETTINGS( JSON_SETTINGS* aParent, const std::string& aPath );
 
-    /// Return the routing mode.
-    PNS_MODE Mode() const { return m_routingMode; }
+    /// The stored mode that follows the Altium-style profile's starting mode instead of naming one.
+    static constexpr int MODE_FOLLOWS_PROFILE = -1;
 
-    /// Set the routing mode.
-    void SetMode( PNS_MODE aMode ) { m_routingMode = aMode; }
+    /// The mode the Altium-style profile starts the router in (Altium's HugNPush, which is KiCad's Shove).
+    static constexpr PNS_MODE PROFILE_START_MODE = RM_Shove;
+
+    /// Return the routing mode: the one the user chose, or the profile's starting mode while none is stored.
+    PNS_MODE Mode() const
+    {
+        return m_routingModeSetting == MODE_FOLLOWS_PROFILE ? PROFILE_START_MODE
+                                                            : static_cast<PNS_MODE>( m_routingModeSetting );
+    }
+
+    /// Set the routing mode. It is stored as the user's choice, so it is kept from then on.
+    void SetMode( PNS_MODE aMode ) { m_routingModeSetting = static_cast<int>( aMode ); }
+
+    /// The stored mode setting: MODE_FOLLOWS_PROFILE, or a PNS_MODE value.
+    int ModeSetting() const { return m_routingModeSetting; }
 
     /// Return the optimizer effort. Bigger means cleaner traces, but slower routing.
     PNS_OPTIMIZATION_EFFORT OptimizerEffort() const { return m_optimizerEffort; }
@@ -115,10 +128,7 @@ public:
 
     void SetStartDiagonal( bool aStartDiagonal ) { m_startDiagonal = aStartDiagonal; }
 
-    bool AllowDRCViolations() const
-    {
-        return m_routingMode == PNS_MODE::RM_MarkObstacles && m_allowDRCViolations;
-    }
+    bool AllowDRCViolations() const { return Mode() == PNS_MODE::RM_MarkObstacles && m_allowDRCViolations; }
 
     bool GetAllowDRCViolationsSetting() const { return m_allowDRCViolations; }
     void SetAllowDRCViolations( bool aViolate ) { m_allowDRCViolations = aViolate; }
@@ -212,7 +222,7 @@ private:
 
     DIRECTION_45::CORNER_MODE m_cornerMode;
 
-    PNS_MODE m_routingMode;
+    int                     m_routingModeSetting; ///< MODE_FOLLOWS_PROFILE, or a PNS_MODE value
     PNS_OPTIMIZATION_EFFORT m_optimizerEffort;
 
     int m_walkaroundIterationLimit;
