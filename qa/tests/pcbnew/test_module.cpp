@@ -34,6 +34,7 @@
 #include <mock_pgm_base.h>
 #include <settings/settings_manager.h>
 
+#include <footprint_editor_settings.h>
 #include <pcbnew_settings.h>
 #include <pcbnew_utils/board_test_utils.h>
 
@@ -62,6 +63,7 @@ bool init_unit_test()
 
         Pgm().InitPgm( true, true );
         Pgm().GetSettingsManager().RegisterSettings( new PCBNEW_SETTINGS, false );
+        Pgm().GetSettingsManager().RegisterSettings( new FOOTPRINT_EDITOR_SETTINGS, false );
         Pgm().GetSettingsManager().Load();
 
         Pgm().GetSettingsManager().LoadProject( "" );

@@ -24,6 +24,7 @@
 #include <pcbnew_settings.h>
 #include <footprint_editor_settings.h>
 #include <panel_edit_options.h>
+#include <widgets/paged_dialog.h>
 #include <geometry/geometry_utils.h>
 
 
@@ -64,6 +65,11 @@ PANEL_EDIT_OPTIONS::PANEL_EDIT_OPTIONS( wxWindow* aParent, UNITS_PROVIDER* aUnit
 #endif
 
     m_optionsBook->SetSelection( isFootprintEditor ? 0 : 1 );
+
+    // The book holds one page for each editor and shows one of them. The Preferences search reads every page of a
+    // book, so the other editor's page, whose controls this panel never shows, is kept out of what it finds here.
+    // Chosen by editor and not by the book's selection, which a platform may not have applied yet.
+    PAGED_DIALOG::ExcludeFromSearchIndex( m_optionsBook->GetPage( isFootprintEditor ? 1 : 0 ) );
     Layout();
 }
 
