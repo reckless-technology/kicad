@@ -88,25 +88,25 @@ private:
  * Only editors that route tracks have a mode that applies to the router alone; elsewhere the
  * choice is between never and always.
  */
-KICOMMON_API std::vector<MAGNETIC_OPTIONS> MagneticSnapOptions( bool aRouting );
+std::vector<MAGNETIC_OPTIONS> MagneticSnapOptions( bool aRouting );
 
 /**
  * The position of \a aValue in \a aOptions, falling back to the "never" entry for a value the
  * editor does not offer.  The grid helpers ignore modes an editor can't reach, so reading one
  * back as "never" matches what the user actually gets.
  */
-KICOMMON_API int MagneticSnapIndex( const std::vector<MAGNETIC_OPTIONS>& aOptions, MAGNETIC_OPTIONS aValue );
+int MagneticSnapIndex( const std::vector<MAGNETIC_OPTIONS>& aOptions, MAGNETIC_OPTIONS aValue );
 
 /**
  * The mode at \a aIndex, or "never" if the index is out of range.
  */
-KICOMMON_API MAGNETIC_OPTIONS MagneticSnapValue( const std::vector<MAGNETIC_OPTIONS>& aOptions, int aIndex );
+MAGNETIC_OPTIONS MagneticSnapValue( const std::vector<MAGNETIC_OPTIONS>& aOptions, int aIndex );
 
 /// The translated name of an object snapping mode, as the snapping page and the Properties panel show it.
-KICOMMON_API wxString MagneticSnapLabel( MAGNETIC_OPTIONS aOption );
+wxString MagneticSnapLabel( MAGNETIC_OPTIONS aOption );
 
 /// The translated names of the grid snapping modes, in the order of GRID_SNAPPING (always, with grid, never).
-KICOMMON_API wxArrayString GridSnapLabels();
+wxArrayString GridSnapLabels();
 
 
 /**
