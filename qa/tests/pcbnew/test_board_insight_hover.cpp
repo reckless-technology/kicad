@@ -250,4 +250,26 @@ BOOST_AUTO_TEST_CASE( TheSettingsDefaultToOnHalfASecondAndThreeQuartersOpaque )
 }
 
 
+BOOST_AUTO_TEST_CASE( NoBoxOpensBeforeTheFirstMotionOverTheCanvas )
+{
+    const wxRect canvas( 0, 0, 800, 600 );
+
+    BOOST_CHECK( !MayShowHover( std::nullopt, wxPoint( 100, 100 ), canvas ) );
+    BOOST_CHECK( !MayShowHover( std::nullopt, wxPoint( 0, 0 ), canvas ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ABoxOpensWhereThePointerRestedAfterMotion )
+{
+    const wxRect  canvas( 0, 0, 800, 600 );
+    const wxPoint rest( 100, 100 );
+
+    BOOST_CHECK( MayShowHover( rest, rest, canvas ) );
+
+    // The pointer moved on without the canvas seeing it, or left the canvas
+    BOOST_CHECK( !MayShowHover( rest, wxPoint( 101, 100 ), canvas ) );
+    BOOST_CHECK( !MayShowHover( wxPoint( 900, 100 ), wxPoint( 900, 100 ), canvas ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
