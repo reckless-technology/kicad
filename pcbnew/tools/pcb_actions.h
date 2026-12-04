@@ -452,8 +452,8 @@ public:
 
     /**
      * The layer action a mouse wheel event runs, or null when the event is not a Ctrl+Shift+wheel (the Altium-style
-     * profile's layer change): a turn away from the user steps to the next layer, a turn toward the user to the
-     * previous one. Idle that is layerNextVisible or layerPrevVisible, as + and - are; while routing it is layerNext or
+     * profile's layer change): a turn toward the user (wheel down) steps to the next layer, toward the bottom, and a turn away
+     * (wheel up) to the previous one, toward the top, as Altium's does. Idle that is layerNextVisible or layerPrevVisible, as + and - are; while routing it is layerNext or
      * layerPrev, which the router answers with a via, as numpad + and - do.
      */
     static const TOOL_ACTION* LayerActionForWheel( const TOOL_EVENT& aEvent, bool aIsRouting );

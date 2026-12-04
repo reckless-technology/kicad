@@ -69,8 +69,8 @@ BOOST_FIXTURE_TEST_CASE( DiffPairThroughViaSpansWholeBoard, VIA_LAYER_SPAN_FIXTU
     PNS_KICAD_IFACE_BASE  iface;
     PNS::ROUTING_SETTINGS routingSettings( nullptr, "" );
 
-    // The test is about the via's span, not the router's mode: it was written against Walk around, which was the
-    // router's starting mode until the Altium-style profile made it Shove
+    // Pinned to Walk around, which the test was written against: in Shove, the router's starting mode since the
+    // Altium-style profile, Move() fails here and the teardown then crashes (#405)
     routingSettings.SetMode( PNS::RM_Walkaround );
 
     iface.SetBoard( m_board.get() );

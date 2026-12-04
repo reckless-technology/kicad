@@ -102,7 +102,7 @@ def case( session, arguments ):
     elif arguments.scenario == 'star':
         session.key( 'KP_Multiply' )
     else:
-        wheel( session, 4 )
+        wheel( session, 5 )
 
     session.wait_idle()
     session.check_picture( 'via_on_cursor', ROUTE_REGION )
@@ -138,19 +138,19 @@ def run_idle_wheel( session ):
     session.wait_idle()
     before = session.capture( 'layer_before', LAYER_BOX )
     session.check_picture( 'layer_top', LAYER_BOX )
-    wheel( session, 4 )
+    wheel( session, 5 )
     session.wait_for_change( LAYER_BOX, before )
     session.wait_idle()
     session.check_picture( 'layer_next', LAYER_BOX )
     session.check_picture( 'tab_next', TAB_BAR )
-    wheel( session, 5 )
+    wheel( session, 4 )
     session.wait_idle()
     after = session.capture( 'layer_after', LAYER_BOX )
     session.check( not session.pictures_differ( before, after ), 'the wheel the other way did not step back' )
 
 
 def wheel( session, button ):
-    """One notch of Ctrl+Shift+wheel at the pointer: button 4 turns the wheel away from the user, button 5 toward."""
+    """One notch of Ctrl+Shift+wheel at the pointer: button 4 is wheel up (the top layer), 5 wheel down (the bottom)."""
     session.wait_editor_quiet()
     session._run( [ 'xdotool', 'keydown', 'ctrl', 'keydown', 'shift' ] )
 
