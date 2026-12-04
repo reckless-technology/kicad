@@ -169,7 +169,8 @@ BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKey )
             {
                 if( key > 0 )
                 {
-                    actionsByToolAndKey[{ action->GetToolName(), key, action->GetScope() == AS_CONTEXT }].push_back( action->GetName() );
+                    actionsByToolAndKey[{ action->GetToolName(), key, action->GetScope() == AS_CONTEXT }].push_back(
+                            action->GetName() );
                     ++keysResolved;
                 }
             }
@@ -192,8 +193,8 @@ BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKey )
             for( const std::string& name : names )
                 list += " " + name;
 
-            BOOST_ERROR( scope << " tool " << std::get<0>( toolAndKey ) << ": " << KeyNameFromKeyCode( std::get<1>( toolAndKey ) )
-                               << " is the key of" << list );
+            BOOST_ERROR( scope << " tool " << std::get<0>( toolAndKey ) << ": "
+                               << KeyNameFromKeyCode( std::get<1>( toolAndKey ) ) << " is the key of" << list );
         }
     }
 
