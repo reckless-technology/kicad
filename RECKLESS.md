@@ -152,6 +152,26 @@ completed before the delay shows nothing. The keys typed so far show in the stat
 the popup carries the letters as accelerator text (`MENU_DEF::WithLetterHints()`, compiled for `__WXMAC__` only and
 not run there).
 
+Polygon pours (#298; `pcbnew/zone_pour_state.{h,cpp}`, `pcbnew/tools/zone_filler_tool.cpp`, `pcbnew/tools/drawing_tool.cpp`).
+KiCad's zone filler stays underneath; a polygon pour is a copper zone that is not a rule area, a teardrop area or a
+footprint's. `P` `G` (Place > Polygon Pour, `DRAWING_TOOL::DrawZone`) starts at once with no dialog, taking the settings
+of the last pour placed in the session (the board's defaults before the first), a unique name ("Polygon Pour", "Polygon
+Pour_1") and the highlighted or selected net. The heads-up display names the corner mode ("Placing Polygon Pour: Line
+90/45", `Line 90` or `Line Any Angle`, from the angle snap), a right-click closes the shape and placement stays active,
+a right-click with no shape under way ends it, and one Ctrl+Z removes the whole pour (one commit). `T` `G` is Tools >
+Polygon Pours with live counts in its captions (`MENU_DEF::WithCaption`, re-evaluated each time the menu is built or
+opened, `ACTION_MENU::SetDynamicItem`): Repour All (`A`), Repour Selected (`R`), Repour Modified (`O`), Polygon Manager
+(`M`), Shelve (`H`) and Restore (`E`), each greyed when it has nothing to act on. **Modified** is the zone's own needs-refill
+flag (set by any change of outline or settings, cleared by a fill) or a pour that has no fill at all; **Shelve** unfills
+every pour and hides it, outline included (the painter and the selection tool skip a shelved zone, and the filler never
+fills one), **Restore** shows them again unfilled, so they are modified until repoured; both are one undo step. The
+shelved state is not in the board file, which has no place for it and keeps every pour, unfilled, with its outline: it is
+the ids of the shelved pours in the project's local settings (`board.shelved_pours` in the `.kicad_prl`), applied when
+the board is opened. A modified pour is drawn as a light diagonal pattern over a faint tint in its layer color, so it
+differs from a poured one by pattern and luminance, never by hue alone. The Polygon Manager (`DIALOG_ZONE_MANAGER`)
+lists Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and Restore buttons. Keys taken: none (the
+roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).
+
 ## Keeping up with upstream
 
 `reckless/main` is rebased onto upstream `master` only when Jonny asks for it, never on a schedule, so a rebase never
