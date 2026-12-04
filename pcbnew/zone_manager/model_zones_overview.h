@@ -58,6 +58,9 @@ public:
         NAME,
         NET,
         LAYERS,
+        AREA,     ///< the area of the outline
+        SHELVED,  ///< "Yes" for a shelved pour (hidden, unfilled)
+        MODIFIED, ///< "Yes" for a pour changed since it was poured, or not yet poured
 
         COL_COUNT
     };
@@ -66,9 +69,9 @@ public:
     {
         //NOTE - Build the column name dynamicly in case the display language changed
         const std::map<int, wxString> ColNames = std::map<int, wxString>{
-            std::make_pair( NAME, _( "Name" ) ),
-            std::make_pair( NET, _( "Net" ) ),
-            std::make_pair( LAYERS, _( "Layers" ) )
+            std::make_pair( NAME, _( "Name" ) ),       std::make_pair( NET, _( "Net" ) ),
+            std::make_pair( LAYERS, _( "Layers" ) ),   std::make_pair( AREA, _( "Area" ) ),
+            std::make_pair( SHELVED, _( "Shelved" ) ), std::make_pair( MODIFIED, _( "Modified" ) )
         };
         return ColNames;
     }
