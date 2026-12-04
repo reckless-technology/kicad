@@ -1290,7 +1290,7 @@ Altium Designer 21.7.2's references are in the two issues. What is built, and wh
   that share of it, down to a tenth. The step is the time since the last tick times the speed, so the timer's rate does not
   matter. It replaces KiCad's 1 to 10 acceleration slider.
 - **Cross Probe** (`T` `C`, in both editors) takes a click on an object, one after another, until right-click or Esc; the
-  status bar asks "Choose Object To Navigate" in the schematic editor and "Choose Navigation Point" in the PCB editor. The
+  status bar asks "Choose Navigation Point" in the schematic editor and "Choose Object To Navigate" in the PCB editor. The
   picked object is sent as a `SyncSelection` of context `SSC_CROSS_PROBE` over the existing KIWAY express mail, and the other
   editor selects it, zooms to it by the Zooming slider (`EDA_DRAW_FRAME::ZoomToNavigationBox`) and dims everything else
   (`SELECTION_TOOL::DimAllBut`, the machinery of a selection memory recall's Mask, at the Dimming slider's level).
