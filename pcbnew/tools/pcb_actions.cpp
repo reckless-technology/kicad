@@ -2927,6 +2927,21 @@ TOOL_ACTION PCB_ACTIONS::showAppearanceObjects( TOOL_ACTION_ARGS()
         .Tooltip( _( "Show the Appearance panel with the focus on its Objects tab" ) )
         .Icon( BITMAPS::layers_manager ) );
 
+TOOL_ACTION PCB_ACTIONS::boardPlanningMode( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.boardPlanningMode" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Board Planning Mode" ) )
+        .Tooltip( _( "Draw the board as a solid region, everything else ghosted, with only the mechanical layers" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE )
+        .Icon( BITMAPS::show_dcodenumber ) );
+
+TOOL_ACTION PCB_ACTIONS::layoutMode2D( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.layoutMode2D" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "2D Layout Mode" ) )
+        .Tooltip( _( "Leave Board Planning Mode and show the layers as they were" ) )
+        .Icon( BITMAPS::color_materials ) );
+
 TOOL_ACTION PCB_ACTIONS::viewPresetStandard2D( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.viewPresetStandard2D" )
         .Scope( AS_GLOBAL )

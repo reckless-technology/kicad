@@ -338,7 +338,21 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
     BOOST_CHECK( isAmong( idleGlobals( MD_CTRL + 'L' ), PCB_ACTIONS::lengthTunerSettings.GetName() ) );
     BOOST_CHECK( isAmong( idleGlobals( '9' ), PCB_ACTIONS::tuneSkew.GetName() ) );
 
-    for( int key : std::vector<int>{ '1', '2', '4', ',', '.', MD_SHIFT + 'D' } )
+    // 1 and 2 are Board Planning Mode and the 2D layout idle (#292); while routing they are the router's, below
+    KEY_RESULT one = idleGlobals( '1' );
+    KEY_RESULT two = idleGlobals( '2' );
+
+    BOOST_CHECK( one.contextAction.empty() );
+    BOOST_CHECK_EQUAL( one.globalActions.size(), 1u );
+    BOOST_CHECK( isAmong( one, PCB_ACTIONS::boardPlanningMode.GetName() ) );
+    BOOST_CHECK( two.contextAction.empty() );
+    BOOST_CHECK_EQUAL( two.globalActions.size(), 1u );
+    BOOST_CHECK( isAmong( two, PCB_ACTIONS::layoutMode2D.GetName() ) );
+
+    BOOST_CHECK_EQUAL( pressKey( byKey, '1', { ROUTER } ).contextAction, "pcbnew.InteractiveRouter.ToggleLookAhead" );
+    BOOST_CHECK_EQUAL( pressKey( byKey, '2', { ROUTER } ).contextAction, "pcbnew.InteractiveRouter.PlaceVia" );
+
+    for( int key : std::vector<int>{ '4', ',', '.', MD_SHIFT + 'D' } )
     {
         BOOST_TEST_CONTEXT( KeyNameFromKeyCode( key ) )
         {

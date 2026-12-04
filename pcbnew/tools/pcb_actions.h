@@ -468,6 +468,10 @@ public:
     static TOOL_ACTION showAppearanceObjects;
 
     /// Choose one of the Kictium 2D view presets: its color theme and its board object opacities
+    /// Board Planning Mode (key 1) and back to the 2D layout (key 2)
+    static TOOL_ACTION boardPlanningMode;
+    static TOOL_ACTION layoutMode2D;
+
     static TOOL_ACTION viewPresetStandard2D;
     static TOOL_ACTION viewPresetTransparent2D;
 

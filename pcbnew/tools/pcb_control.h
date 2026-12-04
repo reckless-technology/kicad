@@ -26,6 +26,8 @@
 #include <pcb_io/pcb_io_mgr.h>
 #include <functional>
 #include <memory>
+#include <lset.h>
+#include <tools/pcb_planning_mode.h>
 #include <tools/pcb_tool_base.h>
 #include <status_popup.h>
 #include <wx/dialog.h>
@@ -96,6 +98,11 @@ public:
 
     /// Design > Board Shape: define from the selection, define a cutout, create primitives (D S D, D S C, D S P)
     int BoardShape( const TOOL_EVENT& aEvent );
+
+    /// Board Planning Mode (1) and the 2D layout (2)
+    int PlanningMode( const TOOL_EVENT& aEvent );
+
+    bool IsPlanningMode() const { return m_planningView != nullptr; }
     int StepMaskLevel( const TOOL_EVENT& aEvent );
     int ShowGridMenu( const TOOL_EVENT& aEvent );
     int CycleLayerPresets( const TOOL_EVENT& aEvent );
@@ -217,6 +224,11 @@ private:
     PCB_BASE_FRAME*                         m_frame;
 
     std::unique_ptr<KIGFX::ORIGIN_VIEWITEM> m_gridOrigin;
+
+    /// Board Planning Mode: the drawing while it is on, and what to put back when it ends
+    std::unique_ptr<PCB_PLANNING_VIEW> m_planningView;
+    LSET                               m_planningSavedLayers;
+    PCB_LAYER_ID                       m_planningSavedActiveLayer = UNDEFINED_LAYER;
 
     BOARD_ITEM*                             m_pickerItem;
 
