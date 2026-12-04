@@ -115,6 +115,11 @@ public:
     /// The heads-up display tracks the cursor instead of sitting at the top left of the canvas
     bool m_IsHeadsUpFollowingCursor = false;
 
+    /// Board Insight's hover mode: a box beside the cursor once it has rested over the board for a while
+    bool m_IsHoverOn = true;
+    int  m_HoverDelayMilliseconds = 500;
+    int  m_HoverOpacityPercent = 75;
+
     PCB_VIEWERS_SETTINGS_BASE( const std::string& aFilename, int aSchemaVersion ):
         APP_SETTINGS_BASE( aFilename, aSchemaVersion ),
         m_FootprintViewerZoom( 1.0 ),

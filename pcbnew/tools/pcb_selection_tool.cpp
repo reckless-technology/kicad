@@ -790,6 +790,22 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
             else if( !selectGeneratedTableRow( evt->Position() ) )
                 m_toolMgr->RunAction( PCB_ACTIONS::properties );
         }
+        else if( evt->IsClick( BUT_MIDDLE ) && evt->Modifier( MD_CTRL ) && !evt->Modifier( MD_SHIFT )
+                 && !evt->Modifier( MD_ALT ) )
+        {
+            // Ctrl + middle click launches Board Insight (Altium-style note, 5.7): every object under the cursor
+            // in the clarification menu, whose choice is selected. Nothing under the cursor does nothing.
+            m_disambiguateTimer.Stop();
+
+            if( !CollectPoint( evt->Position() ).empty() )
+            {
+                setModifiersState( false, false, false );
+
+                m_skip_heuristics = true;
+                selectPoint( evt->Position(), false, &m_canceledMenu );
+                m_skip_heuristics = false;
+            }
+        }
         else if( evt->IsDblClick( BUT_MIDDLE ) )
         {
             // Middle double click?  Do zoom to fit or zoom to objects

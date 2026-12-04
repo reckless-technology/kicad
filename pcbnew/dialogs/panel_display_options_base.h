@@ -20,6 +20,7 @@
 #include <wx/settings.h>
 #include <wx/statline.h>
 #include <wx/checkbox.h>
+#include <wx/spinctrl.h>
 #include <wx/choice.h>
 #include <wx/gbsizer.h>
 #include <wx/panel.h>
@@ -61,6 +62,11 @@ class PANEL_DISPLAY_OPTIONS_BASE : public RESETTABLE_PANEL
 		wxCheckBox* m_checkCrossProbeAutoHighlight;
 		wxCheckBox* m_checkCrossProbeFlash;
 		wxCheckBox* m_live3Drefresh;
+		wxCheckBox* m_hoverOn;
+		wxStaticText* m_hoverDelayLabel;
+		wxSpinCtrl* m_hoverDelay;
+		wxStaticText* m_hoverOpacityLabel;
+		wxSpinCtrl* m_hoverOpacity;
 
 	public:
 

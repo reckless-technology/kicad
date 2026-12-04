@@ -53,6 +53,17 @@ public:
     /// Say what @a aState says. Returns false, and changes nothing, when it is what the display already says.
     bool SetState( const HEADS_UP_STATE& aState );
 
+    /**
+     * Say these lines instead of what a state says: the hover box (Board Insight) is a second display of this class
+     * that says what #BuildHoverLines makes. Returns false, and changes nothing, when it is what the display says.
+     *
+     * @param aLayerColor the color of the chip a layer line is drawn with.
+     */
+    bool SetLines( const std::vector<HEADS_UP_LINE>& aLines, const KIGFX::COLOR4D& aLayerColor );
+
+    /// How opaque the panel is, from 0 to 1. Returns whether that changed anything.
+    bool SetOpacity( double aOpacity );
+
     /// Show or hide the display. Returns whether that changed anything.
     bool SetShown( bool aIsShown );
     bool IsShown() const { return m_isShown; }
@@ -74,6 +85,9 @@ public:
     double           ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const override;
 
 private:
+    /// Work out how wide the panel must be for the lines it says
+    void measureLines();
+
     HEADS_UP_STATE             m_state;
     bool                       m_hasState;
     std::vector<HEADS_UP_LINE> m_lines;
@@ -82,6 +96,7 @@ private:
     VECTOR2D                   m_cursorInWorld;
     KIGFX::COLOR4D             m_background;
     int                        m_widestLine; ///< the panel is this many characters wide
+    double                     m_opacity;    ///< of the panel, not of the text
 };
 
 #endif // PCB_HEADS_UP_H

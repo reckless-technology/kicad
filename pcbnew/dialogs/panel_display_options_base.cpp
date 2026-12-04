@@ -198,6 +198,34 @@ PANEL_DISPLAY_OPTIONS_BASE::PANEL_DISPLAY_OPTIONS_BASE( wxWindow* parent, wxWind
 
 	bSizer8->Add( m_live3Drefresh, 0, wxBOTTOM|wxLEFT|wxRIGHT, 5 );
 
+	m_hoverOn = new wxCheckBox( pcbPage, wxID_ANY, _("Show the Board Insight hover box when the cursor rests"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_hoverOn->SetValue(true);
+	m_hoverOn->SetToolTip( _("Altium-style hover: after the cursor rests over the board, a translucent box beside it lists the cursor, layer, grid, violations, net and component of the object under it") );
+
+	bSizer8->Add( m_hoverOn, 0, wxBOTTOM|wxLEFT|wxRIGHT, 5 );
+
+	wxFlexGridSizer* fgHoverSizer;
+	fgHoverSizer = new wxFlexGridSizer( 0, 2, 0, 0 );
+	fgHoverSizer->SetFlexibleDirection( wxBOTH );
+	fgHoverSizer->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
+
+	m_hoverDelayLabel = new wxStaticText( pcbPage, wxID_ANY, _("Hover delay (ms)"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_hoverDelayLabel->Wrap( -1 );
+	fgHoverSizer->Add( m_hoverDelayLabel, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
+
+	m_hoverDelay = new wxSpinCtrl( pcbPage, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 100, 5000, 500 );
+	fgHoverSizer->Add( m_hoverDelay, 0, wxALL, 5 );
+
+	m_hoverOpacityLabel = new wxStaticText( pcbPage, wxID_ANY, _("Hover opacity (%)"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_hoverOpacityLabel->Wrap( -1 );
+	fgHoverSizer->Add( m_hoverOpacityLabel, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
+
+	m_hoverOpacity = new wxSpinCtrl( pcbPage, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 10, 100, 75 );
+	fgHoverSizer->Add( m_hoverOpacity, 0, wxALL, 5 );
+
+
+	bSizer8->Add( fgHoverSizer, 0, wxEXPAND|wxBOTTOM|wxLEFT|wxRIGHT, 5 );
+
 
 	bMargins->Add( bSizer8, 0, wxEXPAND|wxRIGHT|wxLEFT, 5 );
 

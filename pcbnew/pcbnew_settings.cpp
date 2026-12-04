@@ -65,6 +65,9 @@ void PCB_VIEWERS_SETTINGS_BASE::addHeadsUpParams()
 {
     m_params.emplace_back( new PARAM<int>( "aui.heads_up_display", &m_HeadsUpMode, -1, -1, 1 ) );
     m_params.emplace_back( new PARAM<bool>( "aui.heads_up_follows_cursor", &m_IsHeadsUpFollowingCursor, false ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.hover_on", &m_IsHoverOn, true ) );
+    m_params.emplace_back( new PARAM<int>( "aui.hover_delay_ms", &m_HoverDelayMilliseconds, 500, 100, 5000 ) );
+    m_params.emplace_back( new PARAM<int>( "aui.hover_opacity_percent", &m_HoverOpacityPercent, 75, 10, 100 ) );
 }
 
 

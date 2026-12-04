@@ -35,6 +35,7 @@
 #include <board_connected_item.h>
 #include <footprint.h>
 #include <length_delay_calculation/length_delay_calculation.h>
+#include <netclass.h>
 #include <netinfo.h>
 #include <pad.h>
 #include <pcb_track.h>
@@ -269,10 +270,11 @@ std::vector<wxString> WrapAtCommas( const wxString& aLine, int aMaxCharacters )
 }
 
 
-std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
+namespace
 {
-    std::vector<HEADS_UP_LINE> lines;
-
+/// The cursor, delta, layer and snap grid lines, which the heads-up display and the hover box both open with
+void appendCursorLines( std::vector<HEADS_UP_LINE>& lines, const HEADS_UP_STATE& aState )
+{
     const wxString unitLabel = EDA_UNIT_UTILS::GetLabel( aState.units );
 
     lines.push_back( { wxString::Format( wxS( "X %s  Y %s %s" ), formatDistance( aState.units, aState.cursor.x, false ),
@@ -299,6 +301,15 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
                                              aState.isSnapEnabled ? _( "on" ) : _( "off" ) ),
                            false } );
     }
+}
+} // namespace
+
+
+std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
+{
+    std::vector<HEADS_UP_LINE> lines;
+
+    appendCursorLines( lines, aState );
 
     if( aState.violationLines )
     {
@@ -336,6 +347,67 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
         for( const wxString& row : BuildHeadsUpMoveLines( *aState.move, aState.units ) )
             lines.push_back( { row, false } );
     }
+
+    return lines;
+}
+
+
+HOVER_DETAILS HoverDetailsFor( const BOARD& aBoard, const HEADS_UP_ITEM& aItem )
+{
+    HOVER_DETAILS details;
+
+    details.netName = aItem.netName;
+
+    if( !aItem.netName.IsEmpty() )
+    {
+        const NETINFO_ITEM* net = aBoard.FindNet( aItem.netName );
+
+        if( net && net->GetNetClass() )
+            details.netClass = net->GetNetClass()->GetName();
+        else if( net )
+            details.netClass = wxString::FromUTF8( NETCLASS::Default );
+    }
+
+    details.reference = aItem.reference;
+
+    if( !aItem.reference.IsEmpty() )
+    {
+        if( const FOOTPRINT* footprint = aBoard.FindFootprintByReference( aItem.reference ) )
+        {
+            details.value = footprint->GetValue();
+            details.footprint = wxString::FromUTF8( footprint->GetFPID().GetLibItemName().c_str() );
+        }
+    }
+
+    return details;
+}
+
+
+std::vector<HEADS_UP_LINE> BuildHoverLines( const HEADS_UP_STATE& aState, const HOVER_DETAILS& aDetails )
+{
+    std::vector<HEADS_UP_LINE> lines;
+
+    appendCursorLines( lines, aState );
+
+    if( aState.violationLines )
+    {
+        for( const wxString& text : *aState.violationLines )
+            lines.push_back( { text, false } );
+    }
+
+    const wxString none = wxS( "-" );
+
+    lines.push_back( { wxString::Format( _( "Net %s  Class %s" ), aDetails.netName.IsEmpty() ? none : aDetails.netName,
+                                         aDetails.netClass.IsEmpty() ? none : aDetails.netClass ),
+                       false } );
+
+    lines.push_back(
+            { wxString::Format( _( "Component %s  Value %s" ), aDetails.reference.IsEmpty() ? none : aDetails.reference,
+                                aDetails.value.IsEmpty() ? none : aDetails.value ),
+              false } );
+
+    if( !aDetails.footprint.IsEmpty() )
+        lines.push_back( { wxString::Format( _( "Footprint %s" ), aDetails.footprint ), false } );
 
     return lines;
 }

@@ -488,6 +488,11 @@ gtk-xft-dpi=98304
             settings = { 'window': { 'maximized': False, 'size_x': SCREEN_WIDTH, 'size_y': SCREEN_HEIGHT,
                                      'pos_x': 0, 'pos_y': 0 } }
 
+            # Board Insight's hover box draws itself over the board whenever the pointer rests, which would change
+            # every picture taken with the pointer at rest: it is off unless a case turns it on
+            if editor in ( 'pcbnew', 'footprint_editor' ):
+                settings[ 'aui' ] = { 'hover_on': False }
+
             if extra_editor:
                 _merge( settings, extra_editor )
 

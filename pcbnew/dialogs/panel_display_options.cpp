@@ -69,6 +69,9 @@ void PANEL_DISPLAY_OPTIONS::loadPCBSettings( PCBNEW_SETTINGS* aCfg )
     m_checkCrossProbeZoom->SetValue( aCfg->m_CrossProbing.zoom_to_fit );
     m_checkCrossProbeAutoHighlight->SetValue( aCfg->m_CrossProbing.auto_highlight );
     m_checkCrossProbeFlash->SetValue( aCfg->m_CrossProbing.flash_selection );
+    m_hoverOn->SetValue( aCfg->m_IsHoverOn );
+    m_hoverDelay->SetValue( aCfg->m_HoverDelayMilliseconds );
+    m_hoverOpacity->SetValue( aCfg->m_HoverOpacityPercent );
 }
 
 
@@ -115,6 +118,9 @@ bool PANEL_DISPLAY_OPTIONS::TransferDataFromWindow()
             cfg->m_CrossProbing.zoom_to_fit = m_checkCrossProbeZoom->GetValue();
             cfg->m_CrossProbing.auto_highlight = m_checkCrossProbeAutoHighlight->GetValue();
             cfg->m_CrossProbing.flash_selection = m_checkCrossProbeFlash->GetValue();
+            cfg->m_IsHoverOn = m_hoverOn->GetValue();
+            cfg->m_HoverDelayMilliseconds = m_hoverDelay->GetValue();
+            cfg->m_HoverOpacityPercent = m_hoverOpacity->GetValue();
         }
     }
 
