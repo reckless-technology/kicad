@@ -27,7 +27,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import kicad_ui_harness as harness
 
 # the heads-up display with its move lines, at the canvas's top left
-HUD_REGION = ( 38, 108, 390, 200 )
+HUD_REGION = ( 38, 108, 390, 220 )
 # the display's last row, which reads "Moving Component" while the command waits for a part
 PROMPT_ROW = ( 38, 197, 200, 20 )
 # the board's top left, where R10 sits, and the board at large

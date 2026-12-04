@@ -21,6 +21,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include <algorithm>
+#include <tuple>
 #include <hotkeys_basic.h>
 #include <hotkey_defaults.h>
 #include <tool/action_manager.h>
@@ -147,10 +148,12 @@ BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKey )
     size_t               keysResolved = 0;
 
     // Each editor this executable links is a scope, with the actions of common beside its own: a key may be one thing in
-    // the schematic editor and another in the PCB editor, but within one a tool's actions must not share it
+    // the schematic editor and another in the PCB editor, but within one a tool's actions must not share it. A context
+    // action and a global one of the same tool may: the context one runs while its tool is running, as Shift+R is
+    // Component Re-route while a part moves and rotates it otherwise
     for( const std::string& scope : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
     {
-        std::map<std::pair<std::string, int>, std::vector<std::string>> actionsByToolAndKey;
+        std::map<std::tuple<std::string, int, bool>, std::vector<std::string>> actionsByToolAndKey;
 
         for( const TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
         {
@@ -166,7 +169,7 @@ BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKey )
             {
                 if( key > 0 )
                 {
-                    actionsByToolAndKey[{ action->GetToolName(), key }].push_back( action->GetName() );
+                    actionsByToolAndKey[{ action->GetToolName(), key, action->GetScope() == AS_CONTEXT }].push_back( action->GetName() );
                     ++keysResolved;
                 }
             }
@@ -189,7 +192,7 @@ BOOST_AUTO_TEST_CASE( NoTwoActionsInOneScopeAndToolShareAKey )
             for( const std::string& name : names )
                 list += " " + name;
 
-            BOOST_ERROR( scope << " tool " << toolAndKey.first << ": " << KeyNameFromKeyCode( toolAndKey.second )
+            BOOST_ERROR( scope << " tool " << std::get<0>( toolAndKey ) << ": " << KeyNameFromKeyCode( std::get<1>( toolAndKey ) )
                                << " is the key of" << list );
         }
     }
