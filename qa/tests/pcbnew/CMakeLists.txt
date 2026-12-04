@@ -204,6 +204,7 @@ set( QA_PCBNEW_SRCS
     test_polygon_pours.cpp
     test_pcb_jump_targets.cpp
     test_pcb_move_modes.cpp
+    test_pcb_axis_alignment.cpp
     test_pcb_move_placement.cpp
     test_pcb_menu_tree.cpp
     test_pcb_select_scopes.cpp

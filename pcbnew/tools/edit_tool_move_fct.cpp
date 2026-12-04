@@ -60,6 +60,8 @@
 #include <pcb_painter.h>
 #include <widgets/pcb_heads_up_model.h>
 #include <tools/pcb_move_modes.h>
+#include <tools/pcb_axis_alignment.h>
+#include <router/pns_router.h>
 #include <tools/pcb_move_placement.h>
 #include <tools/pcb_connecting_copper.h>
 #include <pcb_track.h>
@@ -907,6 +909,13 @@ int EDIT_TOOL::Move( const TOOL_EVENT& aEvent )
     // editor doesn't fire up.)
     m_toolMgr->ProcessEvent( EVENTS::SelectedEvent );
 
+    // Component Re-route (Shift+R): the board is back as it was picked up, and the router's drag runs from there
+    if( m_isRerouteHandOverPending )
+    {
+        m_isRerouteHandOverPending = false;
+        m_toolMgr->PostAction( PCB_ACTIONS::routerInlineDrag, static_cast<int>( PNS::DM_ANY ) );
+    }
+
     return 0;
 }
 
@@ -953,8 +962,14 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     const bool moveWithReference = aEvent.IsAction( &PCB_ACTIONS::moveWithReference );
     const bool moveIndividually = aEvent.IsAction( &PCB_ACTIONS::moveIndividually );
 
+    PCB_BASE_EDIT_FRAME* handOverFrame = getEditFrame<PCB_BASE_EDIT_FRAME>();
+
+    // Shift+R's other side: the router's footprint drag handing the parts back, to be picked up as they were and put
+    // where the drag had them
+    const std::optional<MOVE_HAND_OVER> handOver = handOverFrame->TakeMoveHandOver();
+
     // Set by Move Component for the move it posts, and used up by it
-    const bool isComponentMove = m_isMovingComponent;
+    const bool isComponentMove = m_isMovingComponent || ( handOver && handOver->isComponentMove );
     m_isMovingComponent = false;
     m_moveNotice.clear();
 
@@ -1395,6 +1410,23 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     std::set<FOOTPRINT*> pushedFootprints;
     bool                 isSnapSuspended = false;
 
+    // Axes (Ctrl+E): the pick point lines up with the hotspots of the objects that stay. Made when first wanted.
+    std::unique_ptr<AXIS_ALIGNMENT_TRACKER> axisAlignment;
+
+    // Shift+R: the parts as they were picked up, and whether they have been turned since, which the router's drag
+    // cannot carry over
+    struct PICK_UP_POSE
+    {
+        VECTOR2I  m_position;
+        EDA_ANGLE m_orientation;
+        bool      m_isFlipped;
+    };
+
+    std::map<FOOTPRINT*, PICK_UP_POSE> pickUpPoses;
+    bool                               isHandedOverToRouter = false;
+    MOVE_HAND_OVER                     outgoingHandOver;
+    std::vector<FOOTPRINT*>            handedOverFootprints;
+
     // Shift+Tab: the tracks and vias that join the moving footprints to each other go with them, or stay. A run of
     // copper is put back where it was when it is left, so what is kept is how it began.
     struct CARRIED_COPPER
@@ -1408,6 +1440,57 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     std::vector<CARRIED_COPPER>    carriedCopper;
     std::set<PCB_TRACK*>           copperInCommit;
     std::map<FOOTPRINT*, VECTOR2I> pickUpPositions;
+
+    // Component Re-route is for footprints moved as they are, in the board editor, where the router is
+    const auto canRerouteComponents = [&]()
+    {
+        if( m_isFootprintEditor || aAutoStart || moveIndividually || isCopperCarried
+            || !m_toolMgr->GetTool<ROUTER_TOOL>() )
+        {
+            return false;
+        }
+
+        const std::vector<FOOTPRINT*> movers = movingFootprints();
+
+        for( FOOTPRINT* footprint : movers )
+        {
+            for( PAD* pad : footprint->Pads() )
+            {
+                if( !pad->GetLayerSet().CuStack().empty() || pad->GetDrillSize().x > 0 )
+                    return true;
+            }
+        }
+
+        return false;
+    };
+
+    const auto haveFootprintsTurned = [&]()
+    {
+        for( FOOTPRINT* footprint : movingFootprints() )
+        {
+            auto found = pickUpPoses.find( footprint );
+
+            if( found != pickUpPoses.end()
+                && ( found->second.m_orientation != footprint->GetOrientation()
+                     || found->second.m_isFlipped != footprint->IsFlipped() ) )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    // Put the board back, and have the router's drag pick the footprints up from where they began
+    const auto handOverToRouter = [&]()
+    {
+        handedOverFootprints = movingFootprints();
+        outgoingHandOver.offset =
+                handedOverFootprints.front()->GetPosition() - pickUpPoses.at( handedOverFootprints.front() ).m_position;
+        outgoingHandOver.isComponentMove = isComponentMove;
+        isHandedOverToRouter = true;
+        restore_state = true;
+    };
 
     const auto carryConnectingCopper = [&]()
     {
@@ -1485,6 +1568,9 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
         if( !movingFootprints().empty() )
             move.pushMode = m_componentPushMode;
+
+        if( canRerouteComponents() )
+            move.isComponentRerouteOn = false; // a move that is on the router's drag is not in this loop
 
         move.isSnapSuspended = isSnapSuspended;
 
@@ -1604,6 +1690,24 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                     VECTOR2I mousePos( controls->GetMousePosition() );
 
                     m_cursor = grid.ResolveSnap( mousePos, layers, selectionGrid, sel_items, prevPos ).position;
+
+                    // Axes: the pick point lines up with another object's hotspot, drawn as a line and a ring
+                    if( editFrame->IsAxisAlignmentOn() && !isSnapSuspended )
+                    {
+                        if( !axisAlignment )
+                        {
+                            std::unordered_set<const BOARD_ITEM*> moving( sel_items.begin(), sel_items.end() );
+
+                            axisAlignment =
+                                    std::make_unique<AXIS_ALIGNMENT_TRACKER>( editFrame, view(), *board, moving );
+                        }
+
+                        m_cursor = axisAlignment->Align( m_cursor );
+                    }
+                    else if( axisAlignment )
+                    {
+                        axisAlignment->Clear();
+                    }
                 }
 
                 if( axisLock == AXIS_LOCK::HORIZONTAL )
@@ -1782,7 +1886,11 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 m_dragging = true;
 
                 for( FOOTPRINT* footprint : movingFootprints() )
+                {
                     pickUpPositions[footprint] = footprint->GetPosition();
+                    pickUpPoses[footprint] = { footprint->GetPosition(), footprint->GetOrientation(),
+                                               footprint->IsFlipped() };
+                }
 
                 for( BOARD_ITEM* item : sel_items )
                 {
@@ -1821,6 +1929,14 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 }
 
                 m_cursor = controls->GetCursorPosition();
+
+                // Handed over by the router's drag: the parts are as they were picked up, and this puts them where
+                // the drag had them
+                if( handOver )
+                {
+                    selection.SetReferencePoint( m_cursor - handOver->offset );
+                    originalPos = selection.GetReferencePoint();
+                }
 
                 if( selection.HasReferencePoint() )
                 {
@@ -1922,6 +2038,13 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 prevPos = m_cursor;
                 controls->SetAutoPan( true );
                 m_toolMgr->PostEvent( EVENTS::SelectedItemsModified );
+
+                // Component Re-route stays on for the session: a move of footprints starts on the router's drag
+                if( !handOver && editFrame->IsComponentRerouteOn() && canRerouteComponents() )
+                {
+                    handOverToRouter();
+                    break;
+                }
             }
 
             if( statusPopup )
@@ -2087,12 +2210,17 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 SNAP_TOGGLE_SETTINGS toggles;
                 toggles.m_isGridSnapping = getView()->GetGAL()->GetGridSnapping();
                 toggles.m_magnetic = *editFrame->GetMagneticItemsSettings();
+                toggles.m_isAxisAlignment = editFrame->IsAxisAlignmentOn();
 
                 const SNAP_TOGGLE_SETTINGS opened = toggles;
 
                 ShowSnapTogglePanel( editFrame, toggles );
 
                 *editFrame->GetMagneticItemsSettings() = toggles.m_magnetic;
+                editFrame->SetAxisAlignmentOn( toggles.m_isAxisAlignment );
+
+                if( !toggles.m_isAxisAlignment && axisAlignment )
+                    axisAlignment->Clear();
 
                 if( toggles.m_isGridSnapping != opened.m_isGridSnapping )
                 {
@@ -2100,6 +2228,25 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                             toggles.m_isGridSnapping ? KIGFX::GRID_SNAPPING::ALWAYS : KIGFX::GRID_SNAPPING::NEVER;
                     editFrame->GetGalDisplayOptions().NotifyChanged();
                 }
+            }
+        }
+        else if( evt->IsAction( &PCB_ACTIONS::toggleComponentRerouteWhileMoving ) )
+        {
+            if( !m_dragging || !canRerouteComponents() )
+            {
+                wxBell();
+            }
+            else if( haveFootprintsTurned() )
+            {
+                m_moveNotice = _( "Component Re-route cannot follow a part that was rotated or flipped" );
+            }
+            else
+            {
+                // The tracks follow the part: the router's drag takes the move from here, and Shift+R in it
+                // gives the move back
+                editFrame->SetComponentRerouteOn( true );
+                handOverToRouter();
+                break;
             }
         }
         else if( evt->IsAction( &PCB_ACTIONS::cycleComponentPushWhileMoving ) )
@@ -2133,6 +2280,8 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     editFrame->SetHeadsUpMove( std::nullopt );
     m_moveNotice.clear();
 
+    axisAlignment.reset();
+
     if( isComponentMove )
     {
         if( wasHighlightEnabled )
@@ -2149,7 +2298,7 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     }
 
     // Esc puts the part back and leaves Move Component asking for another; a second Esc ends the command
-    const bool isReArmed = isComponentMove && evt && evt->IsCancelInteractive();
+    const bool isReArmed = isComponentMove && evt && evt->IsCancelInteractive() && !isHandedOverToRouter;
 
     // A shutdown abandons the move rather than committing it
     if( !evt )
@@ -2222,6 +2371,17 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
         EDA_ITEMS oItems( orig_items.begin(), orig_items.end() );
         m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &oItems );
+    }
+
+    if( isHandedOverToRouter )
+    {
+        // The board goes back as it was picked up (Move() reverts the commit), and the router's drag takes the
+        // footprints from there. It is posted by Move(), once that has put them back.
+        EDA_ITEMS footprintItems( handedOverFootprints.begin(), handedOverFootprints.end() );
+        m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &footprintItems );
+
+        editFrame->SetMoveHandOver( outgoingHandOver );
+        m_isRerouteHandOverPending = true;
     }
 
     // Remove the dynamic ratsnest from the screen

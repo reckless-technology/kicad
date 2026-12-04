@@ -59,6 +59,11 @@ using namespace std::placeholders;
 #include <widgets/wx_infobar.h>
 #include <widgets/appearance_controls.h>
 #include <widgets/pcb_heads_up_model.h>
+#include <pcb_base_edit_frame.h>
+#include <tools/pcb_axis_alignment.h>
+#include <tools/pcb_move_modes.h>
+#include <memory>
+#include <unordered_set>
 #include <connectivity/connectivity_data.h>
 #include <connectivity/connectivity_algo.h>
 #include <gal/graphics_abstraction_layer.h>
@@ -3292,6 +3297,11 @@ void ROUTER_TOOL::restoreSelection( const PCB_SELECTION& aOriginalSelection )
 
 int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 {
+    // Shift+R while moving hands the footprints to this drag, to be picked up as they were and put where the move had
+    // them. Shift+R in the drag hands them back.
+    PCB_BASE_EDIT_FRAME*                dragFrame = getEditFrame<PCB_BASE_EDIT_FRAME>();
+    const std::optional<MOVE_HAND_OVER> handOver = dragFrame->TakeMoveHandOver();
+
     const PCB_SELECTION selection = m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection();
 
     if( selection.Empty() )
@@ -3535,7 +3545,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
         }
     }
 
-    if( !footprints.empty() && singleFootprintDrag )
+    if( !footprints.empty() && singleFootprintDrag && !handOver )
     {
         FOOTPRINT* footprint = static_cast<FOOTPRINT*>( item );
 
@@ -3564,6 +3574,10 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
         // Now that the mouse is in the right position, get a copy of the position to use later
         p = controls()->GetCursorPosition();
     }
+
+    // The pick-up is where the cursor would be were the parts back where they began
+    if( handOver )
+        p = controls()->GetCursorPosition() - handOver->offset;
 
     int dragMode = aEvent.Parameter<int> ();
 
@@ -3639,9 +3653,35 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
     UI_UPDATE_INTERVAL_GUARD uiGuard( 200 );
 
-    bool hasMouseMoved = false;
+    // A drag handed over from a move that has not moved yet waits for the mouse, as the move did
+    bool hasMouseMoved = handOver && handOver->offset != VECTOR2I();
     bool hasMultidragCancelled = false;
+    bool isHandedBack = false;
     bool committed = false;
+
+    // Axes (Ctrl+E) apply to the move this drag is carrying on
+    std::unique_ptr<AXIS_ALIGNMENT_TRACKER> axisAlignment;
+
+    if( handOver )
+    {
+        if( dragFrame->IsAxisAlignmentOn() )
+        {
+            std::unordered_set<const BOARD_ITEM*> moving;
+
+            for( FOOTPRINT* footprint : footprints )
+            {
+                moving.insert( footprint );
+
+                for( PAD* pad : footprint->Pads() )
+                    moving.insert( pad );
+            }
+
+            axisAlignment = std::make_unique<AXIS_ALIGNMENT_TRACKER>( dragFrame, view(), *board(), moving );
+        }
+
+        // The move's picture first, before the mouse moves
+        m_toolMgr->PostAction( ACTIONS::refreshPreview );
+    }
 
     while( TOOL_EVENT* evt = Wait() )
     {
@@ -3666,9 +3706,26 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
                 || evt->IsAction( &ACTIONS::refreshPreview )
                 || evt->IsDrag( BUT_LEFT ) )
         {
-            hasMouseMoved = true;
+            if( !handOver || handOver->offset != VECTOR2I() || !evt->IsAction( &ACTIONS::refreshPreview ) )
+                hasMouseMoved = true;
+
             updateEndItem( *evt );
+
+            if( axisAlignment )
+                m_endSnapPoint = axisAlignment->Align( m_endSnapPoint );
+
             m_router->Move( m_endSnapPoint, m_endItem );
+
+            if( handOver )
+            {
+                HEADS_UP_MOVE move;
+
+                move.objectCount = static_cast<int>( footprints.size() );
+                move.isComponentRerouteOn = true;
+                move.offset = VECTOR2D( m_endSnapPoint - p );
+
+                dragFrame->SetHeadsUpMove( move );
+            }
 
             view()->ClearPreview();
 
@@ -3769,6 +3826,15 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
             committed = m_router->FixRoute( m_endSnapPoint, m_endItem, forceFinish, forceCommit );
             leaderSegments = m_router->GetLastCommittedLeaderSegments();
 
+            break;
+        }
+        else if( handOver
+                 && ( evt->IsAction( &PCB_ACTIONS::cycleRouterMode )
+                      || evt->IsAction( &PCB_ACTIONS::toggleComponentRerouteWhileMoving ) ) )
+        {
+            // Shift+R again: the tracks stay, and the move carries on from here. Which of the two actions the key
+            // runs depends on which tool was last on top, the move's or this one, so both are Shift+R.
+            isHandedBack = true;
             break;
         }
         else if( evt->IsUndoRedo() )
@@ -3877,6 +3943,35 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     highlightNets( false );
     view()->ClearPreview();
     view()->ShowPreview( false );
+
+    axisAlignment.reset();
+
+    if( handOver )
+    {
+        dragFrame->SetHeadsUpMove( std::nullopt );
+
+        // The parts were selected before the drag, and are again
+        if( !hasMultidragCancelled )
+            restoreSelection( selection );
+
+        if( isHandedBack )
+        {
+            // The router's drag is not committed; the move picks the parts up as they began and puts them here
+            dragFrame->SetComponentRerouteOn( false );
+
+            MOVE_HAND_OVER handBack;
+            handBack.offset = m_endSnapPoint - p;
+            handBack.isComponentMove = handOver->isComponentMove;
+
+            dragFrame->SetMoveHandOver( handBack );
+            m_toolMgr->PostAction( PCB_ACTIONS::move );
+        }
+        else if( hasMultidragCancelled && handOver->isComponentMove )
+        {
+            // Esc puts the part back and leaves Move Component asking for another
+            m_toolMgr->PostAction( PCB_ACTIONS::moveComponent );
+        }
+    }
 
     return 0;
 }

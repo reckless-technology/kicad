@@ -171,6 +171,7 @@ pcbnew.InteractiveEdit.propertiesWhileMoving	Tab
 pcbnew.InteractiveEdit.cycleNetLineModeWhileMoving	N
 pcbnew.InteractiveEdit.toggleConnectingCopperWhileMoving	Shift+Tab
 pcbnew.InteractiveEdit.cycleComponentPushWhileMoving	R
+pcbnew.InteractiveEdit.toggleComponentRerouteWhileMoving	Shift+R
 pcbnew.InteractiveEdit.snapOptionsWhileMoving	Ctrl+E
 pcbnew.InteractiveDrawing.rotateCcwWhilePlacing	Space
 pcbnew.InteractiveDrawing.rotateCwWhilePlacing	Shift+Space

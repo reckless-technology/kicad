@@ -75,4 +75,15 @@ std::vector<NET_LINE> PadToPadLines( const std::vector<MOVING_PAD_POINT>&       
 /// The index of the point nearest \a aPoint (the first of equals), or -1 when there are none
 int NearestPointIndex( const std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPoint );
 
+/**
+ * What a move and the router's footprint drag pass to one another when Shift+R switches between them (Component
+ * Re-route). The board is put back as it was picked up before either starts, so the receiving loop begins from the
+ * pick-up and applies the offset itself, which keeps the whole of the two a single undo step.
+ */
+struct MOVE_HAND_OVER
+{
+    VECTOR2I offset;                  ///< how far the parts are from where they were picked up
+    bool     isComponentMove = false; ///< the move began as Move Component, which asks for another part after Esc
+};
+
 #endif // PCB_MOVE_MODES_H

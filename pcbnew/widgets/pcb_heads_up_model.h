@@ -143,6 +143,7 @@ struct HEADS_UP_MOVE
     wxString prompt;          ///< what a command that waits for a click says ("Moving Component"); empty once moving
     int      objectCount = 0; ///< top-level objects on the cursor; 0 while only the prompt shows
     std::optional<COMPONENT_PUSH_MODE> pushMode; ///< what the moving components do about the others ("R" cycles it)
+    std::optional<bool> isComponentRerouteOn;    ///< whether the moving components' tracks follow them (Shift+R)
     VECTOR2D offset; ///< from where they were picked up, internal units (the frame applies the user origin's axes)
     std::optional<double> rotationDegrees; ///< since the pick-up, counterclockwise; set for a single footprint
     std::optional<bool>   isOnBackSide;    ///< where the footprint is now; set for a single footprint

@@ -40,7 +40,7 @@ const std::vector<SNAP_TOGGLE>& SnapToggles()
     static const std::vector<SNAP_TOGGLE> toggles = {
         { SNAP_TOGGLE_ID::GRIDS, _( "Grids" ), true, true, tracks },
         { SNAP_TOGGLE_ID::GUIDES, _( "Guides" ), false, false, noEquivalent },
-        { SNAP_TOGGLE_ID::AXES, _( "Axes" ), false, false, _( "Axis alignment is not built yet" ) },
+        { SNAP_TOGGLE_ID::AXES, _( "Axes" ), false, true, tracks },
         { SNAP_TOGGLE_ID::TRACK_VERTICES, _( "Track Vertices" ), true, true, tracks },
         { SNAP_TOGGLE_ID::TRACK_LINES, _( "Track Lines" ), false, true, tracks },
         { SNAP_TOGGLE_ID::ARC_CENTERS, _( "Arc Centers" ), true, false, noEquivalent },
@@ -65,6 +65,7 @@ bool IsSnapToggleOn( SNAP_TOGGLE_ID aId, const SNAP_TOGGLE_SETTINGS& aSettings )
     switch( aId )
     {
     case SNAP_TOGGLE_ID::GRIDS: return aSettings.m_isGridSnapping;
+    case SNAP_TOGGLE_ID::AXES: return aSettings.m_isAxisAlignment;
 
     // KiCad snaps to a track's ends and to its line with the one Tracks setting
     case SNAP_TOGGLE_ID::TRACK_VERTICES:
@@ -84,6 +85,7 @@ bool SetSnapToggle( SNAP_TOGGLE_ID aId, bool aIsOn, SNAP_TOGGLE_SETTINGS& aSetti
     switch( aId )
     {
     case SNAP_TOGGLE_ID::GRIDS: aSettings.m_isGridSnapping = aIsOn; return true;
+    case SNAP_TOGGLE_ID::AXES: aSettings.m_isAxisAlignment = aIsOn; return true;
 
     case SNAP_TOGGLE_ID::TRACK_VERTICES:
     case SNAP_TOGGLE_ID::TRACK_LINES: aSettings.m_magnetic.tracks = option; return true;

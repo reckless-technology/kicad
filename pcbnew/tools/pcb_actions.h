@@ -211,6 +211,7 @@ public:
     static TOOL_ACTION propertiesWhileMoving;
     static TOOL_ACTION cycleNetLineModeWhileMoving;
     static TOOL_ACTION toggleConnectingCopperWhileMoving;
+    static TOOL_ACTION toggleComponentRerouteWhileMoving;
     static TOOL_ACTION cycleComponentPushWhileMoving;
     static TOOL_ACTION snapOptionsWhileMoving;
     static TOOL_ACTION rotateCcwWhilePlacing;

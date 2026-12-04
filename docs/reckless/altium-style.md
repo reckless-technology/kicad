@@ -781,7 +781,7 @@ have it.
 - **The move lines** of the heads-up display (`HEADS_UP_MOVE`, `BuildHeadsUpMoveLines`): "Moving 1 Object(s)", the
   offset from the pick-up point, and for a single footprint its rotation since the pick-up and its side (Top or Bottom, Altium's words). The push,
   re-route and net-line fields of Altium's line come with the parts that build them and are not shown as placeholders.
-- **Not in part 1:** `R`, `Shift+R` and the `Ctrl` and `Shift` alignment guides while moving, and the live DRC count.
+- **Not in part 1:** `R`, `Shift+R` and the `Ctrl` and `Shift` alignment guides while moving, and the live DRC count (`R` is in part 3, `Shift+R` and Axes in #295 below).
 
 **As built (part 2 of #205, net line modes and the anchor).**
 
@@ -815,7 +815,7 @@ have it.
   (`snapOptionsWhileMoving`) opens a modal panel of Altium's sixteen snap toggles at the pointer, so the part stops
   following the mouse; Esc closes it. Five are switches of KiCad's own snapping: Grids (grid snapping), Pad Centers
   (magnetic pads), Track Vertices and Track Lines (both the one magnetic Tracks setting) and Board Shape (magnetic
-  graphics). The other eleven (Guides, Axes, Arc Centers, Intersections, Pad Vertices, Pad Edges, Via Centers, Texts,
+  graphics); Axes, since #295, is a sixth, a setting of its own (below). The other ten (Guides, Arc Centers, Intersections, Pad Vertices, Pad Edges, Via Centers, Texts,
   Regions, Footprint Origins, 3D Body Snap Points) are shown disabled with a tooltip.
 - **Move Component** taken by a click on a pad grabs the part at that pad's center; Esc puts the part back and leaves the
   command asking for a part, and a second Esc ends it.
@@ -828,7 +828,30 @@ have it.
   Checking. A click or a key during a run cancels it (the markers found so far stay, and the status bar says the run
   was incomplete); a commit during a run supersedes it and the whole is done again. Accepting the rules editor with
   a changed rule checks the whole board. Every kind that can run on-line is on until it is turned off.
-- **Not built yet:** `Shift+R` (component re-route), the Axes alignment line and the live DRC count while an object is dragged.
+- **`Shift+R` while moving footprints is Component Re-route** (#295), `pcbnew.InteractiveEdit.toggleComponentRerouteWhileMoving`
+  (a context action; the display says "Moving [Component Re-route : Off]" or "On"). Re-route On means the router's
+  footprint drag (`ROUTER_TOOL::InlineDrag`, the "Drag" actions' footprint case) carries the move, so the tracks on the
+  parts' pads follow them. **The move and the drag are two loops, not one, so Shift+R hands over between them** rather than
+  switching live: the move puts the board back as it was picked up (`Move()` reverts its commit, as for Esc), and posts
+  the router's drag with a `MOVE_HAND_OVER` (the offset so far) on the frame; the drag starts with its origin at the
+  pick-up, `p = cursor - offset`, and primes itself to the cursor, so the part has not moved on the screen. Shift+R in the
+  drag (the router's `cycleRouterModeWhileRouting` alias, which arrives as `cycleRouterMode`) stops it without
+  committing and posts the move the same way, with the drag's offset, which the move applies as its first step from
+  the reference point. **Nothing is committed in either hand-over, so the drop (a click) is one undo step whichever loop it
+  ends in**, and Esc in either puts everything back (Move Component asks for another part, as before). The setting
+  lasts for the session, on the frame: with it On a move of footprints starts on the router's drag at once. It applies
+  to footprints with copper pads, in the board editor, moved as they are: a part already rotated or flipped in this
+  move refuses (the drag has no rotation to carry; the display says so), and rotating or flipping inside the router's drag
+  is not offered. Move Individually and moves with Shift+Tab's carried copper stay plain moves.
+- **Axes (Ctrl+E) is an alignment of the pick point** (#295, `pcb_axis_alignment.{h,cpp}`): with it on, the point being
+  carried takes the x of the nearest hotspot column and the y of the nearest row within ten screen pixels, each
+  axis on its own. Hotspots are the centers of the pads and vias and the ends of the tracks on visible layers that
+  stay (the object snaps of Pad Centers, Via Centers and Track Vertices are not consulted, Axes is its own switch, off
+  until turned on, and lasts for the session on the frame). A thin line runs from each aligned hotspot to the point, with a
+  small ring at the point, drawn white or black, whichever has the higher contrast ratio with the canvas (luminance, not
+  hue), and the status bar's tool field names the objects in brackets, "[Pad R1-2] [Via]". It works in the move and in the
+  router's drag. Ctrl, which suspends snapping, suspends it. The guides of Altium's Guides snap are not built.
+- **Not built yet:** the live DRC count while an object is dragged.
 
 ### 5.8 Routing
 
@@ -1732,7 +1755,7 @@ small action is wanted; - no KiCad counterpart, left out.
 | `Shift+Tab` | take the copper between the moving components along, or leave it | - |
 | `N` | cycle the net-line connect mode (pad to pad and others) | - |
 | hold `Ctrl` / hold `Shift` | align to component edges / to pads | - |
-| `Shift+R` | toggle re-routing the component's tracks as it moves | - |
+| `Shift+R` | toggle re-routing the component's tracks as it moves | `toggleComponentRerouteWhileMoving` (#295) |
 | `Shift+Ctrl+G` | gloss effort | - |
 | numpad `+` `-` `*` | next / previous / next signal layer | = (6.4) |
 
