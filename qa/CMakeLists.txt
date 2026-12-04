@@ -50,7 +50,8 @@ endfunction()
 macro(setup_qa_env target_name)
     set( MACOS_BIN "" )
     if( APPLE AND ${target_name} STREQUAL "qa_cli" )
-        set( MACOS_BIN "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/kicad/KiCad.app/Contents/MacOS" )
+        # The bundle directory the CLI is built into (OSX_BUNDLE_BUILD_BIN_DIR, from ${KICAD_BUNDLE_NAME}.app).
+        set( MACOS_BIN "PATH=path_list_prepend:${OSX_BUNDLE_BUILD_BIN_DIR}" )
     endif()
 
     set( VCPKG_BIN "" )

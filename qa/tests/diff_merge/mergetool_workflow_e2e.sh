@@ -27,6 +27,21 @@ if [ -z "$KICAD_CLI" ] || [ ! -x "$KICAD_CLI" ]; then
     exit 2
 fi
 
+# Isolate the CLI's user folders as qa/tests/cli/conftest.py does. On macOS, startup opens ~/Documents, which blocks
+# forever in a non-GUI context with no privacy consent, so every CLI call gets temporary folders instead.
+isolated_home=$( mktemp -d )
+trap 'rm -rf "$isolated_home"' EXIT
+for folder in cache documents data state xdg-config; do
+    mkdir "$isolated_home/$folder"
+done
+export KICAD_CACHE_HOME="$isolated_home/cache"
+export KICAD_DOCUMENTS_HOME="$isolated_home/documents"
+export XDG_CACHE_HOME="$isolated_home/cache"
+export XDG_DATA_HOME="$isolated_home/data"
+export XDG_STATE_HOME="$isolated_home/state"
+export XDG_CONFIG_HOME="$isolated_home/xdg-config"
+export KICAD_QA_SCRATCH_HOME="$isolated_home"
+
 run_mergetool()
 {
     if [ "${#RUNNER[@]}" -gt 0 ]; then
@@ -74,7 +89,7 @@ if [ ! -f "$FIXTURE_BOARD" ]; then
 fi
 
 tmpdir=$( mktemp -d )
-trap 'rm -rf "$tmpdir"' EXIT
+trap 'rm -rf "$tmpdir" "$isolated_home"' EXIT
 
 export KICAD_CONFIG_HOME="$tmpdir/config"
 
