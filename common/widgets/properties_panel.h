@@ -25,6 +25,7 @@
 #include <wx/timer.h>
 
 #include <tool/selection.h>
+#include <widgets/document_properties.h>
 
 #include <bitmaps/bitmaps_list.h>
 #include <vector>
@@ -82,7 +83,34 @@ public:
     void SetSplitterProportion( float aProportion );
     float SplitterProportion() const { return m_splitter_key_proportion; }
 
+    /// @return true while the grid shows the document's own properties because nothing is selected
+    bool ShowsDocumentProperties() const { return m_documentMode; }
+
+    /// The document row with this key, as the grid last built it, or nullptr.
+    const DOCUMENT_PROPERTY* FindDocumentProperty( const wxString& aKey ) const;
+
+    /**
+     * Re-read every document row from the real settings and update the rows that changed; rebuild the grid when
+     * the set of rows or a row's choices changed.  Does nothing unless the grid shows the document properties.
+     */
+    void RefreshDocumentProperties( bool aIncludeInfo = true );
+
 protected:
+    /**
+     * The document-level properties to show when nothing is selected, as Altium's Properties panel does.
+     * An editor that has none returns an empty set and the panel keeps its "No objects selected" caption.
+     */
+    virtual DOCUMENT_PROPERTIES documentProperties() { return {}; }
+
+    /// The caption over the document properties, e.g. "Board".
+    virtual wxString documentTitle() { return wxEmptyString; }
+
+    /// Fill the grid from documentProperties(); @return false when there are none.
+    bool rebuildDocumentProperties( bool aIncludeInfo = true );
+
+    /// Apply an edit of a document row to the real setting.  @return true when the event was a document edit.
+    bool onDocumentValueChanged( wxPropertyGridEvent& aEvent );
+
     /**
      * Generates the property grid for a given selection of items.
      *
@@ -210,6 +238,12 @@ protected:
 
     /// Key of a freshly-added blank field/custom property awaiting a name from the user.
     wxString m_pendingNewKey;
+
+    /// True while the grid shows documentProperties() rather than the properties of a selection.
+    bool m_documentMode = false;
+
+    /// The rows the grid was last built from (their closures read the real settings).
+    DOCUMENT_PROPERTIES m_documentRows;
 };
 
 

@@ -52,6 +52,10 @@ public:
     PCB_BASE_EDIT_FRAME* GetFrame() const { return m_frame; }
 
 protected:
+    /// The board's own properties, shown while nothing is selected in the board editor
+    DOCUMENT_PROPERTIES documentProperties() override;
+    wxString            documentTitle() override;
+
     void rebuildProperties( const SELECTION& aSelection ) override;
     wxPGProperty* createPGProperty( const PROPERTY_BASE* aProperty ) const override;
     bool getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue ) override;

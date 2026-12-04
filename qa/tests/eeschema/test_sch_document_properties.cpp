@@ -1,0 +1,228 @@
+/*
+ * This program source code file is part of KICAD, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <page_info.h>
+#include <project/sch_project_settings.h>
+#include <settings/snap_settings.h>
+#include <widgets/sch_document_properties.h>
+
+using namespace SCH_DOCUMENT_KEYS;
+
+namespace
+{
+struct FIXTURE
+{
+    PAGE_INFO                    page = PAGE_INFO( PAGE_SIZE_TYPE::A4 );
+    SCH_SELECTION_FILTER_OPTIONS filter;
+    SNAP_INFERENCE_SETTINGS      inference;
+    KIGFX::GRID_SNAPPING         gridSnapping = KIGFX::GRID_SNAPPING::ALWAYS;
+    EDA_UNITS                    units = EDA_UNITS::MM;
+    int                          gridIndex = 2;
+    bool                         gridVisible = true;
+    int                          filterNotices = 0;
+
+    DOCUMENT_PROPERTIES Rows()
+    {
+        SCH_DOCUMENT_STORES stores;
+        stores.getPage = [this]() -> const PAGE_INFO&
+        {
+            return page;
+        };
+        stores.filter = &filter;
+        stores.inference = &inference;
+        stores.gridSnapping = &gridSnapping;
+        stores.getUnits = [this]()
+        {
+            return units;
+        };
+        stores.setUnits = [this]( EDA_UNITS aUnits )
+        {
+            units = aUnits;
+        };
+        stores.gridNames = []()
+        {
+            wxArrayString names;
+            names.Add( "a" );
+            names.Add( "b" );
+            names.Add( "c" );
+            return names;
+        };
+        stores.getGridIndex = [this]()
+        {
+            return gridIndex;
+        };
+        stores.selectGrid = [this]( int aIndex )
+        {
+            gridIndex = aIndex;
+        };
+        stores.getGridVisible = [this]()
+        {
+            return gridVisible;
+        };
+        stores.setGridVisible = [this]( bool aVisible )
+        {
+            gridVisible = aVisible;
+        };
+        stores.filterChanged = [this]()
+        {
+            filterNotices++;
+        };
+        return BuildSchDocumentProperties( stores );
+    }
+};
+
+
+const DOCUMENT_PROPERTY& row( const DOCUMENT_PROPERTIES& aRows, const wxString& aKey )
+{
+    for( const DOCUMENT_PROPERTY& candidate : aRows )
+    {
+        if( candidate.key == aKey )
+            return candidate;
+    }
+
+    BOOST_FAIL( "no row " + aKey.ToStdString() );
+    return aRows.front();
+}
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( SchDocumentProperties )
+
+
+BOOST_AUTO_TEST_CASE( EditingAFilterRowChangesTheSelectionFilter )
+{
+    FIXTURE             fixture;
+    DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    struct CASE
+    {
+        const wxString& key;
+        bool SCH_SELECTION_FILTER_OPTIONS::* member;
+    };
+
+    const CASE cases[] = { { FILTER_LOCKED, &SCH_SELECTION_FILTER_OPTIONS::lockedItems },
+                           { FILTER_SYMBOLS, &SCH_SELECTION_FILTER_OPTIONS::symbols },
+                           { FILTER_TEXT, &SCH_SELECTION_FILTER_OPTIONS::text },
+                           { FILTER_WIRES, &SCH_SELECTION_FILTER_OPTIONS::wires },
+                           { FILTER_LABELS, &SCH_SELECTION_FILTER_OPTIONS::labels },
+                           { FILTER_PINS, &SCH_SELECTION_FILTER_OPTIONS::pins },
+                           { FILTER_GRAPHICS, &SCH_SELECTION_FILTER_OPTIONS::graphics },
+                           { FILTER_IMAGES, &SCH_SELECTION_FILTER_OPTIONS::images },
+                           { FILTER_RULE_AREAS, &SCH_SELECTION_FILTER_OPTIONS::ruleAreas },
+                           { FILTER_OTHER, &SCH_SELECTION_FILTER_OPTIONS::otherItems } };
+
+    for( const CASE& item : cases )
+    {
+        BOOST_TEST_CONTEXT( item.key )
+        {
+            int before = fixture.filterNotices;
+
+            row( rows, item.key ).setBool( false );
+            BOOST_CHECK( !( fixture.filter.*item.member ) );
+            BOOST_CHECK_EQUAL( fixture.filterNotices, before + 1 );
+
+            row( rows, item.key ).setBool( true );
+            BOOST_CHECK( fixture.filter.*item.member );
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( AllItemsSwitchesEveryKindButLockedItems )
+{
+    FIXTURE             fixture;
+    DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    fixture.filter.lockedItems = true;
+    row( rows, FILTER_ALL ).setBool( false );
+
+    BOOST_CHECK( !fixture.filter.Any() );
+    BOOST_CHECK( fixture.filter.lockedItems );
+
+    row( rows, FILTER_ALL ).setBool( true );
+    BOOST_CHECK( fixture.filter.All() );
+}
+
+
+BOOST_AUTO_TEST_CASE( GeneralRowsEditTheRealSettings )
+{
+    FIXTURE             fixture;
+    DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    row( rows, SNAP_GRID ).setIndex( 2 );
+    BOOST_CHECK( fixture.gridSnapping == KIGFX::GRID_SNAPPING::NEVER );
+
+    row( rows, SNAP_OBJECT_GEOMETRY ).setBool( false );
+    row( rows, SNAP_CONSTRUCTION ).setBool( false );
+    row( rows, SNAP_TANGENT_NORMAL ).setBool( true );
+    row( rows, SNAP_ALIGNMENT ).setBool( true );
+    BOOST_CHECK( !fixture.inference.objectGeometry );
+    BOOST_CHECK( !fixture.inference.constructionExtensions );
+    BOOST_CHECK( fixture.inference.tangentNormal );
+    BOOST_CHECK( fixture.inference.alignmentDistribution );
+
+    row( rows, GRID_CURRENT ).setIndex( 0 );
+    BOOST_CHECK_EQUAL( fixture.gridIndex, 0 );
+
+    row( rows, GRID_VISIBLE ).setBool( false );
+    BOOST_CHECK( !fixture.gridVisible );
+
+    row( rows, UNITS ).setIndex( 1 );
+    BOOST_CHECK( fixture.units == EDA_UNITS::MILS );
+}
+
+
+BOOST_AUTO_TEST_CASE( ChangingASettingElsewhereChangesWhatTheRowsRead )
+{
+    FIXTURE             fixture;
+    DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    fixture.filter.wires = false;
+    fixture.inference.alignmentDistribution = true;
+    fixture.gridSnapping = KIGFX::GRID_SNAPPING::WITH_GRID;
+    fixture.units = EDA_UNITS::INCH;
+    fixture.gridIndex = 1;
+    fixture.gridVisible = false;
+
+    BOOST_CHECK( !row( rows, FILTER_WIRES ).getBool() );
+    BOOST_CHECK( !row( rows, FILTER_ALL ).getBool() );
+    BOOST_CHECK( row( rows, SNAP_ALIGNMENT ).getBool() );
+    BOOST_CHECK_EQUAL( row( rows, SNAP_GRID ).getIndex(), 1 );
+    BOOST_CHECK_EQUAL( row( rows, UNITS ).getIndex(), 2 );
+    BOOST_CHECK_EQUAL( row( rows, GRID_CURRENT ).getIndex(), 1 );
+    BOOST_CHECK( !row( rows, GRID_VISIBLE ).getBool() );
+}
+
+
+BOOST_AUTO_TEST_CASE( PageRowsAreReadOnlyAndFollowThePage )
+{
+    FIXTURE             fixture;
+    DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    BOOST_CHECK( row( rows, PAGE_SIZE ).IsReadOnly() );
+    BOOST_CHECK_EQUAL( row( rows, PAGE_SIZE ).getText(), wxString( "A4" ) );
+
+    fixture.page = PAGE_INFO( PAGE_SIZE_TYPE::A3 );
+    BOOST_CHECK_EQUAL( row( rows, PAGE_SIZE ).getText(), wxString( "A3" ) );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()

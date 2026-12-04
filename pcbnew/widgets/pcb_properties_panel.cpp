@@ -68,6 +68,13 @@
 #include <widgets/unit_binder.h>
 
 #include <memory>
+#include <widgets/pcb_document_properties.h>
+#include <dialogs/panel_snapping.h>
+#include <tool/actions.h>
+#include <tool/grid_menu.h>
+#include <settings/app_settings.h>
+#include <pcbnew_settings.h>
+#include <pcb_edit_frame.h>
 #include <vector>
 #include <wx/combobox.h>
 
@@ -883,6 +890,99 @@ SELECTION PCB_PROPERTIES_PANEL::filterOutReadOnlyGenChildren( const SELECTION& a
 }
 
 
+wxString PCB_PROPERTIES_PANEL::documentTitle()
+{
+    return _( "Board" );
+}
+
+
+DOCUMENT_PROPERTIES PCB_PROPERTIES_PANEL::documentProperties()
+{
+    // Only the board editor has a board of its own to show; the footprint editor falls back to the footprint
+    if( !m_frame->IsType( FRAME_PCB_EDITOR ) || !m_frame->GetBoard() || !m_frame->GetToolManager() )
+        return {};
+
+    PCB_BASE_EDIT_FRAME* frame = m_frame;
+    PCB_SELECTION_TOOL*  selTool = frame->GetToolManager()->GetTool<PCB_SELECTION_TOOL>();
+    PCBNEW_SETTINGS*     cfg = frame->GetPcbNewSettings();
+
+    if( !selTool || !cfg )
+        return {};
+
+    PCB_DOCUMENT_STORES stores;
+    stores.board = frame->GetBoard();
+    stores.filter = &selTool->GetFilter();
+    stores.magnetic = &cfg->m_MagneticItems;
+    stores.inference = &cfg->m_SnapInference;
+    stores.gridSnapping = &frame->GetGalDisplayOptions().m_gridSnapping;
+
+    stores.getUnits = [frame]()
+    {
+        return frame->GetUserUnits();
+    };
+    stores.setUnits = [frame]( EDA_UNITS aUnits )
+    {
+        // The same actions the Units menu runs
+        switch( aUnits )
+        {
+        case EDA_UNITS::MILS: frame->GetToolManager()->RunAction( ACTIONS::milsUnits ); break;
+        case EDA_UNITS::INCH: frame->GetToolManager()->RunAction( ACTIONS::inchesUnits ); break;
+        default: frame->GetToolManager()->RunAction( ACTIONS::millimetersUnits ); break;
+        }
+    };
+
+    stores.gridNames = [frame]()
+    {
+        wxArrayString names;
+        GRID_MENU::BuildChoiceList( &names, frame->GetWindowSettings( frame->config() ), frame );
+        return names;
+    };
+    stores.getGridIndex = [frame]()
+    {
+        return frame->GetWindowSettings( frame->config() )->grid.last_size_idx;
+    };
+    stores.selectGrid = [frame]( int aIndex )
+    {
+        // The same action the grid box and the grid menu run
+        frame->GetToolManager()->RunAction( ACTIONS::gridPreset, aIndex );
+    };
+    stores.getGridVisible = [frame]()
+    {
+        return frame->IsGridVisible();
+    };
+    stores.setGridVisible = [frame]( bool aVisible )
+    {
+        frame->SetGridVisibility( aVisible );
+    };
+    stores.getGridOrigin = [frame]( bool aX )
+    {
+        return static_cast<long long>( aX ? frame->GetGridOrigin().x : frame->GetGridOrigin().y );
+    };
+    stores.setGridOrigin = [frame]( bool aX, long long aValue )
+    {
+        VECTOR2D origin( frame->GetGridOrigin() );
+
+        if( aX )
+            origin.x = static_cast<double>( aValue );
+        else
+            origin.y = static_cast<double>( aValue );
+
+        // The tool takes the point's ownership
+        frame->GetToolManager()->RunAction( ACTIONS::gridSetOrigin, new VECTOR2D( origin ) );
+    };
+    stores.filterChanged = [frame]()
+    {
+        frame->RefreshSelectionFilterPanel();
+    };
+    stores.formatLength = [frame]( long long aValue )
+    {
+        return frame->MessageTextFromValue( static_cast<double>( aValue ) );
+    };
+
+    return BuildPcbDocumentProperties( stores );
+}
+
+
 void PCB_PROPERTIES_PANEL::rebuildProperties( const SELECTION& aRawSelection )
 {
     // Strip read-only generator children (like stitch vias)
@@ -964,6 +1064,10 @@ PROPERTY_BASE* PCB_PROPERTIES_PANEL::getPropertyFromEvent( const wxPropertyGridE
 void PCB_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEvent )
 {
     if( m_SuppressGridChangeEvents > 0 )
+        return;
+
+    // The board's own rows have nothing to validate here: a length that does not parse is refused when applied
+    if( m_documentMode )
         return;
 
     EDA_ITEM* item = getFrontItem();
@@ -1071,6 +1175,9 @@ void PCB_PROPERTIES_PANEL::applyConfirmedScale( const wxString& aPropName, const
 void PCB_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
 {
     if( m_SuppressGridChangeEvents > 0 )
+        return;
+
+    if( onDocumentValueChanged( aEvent ) )
         return;
 
     SELECTION fallbackSelection;

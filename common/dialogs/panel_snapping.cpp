@@ -55,7 +55,7 @@ MAGNETIC_OPTIONS MagneticSnapValue( const std::vector<MAGNETIC_OPTIONS>& aOption
 }
 
 
-static wxString magneticOptionLabel( MAGNETIC_OPTIONS aOption )
+wxString MagneticSnapLabel( MAGNETIC_OPTIONS aOption )
 {
     switch( aOption )
     {
@@ -68,10 +68,20 @@ static wxString magneticOptionLabel( MAGNETIC_OPTIONS aOption )
 }
 
 
+wxArrayString GridSnapLabels()
+{
+    wxArrayString labels;
+    labels.Add( _( "Always" ) );
+    labels.Add( _( "When grid shown" ) );
+    labels.Add( _( "Never" ) );
+    return labels;
+}
+
+
 static void fillMagneticChoice( wxChoice* aChoice, const std::vector<MAGNETIC_OPTIONS>& aOptions )
 {
     for( MAGNETIC_OPTIONS option : aOptions )
-        aChoice->Append( magneticOptionLabel( option ) );
+        aChoice->Append( MagneticSnapLabel( option ) );
 }
 
 

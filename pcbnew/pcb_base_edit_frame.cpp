@@ -120,6 +120,16 @@ PCB_BASE_EDIT_FRAME::~PCB_BASE_EDIT_FRAME()
 }
 
 
+void PCB_BASE_EDIT_FRAME::RefreshSelectionFilterPanel()
+{
+    if( !m_selectionFilterPanel || !GetToolManager() )
+        return;
+
+    if( PCB_SELECTION_TOOL* selTool = GetToolManager()->GetTool<PCB_SELECTION_TOOL>() )
+        m_selectionFilterPanel->SetCheckboxesFromFilter( selTool->GetFilter() );
+}
+
+
 void PCB_BASE_EDIT_FRAME::doCloseWindow()
 {
     SETTINGS_MANAGER* mgr = GetSettingsManager();

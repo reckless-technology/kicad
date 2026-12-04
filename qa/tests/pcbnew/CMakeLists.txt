@@ -55,6 +55,7 @@ set( QA_PCBNEW_SRCS
     test_text_var_reactive.cpp
     test_clipboard_group.cpp
     test_board_statistics.cpp
+    test_pcb_document_properties.cpp
     test_cam_backdrill.cpp
     test_backdrill_properties.cpp
     test_clip_line_to_pad.cpp

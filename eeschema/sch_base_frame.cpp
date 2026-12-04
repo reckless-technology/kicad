@@ -1010,6 +1010,16 @@ void SCH_BASE_FRAME::OnSymChangeDebounceTimer( wxTimerEvent& aEvent )
 }
 
 
+void SCH_BASE_FRAME::RefreshSelectionFilterPanel()
+{
+    if( !m_selectionFilterPanel )
+        return;
+
+    if( SCH_SELECTION_TOOL* selTool = GetSelectionTool() )
+        m_selectionFilterPanel->SetCheckboxesFromFilter( selTool->GetFilter() );
+}
+
+
 SCH_SELECTION_TOOL* SCH_BASE_FRAME::GetSelectionTool()
 {
     if( m_toolManager )

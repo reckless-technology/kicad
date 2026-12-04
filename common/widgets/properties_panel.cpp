@@ -26,6 +26,7 @@
 #include <eda_item.h>
 #include <i18n_utility.h>
 #include <import_export.h>
+#include <macros.h>
 #include <pgm_base.h>
 #include <properties/pg_cell_renderer.h>
 #include <properties/pg_properties.h>
@@ -35,6 +36,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <optional>
 #include <set>
 
 #include <wx/clipbrd.h>
@@ -212,6 +214,18 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
               UpdateData();
           },
           m_deferredRebuildTimer.GetId() );
+
+    // With nothing selected the rows mirror settings that other parts of the editor change (the grid box, the
+    // Selection Filter pane, a dialog), so each idle pass re-reads them.  This is cheap: the rows are a few dozen
+    // getters, and the row text of the board summary is not read on idle.
+    Bind( wxEVT_UPDATE_UI,
+          [this]( wxUpdateUIEvent& aEvent )
+          {
+              if( m_documentMode && m_SuppressGridChangeEvents == 0 && IsShownOnScreen() )
+                  RefreshDocumentProperties( false );
+
+              aEvent.Skip();
+          } );
 }
 
 
@@ -285,6 +299,242 @@ SUPPRESS_GRID_CHANGED_EVENTS::~SUPPRESS_GRID_CHANGED_EVENTS()
 }
 
 
+namespace
+{
+/// The grid name of a document row's category, which cannot collide with a row's key.
+wxString documentCategoryName( const wxString& aGroup )
+{
+    return wxS( "category:" ) + aGroup;
+}
+} // namespace
+
+
+const DOCUMENT_PROPERTY* PROPERTIES_PANEL::FindDocumentProperty( const wxString& aKey ) const
+{
+    for( const DOCUMENT_PROPERTY& row : m_documentRows )
+    {
+        if( row.key == aKey )
+            return &row;
+    }
+
+    return nullptr;
+}
+
+
+namespace
+{
+/// True when two document sets have the same rows in the same order, so the grid only needs new values.
+bool sameDocumentShape( const DOCUMENT_PROPERTIES& aLeft, const DOCUMENT_PROPERTIES& aRight )
+{
+    if( aLeft.size() != aRight.size() )
+        return false;
+
+    for( size_t ii = 0; ii < aLeft.size(); ++ii )
+    {
+        const DOCUMENT_PROPERTY& left = aLeft[ii];
+        const DOCUMENT_PROPERTY& right = aRight[ii];
+
+        if( left.key != right.key || left.kind != right.kind || left.label != right.label
+            || left.choices != right.choices || left.IsReadOnly() != right.IsReadOnly() )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+} // namespace
+
+
+bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
+{
+    DOCUMENT_PROPERTIES rows = documentProperties();
+
+    if( rows.empty() )
+        return false;
+
+    bool sameShape = m_documentMode && sameDocumentShape( rows, m_documentRows );
+
+    // Same message as the selection's rebuild: wxPG keeps the old rows while one of its own events is processed
+    if( !sameShape && static_cast<PROPERTIES_PANEL_GRID*>( m_grid )->IsProcessingWxPGEvent() )
+    {
+        m_deferredRebuildTimer.StartOnce( 1 );
+        return true;
+    }
+
+    m_documentRows = std::move( rows );
+    m_caption->SetLabel( documentTitle() );
+
+    SUPPRESS_GRID_CHANGED_EVENTS raii( this );
+
+    if( sameShape )
+    {
+        // A row being typed into keeps what the user is typing; a check box or a choice that was just
+        // set is not being typed into, and has to follow the setting like every other row
+        wxPGProperty* typedInto = m_grid->IsEditorFocused() ? m_grid->GetSelection() : nullptr;
+
+        for( const DOCUMENT_PROPERTY& row : m_documentRows )
+        {
+            wxPGProperty* pgProp = m_grid->GetPropertyByName( row.key );
+
+            if( !pgProp
+                || ( pgProp == typedInto
+                     && ( row.kind == DOCUMENT_PROPERTY::KIND::LENGTH || row.kind == DOCUMENT_PROPERTY::KIND::TEXT ) ) )
+            {
+                continue;
+            }
+
+            switch( row.kind )
+            {
+            case DOCUMENT_PROPERTY::KIND::BOOL:
+                if( pgProp->GetValue().GetBool() != row.getBool() )
+                    pgProp->SetValue( row.getBool() );
+
+                break;
+
+            case DOCUMENT_PROPERTY::KIND::CHOICE:
+                if( pgProp->GetValue().GetLong() != row.getIndex() )
+                    pgProp->SetValue( static_cast<long>( row.getIndex() ) );
+
+                break;
+
+            case DOCUMENT_PROPERTY::KIND::LENGTH:
+            {
+                wxString text = m_frame->StringFromValue( static_cast<double>( row.getLength() ), true );
+
+                if( pgProp->GetValueAsString() != text )
+                    pgProp->SetValueFromString( text );
+
+                break;
+            }
+
+            case DOCUMENT_PROPERTY::KIND::INFO:
+                if( !aIncludeInfo )
+                    break;
+
+                KI_FALLTHROUGH;
+
+            case DOCUMENT_PROPERTY::KIND::TEXT:
+            {
+                wxString text = row.getText();
+
+                if( pgProp->GetValueAsString() != text )
+                    pgProp->SetValueFromString( text );
+
+                break;
+            }
+            }
+        }
+
+        return true;
+    }
+
+    if( m_grid->IsEditorFocused() )
+        m_grid->CommitChangesFromEditor();
+
+    m_grid->Clear();
+    m_displayed.clear();
+    m_documentMode = true;
+
+    wxPGProperty* category = nullptr;
+    wxString      currentGroup;
+
+    for( const DOCUMENT_PROPERTY& row : m_documentRows )
+    {
+        if( !category || row.group != currentGroup )
+        {
+            currentGroup = row.group;
+            category = new wxPropertyCategory( wxGetTranslation( row.group ), documentCategoryName( row.group ) );
+            m_grid->Append( category );
+        }
+
+        wxPGProperty* pgProp = nullptr;
+
+        switch( row.kind )
+        {
+        case DOCUMENT_PROPERTY::KIND::BOOL:
+            pgProp = new wxBoolProperty( row.label, row.key, row.getBool() );
+            pgProp->SetAttribute( wxPG_BOOL_USE_CHECKBOX, true );
+            break;
+
+        case DOCUMENT_PROPERTY::KIND::CHOICE:
+        {
+            wxPGChoices choices( row.choices );
+            pgProp = new wxEnumProperty( row.label, row.key, choices, row.getIndex() );
+            break;
+        }
+
+        case DOCUMENT_PROPERTY::KIND::LENGTH:
+            pgProp = new wxStringProperty( row.label, row.key,
+                                           m_frame->StringFromValue( static_cast<double>( row.getLength() ), true ) );
+            break;
+
+        case DOCUMENT_PROPERTY::KIND::TEXT:
+        case DOCUMENT_PROPERTY::KIND::INFO: pgProp = new wxStringProperty( row.label, row.key, row.getText() ); break;
+        }
+
+        m_grid->AppendIn( category, pgProp );
+
+        if( row.IsReadOnly() )
+            m_grid->SetPropertyReadOnly( pgProp );
+    }
+
+    m_grid->RefreshGrid();
+    return true;
+}
+
+
+void PROPERTIES_PANEL::RefreshDocumentProperties( bool aIncludeInfo )
+{
+    if( m_documentMode )
+        rebuildDocumentProperties( aIncludeInfo );
+}
+
+
+bool PROPERTIES_PANEL::onDocumentValueChanged( wxPropertyGridEvent& aEvent )
+{
+    if( !m_documentMode )
+        return false;
+
+    const DOCUMENT_PROPERTY* row = FindDocumentProperty( aEvent.GetPropertyName() );
+
+    if( !row || row->IsReadOnly() )
+        return true;
+
+    wxVariant value = aEvent.GetPropertyValue();
+
+    // Copy it: applying the edit may rebuild the rows the pointer is into
+    DOCUMENT_PROPERTY edited = *row;
+
+    switch( edited.kind )
+    {
+    case DOCUMENT_PROPERTY::KIND::BOOL: edited.setBool( value.GetBool() ); break;
+
+    case DOCUMENT_PROPERTY::KIND::CHOICE: edited.setIndex( static_cast<int>( value.GetLong() ) ); break;
+
+    case DOCUMENT_PROPERTY::KIND::LENGTH:
+    {
+        std::optional<int> parsed = m_frame->OptionalValueFromString( value.GetString() );
+
+        if( parsed )
+            edited.setLength( *parsed );
+        else
+            m_frame->ShowInfoBarError( _( "Invalid length." ) );
+
+        break;
+    }
+
+    case DOCUMENT_PROPERTY::KIND::TEXT: edited.setText( value.GetString() ); break;
+
+    case DOCUMENT_PROPERTY::KIND::INFO: break;
+    }
+
+    // The setting may have normalized what was typed, or moved other rows (the All switch of a filter)
+    RefreshDocumentProperties();
+    return true;
+}
+
+
 void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
 {
     SUPPRESS_GRID_CHANGED_EVENTS raii( this );
@@ -315,12 +565,26 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
 
     if( aSelection.Empty() )
     {
-        m_caption->SetLabel( _( "No objects selected" ) );
         hideCategoryButtons();
+
+        // Altium's Properties panel is never empty: with nothing selected it shows the document's own properties
+        if( rebuildDocumentProperties() )
+            return;
+
+        m_caption->SetLabel( _( "No objects selected" ) );
         reset();
         return;
     }
-    else if( aSelection.Size() == 1 )
+
+    if( m_documentMode )
+    {
+        // Leaving the document rows: the selection's rows are built from an empty grid
+        reset();
+        m_documentMode = false;
+        m_documentRows.clear();
+    }
+
+    if( aSelection.Size() == 1 )
     {
         m_caption->SetLabel( aSelection.Front()->GetFriendlyName() );
     }
