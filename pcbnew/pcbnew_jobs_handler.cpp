@@ -237,6 +237,11 @@ PCBNEW_JOBS_HANDLER::PCBNEW_JOBS_HANDLER( KIWAY* aKiway ) :
               {
                   return true;
               } );
+    Register( "fp_export_altium", std::bind( &PCBNEW_JOBS_HANDLER::JobFpExportAltium, this, std::placeholders::_1 ),
+              []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
+              {
+                  return true;
+              } );
     Register( "pcb_import", std::bind( &PCBNEW_JOBS_HANDLER::JobImport, this, std::placeholders::_1 ),
               []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
               {
@@ -2192,8 +2197,86 @@ int PCBNEW_JOBS_HANDLER::JobExportAltium( JOB* aJob )
     }
     catch( const IO_ERROR& ioe )
     {
+        job->m_report.m_directory = directory;
+        job->m_report.AddFailure( wxS( "PcbDoc" ), ioe.What() );
         m_reporter->Report( wxString::Format( _( "Error exporting to Altium Designer: %s\n" ), ioe.What() ),
                             RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+    }
+
+    for( const wxString& file : job->m_report.m_filesWritten )
+        m_reporter->Report( wxString::Format( _( "Wrote %s\n" ), file ), RPT_SEVERITY_ACTION );
+
+    // A library that could not be written leaves the export incomplete: say so, and fail
+    for( const wxString& failure : job->m_report.m_failures )
+        m_reporter->Report( wxString::Format( _( "Not written: %s\n" ), failure ), RPT_SEVERITY_ERROR );
+
+    if( job->m_report.HasFailures() )
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+
+    return CLI::EXIT_CODES::SUCCESS;
+}
+
+
+int PCBNEW_JOBS_HANDLER::JobFpExportAltium( JOB* aJob )
+{
+    JOB_FP_EXPORT_ALTIUM* job = dynamic_cast<JOB_FP_EXPORT_ALTIUM*>( aJob );
+
+    if( !job )
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+
+    wxFileName input = wxFileName::DirName( job->m_filename );
+    input.MakeAbsolute();
+
+    PCB_IO_KICAD_SEXPR pcbIo( CTL_FOR_LIBRARY );
+    FP_CACHE           library( &pcbIo, input.GetPath() );
+
+    try
+    {
+        library.Load();
+    }
+    catch( ... )
+    {
+        m_reporter->Report( _( "Unable to load library\n" ), RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+    }
+
+    std::vector<const FOOTPRINT*> footprints;
+
+    for( const auto& [name, entry] : library.GetFootprints() )
+        footprints.push_back( entry->GetFootprint().get() );
+
+    wxString output = job->GetConfiguredOutputPath();
+
+    if( output.IsEmpty() )
+    {
+        wxFileName defaultFile( input.GetPath(), wxEmptyString );
+        defaultFile.RemoveLastDir();
+        defaultFile.SetName( input.GetDirs().Last().BeforeLast( '.' ) );
+        defaultFile.SetExt( wxS( "PcbLib" ) );
+        output = defaultFile.GetFullPath();
+    }
+
+    wxFileName outputFile( output );
+
+    if( !outputFile.GetPath().IsEmpty() && !wxFileName::DirExists( outputFile.GetPath() )
+        && !wxFileName::Mkdir( outputFile.GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
+    {
+        m_reporter->Report( wxString::Format( _( "Could not create output directory: %s\n" ), outputFile.GetPath() ),
+                            RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
+    }
+
+    try
+    {
+        job->m_report = ExportFootprintsToAltium( footprints, output );
+    }
+    catch( const std::exception& error )
+    {
+        job->m_report.AddFailure( wxS( "PcbLib" ), wxString::FromUTF8( error.what() ) );
+        m_reporter->Report(
+                wxString::Format( _( "Error exporting to Altium Designer: %s\n" ), wxString::FromUTF8( error.what() ) ),
+                RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_UNKNOWN;
     }
 

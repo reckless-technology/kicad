@@ -61,4 +61,20 @@ public:
     JOB_EXPORT_PCB_ALTIUM();
 };
 
+
+/// A symbol library (.kicad_sym file or .kicad_symdir) to one Altium .SchLib; the output path is the file written
+class KICOMMON_API JOB_SYM_EXPORT_ALTIUM : public JOB_EXPORT_ALTIUM
+{
+public:
+    JOB_SYM_EXPORT_ALTIUM();
+};
+
+
+/// A footprint library (.pretty directory) to one Altium .PcbLib; the output path is the file written
+class KICOMMON_API JOB_FP_EXPORT_ALTIUM : public JOB_EXPORT_ALTIUM
+{
+public:
+    JOB_FP_EXPORT_ALTIUM();
+};
+
 #endif

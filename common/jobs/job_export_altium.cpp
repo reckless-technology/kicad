@@ -44,3 +44,15 @@ JOB_EXPORT_PCB_ALTIUM::JOB_EXPORT_PCB_ALTIUM() :
         JOB_EXPORT_ALTIUM( "pcb_export_altium" )
 {
 }
+
+
+JOB_SYM_EXPORT_ALTIUM::JOB_SYM_EXPORT_ALTIUM() :
+        JOB_EXPORT_ALTIUM( "sym_export_altium" )
+{
+}
+
+
+JOB_FP_EXPORT_ALTIUM::JOB_FP_EXPORT_ALTIUM() :
+        JOB_EXPORT_ALTIUM( "fp_export_altium" )
+{
+}

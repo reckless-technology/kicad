@@ -145,6 +145,11 @@ EESCHEMA_JOBS_HANDLER::EESCHEMA_JOBS_HANDLER( KIWAY* aKiway ) :
               {
                   return true;
               } );
+    Register( "sym_export_altium", std::bind( &EESCHEMA_JOBS_HANDLER::JobSymExportAltium, this, std::placeholders::_1 ),
+              []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
+              {
+                  return true;
+              } );
     Register( "pythonbom", std::bind( &EESCHEMA_JOBS_HANDLER::JobExportPythonBom, this, std::placeholders::_1 ),
               []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
               {
@@ -1063,6 +1068,78 @@ int EESCHEMA_JOBS_HANDLER::JobExportAltium( JOB* aJob )
     }
     catch( const IO_ERROR& ioe )
     {
+        job->m_report.m_directory = directory;
+        job->m_report.AddFailure( wxS( "SchDoc" ), ioe.What() );
+        m_reporter->Report( wxString::Format( _( "Error exporting to Altium Designer: %s\n" ), ioe.What() ),
+                            RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+    }
+
+    for( const wxString& file : job->m_report.m_filesWritten )
+        m_reporter->Report( wxString::Format( _( "Wrote %s\n" ), file ), RPT_SEVERITY_ACTION );
+
+    // A library that could not be written leaves the export incomplete: say so, and fail
+    for( const wxString& failure : job->m_report.m_failures )
+        m_reporter->Report( wxString::Format( _( "Not written: %s\n" ), failure ), RPT_SEVERITY_ERROR );
+
+    if( job->m_report.HasFailures() )
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+
+    return CLI::EXIT_CODES::SUCCESS;
+}
+
+
+int EESCHEMA_JOBS_HANDLER::JobSymExportAltium( JOB* aJob )
+{
+    JOB_SYM_EXPORT_ALTIUM* job = dynamic_cast<JOB_SYM_EXPORT_ALTIUM*>( aJob );
+
+    wxCHECK( job, CLI::EXIT_CODES::ERR_UNKNOWN );
+
+    wxFileName input( job->m_filename );
+    input.MakeAbsolute();
+
+    auto library = std::make_unique<SCH_IO_KICAD_SEXPR_LIB_CACHE>( input.GetFullPath() );
+
+    try
+    {
+        library->Load();
+    }
+    catch( ... )
+    {
+        m_reporter->Report( _( "Unable to load library\n" ), RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+    }
+
+    std::vector<const LIB_SYMBOL*> symbols;
+
+    for( const auto& [name, symbol] : library->GetSymbolMap() )
+        symbols.push_back( symbol );
+
+    wxString output = job->GetConfiguredOutputPath();
+
+    if( output.IsEmpty() )
+    {
+        wxFileName defaultFile( input.GetPath(), input.GetName(), wxS( "SchLib" ) );
+        output = defaultFile.GetFullPath();
+    }
+
+    wxFileName outputFile( output );
+
+    if( !outputFile.GetPath().IsEmpty() && !wxFileName::DirExists( outputFile.GetPath() )
+        && !wxFileName::Mkdir( outputFile.GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
+    {
+        m_reporter->Report( wxString::Format( _( "Could not create output directory: %s\n" ), outputFile.GetPath() ),
+                            RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
+    }
+
+    try
+    {
+        job->m_report = ExportSymbolsToAltium( symbols, output );
+    }
+    catch( const IO_ERROR& ioe )
+    {
+        job->m_report.AddFailure( wxS( "SchLib" ), ioe.What() );
         m_reporter->Report( wxString::Format( _( "Error exporting to Altium Designer: %s\n" ), ioe.What() ),
                             RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_UNKNOWN;

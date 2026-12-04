@@ -37,6 +37,7 @@
 #include <sch_pin.h>
 #include <sch_shape.h>
 #include <sch_text.h>
+#include <sch_textbox.h>
 
 #include <wx/dir.h>
 #include <wx/filename.h>
@@ -706,6 +707,34 @@ BOOST_AUTO_TEST_CASE( SymbolWithEverything )
     checkOnlyKnownLosses( result );
 
     BOOST_CHECK_EQUAL( reread[0]->GetFootprintField().GetText(), wxS( "Package:SOIC-8" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( LossesAreCounted )
+{
+    std::unique_ptr<LIB_SYMBOL> plain = makeSymbol( wxS( "Plain" ) );
+    std::unique_ptr<LIB_SYMBOL> boxed = makeSymbol( wxS( "Boxed" ) );
+    std::unique_ptr<LIB_SYMBOL> boxedToo = makeSymbol( wxS( "BoxedToo" ) );
+
+    for( int i = 0; i < 3; i++ )
+    {
+        boxed->AddDrawItem( new SCH_TEXTBOX( LAYER_DEVICE ) );
+        boxedToo->AddDrawItem( new SCH_TEXTBOX( LAYER_DEVICE ) );
+    }
+
+    ALTIUM_SCHLIB_WRITER writer;
+
+    // The synthetic symbol uses only what the writer has records for
+    writer.Serialize( { plain.get() } );
+    BOOST_CHECK( writer.GetLosses().empty() );
+
+    // The text boxes of two symbols add up, and a later call starts again
+    writer.Serialize( { boxed.get(), boxedToo.get() } );
+    BOOST_REQUIRE_EQUAL( writer.GetLosses().size(), 1u );
+    BOOST_CHECK_EQUAL( writer.GetLosses().begin()->second, 6 );
+
+    writer.Serialize( { plain.get() } );
+    BOOST_CHECK( writer.GetLosses().empty() );
 }
 
 

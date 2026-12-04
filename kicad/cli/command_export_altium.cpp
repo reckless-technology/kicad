@@ -35,7 +35,11 @@ CLI::EXPORT_ALTIUM_COMMAND::EXPORT_ALTIUM_COMMAND( SCOPE aScope ) :
         COMMAND( "altium" ),
         m_scope( aScope )
 {
-    addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::DIRECTORY );
+    if( aScope == SCOPE::SYMBOL_LIBRARY || aScope == SCOPE::FOOTPRINT_LIBRARY )
+        addCommonArgs( true, true, aScope == SCOPE::SYMBOL_LIBRARY ? IO_TYPE::FILE_OR_DIRECTORY : IO_TYPE::DIRECTORY,
+                       IO_TYPE::FILE );
+    else
+        addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::DIRECTORY );
 
     switch( aScope )
     {
@@ -51,6 +55,18 @@ CLI::EXPORT_ALTIUM_COMMAND::EXPORT_ALTIUM_COMMAND( SCOPE aScope ) :
                                                     "(.PrjPcb). What cannot be kept is reported as warnings on "
                                                     "stderr." ) ) );
         break;
+    case SCOPE::SYMBOL_LIBRARY:
+        m_argParser.add_description( UTF8STDSTR( _( "Export a symbol library (a .kicad_sym file or a .kicad_symdir "
+                                                    "directory) as one Altium Designer .SchLib. The output is the "
+                                                    ".SchLib file, by default beside the input. What cannot be kept "
+                                                    "is reported as warnings on stderr." ) ) );
+        break;
+    case SCOPE::FOOTPRINT_LIBRARY:
+        m_argParser.add_description( UTF8STDSTR( _( "Export a footprint library (a .pretty directory) as one "
+                                                    "Altium Designer .PcbLib. The output is the .PcbLib file, by "
+                                                    "default beside the input. What cannot be kept is reported as "
+                                                    "warnings on stderr." ) ) );
+        break;
     case SCOPE::PROJECT:
         m_argParser.add_description( UTF8STDSTR( _( "Export the project's schematic and board as an Altium "
                                                     "Designer project with its libraries. The input is the "
@@ -61,8 +77,40 @@ CLI::EXPORT_ALTIUM_COMMAND::EXPORT_ALTIUM_COMMAND( SCOPE aScope ) :
 }
 
 
+int CLI::EXPORT_ALTIUM_COMMAND::exportLibrary( KIWAY& aKiway )
+{
+    const bool isSymbols = m_scope == SCOPE::SYMBOL_LIBRARY;
+
+    // A symbol library is a .kicad_sym file or a .kicad_symdir directory; a footprint library a .pretty directory
+    if( isSymbols ? ( !wxFileName::FileExists( m_argInput ) && !wxFileName::DirExists( m_argInput ) )
+                  : !wxFileName::DirExists( m_argInput ) )
+    {
+        wxFprintf( stderr, isSymbols ? _( "Symbol library does not exist or is not accessible\n" )
+                                     : _( "Footprint library does not exist or is not accessible\n" ) );
+        return EXIT_CODES::ERR_INVALID_INPUT_FILE;
+    }
+
+    JOB_SYM_EXPORT_ALTIUM symbolJob;
+    JOB_FP_EXPORT_ALTIUM  footprintJob;
+    JOB_EXPORT_ALTIUM&    job = isSymbols ? static_cast<JOB_EXPORT_ALTIUM&>( symbolJob ) : footprintJob;
+
+    job.m_filename = m_argInput;
+    job.SetConfiguredOutputPath( m_argOutput );
+
+    int exitCode = aKiway.ProcessJob( isSymbols ? KIWAY::FACE_SCH : KIWAY::FACE_PCB, &job );
+
+    for( const auto& [reason, count] : job.m_report.m_losses )
+        wxFprintf( stderr, _( "Warning: %d not kept: %s\n" ), count, reason );
+
+    return exitCode;
+}
+
+
 int CLI::EXPORT_ALTIUM_COMMAND::doPerform( KIWAY& aKiway )
 {
+    if( m_scope == SCOPE::SYMBOL_LIBRARY || m_scope == SCOPE::FOOTPRINT_LIBRARY )
+        return exportLibrary( aKiway );
+
     wxFileName input( m_argInput );
     wxString   directory = m_argOutput;
 
@@ -91,19 +139,17 @@ int CLI::EXPORT_ALTIUM_COMMAND::doPerform( KIWAY& aKiway )
     ALTIUM_EXPORT_REPORT report;
     report.m_directory = directory;
 
-    // The schematic first: it makes the project file, and the board adds itself to it
+    // The schematic first: it makes the project file, and the board adds itself to it. A job that failed still has
+    // what it wrote and lost in its report, so every writer's account is kept and the other half is still tried.
     auto run = [&]( KIWAY::FACE_T aFace, JOB_EXPORT_ALTIUM& aJob, const wxFileName& aFile ) -> int
     {
         aJob.m_filename = aFile.GetFullPath();
         aJob.m_projectName = input.GetName();
         aJob.SetConfiguredOutputPath( directory );
 
-        int exitCode = aKiway.ProcessJob( aFace, &aJob );
-
-        if( exitCode == EXIT_CODES::SUCCESS )
-            report.Merge( aJob.m_report );
-
-        return exitCode;
+        int jobExitCode = aKiway.ProcessJob( aFace, &aJob );
+        report.Merge( aJob.m_report );
+        return jobExitCode;
     };
 
     int exitCode = EXIT_CODES::SUCCESS;
@@ -114,12 +160,18 @@ int CLI::EXPORT_ALTIUM_COMMAND::doPerform( KIWAY& aKiway )
         exitCode = run( KIWAY::FACE_SCH, job, m_scope == SCOPE::SCHEMATIC ? input : schematic );
     }
 
-    if( exitCode == EXIT_CODES::SUCCESS
-        && ( m_scope == SCOPE::BOARD || ( m_scope == SCOPE::PROJECT && board.FileExists() ) ) )
+    if( m_scope == SCOPE::BOARD || ( m_scope == SCOPE::PROJECT && board.FileExists() ) )
     {
         JOB_EXPORT_PCB_ALTIUM job;
-        exitCode = run( KIWAY::FACE_PCB, job, m_scope == SCOPE::BOARD ? input : board );
+        int                   boardExitCode = run( KIWAY::FACE_PCB, job, m_scope == SCOPE::BOARD ? input : board );
+
+        if( exitCode == EXIT_CODES::SUCCESS )
+            exitCode = boardExitCode;
     }
+
+    // What could not be kept is a warning, not a failure
+    for( const auto& [reason, count] : report.m_losses )
+        wxFprintf( stderr, _( "Warning: %d not kept: %s\n" ), count, reason );
 
     if( exitCode != EXIT_CODES::SUCCESS )
         return exitCode;
@@ -129,10 +181,6 @@ int CLI::EXPORT_ALTIUM_COMMAND::doPerform( KIWAY& aKiway )
         wxFprintf( stderr, _( "The project has no schematic or board file to export\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
-
-    // What could not be kept is a warning, not a failure
-    for( const auto& [reason, count] : report.m_losses )
-        wxFprintf( stderr, _( "Warning: %d not kept: %s\n" ), count, reason );
 
     return EXIT_CODES::SUCCESS;
 }

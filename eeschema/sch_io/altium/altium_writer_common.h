@@ -747,7 +747,11 @@ public:
         addTexts();
         addPins();
         addFields();
+        countUnwrittenItems();
     }
+
+    /// What the symbol has that no record was written for, by reason, with how many
+    const std::map<wxString, int>& Losses() const { return m_losses; }
 
     /// For a graphic that sits on a sheet and not in a symbol: how far Altium's y is above KiCad's
     void SetSheetHeight( int aHeight ) { m_sheetHeight = aHeight; }
@@ -1252,8 +1256,24 @@ private:
 
         default:
             // Anything else has no record written
+            m_losses[wxS( "shapes of a kind with no Altium record (not written)" )]++;
             break;
         }
+    }
+
+    /// The items of a symbol that no add...() function writes
+    void countUnwrittenItems()
+    {
+        int textBoxes = 0;
+
+        for( const SCH_ITEM& item : m_symbol.GetDrawItems()[SCH_TEXTBOX_T] )
+        {
+            (void) item;
+            textBoxes++;
+        }
+
+        if( textBoxes > 0 )
+            m_losses[wxS( "text boxes (not written)" )] += textBoxes;
     }
 
     void addLineStyle( TEXT_RECORD& aRecord, const SCH_SHAPE& aShape ) const
@@ -1507,6 +1527,7 @@ private:
 
     std::vector<uint8_t>              m_data;
     size_t                            m_recordCount = 0;
+    std::map<wxString, int>           m_losses;
     int                               m_pinCount = 0;
     std::map<int, std::array<int, 3>> m_pinFractions;
 };

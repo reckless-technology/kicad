@@ -27,6 +27,7 @@ Designer itself.
 
 import os
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -117,9 +118,18 @@ def export_netlist( kitest: KiTestFixture, schematic: Path, output: Path ):
     return netlist_connectivity( output )
 
 
+MULTI_TOP_LEVEL_DIRECTORY = Path( __file__ ).resolve().parents[2] / "data" / "eeschema" / "issue25198"
+CLI_DATA_DIRECTORY = Path( __file__ ).resolve().parents[2] / "data" / "cli"
+COMPOUND_FILE_MAGIC = bytes.fromhex( "D0CF11E0A1B11AE1" )
+
+
+def warning_lines( stderr: str ):
+    return sorted( line for line in stderr.splitlines() if line.startswith( "Warning:" ) )
+
+
 class TestAltiumExportHelp:
     def test_help( self, kitest: KiTestFixture ):
-        for scope in ( "sch", "pcb", "project" ):
+        for scope in ( "sch", "pcb", "project", "sym", "fp" ):
             stdout, _, return_code = utils.run_and_capture( [ utils.kicad_cli(), scope, "export", "altium", "--help" ] )
             assert return_code == 0
             assert "Altium" in stdout
@@ -193,3 +203,136 @@ class TestAltiumExportRoundTrip:
             assert text.count( "DocumentPath=pic_programmer.SchDoc" ) == 1
 
         assert sorted( re.findall( r"DocumentPath=(.*)", first ) ) == sorted( re.findall( r"DocumentPath=(.*)", second ) )
+
+
+class TestAltiumExportFailures:
+    """A library that cannot be written is reported and fails the export, as it does for a single document"""
+
+    def test_project_reports_a_failed_library( self, kitest: KiTestFixture ):
+        output = kitest.get_output_path( "cli/altium_export/failed_pcblib/" )
+        shutil.rmtree( output, ignore_errors = True )
+        single = output / "single"
+        project = output / "project"
+
+        # The reference: the losses the board export alone reports
+        _, single_stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "pcb", "export", "altium", "-o", str( single ),
+                  str( DEMO_DIRECTORY / "pic_programmer.kicad_pcb" ) ] )
+        assert return_code == 0, single_stderr
+        losses = [ line for line in warning_lines( single_stderr ) if "PcbDoc" in line ]
+        assert losses, "the board has no losses to compare with?"
+
+        # A directory where the .PcbLib belongs: that write cannot succeed
+        project.mkdir( parents = True, exist_ok = True )
+        ( project / "pic_programmer.PcbLib" ).mkdir()
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "project", "export", "altium", "-o", str( project ),
+                  str( DEMO_DIRECTORY / "pic_programmer.kicad_pro" ) ] )
+
+        assert return_code != 0
+        assert "PcbLib" in stderr
+
+        for line in losses:
+            assert line in stderr
+
+        # The rest is written
+        for name in ( "pic_programmer.PrjPcb", "pic_programmer.SchDoc", "pic_programmer.PcbDoc",
+                      "pic_programmer.SchLib" ):
+            assert ( project / name ).stat().st_size > 0, name
+
+    def test_pcb_export_fails_on_a_failed_library( self, kitest: KiTestFixture ):
+        output = kitest.get_output_path( "cli/altium_export/failed_pcb_alone/" )
+        shutil.rmtree( output, ignore_errors = True )
+        output.mkdir( parents = True, exist_ok = True )
+        ( output / "pic_programmer.PcbLib" ).mkdir()
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "pcb", "export", "altium", "-o", str( output ),
+                  str( DEMO_DIRECTORY / "pic_programmer.kicad_pcb" ) ] )
+        assert return_code != 0
+        assert "PcbLib" in stderr
+
+    def test_sch_export_fails_on_a_failed_library( self, kitest: KiTestFixture ):
+        output = kitest.get_output_path( "cli/altium_export/failed_schlib/" )
+        shutil.rmtree( output, ignore_errors = True )
+        output.mkdir( parents = True, exist_ok = True )
+        ( output / "pic_programmer.SchLib" ).mkdir()
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "sch", "export", "altium", "-o", str( output ),
+                  str( DEMO_DIRECTORY / "pic_programmer.kicad_sch" ) ] )
+        assert return_code != 0
+        assert "SchLib" in stderr
+        assert ( output / "pic_programmer.SchDoc" ).stat().st_size > 0
+
+
+class TestAltiumExportTopLevelSheets:
+    def test_every_top_level_sheet_is_exported( self, kitest: KiTestFixture ):
+        output = kitest.get_output_path( "cli/altium_export/top_level/" )
+        shutil.rmtree( output, ignore_errors = True )
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "sch", "export", "altium", "-o", str( output ),
+                  str( MULTI_TOP_LEVEL_DIRECTORY / "SVG-Test.kicad_sch" ) ] )
+        assert return_code == 0, stderr
+
+        for name in ( "Toplevel1", "Toplevel2", "Toplevel3" ):
+            assert ( output / ( name + ".SchDoc" ) ).stat().st_size > 0, name
+
+        project_text = ( output / "SVG-Test.PrjPcb" ).read_text()
+
+        for name in ( "Toplevel1", "Toplevel2", "Toplevel3" ):
+            assert project_text.count( "DocumentPath=" + name + ".SchDoc" ) == 1, name
+
+        # No project file of another top-level sheet is left beside it
+        assert sorted( path.name for path in output.glob( "*.PrjPcb" ) ) == [ "SVG-Test.PrjPcb" ]
+
+
+class TestAltiumLibraryExport:
+    def test_symbol_library( self, kitest: KiTestFixture ):
+        output = kitest.get_output_path( "cli/altium_export/sym/" ) / "amplifier.SchLib"
+        library = CLI_DATA_DIRECTORY / "sym_lib_test" / "Amplifier_Video.v9.kicad_sym"
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "sym", "export", "altium", "-o", str( output ), str( library ) ] )
+        assert return_code == 0, stderr
+        assert output.read_bytes()[:8] == COMPOUND_FILE_MAGIC
+
+        # The library's first symbol is named in the written file
+        first_symbol = re.search( r'^\s*\(symbol "([^"]+)"', library.read_text(), re.MULTILINE ).group( 1 )
+        assert first_symbol.encode() in output.read_bytes()
+
+    def test_footprint_library( self, kitest: KiTestFixture ):
+        output = kitest.get_output_path( "cli/altium_export/fp/" ) / "audio.PcbLib"
+        library = CLI_DATA_DIRECTORY / "fp_lib_test" / "Audio_Module.v9.pretty"
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "fp", "export", "altium", "-o", str( output ), str( library ) ] )
+        assert return_code == 0, stderr
+        assert output.read_bytes()[:8] == COMPOUND_FILE_MAGIC
+
+    def test_missing_library_is_an_error( self, kitest: KiTestFixture ):
+        output = kitest.get_output_path( "cli/altium_export/missing_lib/" )
+
+        for scope, name in ( ( "sym", "none.kicad_sym" ), ( "fp", "none.pretty" ) ):
+            _, _, return_code = utils.run_and_capture(
+                    [ utils.kicad_cli(), scope, "export", "altium", "-o", str( output / "x" ),
+                      str( output / name ) ] )
+            assert return_code != 0
+
+    def test_failed_library_write_is_an_error( self, kitest: KiTestFixture ):
+        output = kitest.get_output_path( "cli/altium_export/failed_lib/" )
+        shutil.rmtree( output, ignore_errors = True )
+        ( output / "blocked.SchLib" ).mkdir( parents = True, exist_ok = True )
+        ( output / "blocked.PcbLib" ).mkdir( parents = True, exist_ok = True )
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "sym", "export", "altium", "-o", str( output / "blocked.SchLib" ),
+                  str( CLI_DATA_DIRECTORY / "sym_lib_test" / "Amplifier_Video.v9.kicad_sym" ) ] )
+        assert return_code != 0, stderr
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "fp", "export", "altium", "-o", str( output / "blocked.PcbLib" ),
+                  str( CLI_DATA_DIRECTORY / "fp_lib_test" / "Audio_Module.v9.pretty" ) ] )
+        assert return_code != 0, stderr
