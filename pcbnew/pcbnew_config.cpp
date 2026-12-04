@@ -103,6 +103,15 @@ bool PCB_EDIT_FRAME::LoadProjectSettings()
             hiddenNets.insert( net->GetNetCode() );
     }
 
+    std::set<int>& netsWithoutOverride = renderSettings->GetNetsWithoutColorOverride();
+    netsWithoutOverride.clear();
+
+    for( const wxString& name : localSettings.m_NetsWithoutColorOverride )
+    {
+        if( NETINFO_ITEM* net = nets.GetNetItem( name ) )
+            netsWithoutOverride.insert( net->GetNetCode() );
+    }
+
     for( NETINFO_ITEM* net : nets )
     {
         if( localSettings.m_HiddenNetclasses.count( net->GetNetClass()->GetName() ) )
@@ -247,6 +256,14 @@ void PCB_EDIT_FRAME::saveProjectSettings()
     {
         if( NETINFO_ITEM* net = nets.GetNetItem( netcode ) )
             localSettings.m_HiddenNets.emplace_back( net->GetNetname() );
+    }
+
+    localSettings.m_NetsWithoutColorOverride.clear();
+
+    for( int netcode : renderSettings->GetNetsWithoutColorOverride() )
+    {
+        if( NETINFO_ITEM* net = nets.GetNetItem( netcode ) )
+            localSettings.m_NetsWithoutColorOverride.emplace_back( net->GetNetname() );
     }
 
     if( TOOL_MANAGER* toolMgr = GetToolManager() )

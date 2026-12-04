@@ -398,6 +398,7 @@ public:
     static TOOL_ACTION showRatsnest;
     static TOOL_ACTION ratsnestLineMode;
     static TOOL_ACTION netColorModeCycle;
+    static TOOL_ACTION netColorOverrideToggle;
     static TOOL_ACTION ratsnestModeCycle;
     static TOOL_ACTION trackDisplayMode;
     static TOOL_ACTION padDisplayMode;

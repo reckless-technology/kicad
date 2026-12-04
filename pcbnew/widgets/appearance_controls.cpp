@@ -1034,10 +1034,17 @@ void APPEARANCE_CONTROLS::OnNetGridRightClick( wxGridEvent& event )
                                                                  NET_GRID_TABLE::COL_LABEL ) );
     wxMenu menu;
 
-    menu.Append( new wxMenuItem( &menu, ID_SET_NET_COLOR, _( "Set Net Color" ), wxEmptyString,
-                                 wxITEM_NORMAL ) );
+    menu.Append( new wxMenuItem( &menu, ID_SET_NET_COLOR, _( "Change Net Color..." ), wxEmptyString, wxITEM_NORMAL ) );
     menu.Append( new wxMenuItem( &menu, ID_CLEAR_NET_COLOR, _( "Clear Net Color" ), wxEmptyString,
                                  wxITEM_NORMAL ) );
+
+    // Whether F5's net color override applies to this net
+    wxMenu* overrideMenu = new wxMenu;
+    overrideMenu->Append(
+            new wxMenuItem( overrideMenu, ID_NET_OVERRIDE_ON, _( "Selected On" ), wxEmptyString, wxITEM_NORMAL ) );
+    overrideMenu->Append(
+            new wxMenuItem( overrideMenu, ID_NET_OVERRIDE_OFF, _( "Selected Off" ), wxEmptyString, wxITEM_NORMAL ) );
+    menu.AppendSubMenu( overrideMenu, _( "Display Override" ) );
 
     menu.AppendSeparator();
 
@@ -3504,6 +3511,22 @@ void APPEARANCE_CONTROLS::onNetContextMenu( wxCommandEvent& aEvent )
     case ID_CLEAR_NET_COLOR:
         m_netsGrid->SetCellValue( row, NET_GRID_TABLE::COL_COLOR, wxS( "rgba(0,0,0,0)" ) );
         break;
+
+    case ID_NET_OVERRIDE_ON:
+    case ID_NET_OVERRIDE_OFF:
+    {
+        KIGFX::RENDER_SETTINGS* rs = m_frame->GetCanvas()->GetView()->GetPainter()->GetSettings();
+        std::set<int>& netsWithout = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( rs )->GetNetsWithoutColorOverride();
+
+        if( aEvent.GetId() == ID_NET_OVERRIDE_ON )
+            netsWithout.erase( net.code );
+        else
+            netsWithout.insert( net.code );
+
+        m_frame->GetCanvas()->GetView()->UpdateAllLayersColor();
+        m_frame->GetCanvas()->Refresh();
+        break;
+    }
 
     case ID_HIGHLIGHT_NET:
         m_frame->GetToolManager()->RunAction( PCB_ACTIONS::highlightNet, net.code );

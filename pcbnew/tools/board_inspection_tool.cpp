@@ -2944,6 +2944,7 @@ int BOARD_INSPECTION_TOOL::HighlightNet( const TOOL_EVENT& aEvent )
         highlightNet( getViewControls()->GetMousePosition(), false );
     }
 
+    m_frame->UpdateHeadsUp();
     return 0;
 }
 
@@ -3088,6 +3089,7 @@ int BOARD_INSPECTION_TOOL::ClearHighlight( const TOOL_EVENT& aEvent [[maybe_unus
     m_toolMgr->GetView()->UpdateAllLayersColor();
     m_frame->SetMsgPanel( board );
     m_frame->SendCrossProbeNetName( "" );
+    m_frame->UpdateHeadsUp();
     return 0;
 }
 

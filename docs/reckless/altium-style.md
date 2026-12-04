@@ -474,6 +474,16 @@ settings file (`input.altium_mouse_preset_applied`, and `editing.altium_mouse_pr
 when a frame starts or the profile is chosen in Preferences, and announced in the info bar.
 `Shift+Ctrl`+click adds the net under the cursor to the highlighted ones when Ctrl+click highlights (`highlightNetAdd`).
 
+**Net color override (#223).** `F5` (`pcbnew.Control.netColorOverrideToggle`) switches the override on and off for the whole
+board. On is KiCad's own `NET_COLOR_MODE::ALL` (the colors of Appearance > Nets, and of the netclass), off is its ratsnest-only
+default, so there is no second color store: `ToggledNetColorOverride()` is the switch and the old three-state cycle
+(`netColorMode`) keeps no key. Appearance > Nets, right-click: **Change Net Color...** and **Display Override > Selected On /
+Selected Off**; Off keeps a net in the layer's color while the override is on (`PCB_RENDER_SETTINGS::GetNetsWithoutColorOverride`,
+saved by net name in the project's local settings as `board.nets_without_color_override`). No default override colors were added:
+a net has one only when the user gives it one. Ctrl+click highlight and `Shift+C` were already in (above); what was missing is the
+heads-up line, "Highlight NET  Length L  Nodes N", shown while exactly one net is highlighted (length: tracks, vias and pad-to-die
+of the net as the Net Inspector counts them; nodes: its pads). **Not built:** Board Insight's hover display, the second half of #223.
+
 ### 5.7 PCB views
 
 **Appearance by key.** `L` shows the Appearance panel and puts focus on its Layers tab; `Ctrl+D` on its Objects
@@ -1436,7 +1446,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `Home` / `End` | any | center on cursor / redraw | `zoomCenter` / `zoomRedraw` | = |
 | `Ctrl+F` | any | flip board view | `Control.flipBoard` | = |
 | `2` / `3` | idle | 2D / 3D | `show3DViewer` and its inverse | new (5.10) |
-| `F5` | any | net color override | `Control.netColorMode` | = |
+| `F5` | any | net color override on and off (#223) | `Control.netColorOverrideToggle` | = |
 | `Ctrl+R` | selection | rubber stamp | `duplicate` | = |
 | `Backspace` | idle with a segment selected | unroute segment and select the next | `unrouteSegment` | = (same key) |
 | `Ctrl`+arrows | selection | nudge one grid step (`Shift` for ten) | new nudge actions | new |

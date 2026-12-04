@@ -452,6 +452,17 @@ int PCB_CONTROL::NetColorModeCycle( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int PCB_CONTROL::NetColorOverrideToggle( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    PCB_DISPLAY_OPTIONS opts = m_frame->GetDisplayOptions();
+
+    opts.m_NetColorMode = ToggledNetColorOverride( opts.m_NetColorMode );
+
+    m_frame->SetDisplayOptions( opts );
+    return 0;
+}
+
+
 int PCB_CONTROL::RatsnestModeCycle( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     if( PCB_EDIT_FRAME* editFrame = dynamic_cast<PCB_EDIT_FRAME*>( m_frame ) )
@@ -3532,6 +3543,7 @@ void PCB_CONTROL::setTransitions()
     Go( &PCB_CONTROL::HighContrastModeCycle, ACTIONS::highContrastModeCycle.MakeEvent() );
     Go( &PCB_CONTROL::ContrastModeFeedback,  EVENTS::ContrastModeChangedByKeyEvent );
     Go( &PCB_CONTROL::NetColorModeCycle,     PCB_ACTIONS::netColorModeCycle.MakeEvent() );
+    Go( &PCB_CONTROL::NetColorOverrideToggle, PCB_ACTIONS::netColorOverrideToggle.MakeEvent() );
     Go( &PCB_CONTROL::RatsnestModeCycle,     PCB_ACTIONS::ratsnestModeCycle.MakeEvent() );
     Go( &PCB_CONTROL::FlipPcbView,           PCB_ACTIONS::flipBoard.MakeEvent() );
     Go( &PCB_CONTROL::RehatchShapes,         PCB_ACTIONS::rehatchShapes.MakeEvent() );

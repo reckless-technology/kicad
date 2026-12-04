@@ -157,6 +157,9 @@ public:
      * Currently, hiding nets means hiding the ratsnest for those nets.
      */
     std::vector<wxString> m_HiddenNets;
+
+    /// Nets whose own color is not drawn although the net color override is on (Display Override > Selected Off)
+    std::vector<wxString> m_NetsWithoutColorOverride;
     std::set<wxString> m_HiddenNetclasses;
 
     /// State of the selection filter widgets

@@ -136,6 +136,15 @@ enum class NET_COLOR_MODE
     ALL         ///< Net/netclass colors are shown on all net copper
 };
 
+/**
+ * The mode F5 switches to: the net colors on all net copper when they are not there, and back to the ratsnest-only
+ * default when they are. Net color override on is ::NET_COLOR_MODE::ALL; there is no second flag.
+ */
+inline NET_COLOR_MODE ToggledNetColorOverride( NET_COLOR_MODE aMode )
+{
+    return aMode == NET_COLOR_MODE::ALL ? NET_COLOR_MODE::RATSNEST : NET_COLOR_MODE::ALL;
+}
+
 /// Determine how ratsnest lines are drawn.
 enum class RATSNEST_MODE
 {
