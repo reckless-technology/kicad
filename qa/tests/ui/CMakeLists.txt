@@ -101,3 +101,4 @@ kicad_add_ui_test( ui_full_screen_pcbnew      case_full_screen.py --editor pcbne
 kicad_add_ui_test( ui_full_screen_eeschema    case_full_screen.py --editor eeschema )
 kicad_add_ui_test( ui_back_overlay             case_back_overlay.py )
 kicad_add_ui_test( ui_board_shape              case_board_shape.py )
+kicad_add_ui_test( ui_origin                   case_origin.py )

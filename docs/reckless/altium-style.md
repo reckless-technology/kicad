@@ -1754,3 +1754,9 @@ active layer when that is a user layer, and to Dwgs.User otherwise. Each is one 
 `pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built:** Create Board Region
 (`D` `S` `R`), because KiCad has no rigid and flex regions of the layer stack, and Define from 3D Body (`D` `S` `B`).
 
+**Origin (`E` `O` `S`, `E` `O` `R`).** Set Origin was already KiCad's grid origin: one click, a circle-and-cross marker,
+Reset needing no prompt. What #292 added: the status bar prompts "Select New Relative Origin" while it waits, and the
+click switches the display origin to the grid origin, so the position readout is relative at once (before, it stayed
+absolute until the display origin was changed in Preferences). Reset puts the origin at (0, 0), which reads the same as
+absolute.
+

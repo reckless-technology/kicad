@@ -979,10 +979,25 @@ int PCB_CONTROL::GridPlaceOrigin( const TOOL_EVENT& aEvent )
                 {
                     m_frame->SaveCopyInUndoList( m_gridOrigin.get(), UNDO_REDO::GRIDORIGIN );
                     DoSetGridOrigin( getView(), m_frame, m_gridOrigin.get(), pt );
+
+                    // Coordinates are relative to the new origin at once, as in Altium
+                    if( PCBNEW_SETTINGS* settings = m_frame->GetPcbNewSettings() )
+                        settings->m_Display.m_DisplayOrigin = PCB_DISPLAY_ORIGIN::PCB_ORIGIN_GRID;
+
+                    m_frame->UpdateStatusBar();
                     return false;   // drill origin is a one-shot; don't continue with tool
                 } );
 
+        picker->SetFinalizeHandler(
+                [this]( const int& )
+                {
+                    m_frame->DisplayToolMsg( wxEmptyString );
+                } );
+
         m_toolMgr->RunAction( ACTIONS::pickerTool, &aEvent );
+
+        // Altium prompts in the status bar
+        m_frame->DisplayToolMsg( _( "Select New Relative Origin" ) );
     }
 
     return 0;
