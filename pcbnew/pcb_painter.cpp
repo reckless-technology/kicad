@@ -79,7 +79,6 @@
 #include <bezier_curves.h>
 #include <kiface_base.h>
 #include <gr_text.h>
-#include <tools/live_highlight_ramp.h>
 #include <pgm_base.h>
 
 using namespace KIGFX;
@@ -339,7 +338,9 @@ bool PCB_RENDER_SETTINGS::IsDimExempt( const VIEW_ITEM* aItem ) const
 
 double PCB_RENDER_SETTINGS::GetLiveKeptBrightness() const
 {
-    return LiveHighlightKeptBrightness( m_liveHighlightLevel, HIGHLIGHT_KEPT_BRIGHTNESS );
+    // The same as LiveHighlightKeptBrightness(), which this library cannot link: the tools that use it do not build
+    // that file
+    return 1.0 - std::clamp( m_liveHighlightLevel, 0.0, 1.0 ) * ( 1.0 - HIGHLIGHT_KEPT_BRIGHTNESS );
 }
 
 
