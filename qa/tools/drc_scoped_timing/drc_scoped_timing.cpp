@@ -65,6 +65,7 @@
 #include <board_design_settings.h>
 #include <connectivity/connectivity_data.h>
 #include <drc/drc_cache_generator.h>
+#include <drc/drc_copper_item_tree.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rtree.h>
@@ -711,6 +712,80 @@ int main( int argc, char** argv )
         printRow( "  caches (total less the providers)", cacheSamples, load );
 
         for( const auto& [name, samples] : providerSamples )
+            printRow( TO_UTF8( wxS( "  provider " ) + name ), samples, load );
+
+        // (f) the same, with the move made inside an edit, as a commit makes it: the edit brings the copper item
+        // tree up to date and keeps the zone fill trees, and the scoped run uses them
+        board->IncrementTimeStamp();
+        engine->RunScopedTests( EDA_UNITS::MM, { footprint }, true );
+
+        std::map<wxString, std::vector<double>> keptProviderSamples;
+        std::map<wxString, std::vector<double>> keptStepSamples;
+        std::vector<double>                     editSamples;
+        std::vector<double>                     keptSamples;
+        std::vector<double>                     keptTotalSamples;
+        size_t                                  reindexed = 0;
+
+        load = readOneMinuteLoad();
+        wxLog::AddTraceMask( wxT( "KICAD_DRC_PROFILE" ) );
+
+        for( long ii = 0; ii <= repeat; ++ii )
+        {
+            PROF_TIMER editTimer;
+
+            {
+                BOARD::DRC_TREES_EDIT edit( board.get() );
+                edit.Changed( footprint );
+                footprint->Move( ( ii % 2 ) ? -offset : offset );
+                board->IncrementTimeStamp();
+            }
+
+            editTimer.Stop();
+
+            if( board->m_CopperItemRTreeCache )
+                reindexed = board->m_CopperItemRTreeCache->GetLastUpdateReindexCount();
+
+            DRC_PROFILE_LOG profileLog;
+
+            violationCount = 0;
+
+            PROF_TIMER timer;
+            {
+                SCOPED_WXLOG_TARGET logOverride( &profileLog );
+                engine->RunScopedTests( EDA_UNITS::MM, { footprint }, true );
+            }
+            timer.Stop();
+
+            if( ii == 0 )
+                continue;
+
+            editSamples.push_back( editTimer.msecs() );
+            keptSamples.push_back( timer.msecs() );
+            keptTotalSamples.push_back( editTimer.msecs() + timer.msecs() );
+            scopedViolations = violationCount.load();
+
+            for( const auto& [name, milliseconds] : profileLog.ProviderMs() )
+                keptProviderSamples[name].push_back( milliseconds );
+
+            for( const auto& [name, milliseconds] : profileLog.ScopedStepMs() )
+                keptStepSamples[name].push_back( milliseconds );
+        }
+
+        wxLog::RemoveTraceMask( wxT( "KICAD_DRC_PROFILE" ) );
+
+        if( repeat % 2 == 0 )
+            footprint->Move( -offset );
+
+        std::printf( "(f) the scoped run of %s on the trees the edit kept, %d violations, %zu owners indexed again\n",
+                     TO_UTF8( footprint->GetReference() ), scopedViolations, reindexed );
+        printRow( "  the edit's tree update (added to the commit)", editSamples, load );
+        printRow( "  RunScopedTests", keptSamples, load );
+        printRow( "  both", keptTotalSamples, load );
+
+        for( const auto& [name, samples] : keptStepSamples )
+            printRow( TO_UTF8( wxS( "  cache step " ) + name ), samples, load );
+
+        for( const auto& [name, samples] : keptProviderSamples )
             printRow( TO_UTF8( wxS( "  provider " ) + name ), samples, load );
     }
 

@@ -233,6 +233,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_online_check.cpp
     drc/test_drc_violation_record.cpp
     drc/test_drc_scoped_run.cpp
+    drc/test_drc_kept_trees.cpp
     drc/test_drc_violation_overlay.cpp
     drc/test_drc_violation_text.cpp
     drc/test_drc_hover_detail.cpp

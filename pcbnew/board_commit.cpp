@@ -251,6 +251,13 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     if( Empty() )
         return;
 
+    // The DRC trees are kept across the commit and brought up to date from its items, instead of being dropped by
+    // the IncrementTimeStamp() calls below.  A zone fill changes what pads and vias flash, so it drops them.
+    BOARD::DRC_TREES_EDIT drcTreesEdit( board );
+
+    if( aCommitFlags & ZONE_FILL_OP )
+        board->InvalidateDrcTrees();
+
     bool containsDrillMap = false;
     bool containsGeneratedTable = false;
 
@@ -423,6 +430,8 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
         BOARD_ITEM* boardItem = static_cast<BOARD_ITEM*>( entry.m_item );
         int         changeType = entry.m_type & CHT_TYPE;
         int         changeFlags = entry.m_type & CHT_FLAGS;
+
+        drcTreesEdit.Changed( boardItem );
 
         switch( changeType )
         {
@@ -766,6 +775,8 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
 
             wxCHECK2( boardItem, continue );
 
+            drcTreesEdit.Changed( boardItem );
+
             if( !( aCommitFlags & SKIP_UNDO ) )
             {
                 ITEM_PICKER itemWrapper( nullptr, boardItem, convert( entry.m_type & CHT_TYPE ) );
@@ -788,6 +799,9 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             }
         }
     }
+
+    // Before the listeners hear of the change, so that what they run reads trees that include it
+    drcTreesEdit.Apply();
 
     if( bulkAddedItems.size() > 0 || bulkRemovedItems.size() > 0 || itemsChanged.size() > 0 )
         board->OnItemsCompositeUpdate( bulkAddedItems, bulkRemovedItems, itemsChanged );

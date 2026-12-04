@@ -85,6 +85,13 @@ PCB_TABLE::PCB_TABLE( const PCB_TABLE& aTable ) :
 }
 
 
+void PCB_TABLE::NoteCellsLeaving()
+{
+    if( BOARD* board = GetBoard() )
+        board->NoteDrcTreesChange( this );
+}
+
+
 PCB_TABLE::~PCB_TABLE()
 {
     // We own our cells; delete them
@@ -284,6 +291,9 @@ void PCB_TABLE::ResizeCells( int aRows, int aCols )
     const size_t wanted = static_cast<size_t>( aRows ) * static_cast<size_t>( aCols );
 
     m_colCount = aCols;
+
+    if( m_cells.size() > wanted )
+        NoteCellsLeaving();
 
     while( m_cells.size() > wanted )
     {

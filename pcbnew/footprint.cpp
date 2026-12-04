@@ -2050,6 +2050,9 @@ void FOOTPRINT::Add( BOARD_ITEM* aBoardItem, ADD_MODE aMode, bool aSkipConnectiv
         // A pad arriving here never passes through BOARD::Add, so this is the only chance to
         // invalidate the drill caches
         board->noteDrillModelChange( aBoardItem );
+
+        // ... and to tell the DRC trees, which index the footprint as one owner
+        board->NoteDrcTreesChange( this );
     }
 
     InvalidateGeometryCaches();
@@ -2184,6 +2187,7 @@ void FOOTPRINT::Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aMode [[maybe_unused
         {
             board->UncacheItemSubtreeById( *aBoardItem );
             board->noteDrillModelChange( aBoardItem );
+            board->NoteDrcTreesChange( this );
         }
 
         board->IncrementTimeStamp();

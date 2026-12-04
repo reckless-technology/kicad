@@ -28,6 +28,7 @@
 #include <drc/drc_engine.h>
 #include <drc/drc_rtree.h>
 #include <drc/drc_cache_generator.h>
+#include <drc/drc_copper_item_tree.h>
 #include <core/profile.h>
 
 #include <algorithm>
@@ -42,8 +43,9 @@ bool DRC_CACHE_GENERATOR::Run()
     m_board = m_drcEngine->GetBoard();
 
     // Everything below appends to the board's DRC caches rather than replacing them, so they
-    // have to start out empty.
+    // have to start out empty.  A batch run builds the trees again too, even inside an edit.
     m_board->IncrementTimeStamp();
+    m_board->InvalidateDrcTrees();
 
     computeLargestClearances();
 
@@ -107,18 +109,32 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
     };
 
     m_board = m_drcEngine->GetBoard();
-    m_board->IncrementTimeStamp();
 
-    computeLargestClearances();
+    // The lists below are appended to, and the clearances grown, so the board's run-time caches start out empty, as
+    // in a batch run.  The DRC trees are kept: every commit brought them up to date or dropped them.
+    {
+        BOARD::DRC_TREES_EDIT keepTrees( m_board );
+        m_board->IncrementTimeStamp();
+    }
+
+    std::shared_ptr<DRC_COPPER_ITEM_TREE> keptTree = m_board->m_CopperItemRTreeCache;
+
+    computeLargestClearances( keptTree.get() );
     traceStep( wxT( "largest clearances" ) );
 
     std::vector<ZONE*> allZones = collectZones();
     traceStep( wxT( "zone lists" ) );
 
-    if( !RebuildCopperItemTree() )
+    LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
+    bool isTreeUsable = keptTree && keptTree->GetLargestClearance() == m_board->m_DRCMaxClearance
+                        && keptTree->GetCopperLayers() == boardCopperLayers;
+
+    keptTree.reset();
+
+    if( !isTreeUsable && !RebuildCopperItemTree() )
         return false; // DRC cancelled
 
-    traceStep( wxT( "copper item tree" ) );
+    traceStep( isTreeUsable ? wxT( "copper item tree (kept)" ) : wxT( "copper item tree" ) );
 
     // A courtyard follows its footprint's moves and is built when first asked for, so only the
     // scope's footprints need theirs again.  A net tie's cache is read for every item near it.
@@ -150,11 +166,13 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
     // Every rule area, for the conditions that read them.  Of the copper zones, a scope that holds
     // a zone needs all of them, since any item near the zone is then tested against every zone near
     // it; otherwise only those an item of the scope reaches, as the providers' zone queries do.
+    // A zone whose fill tree a commit kept needs only its bounding box cached again.
     std::vector<ZONE*> zones;
+    std::vector<ZONE*> reachedZones;
 
     if( aScope.HasZones() )
     {
-        zones = allZones;
+        reachedZones = allZones;
     }
     else
     {
@@ -171,7 +189,7 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
         {
             if( zone->GetIsRuleArea() )
             {
-                zones.push_back( zone );
+                reachedZones.push_back( zone );
                 continue;
             }
 
@@ -183,9 +201,17 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
                                  return aBox.Intersects( zoneBox );
                              } ) )
             {
-                zones.push_back( zone );
+                reachedZones.push_back( zone );
             }
         }
+    }
+
+    for( ZONE* zone : reachedZones )
+    {
+        if( !zone->GetIsRuleArea() && zone->IsOnCopperLayer() && m_board->GetCopperZoneRTree( zone ) )
+            zone->CacheBoundingBox();
+        else
+            zones.push_back( zone );
     }
 
     bool finished = cacheZones( zones );
@@ -194,13 +220,26 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
 }
 
 
-void DRC_CACHE_GENERATOR::computeLargestClearances()
+void DRC_CACHE_GENERATOR::computeLargestClearances( const DRC_COPPER_ITEM_TREE* aKeptTree )
 {
     int&           largestClearance = m_board->m_DRCMaxClearance;
     int&           largestPhysicalClearance = m_board->m_DRCMaxPhysicalClearance;
     DRC_CONSTRAINT worstConstraint;
 
-    largestClearance = std::max( largestClearance, m_board->GetMaxClearanceValue() );
+    if( aKeptTree )
+    {
+        // BOARD::GetMaxClearanceValue(), with the pads and zones read from the tree, which a commit kept current
+        int boardClearance = m_board->GetDesignSettings().GetBiggestClearanceValue();
+
+        if( std::optional<int> itemClearance = aKeptTree->GetLargestItemClearance() )
+            boardClearance = std::max( boardClearance, *itemClearance );
+
+        largestClearance = std::max( largestClearance, boardClearance );
+    }
+    else
+    {
+        largestClearance = std::max( largestClearance, m_board->GetMaxClearanceValue() );
+    }
 
     // Only consider unconditional constraints for the global maximum.  Conditional constraints
     // (like the barcode physical clearance default) apply only to specific item types and
@@ -234,12 +273,19 @@ void DRC_CACHE_GENERATOR::computeLargestClearances()
             {
                 bool hasMatchingItems = false;
 
-                forEachGeometryItem( { PCB_BARCODE_T }, LSET::AllLayersMask(),
-                                     [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-                                     {
-                                         hasMatchingItems = true;
-                                         return false;
-                                     } );
+                if( aKeptTree )
+                {
+                    hasMatchingItems = aKeptTree->HasBarcodes();
+                }
+                else
+                {
+                    forEachGeometryItem( { PCB_BARCODE_T }, LSET::AllLayersMask(),
+                                         [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+                                         {
+                                             hasMatchingItems = true;
+                                             return false;
+                                         } );
+                }
 
                 if( hasMatchingItems )
                     largestPhysicalClearance = conditionalMax;
@@ -345,11 +391,21 @@ bool DRC_CACHE_GENERATOR::cacheZones( const std::vector<ZONE*>& aZones )
         {
             std::unique_ptr<DRC_RTREE> rtree = std::make_unique<DRC_RTREE>();
 
+            // The tree indexes the triangles of a copy of the fill.  It is kept across commits, and moving or rotating
+            // the zone changes its own fill in place, triangulating it again, before the commit that drops the tree.
             aZone->GetLayerSet().RunOnLayers(
                     [&]( PCB_LAYER_ID layer )
                     {
-                        if( IsCopperLayer( layer ) )
-                            rtree->Insert( aZone, layer, CLEARANCE_CONSTRAINT );
+                        if( !IsCopperLayer( layer ) )
+                            return;
+
+                        std::shared_ptr<SHAPE> fill =
+                                aZone->GetEffectiveShape( layer, FLASHING::DEFAULT, CLEARANCE_CONSTRAINT );
+
+                        if( SHAPE_POLY_SET* poly = dynamic_cast<SHAPE_POLY_SET*>( fill.get() ) )
+                            fill = std::make_shared<SHAPE_POLY_SET>( *poly );
+
+                        rtree->InsertShape( aZone, fill, layer );
                     } );
 
             rtree->Build();
@@ -398,70 +454,26 @@ bool DRC_CACHE_GENERATOR::RebuildCopperItemTree()
     LSET         boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
     thread_pool& tp = GetKiCadThreadPool();
 
-    size_t              count = 0;
+    // One owner of the tree's at a time: tracks, drawings, zones and footprints
+    size_t              count = m_board->Tracks().size() + m_board->Drawings().size() + m_board->Zones().size()
+                                + m_board->Footprints().size();
     std::atomic<size_t> done( 1 );
-
-    auto countItems =
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++count;
-                return true;
-            };
-
-    auto addToCopperTree =
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                if( m_drcEngine->IsCancelled() )
-                    return false;
-
-                LSET copperLayers = item->GetLayerSet() & boardCopperLayers;
-
-                // Special-case pad holes which pierce all the copper layers
-                if( item->Type() == PCB_PAD_T )
-                {
-                    PAD* pad = static_cast<PAD*>( item );
-
-                    if( pad->HasHole() )
-                        copperLayers = boardCopperLayers;
-                }
-
-                copperLayers.RunOnLayers(
-                        [&]( PCB_LAYER_ID layer )
-                        {
-                            m_board->m_CopperItemRTreeCache->Insert( item, layer, CLEARANCE_CONSTRAINT,
-                                                                     largestClearance );
-                        } );
-
-                done.fetch_add( 1 );
-                return true;
-            };
 
     if( !reportPhase( _( "Gathering copper items..." ) ) )
         return false;   // DRC cancelled
 
-    static const std::vector<KICAD_T> itemTypes = {
-        PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T,
-        PCB_PAD_T,
-        PCB_SHAPE_T,
-        PCB_FIELD_T, PCB_TEXT_T, PCB_TEXTBOX_T,
-        PCB_TABLE_T, PCB_TABLECELL_T,
-        PCB_DIMENSION_T,
-        PCB_BARCODE_T
-    };
+    auto tree = std::make_shared<DRC_COPPER_ITEM_TREE>( largestClearance, boardCopperLayers );
 
-    forEachGeometryItem( itemTypes, boardCopperLayers, countItems );
-
-    std::future<void> retn = tp.submit_task(
-            [&]()
+    std::future<bool> retn = tp.submit_task(
+            [&]() -> bool
             {
-                std::unique_lock<std::shared_mutex> writeLock( m_board->m_CachesMutex );
-
-                // Always start from an empty tree: the traversal below re-inserts every copper
-                // item, and a DRC_RTREE stops accepting inserts once it has been built. 
-                m_board->m_CopperItemRTreeCache = std::make_shared<DRC_RTREE>();
-
-                forEachGeometryItem( itemTypes, boardCopperLayers, addToCopperTree );
-                m_board->m_CopperItemRTreeCache->Build();
+                return tree->BuildFrom(
+                        m_board,
+                        [&]()
+                        {
+                            return m_drcEngine->IsCancelled();
+                        },
+                        &done );
             } );
 
     std::future_status status = retn.wait_for( std::chrono::milliseconds( 250 ) );
@@ -472,5 +484,12 @@ bool DRC_CACHE_GENERATOR::RebuildCopperItemTree()
         status = retn.wait_for( std::chrono::milliseconds( 250 ) );
     }
 
-    return !m_drcEngine->IsCancelled();
+    bool isBuilt = retn.get();
+
+    {
+        std::unique_lock<std::shared_mutex> writeLock( m_board->m_CachesMutex );
+        m_board->m_CopperItemRTreeCache = isBuilt ? tree : nullptr;
+    }
+
+    return isBuilt && !m_drcEngine->IsCancelled();
 }

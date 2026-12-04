@@ -52,6 +52,7 @@ class BOARD_CONNECTED_ITEM;
 class BOARD_COMMIT;
 class COMPONENT_CLASS_MANAGER;
 class DRC_RTREE;
+class DRC_COPPER_ITEM_TREE;
 class PCB_BASE_FRAME;
 class PCB_EDIT_FRAME;
 class PICKED_ITEMS_LIST;
@@ -429,7 +430,54 @@ public:
      */
     BOARD_USE GetBoardUse() const { return m_boardUse; }
 
+    /**
+     * Count a change to the board and clear its run-time caches.  Outside a DRC_TREES_EDIT that includes the DRC
+     * trees; inside one they are kept, and brought up to date when the edit ends.
+     */
     void IncrementTimeStamp();
+
+    /**
+     * An edit across which the board keeps its DRC copper item tree and zone fill trees, bringing them up to date when
+     * the edit ends instead of dropping them at each IncrementTimeStamp().  BOARD_COMMIT::Push(), undo and redo open
+     * one.  Each item the edit changes in place is to be reported with Changed(); BOARD::Add(), BOARD::Remove() and
+     * their FOOTPRINT counterparts report the items they add and remove.
+     *
+     * The trees hold raw pointers to board items.  An item that leaves the board during the edit must stay alive until
+     * the edit ends, as the commit and the undo list keep it: the trees drop its entries then, by key, without
+     * touching it.  Edits nest, and the outermost one updates the trees.
+     */
+    class DRC_TREES_EDIT
+    {
+    public:
+        explicit DRC_TREES_EDIT( BOARD* aBoard );
+
+        ~DRC_TREES_EDIT();
+
+        DRC_TREES_EDIT( const DRC_TREES_EDIT& ) = delete;
+        DRC_TREES_EDIT& operator=( const DRC_TREES_EDIT& ) = delete;
+
+        /// Report @a aItem added, changed or about to leave the board.  It must be alive now.
+        void Changed( const BOARD_ITEM* aItem );
+
+        /// Bring the trees up to date with what has been reported so far, as the end of the edit does
+        void Apply();
+
+    private:
+        BOARD* m_board;
+    };
+
+    /**
+     * Report @a aItem added, changed or about to leave the board, for the DRC trees.  Inside a DRC_TREES_EDIT it is
+     * recorded; outside one the trees are dropped, as the next IncrementTimeStamp() would drop them.  Markers and nets
+     * are ignored: no tree holds them, and neither changes a shape.
+     */
+    void NoteDrcTreesChange( const BOARD_ITEM* aItem );
+
+    /// Drop the DRC copper item tree and the zone fill trees, so that the next DRC run builds them again
+    void InvalidateDrcTrees();
+
+    /// True while a DRC_TREES_EDIT is open
+    bool IsDrcTreesEditOpen() const { return m_drcTreesEditDepth > 0; }
 
     int GetTimeStamp() const { return m_timeStamp.load( std::memory_order_acquire ); }
 
@@ -1807,7 +1855,7 @@ public:
     SHARDED_CACHE<ITEM_FIELD_CACHE_KEY, wxString>         m_ItemFieldCache;
     std::unordered_map< wxString, LSET >                  m_LayerExpressionCache;
     std::unordered_map<ZONE*, std::unique_ptr<DRC_RTREE>> m_CopperZoneRTreeCache;
-    std::shared_ptr<DRC_RTREE>                            m_CopperItemRTreeCache;
+    std::shared_ptr<DRC_COPPER_ITEM_TREE>                 m_CopperItemRTreeCache;
     mutable std::unordered_map<const ZONE*, BOX2I>        m_ZoneBBoxCache;
     mutable std::optional<int>                            m_maxClearanceValue;
 
@@ -1875,6 +1923,16 @@ private:
     /// What is this board being used for
     BOARD_USE           m_boardUse;
     std::atomic<int>    m_timeStamp;                // actually a modification counter
+
+    /// The DRC_TREES_EDIT nesting depth, and the owners (see DRC_COPPER_ITEM_TREE::OwnerOf()) the edits reported
+    int                                   m_drcTreesEditDepth = 0;
+    std::unordered_set<const BOARD_ITEM*> m_drcTreesEditOwners;
+
+    /// Clear the run-time caches; the DRC trees too unless @a aKeepDrcTrees
+    void incrementTimeStamp( bool aKeepDrcTrees );
+
+    /// Bring the DRC trees up to date with the owners the open edits reported
+    void applyDrcTreesEdit();
 
     wxString            m_fileName;
 

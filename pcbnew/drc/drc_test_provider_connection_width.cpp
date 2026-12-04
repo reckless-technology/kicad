@@ -30,6 +30,7 @@
 #include <board_design_settings.h>
 #include <drc/drc_item.h>
 #include <drc/drc_test_provider.h>
+#include <drc/drc_copper_item_tree.h>
 #include <drc/drc_rtree.h>
 #include <drc/drc_rule_condition.h>
 #include <footprint.h>

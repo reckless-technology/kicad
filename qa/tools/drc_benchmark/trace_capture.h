@@ -32,6 +32,7 @@
  * The engine emits two line shapes via wxLogTrace:
  *   "DRC provider '<name>' took <ms> ms"   (one per test provider)
  *   "DRC took <ms> ms"                      (whole RunTests pass)
+ *   "Scoped DRC cache step '<name>' took <ms> ms"   (one per cache step of a scoped run)
  *
  * Provider rows accumulate so repeated runs on the same target add up; reset with
  * Clear() between runs you want kept separate. Forwarding to the previous target is
@@ -46,6 +47,7 @@ public:
     void Clear();
 
     const std::map<wxString, double>& ProviderMs() const { return m_providerMs; }
+    const std::map<wxString, double>& ScopedStepMs() const { return m_scopedStepMs; }
     double                            TotalMs() const { return m_totalMs; }
 
     /**
@@ -59,6 +61,7 @@ protected:
 
 private:
     std::map<wxString, double> m_providerMs;
+    std::map<wxString, double> m_scopedStepMs;
     double                     m_totalMs = 0.0;
     wxLog*                     m_prev = nullptr;
 };
