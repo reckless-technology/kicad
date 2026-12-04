@@ -382,7 +382,7 @@ void PCB_BASE_EDIT_FRAME::CreateHeadsUp()
                        {
                            aEvent.Skip();
 
-                           if( aEvent.GetPosition() != m_hoverRestPointer )
+                           if( !m_hoverRestPointer || aEvent.GetPosition() != *m_hoverRestPointer )
                            {
                                m_hoverRestPointer = aEvent.GetPosition();
                                HideHover();
@@ -412,6 +412,7 @@ void PCB_BASE_EDIT_FRAME::CreateHeadsUp()
                        [this]( wxMouseEvent& aEvent )
                        {
                            aEvent.Skip();
+                           m_hoverRestPointer.reset();
                            m_hoverTimer.Stop();
                            HideHover();
                        } );
@@ -469,16 +470,24 @@ void PCB_BASE_EDIT_FRAME::ShowHoverNow()
     if( mouse.LeftIsDown() || mouse.MiddleIsDown() || mouse.RightIsDown() )
         return;
 
-    if( !GetCanvas()->GetClientRect().Contains( GetCanvas()->ScreenToClient( mouse.GetPosition() ) ) )
+    // Not before the canvas has seen the pointer move: the cursor position is not known yet
+    if( !MayShowHover( m_hoverRestPointer, GetCanvas()->ScreenToClient( mouse.GetPosition() ),
+                       GetCanvas()->GetClientRect() ) )
+    {
         return;
+    }
 
     KIGFX::VIEW* view = GetCanvas()->GetView();
 
     const HEADS_UP_STATE state = buildHeadsUpState();
     const VECTOR2D       cursor = GetCanvas()->GetViewControls()->GetCursorPosition();
 
-    bool isChanged = m_hoverBox->SetLines( BuildHoverLines( state, HoverDetailsFor( *GetBoard(), state.item ) ),
-                                           state.layerColor );
+    const std::vector<HEADS_UP_LINE> lines = BuildHoverLines( state, HoverDetailsFor( *GetBoard(), state.item ) );
+
+    if( lines.empty() )
+        return;
+
+    bool isChanged = m_hoverBox->SetLines( lines, state.layerColor );
 
     const int percent =
             std::clamp( settings->m_HoverOpacityPercent, HOVER_MINIMUM_OPACITY_PERCENT, HOVER_MAXIMUM_OPACITY_PERCENT );
@@ -749,6 +758,13 @@ HEADS_UP_STATE PCB_BASE_EDIT_FRAME::buildHeadsUpState()
 void PCB_BASE_EDIT_FRAME::handleActivateEvent( wxActivateEvent& aEvent )
 {
     PCB_BASE_FRAME::handleActivateEvent( aEvent );
+
+    // A frame that was deactivated has lost track of the pointer: wait for the next motion
+    if( !aEvent.GetActive() )
+    {
+        m_hoverRestPointer.reset();
+        HideHover();
+    }
 
     // The text in the collapsible pane headers need to be updated
     if( m_appearancePanel )

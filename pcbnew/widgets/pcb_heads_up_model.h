@@ -24,6 +24,7 @@
 #include <optional>
 #include <vector>
 
+#include <wx/gdicmn.h>
 #include <wx/string.h>
 
 #include <eda_units.h>
@@ -269,6 +270,13 @@ HOVER_DETAILS HoverDetailsFor( const BOARD& aBoard, const HEADS_UP_ITEM& aItem )
  * of the heads-up display, then what the violations of the item say, its net details and its component details.
  */
 std::vector<HEADS_UP_LINE> BuildHoverLines( const HEADS_UP_STATE& aState, const HOVER_DETAILS& aDetails );
+
+/**
+ * Say whether the hover box may open: the canvas has seen a real motion event (@a aLastMotion), the pointer is still
+ * where that event left it and it is over the canvas. Before the first motion, such as straight after the window opens
+ * or maximizes, the cursor position is unknown and a box would draw at the canvas corner with blank fields.
+ */
+bool MayShowHover( const std::optional<wxPoint>& aLastMotion, const wxPoint& aPointer, const wxRect& aCanvas );
 
 /// What the box over the canvas says while an on-line design rule check runs long (Altium-style note, 5.2)
 struct DRC_RUN_BOX_STATE

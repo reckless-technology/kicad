@@ -413,6 +413,12 @@ std::vector<HEADS_UP_LINE> BuildHoverLines( const HEADS_UP_STATE& aState, const 
 }
 
 
+bool MayShowHover( const std::optional<wxPoint>& aLastMotion, const wxPoint& aPointer, const wxRect& aCanvas )
+{
+    return aLastMotion && *aLastMotion == aPointer && aCanvas.Contains( aPointer );
+}
+
+
 std::optional<HEADS_UP_HIGHLIGHT> HeadsUpHighlight( const BOARD& aBoard, int aNetCode )
 {
     const NETINFO_ITEM* net = aBoard.FindNet( aNetCode );
