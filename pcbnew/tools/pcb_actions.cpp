@@ -2856,9 +2856,9 @@ const TOOL_ACTION* PCB_ACTIONS::LayerActionForWheel( const TOOL_EVENT& aEvent, b
         return nullptr;
 
     if( aIsRouting )
-        return rotation > 0 ? &layerNext : &layerPrev;
+        return rotation < 0 ? &layerNext : &layerPrev;
 
-    return rotation > 0 ? &layerNextVisible : &layerPrevVisible;
+    return rotation < 0 ? &layerNextVisible : &layerPrevVisible;
 }
 
 

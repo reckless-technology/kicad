@@ -497,15 +497,15 @@ BOOST_AUTO_TEST_CASE( CtrlShiftWheelStepsTheLayersIdleAndWhileRouting )
     };
 
     // Idle the wheel steps through the visible layers, as + and - do
-    BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, 120 ), false ),
-                       &PCB_ACTIONS::layerNextVisible );
     BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, -120 ), false ),
+                       &PCB_ACTIONS::layerNextVisible );
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, 120 ), false ),
                        &PCB_ACTIONS::layerPrevVisible );
 
     // While routing it is the action numpad + and - reach in the router, which inserts the via
-    BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, 120 ), true ), &PCB_ACTIONS::layerNext );
     BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, -120 ), true ),
-                       &PCB_ACTIONS::layerPrev );
+                       &PCB_ACTIONS::layerNext );
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::LayerActionForWheel( wheel( bothModifiers, 120 ), true ), &PCB_ACTIONS::layerPrev );
 
     // Any other modifiers, and no rotation, are not the layer change
     BOOST_CHECK( !PCB_ACTIONS::LayerActionForWheel( wheel( MD_CTRL, 120 ), false ) );
