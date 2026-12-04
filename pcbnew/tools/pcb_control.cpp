@@ -36,6 +36,8 @@
 #include <router/router_tool.h>
 #include <pgm_base.h>
 #include <tools/pcb_actions.h>
+#include <pcb_shape.h>
+#include <tools/pcb_board_shape.h>
 #include <tool/grid_menu.h>
 #include <view_presets.h>
 #include <widgets/appearance_controls.h>
@@ -709,6 +711,62 @@ int PCB_CONTROL::ChooseViewPreset( const TOOL_EVENT& aEvent )
     frame->GetAppearancePanel()->ApplyViewPreset( aEvent.IsAction( &PCB_ACTIONS::viewPresetStandard2D )
                                                           ? VIEW_PRESET_2D::STANDARD_2D
                                                           : VIEW_PRESET_2D::TRANSPARENT_2D );
+    return 0;
+}
+
+
+int PCB_CONTROL::BoardShape( const TOOL_EVENT& aEvent )
+{
+    PCB_BASE_EDIT_FRAME* frame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_frame );
+    PCB_SELECTION_TOOL*  selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+
+    if( !frame || !selectionTool )
+        return 0;
+
+    BOARD*       board = frame->GetBoard();
+    BOARD_COMMIT commit( this );
+
+    if( aEvent.IsAction( &PCB_ACTIONS::boardShapePrimitives ) )
+    {
+        const BOARD_SHAPE_RESULT result =
+                CreatePrimitivesFromBoardShape( *board, PrimitivesTargetLayer( frame->GetActiveLayer() ), commit );
+
+        if( !result.IsOk() )
+            frame->ShowInfoBarError( result.m_error, true );
+        else
+            commit.Push( _( "Create Primitives From Board Shape" ) );
+
+        return 0;
+    }
+
+    std::vector<PCB_SHAPE*> selected;
+
+    for( EDA_ITEM* item : selectionTool->GetSelection() )
+    {
+        if( item->Type() == PCB_SHAPE_T )
+            selected.push_back( static_cast<PCB_SHAPE*>( item ) );
+    }
+
+    const bool isCutout = aEvent.IsAction( &PCB_ACTIONS::boardShapeCutout );
+
+    // A cutout with nothing to convert is drawn: the polygon tool, on Edge.Cuts
+    if( isCutout && selected.empty() )
+    {
+        frame->SetActiveLayer( Edge_Cuts );
+        m_toolMgr->PostAction( PCB_ACTIONS::drawPolygon );
+        return 0;
+    }
+
+    const BOARD_SHAPE_RESULT result = DefineBoardShape(
+            *board, selected, isCutout ? BOARD_SHAPE_MODE::ADD_CUTOUT : BOARD_SHAPE_MODE::REPLACE_OUTLINE, commit );
+
+    if( !result.IsOk() )
+    {
+        frame->ShowInfoBarError( result.m_error, true );
+        return 0;
+    }
+
+    commit.Push( isCutout ? _( "Define Board Cutout" ) : _( "Define Board Shape from Selected Objects" ) );
     return 0;
 }
 
@@ -3592,6 +3650,9 @@ void PCB_CONTROL::setTransitions()
     Go( &PCB_CONTROL::ShowAppearanceTab,    PCB_ACTIONS::showAppearanceObjects.MakeEvent() );
     Go( &PCB_CONTROL::StepMaskLevel,        PCB_ACTIONS::maskLevelDown.MakeEvent() );
     Go( &PCB_CONTROL::StepMaskLevel,        PCB_ACTIONS::maskLevelUp.MakeEvent() );
+    Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapeFromSelection.MakeEvent() );
+    Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapeCutout.MakeEvent() );
+    Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapePrimitives.MakeEvent() );
     Go( &PCB_CONTROL::ChooseViewPreset,     PCB_ACTIONS::viewPresetStandard2D.MakeEvent() );
     Go( &PCB_CONTROL::ChooseViewPreset,     PCB_ACTIONS::viewPresetTransparent2D.MakeEvent() );
     Go( &PCB_CONTROL::ShowGridMenu,         PCB_ACTIONS::showGridMenu.MakeEvent() );

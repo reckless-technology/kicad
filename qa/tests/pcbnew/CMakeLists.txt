@@ -196,6 +196,7 @@ set( QA_PCBNEW_SRCS
     test_heads_up_model.cpp
     test_board_insight_hover.cpp
     test_net_color_override.cpp
+    test_pcb_board_shape.cpp
     test_pcb_jump_targets.cpp
     test_pcb_move_modes.cpp
     test_pcb_move_placement.cpp

@@ -1851,6 +1851,27 @@ TOOL_ACTION PCB_ACTIONS::boardSetup( TOOL_ACTION_ARGS()
         .Tooltip( _( "Edit board setup including layers, design rules and various defaults" ) )
         .Icon( BITMAPS::options_board ) );
 
+TOOL_ACTION PCB_ACTIONS::boardShapeFromSelection( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.boardShapeFromSelection" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Define Board Shape from Selected Objects" ) )
+        .Tooltip( _( "Make the selected closed graphic shapes the board shape, on Edge.Cuts" ) )
+        .Icon( BITMAPS::add_graphical_polygon ) );
+
+TOOL_ACTION PCB_ACTIONS::boardShapeCutout( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.boardShapeCutout" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Define Board Cutout" ) )
+        .Tooltip( _( "Make the selected closed graphic shapes a cutout of the board, or draw a polygon on Edge.Cuts" ) )
+        .Icon( BITMAPS::add_graphical_polygon ) );
+
+TOOL_ACTION PCB_ACTIONS::boardShapePrimitives( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.boardShapePrimitives" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Create Primitives From Board Shape" ) )
+        .Tooltip( _( "Copy the board shape from Edge.Cuts to the active drawing layer as graphic shapes" ) )
+        .Icon( BITMAPS::add_graphical_segments ) );
+
 TOOL_ACTION PCB_ACTIONS::importNetlist( TOOL_ACTION_ARGS()
         .Name( "pcbnew.EditorControl.importNetlist" )
         .Scope( AS_GLOBAL )

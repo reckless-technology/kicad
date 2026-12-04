@@ -93,6 +93,9 @@ public:
     // Views of the Altium-style profile (5.7 of the design note)
     int ShowAppearanceTab( const TOOL_EVENT& aEvent );
     int ChooseViewPreset( const TOOL_EVENT& aEvent );
+
+    /// Design > Board Shape: define from the selection, define a cutout, create primitives (D S D, D S C, D S P)
+    int BoardShape( const TOOL_EVENT& aEvent );
     int StepMaskLevel( const TOOL_EVENT& aEvent );
     int ShowGridMenu( const TOOL_EVENT& aEvent );
     int CycleLayerPresets( const TOOL_EVENT& aEvent );

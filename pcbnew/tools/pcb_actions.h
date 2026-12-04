@@ -525,6 +525,11 @@ public:
     static TOOL_ACTION exportFootprints;
     static TOOL_ACTION boardSetup;
 
+    /// Design > Board Shape (D S): the board shape is the graphics on Edge.Cuts
+    static TOOL_ACTION boardShapeFromSelection;
+    static TOOL_ACTION boardShapeCutout;
+    static TOOL_ACTION boardShapePrimitives;
+
     static TOOL_ACTION importNetlist;
 
     static TOOL_ACTION importSpecctraSession;
