@@ -60,15 +60,6 @@ double RelativeLuminance( const KIGFX::COLOR4D& aColor )
 }
 
 
-double ContrastRatio( const KIGFX::COLOR4D& aFirst, const KIGFX::COLOR4D& aSecond )
-{
-    const double first = RelativeLuminance( aFirst );
-    const double second = RelativeLuminance( aSecond );
-
-    return ( std::max( first, second ) + 0.05 ) / ( std::min( first, second ) + 0.05 );
-}
-
-
 PCB_PLANNING_ITEM::PCB_PLANNING_ITEM( BOARD* aBoard ) :
         EDA_ITEM( NOT_USED ),
         m_board( aBoard )

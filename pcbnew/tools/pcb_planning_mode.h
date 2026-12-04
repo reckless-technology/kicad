@@ -57,9 +57,6 @@ PLANNING_COLORS PlanningModeColors();
 /// WCAG relative luminance of a color, 0 (black) to 1 (white)
 double RelativeLuminance( const KIGFX::COLOR4D& aColor );
 
-/// WCAG contrast ratio of two colors, 1 (identical) to 21 (black on white)
-double ContrastRatio( const KIGFX::COLOR4D& aFirst, const KIGFX::COLOR4D& aSecond );
-
 
 /**
  * The planning view's drawing: the board shape as one solid region, then footprints, tracks and vias as ghosts on it.

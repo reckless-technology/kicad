@@ -23,6 +23,7 @@
 #include <cmath>
 
 #include <lset.h>
+#include <tools/pcb_measure_model.h>
 #include <tools/pcb_planning_mode.h>
 #include <widgets/pcb_layer_tab_bar_model.h>
 
