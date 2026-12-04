@@ -350,7 +350,7 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
     BOOST_CHECK( isAmong( two, PCB_ACTIONS::layoutMode2D.GetName() ) );
 
     BOOST_CHECK_EQUAL( pressKey( byKey, '1', { ROUTER } ).contextAction, "pcbnew.InteractiveRouter.ToggleLookAhead" );
-    BOOST_CHECK_EQUAL( pressKey( byKey, '2', { ROUTER } ).contextAction, "pcbnew.InteractiveRouter.PlaceVia" );
+    BOOST_CHECK_EQUAL( pressKey( byKey, '2', { ROUTER } ).contextAction, "pcbnew.InteractiveRouter.PlaceViaStayOnLayer" );
 
     for( int key : std::vector<int>{ '4', ',', '.', MD_SHIFT + 'D' } )
     {
