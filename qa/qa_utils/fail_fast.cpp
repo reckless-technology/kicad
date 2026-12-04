@@ -23,6 +23,8 @@
 
 #include <windows.h>
 
+#include <boost/test/unit_test.hpp>
+
 #include <cstdio>
 #include <cstdlib>
 
@@ -47,10 +49,17 @@ int failOnCrtReport( int aType, char* aMessage, int* )
 }
 #endif
 
+// No dialog for a fault, a missing file or a critical error: each waits for a click no test runner gives
+void setNoDialogErrorMode()
+{
+    SetErrorMode( SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX );
+}
+
+
 // A fault, abort or assert dialog waits for a click no test runner gives, so the suite hangs instead of failing
 [[maybe_unused]] const bool g_failFast = []()
 {
-    SetErrorMode( SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX );
+    setNoDialogErrorMode();
 
 #if defined( _MSC_VER )
     _set_error_mode( _OUT_TO_STDERR );
@@ -63,6 +72,20 @@ int failOnCrtReport( int aType, char* aMessage, int* )
 
     return true;
 }();
+
+
+/**
+ * The error mode set above is replaced while the module starts: KIPLATFORM::APP::Init() and wxInitialize() each set
+ * their own, without SEM_NOGPFAULTERRORBOX, so a fault showed the "Application Error" box and the run waited on it
+ * (#428). A global fixture runs after the module's init function and before the first test, so it sets it again.
+ */
+struct FAIL_FAST_AFTER_INIT
+{
+    FAIL_FAST_AFTER_INIT() { setNoDialogErrorMode(); }
+};
 } // namespace
+
+
+BOOST_TEST_GLOBAL_FIXTURE( FAIL_FAST_AFTER_INIT );
 
 #endif
