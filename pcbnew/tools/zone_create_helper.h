@@ -60,6 +60,9 @@ public:
 
         /// Zone leader mode
         LEADER_MODE m_leaderMode;
+
+        /// Place a polygon pour (Altium style): no properties dialog, the last used settings are taken as they are
+        bool m_isPour = false;
     };
 
     /**

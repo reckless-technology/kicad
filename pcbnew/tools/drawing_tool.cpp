@@ -57,6 +57,8 @@
 #include <tool/bezier_draw_behavior.h>
 #include <tool/ellipse_draw_behavior.h>
 #include <tools/zone_create_helper.h>
+#include <widgets/pcb_heads_up_model.h>
+#include <pcb_base_edit_frame.h>
 #include <tools/zone_filler_tool.h>
 #include <view/view.h>
 #include <widgets/appearance_controls.h>
@@ -3896,6 +3898,10 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     params.m_sourceZone = sourceZone;
     params.m_layer = m_frame->GetActiveLayer();
 
+    // Place > Polygon Pour starts at once, with no dialog, and stays active after each pour (Altium style)
+    const bool isPour = aEvent.IsAction( &PCB_ACTIONS::drawZone ) && zoneMode == ZONE_MODE::ADD;
+    params.m_isPour = isPour;
+
     if( zoneMode == ZONE_MODE::SIMILAR && !sourceZone->IsOnLayer( params.m_layer ) )
         params.m_layer = sourceZone->GetFirstLayer();
 
@@ -3913,6 +3919,19 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             {
                 m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
             };
+
+    PCB_BASE_EDIT_FRAME* editFrame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_frame );
+
+    // The corner mode shows in the heads-up display while a pour is placed
+    auto showPourPrompt = [&]( LEADER_MODE aMode )
+    {
+        if( isPour && editFrame )
+        {
+            HEADS_UP_MOVE prompt;
+            prompt.prompt = BuildHeadsUpPourPrompt( aMode );
+            editFrame->SetHeadsUpMove( prompt );
+        }
+    };
 
     auto cleanup =
             [&] ()
@@ -3936,7 +3955,10 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     // Set initial cursor
     setCursor();
 
-    if( aEvent.HasPosition() )
+    showPourPrompt( GetAngleSnapMode() );
+
+    // A pour waits for its first click, as Altium's does, instead of taking the cursor as its first corner
+    if( aEvent.HasPosition() && !isPour )
         m_toolMgr->PrimeTool( aEvent.Position() );
 
     // Main loop: keep receiving events
@@ -3959,10 +3981,18 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         m_controls->ForceCursorPosition( true, cursorPos );
 
         polyGeomMgr.SetLeaderMode( angleSnap );
+        showPourPrompt( angleSnap );
 
         if( evt->IsCancelInteractive() )
         {
-            if( started )
+            if( started && isPour && evt->IsCancelFromRightClick() )
+            {
+                // With the right-click ending the command (the default), a right-click closes the pour's shape and
+                // placement stays active; Esc discards the shape
+                polyGeomMgr.SetFinished();
+                cleanup();
+            }
+            else if( started )
             {
                 cleanup();
             }
@@ -4003,6 +4033,18 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 m_frame->GetCanvas()->Refresh();
             }
         }
+        else if( isPour && evt->IsClick( BUT_RIGHT ) )
+        {
+            // Right-click closes the shape and placement stays active; with no shape under way it ends placement
+            if( !started )
+            {
+                evt->SetPassEvent( false );
+                break;
+            }
+
+            polyGeomMgr.SetFinished();
+            cleanup();
+        }
         else if( evt->IsClick( BUT_RIGHT ) )
         {
             if( !started )
@@ -4029,6 +4071,11 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 polyGeomMgr.Reset();
 
                 cleanup();
+
+                // A pour stays active for the next one
+                if( isPour )
+                    continue;
+
                 break;
             }
             // adding a corner
@@ -4100,6 +4147,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         }
 
     }    // end while
+
+    if( isPour && editFrame )
+        editFrame->SetHeadsUpMove( std::nullopt );
 
     m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
     m_controls->ForceCursorPosition( false );

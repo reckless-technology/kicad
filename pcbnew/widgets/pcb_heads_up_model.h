@@ -28,6 +28,7 @@
 #include <eda_units.h>
 #include <kiid.h>
 #include <gal/color4d.h>
+#include <geometry/geometry_utils.h>
 #include <layer_ids.h>
 #include <math/vector2d.h>
 #include <tools/pcb_move_modes.h>
@@ -214,6 +215,12 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState );
 /// The lines of a move: "Moving 1 Object(s)", the offset, then the rotation and side of a single footprint. A prompt
 /// with no objects on the cursor is the prompt alone.
 std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNITS aUnits );
+
+/// The corner mode of an outline being drawn as Altium words it: "Line 90/45", "Line 90" or "Line Any Angle".
+wxString HeadsUpCornerModeName( LEADER_MODE aMode );
+
+/// What the display says while a polygon pour is placed: the command and the corner mode.
+wxString BuildHeadsUpPourPrompt( LEADER_MODE aMode );
 
 /**
  * The violation lines for what is under the cursor: a pure function of the violation index and the texts of the

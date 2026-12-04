@@ -593,6 +593,16 @@ BOOST_AUTO_TEST_SUITE_END()
 BOOST_AUTO_TEST_SUITE( HeadsUpCost )
 
 
+BOOST_AUTO_TEST_CASE( PlacingAPourNamesTheCornerModeAsAltiumDoes )
+{
+    BOOST_CHECK_EQUAL( HeadsUpCornerModeName( LEADER_MODE::DEG45 ), wxString( wxS( "Line 90/45" ) ) );
+    BOOST_CHECK_EQUAL( HeadsUpCornerModeName( LEADER_MODE::DEG90 ), wxString( wxS( "Line 90" ) ) );
+    BOOST_CHECK_EQUAL( HeadsUpCornerModeName( LEADER_MODE::DIRECT ), wxString( wxS( "Line Any Angle" ) ) );
+    BOOST_CHECK_EQUAL( BuildHeadsUpPourPrompt( LEADER_MODE::DEG45 ),
+                       wxString( wxS( "Placing Polygon Pour: Line 90/45" ) ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( MeasureTheWorkOneCursorMoveCostsOnABoard )
 {
     const char* path = std::getenv( "RECKLESS_HEADS_UP_BOARD" );
