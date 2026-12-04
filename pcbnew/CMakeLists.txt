@@ -609,6 +609,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/panel_selection_filter_base.cpp
     widgets/pcb_design_block_pane.cpp
     widgets/pcb_design_block_preview_widget.cpp
+    widgets/pcb_document_properties.cpp
     widgets/pcb_properties_panel.cpp
     widgets/pcb_search_pane.cpp
     widgets/search_handlers.cpp

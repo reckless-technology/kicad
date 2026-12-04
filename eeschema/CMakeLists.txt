@@ -347,6 +347,7 @@ set( EESCHEMA_WIDGETS
     widgets/symbol_diff_widget.cpp
     widgets/sch_design_block_pane.cpp
     widgets/sch_design_block_preview_widget.cpp
+    widgets/sch_document_properties.cpp
     widgets/sch_properties_panel.cpp
     widgets/sch_search_pane.cpp
     widgets/search_handlers.cpp

@@ -420,6 +420,7 @@ gtk-xft-dpi=98304
     # region's far edge from the window's right or bottom edge.
     REGIONS = {
         'properties': ( -302, 66, 302, 215 ),   # the Properties panel's top, docked on the right
+        'properties_panel_full': ( -542, 66, 542, 872 ),  # everything docked on the right, Properties included
         'pcbnew_board': ( 35, 105, 985, 515 ),       # the canvas, with the Messages panel shown under it
         'pcbnew_messages': ( 35, 625, 985, 300 ),    # the Messages panel, docked under the canvas
         'pcbnew_hud': ( 38, 110, 400, 100 ),     # the heads-up display, at the canvas's top left

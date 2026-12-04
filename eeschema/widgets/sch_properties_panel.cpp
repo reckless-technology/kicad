@@ -32,6 +32,11 @@
 #include <properties/property_mgr.h>
 #include <properties/property.h>
 #include <sch_commit.h>
+#include <widgets/sch_document_properties.h>
+#include <tool/actions.h>
+#include <tool/grid_menu.h>
+#include <eeschema_settings.h>
+#include <sch_screen.h>
 #include <sch_edit_frame.h>
 #include <sch_sheet.h>
 #include <symbol_edit_frame.h>
@@ -270,6 +275,83 @@ void SCH_PROPERTIES_PANEL::AfterCommit()
 }
 
 
+wxString SCH_PROPERTIES_PANEL::documentTitle()
+{
+    return _( "Document Options" );
+}
+
+
+DOCUMENT_PROPERTIES SCH_PROPERTIES_PANEL::documentProperties()
+{
+    // Only the schematic editor has a sheet of its own to show; the symbol editor shows its symbol
+    if( !m_frame->IsType( FRAME_SCH ) || !m_frame->GetScreen() || !m_frame->GetToolManager() )
+        return {};
+
+    SCH_BASE_FRAME*     frame = m_frame;
+    SCH_SELECTION_TOOL* selTool = frame->GetSelectionTool();
+    EESCHEMA_SETTINGS*  cfg = frame->eeconfig();
+
+    if( !selTool || !cfg )
+        return {};
+
+    SCH_DOCUMENT_STORES stores;
+    stores.getPage = [frame]() -> const PAGE_INFO&
+    {
+        return frame->GetScreen()->GetPageSettings();
+    };
+    stores.filter = &selTool->GetFilter();
+    stores.inference = &cfg->m_SnapInference;
+    stores.gridSnapping = &frame->GetGalDisplayOptions().m_gridSnapping;
+
+    stores.getUnits = [frame]()
+    {
+        return frame->GetUserUnits();
+    };
+    stores.setUnits = [frame]( EDA_UNITS aUnits )
+    {
+        // The same actions the Units menu runs
+        switch( aUnits )
+        {
+        case EDA_UNITS::MILS: frame->GetToolManager()->RunAction( ACTIONS::milsUnits ); break;
+        case EDA_UNITS::INCH: frame->GetToolManager()->RunAction( ACTIONS::inchesUnits ); break;
+        default: frame->GetToolManager()->RunAction( ACTIONS::millimetersUnits ); break;
+        }
+    };
+    stores.gridNames = [frame]()
+    {
+        wxArrayString names;
+        GRID_MENU::BuildChoiceList( &names, frame->GetWindowSettings( frame->config() ), frame );
+        return names;
+    };
+    stores.getGridIndex = [frame]()
+    {
+        return frame->GetWindowSettings( frame->config() )->grid.last_size_idx;
+    };
+    stores.selectGrid = [frame]( int aIndex )
+    {
+        frame->GetToolManager()->RunAction( ACTIONS::gridPreset, aIndex );
+    };
+    stores.getGridVisible = [frame]()
+    {
+        return frame->IsGridVisible();
+    };
+    stores.setGridVisible = [frame]( bool aVisible )
+    {
+        frame->SetGridVisibility( aVisible );
+    };
+    stores.filterChanged = [frame]()
+    {
+        frame->RefreshSelectionFilterPanel();
+    };
+    stores.formatLength = [frame]( long long aValue )
+    {
+        return frame->MessageTextFromValue( static_cast<double>( aValue ) );
+    };
+
+    return BuildSchDocumentProperties( stores );
+}
+
+
 void SCH_PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
 {
     m_selContainsJunctions = false;
@@ -403,6 +485,10 @@ void SCH_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEvent )
     if( m_SuppressGridChangeEvents )
         return;
 
+    // The sheet's own rows have nothing to validate here: a length that does not parse is refused when applied
+    if( m_documentMode )
+        return;
+
     if( !getFrontItem() || !getPropertyFromEvent( aEvent ) )
         return;
 
@@ -455,6 +541,9 @@ void SCH_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEvent )
 void SCH_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
 {
     if( m_SuppressGridChangeEvents )
+        return;
+
+    if( onDocumentValueChanged( aEvent ) )
         return;
 
     SELECTION fallbackSelection;

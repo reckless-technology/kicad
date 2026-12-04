@@ -51,6 +51,10 @@ public:
     void AfterCommit() override;
 
 protected:
+    /// The sheet's own properties, shown while nothing is selected in the schematic editor
+    DOCUMENT_PROPERTIES documentProperties() override;
+    wxString            documentTitle() override;
+
     void rebuildProperties( const SELECTION& aSelection ) override;
     wxPGProperty* createPGProperty( const PROPERTY_BASE* aProperty ) const override;
     bool getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue ) override;

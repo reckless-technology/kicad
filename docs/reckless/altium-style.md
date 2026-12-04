@@ -1147,10 +1147,34 @@ Properties pane (and, in the schematic and symbol editors, the selection filter 
 under the profile and on the left under stock; a configuration that stored a layout is restored over it and keeps its
 own. The project panels stay on the left.
 
-*Properties with nothing selected.* Not built. The panel lists the properties of `INSPECTABLE` objects, and grid, units
-and snap are settings of the frame, so showing them needs a second property source in `PROPERTIES_PANEL` (rows that read
-and write the frame's grid list, units and snap) and a rule for when it replaces the empty page; that is a piece of
-work for its own ticket.
+*Properties with nothing selected (#216).* Built as a **document mode of `PROPERTIES_PANEL`**, not as registered
+properties on `BOARD`: grid, units and snap are settings of the frame, the selection tool and the canvas, not of the
+document object, and `PROPERTY_MANAGER` would have needed a copy of each in a second store. A `DOCUMENT_PROPERTY` row
+(`common/widgets/document_properties.h`) is a key, a label, a kind (check box, choice, length, text, read-only info)
+and a getter and a setter closed over the real setting. With an empty selection `PROPERTIES_PANEL::rebuildProperties`
+asks the editor for `documentProperties()`; an editor with none keeps "No objects selected". The rows are built by
+`BuildPcbDocumentProperties` (`pcbnew/widgets/pcb_document_properties.*`, title "Board") and
+`BuildSchDocumentProperties` (`eeschema/widgets/sch_document_properties.*`, title "Document Options"), from a struct of
+pointers to the live stores, so a test builds the rows with no window.
+
+*One store.* The Selection Filter rows edit `PCB_SELECTION_TOOL::GetFilter()` (the pane's own store) and then ask the
+frame to redraw the pane; the snap rows edit `MAGNETIC_SETTINGS`, `SNAP_INFERENCE_SETTINGS` and the canvas's grid
+snapping, the same stores the Preferences snapping page edits (its choice labels are shared); grid, units and grid
+origin go through the actions the toolbar and menus run (`gridPreset`, the units actions, `gridSetOrigin`). A setting
+changed elsewhere reaches the panel because each idle pass re-reads the rows (`wxEVT_UPDATE_UI`); the board summary
+(size, components, layers, nets) is only read when the panel is rebuilt, so a large board is not scanned on idle.
+
+*PCB rows.* Selection Filter (All items and each kind), Snap Options (snap to grid, snapping layers, pads, tracks and
+vias, graphics, and the four snap inference options), Board Information (width, height, components, top, bottom, copper
+layers, nets: a light read-only summary; the report is #302's), Grid (grid, visible grid, origin X and Y), Other (units,
+sheet size, width and height, read-only). *Schematic rows.* Selection Filter, General (units, grid, visible grid, snap
+to grid, the four inference options), Page Options (size, width, height, orientation, read-only).
+
+*Left out, no counterpart in KiCad:* Snap Distance and Axis Snap Range, the per-object Snap Objects list (KiCad snaps
+by object geometry, pads, tracks and graphics), Guides and the Guide Manager, the Grid Manager's priorities, colors and
+component grids (KiCad's grid list is edited in Preferences), Polygon Naming Scheme, Designator Display, Get Size From
+Sheet Layer, Board Area and Density, and in the schematic Snap to Electrical Object, Document Font, Sheet Border and
+Sheet Color, and the Parameters tab.
 
 ### 5.12 Find Similar Objects and the Properties panel with many objects (#244)
 

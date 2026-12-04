@@ -295,6 +295,10 @@ public:
 
     void HighlightSelectionFilter( const SCH_SELECTION_FILTER_OPTIONS& aOptions );
 
+    /// Redraw the Selection Filter pane's check boxes from the selection tool's filter after another view of the
+    /// filter (the Properties panel's document rows) changed it.
+    void RefreshSelectionFilterPanel();
+
 protected:
     void handleActivateEvent( wxActivateEvent& aEvent ) override;
 

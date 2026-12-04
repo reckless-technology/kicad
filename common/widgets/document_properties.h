@@ -1,0 +1,134 @@
+/*
+ * This program source code file is part of KICAD, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef DOCUMENT_PROPERTIES_H
+#define DOCUMENT_PROPERTIES_H
+
+#include <functional>
+#include <vector>
+
+#include <wx/arrstr.h>
+#include <wx/string.h>
+
+/**
+ * One row of the document-level property set the Properties panel shows when nothing is selected.
+ *
+ * A row does not own a value: its getter reads, and its setter writes, the real setting (the selection filter, the
+ * grid, the snap options, the units), so the panel and the dialogs that edit the same setting always agree. The
+ * values cross the panel boundary as plain C++ types, so the model that builds the rows can be tested with no window.
+ */
+struct DOCUMENT_PROPERTY
+{
+    enum class KIND
+    {
+        BOOL,   ///< A check box; @c getBool and @c setBool
+        CHOICE, ///< One of @c choices; @c getIndex and @c setIndex
+        LENGTH, ///< A length in internal units, shown and parsed in the user's units; @c getLength and @c setLength
+        TEXT,   ///< Free text; @c getText and @c setText
+        INFO    ///< Read-only text; read when the panel is rebuilt or refreshed in full, never polled on idle
+    };
+
+    KIND     kind = KIND::INFO;
+    wxString group; ///< Untranslated category name
+    wxString key;   ///< Unique, stable name of the row
+    wxString label; ///< Translated label
+
+    wxArrayString choices; ///< For CHOICE, the translated choices
+
+    std::function<bool()>                  getBool;
+    std::function<void( bool )>            setBool;
+    std::function<int()>                   getIndex;
+    std::function<void( int )>             setIndex;
+    std::function<long long()>             getLength;
+    std::function<void( long long )>       setLength;
+    std::function<wxString()>              getText;
+    std::function<void( const wxString& )> setText;
+
+    /// @return true when the row cannot be edited
+    bool IsReadOnly() const
+    {
+        switch( kind )
+        {
+        case KIND::BOOL: return !setBool;
+        case KIND::CHOICE: return !setIndex;
+        case KIND::LENGTH: return !setLength;
+        case KIND::TEXT: return !setText;
+        case KIND::INFO: return true;
+        }
+
+        return true;
+    }
+
+    static DOCUMENT_PROPERTY Bool( const wxString& aGroup, const wxString& aKey, const wxString& aLabel,
+                                   std::function<bool()> aGet, std::function<void( bool )> aSet )
+    {
+        DOCUMENT_PROPERTY row;
+        row.kind = KIND::BOOL;
+        row.group = aGroup;
+        row.key = aKey;
+        row.label = aLabel;
+        row.getBool = std::move( aGet );
+        row.setBool = std::move( aSet );
+        return row;
+    }
+
+    static DOCUMENT_PROPERTY Choice( const wxString& aGroup, const wxString& aKey, const wxString& aLabel,
+                                     const wxArrayString& aChoices, std::function<int()> aGet,
+                                     std::function<void( int )> aSet )
+    {
+        DOCUMENT_PROPERTY row;
+        row.kind = KIND::CHOICE;
+        row.group = aGroup;
+        row.key = aKey;
+        row.label = aLabel;
+        row.choices = aChoices;
+        row.getIndex = std::move( aGet );
+        row.setIndex = std::move( aSet );
+        return row;
+    }
+
+    static DOCUMENT_PROPERTY Length( const wxString& aGroup, const wxString& aKey, const wxString& aLabel,
+                                     std::function<long long()> aGet, std::function<void( long long )> aSet )
+    {
+        DOCUMENT_PROPERTY row;
+        row.kind = KIND::LENGTH;
+        row.group = aGroup;
+        row.key = aKey;
+        row.label = aLabel;
+        row.getLength = std::move( aGet );
+        row.setLength = std::move( aSet );
+        return row;
+    }
+
+    static DOCUMENT_PROPERTY Info( const wxString& aGroup, const wxString& aKey, const wxString& aLabel,
+                                   std::function<wxString()> aGet )
+    {
+        DOCUMENT_PROPERTY row;
+        row.kind = KIND::INFO;
+        row.group = aGroup;
+        row.key = aKey;
+        row.label = aLabel;
+        row.getText = std::move( aGet );
+        return row;
+    }
+};
+
+using DOCUMENT_PROPERTIES = std::vector<DOCUMENT_PROPERTY>;
+
+#endif // DOCUMENT_PROPERTIES_H

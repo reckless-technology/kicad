@@ -2340,6 +2340,10 @@ void SCH_EDIT_FRAME::SetScreen( BASE_SCREEN* aScreen )
 
     if( m_toolManager )
         m_toolManager->ResetTools( TOOL_BASE::MODEL_RELOAD );
+
+    // With nothing selected, the Properties panel shows this sheet's own settings
+    if( aScreen )
+        UpdateProperties();
 }
 
 
