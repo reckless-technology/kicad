@@ -26,10 +26,12 @@
 #include <memory>
 
 #include <wx/checkbox.h>
+#include <wx/choice.h>
 #include <wx/dataview.h>
 #include <wx/sizer.h>
 #include <wx/statbox.h>
 #include <wx/stattext.h>
+#include <wx/textctrl.h>
 #include <wx/intl.h>
 
 
@@ -115,7 +117,7 @@ public:
 
         switch( aColumn )
         {
-        case 0: aVariant = wxGetTranslation( row.m_name ); break;
+        case 0: aVariant = wxGetTranslation( row.DisplayName() ); break;
         case 1: aVariant = row.m_displayValue; break;
         default: aVariant = wxGetTranslation( ModeText( row.m_mode ) ); break;
         }
@@ -192,6 +194,13 @@ private:
 
 
 DIALOG_FIND_SIMILAR::DIALOG_FIND_SIMILAR( wxWindow* aParent, FIND_SIMILAR& aCriteria, HANDLER aHandler ) :
+        DIALOG_FIND_SIMILAR( aParent, aCriteria, std::move( aHandler ), CAPABILITIES() )
+{
+}
+
+
+DIALOG_FIND_SIMILAR::DIALOG_FIND_SIMILAR( wxWindow* aParent, FIND_SIMILAR& aCriteria, HANDLER aHandler,
+                                          const CAPABILITIES& aCapabilities ) :
         DIALOG_SHIM( aParent, wxID_ANY, _( "Find Similar Objects" ), wxDefaultPosition, wxDefaultSize,
                      wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER, wxS( "DIALOG_FIND_SIMILAR" ) ),
         m_criteria( aCriteria ),
@@ -211,7 +220,7 @@ DIALOG_FIND_SIMILAR::DIALOG_FIND_SIMILAR( wxWindow* aParent, FIND_SIMILAR& aCrit
     int propertyWidth = FromDIP( 150 );
 
     for( const FIND_SIMILAR::ROW& row : aCriteria.Rows() )
-        propertyWidth = std::max( propertyWidth, GetTextExtent( wxGetTranslation( row.m_name ) ).GetWidth() );
+        propertyWidth = std::max( propertyWidth, GetTextExtent( wxGetTranslation( row.DisplayName() ) ).GetWidth() );
 
     propertyWidth += FromDIP( 60 );
 
@@ -247,14 +256,19 @@ DIALOG_FIND_SIMILAR::DIALOG_FIND_SIMILAR( wxWindow* aParent, FIND_SIMILAR& aCrit
     m_createExpression = new wxCheckBox( box, wxID_ANY, _( "Create Expression" ) );
     m_openProperties = new wxCheckBox( box, wxID_ANY, _( "Open Properties" ) );
 
-    // The rules of a search are not yet written out as a query expression
-    m_createExpression->Disable();
-    m_createExpression->SetToolTip( _( "Writing the matching rules as an expression is not available yet." ) );
+    m_createExpression->SetToolTip( _( "Write the rules as a query expression, select with it, and show it here" ) );
+
+    if( !aCapabilities.m_canCreateExpression )
+    {
+        m_createExpression->Disable();
+        m_createExpression->SetToolTip( _( "This editor has no query expressions." ) );
+    }
 
     m_zoomMatching->SetValue( s_options.m_zoomMatching );
     m_selectMatched->SetValue( s_options.m_selectMatched );
     m_clearExisting->SetValue( s_options.m_clearExisting );
     m_openProperties->SetValue( s_options.m_openProperties );
+    m_createExpression->SetValue( aCapabilities.m_canCreateExpression && s_options.m_createExpression );
 
     for( wxCheckBox* checkBox :
          { m_zoomMatching, m_selectMatched, m_clearExisting, m_createExpression, m_openProperties } )
@@ -263,7 +277,40 @@ DIALOG_FIND_SIMILAR::DIALOG_FIND_SIMILAR( wxWindow* aParent, FIND_SIMILAR& aCrit
     }
 
     optionsBox->Add( optionsGrid, 0, wxEXPAND | wxALL, 5 );
+
+    if( aCapabilities.m_canMask )
+    {
+        // Altium's Normal, Mask and Dim: what the objects that did not match look like after Apply
+        wxBoxSizer* modeRow = new wxBoxSizer( wxHORIZONTAL );
+
+        modeRow->Add( new wxStaticText( box, wxID_ANY, _( "Display" ) ), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8 );
+
+        wxArrayString modes;
+        modes.Add( _( "Normal" ) );
+        modes.Add( _( "Mask" ) );
+        modes.Add( _( "Dim" ) );
+
+        m_displayMode = new wxChoice( box, wxID_ANY, wxDefaultPosition, wxDefaultSize, modes );
+        m_displayMode->SetName( wxS( "FindSimilarDisplayMode" ) );
+        m_displayMode->SetToolTip( _( "Normal draws everything as it was.  Mask draws the matches normally and nearly "
+                                      "blacks out the rest.  Dim fades the rest.  Shift+C clears it." ) );
+        m_displayMode->SetSelection( static_cast<int>( aCapabilities.m_initialDisplayMode ) );
+
+        modeRow->Add( m_displayMode, 0, wxALIGN_CENTER_VERTICAL );
+        optionsBox->Add( modeRow, 0, wxLEFT | wxRIGHT | wxBOTTOM, 8 );
+    }
+
     sizer->Add( optionsBox, 0, wxEXPAND | wxLEFT | wxRIGHT, 10 );
+
+    if( aCapabilities.m_canCreateExpression )
+    {
+        // Read-only, so that it can be selected and copied into a custom rule
+        m_expression = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                                       wxTE_READONLY | wxTE_MULTILINE | wxTE_DONTWRAP );
+        m_expression->SetName( wxS( "FindSimilarExpression" ) );
+        m_expression->SetMinSize( FromDIP( wxSize( -1, 52 ) ) );
+        sizer->Add( m_expression, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 10 );
+    }
 
     m_status = new wxStaticText( this, wxID_ANY, wxEmptyString );
     sizer->Add( m_status, 0, wxEXPAND | wxALL, 10 );
@@ -324,12 +371,30 @@ bool DIALOG_FIND_SIMILAR::TransferDataFromWindow()
     s_options.m_createExpression = m_createExpression->GetValue();
     s_options.m_openProperties = m_openProperties->GetValue();
 
+    if( m_displayMode )
+        s_options.m_displayMode = static_cast<FIND_SIMILAR::DISPLAY_MODE>( m_displayMode->GetSelection() );
+
     if( m_handler )
     {
-        int matched = m_handler( m_criteria, s_options );
+        RESULT result = m_handler( m_criteria, s_options );
 
-        m_status->SetLabel(
-                wxString::Format( wxPLURAL( "%d object matched", "%d objects matched", matched ), matched ) );
+        if( m_expression )
+            m_expression->SetValue( result.m_expression );
+
+        if( !result.m_error.IsEmpty() )
+        {
+            m_status->SetLabel( result.m_error );
+        }
+        else
+        {
+            wxString text = wxString::Format( wxPLURAL( "%d object matched", "%d objects matched", result.m_matched ),
+                                              result.m_matched );
+
+            if( !result.m_note.IsEmpty() )
+                text += wxS( ". " ) + result.m_note;
+
+            m_status->SetLabel( text );
+        }
     }
 
     return true;

@@ -391,6 +391,13 @@ protected:
     const void* memoryDocument() override;
     void        maskMemoryItems( const EDA_ITEMS* aItems ) override;
 
+public:
+    void DimAllBut( const EDA_ITEMS& aItems, double aKeepFraction ) override;
+
+protected:
+    void applyItemMask( const EDA_ITEMS* aItems, double aKeepFraction );
+
+
     KIGFX::PCB_VIEW* view() const
     {
         return static_cast<KIGFX::PCB_VIEW*>( getView() );

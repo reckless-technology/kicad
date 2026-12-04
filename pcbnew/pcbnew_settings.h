@@ -275,6 +275,9 @@ protected:
 public:
     AUI_PANELS         m_AuiPanels;
 
+    /// Find Similar Objects: how the rest of the board is drawn after a search, 0 Normal, 1 Mask, 2 Dim
+    int m_FindSimilarDisplayMode = 0;
+
     DIALOG_EXPORT_D356 m_ExportD356;
     DIALOG_POSITIONAL_REANNOTATE m_PositionalReannotate;
     DIALOG_DRC         m_DRCDialog;

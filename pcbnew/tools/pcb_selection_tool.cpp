@@ -556,6 +556,18 @@ const void* PCB_SELECTION_TOOL::memoryDocument()
 
 void PCB_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* aItems )
 {
+    applyItemMask( aItems, KIGFX::PCB_RENDER_SETTINGS::ITEM_MASK_OPACITY );
+}
+
+
+void PCB_SELECTION_TOOL::DimAllBut( const EDA_ITEMS& aItems, double aKeepFraction )
+{
+    applyItemMask( &aItems, aKeepFraction );
+}
+
+
+void PCB_SELECTION_TOOL::applyItemMask( const EDA_ITEMS* aItems, double aKeepFraction )
+{
     KIGFX::PCB_PAINTER*         painter = static_cast<KIGFX::PCB_PAINTER*>( view()->GetPainter() );
     KIGFX::PCB_RENDER_SETTINGS* settings = painter->GetSettings();
     bool                        isChanged = true;
@@ -567,7 +579,7 @@ void PCB_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* aItems )
         for( EDA_ITEM* item : *aItems )
             masked.insert( item->m_Uuid );
 
-        settings->SetItemMask( std::move( masked ) );
+        settings->SetItemMask( std::move( masked ), aKeepFraction );
     }
     else
     {

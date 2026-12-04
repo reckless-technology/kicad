@@ -2577,12 +2577,42 @@ void BOARD_EDITOR_CONTROL::showFindSimilarDialog( EDA_ITEM* aTemplate )
                                return formatBoardPropertyValue( m_frame, aProperty, aValue );
                            } );
 
-    auto search = [this]( const FIND_SIMILAR& aCriteria, const DIALOG_FIND_SIMILAR::OPTIONS& aOptions ) -> int
+    auto search = [this]( const FIND_SIMILAR&                 aCriteria,
+                          const DIALOG_FIND_SIMILAR::OPTIONS& aOptions ) -> DIALOG_FIND_SIMILAR::RESULT
     {
-        EDA_ITEMS matches;
+        DIALOG_FIND_SIMILAR::RESULT result;
+        std::vector<EDA_ITEM*>      candidates = CollectFindSimilarCandidates( m_frame->GetBoard() );
+        EDA_ITEMS                   matches;
 
-        for( EDA_ITEM* item : aCriteria.Filter( CollectFindSimilarCandidates( m_frame->GetBoard() ) ) )
-            matches.push_back( item );
+        if( aOptions.m_createExpression )
+        {
+            // Write the rows as a query expression and select with that, so what is shown can be pasted into a rule
+            FIND_SIMILAR_EXPRESSION expression = BuildFindSimilarExpression( aCriteria );
+            std::vector<EDA_ITEM*>  found;
+
+            result.m_expression = expression.m_text;
+
+            if( !SelectByExpression( expression.m_text, candidates, found, result.m_error ) )
+                return result;
+
+            for( EDA_ITEM* item : found )
+                matches.push_back( item );
+
+            if( !expression.m_skippedRows.empty() )
+            {
+                wxString skipped;
+
+                for( const wxString& name : expression.m_skippedRows )
+                    skipped += ( skipped.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) + wxGetTranslation( name );
+
+                result.m_note = wxString::Format( _( "Not in the expression: %s" ), skipped );
+            }
+        }
+        else
+        {
+            for( EDA_ITEM* item : aCriteria.Filter( candidates ) )
+                matches.push_back( item );
+        }
 
         // What was selected before, for when the matches are only to be shown
         std::vector<EDA_ITEM*> before;
@@ -2613,14 +2643,32 @@ void BOARD_EDITOR_CONTROL::showFindSimilarDialog( EDA_ITEM* aTemplate )
             }
         }
 
+        // Mask and Dim draw what did not match faded, through the mask a selection memory recall uses; Normal, or a
+        // search that found nothing, draws everything as it was.  The mask stays until Shift+C, whatever the dialog does.
+        PCB_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+
+        if( aOptions.m_displayMode == FIND_SIMILAR::DISPLAY_MODE::NORMAL || matches.empty() )
+            selectionTool->ClearMemoryMask();
+        else
+            selectionTool->DimAllBut( matches, FIND_SIMILAR::KeepFractionFor( aOptions.m_displayMode ) );
+
+        m_frame->GetPcbNewSettings()->m_FindSimilarDisplayMode = static_cast<int>( aOptions.m_displayMode );
+
         if( aOptions.m_openProperties && !m_frame->PropertiesShown() )
             m_frame->ToggleProperties();
 
         m_frame->GetCanvas()->ForceRefresh();
-        return static_cast<int>( matches.size() );
+        result.m_matched = static_cast<int>( matches.size() );
+        return result;
     };
 
-    DIALOG_FIND_SIMILAR dialog( m_frame, criteria, search );
+    DIALOG_FIND_SIMILAR::CAPABILITIES capabilities;
+    capabilities.m_canCreateExpression = true;
+    capabilities.m_canMask = true;
+    capabilities.m_initialDisplayMode =
+            static_cast<FIND_SIMILAR::DISPLAY_MODE>( m_frame->GetPcbNewSettings()->m_FindSimilarDisplayMode );
+
+    DIALOG_FIND_SIMILAR dialog( m_frame, criteria, search, capabilities );
     dialog.ShowModal();
 }
 

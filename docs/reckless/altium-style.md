@@ -1170,11 +1170,41 @@ Properties, Barcode Properties, Pad Primitives and Technical Layers, and the ung
 Object Specific holds the rest (layer, net, reference, value, library link, and so on). Space on a selected row steps
 it through Any, Same and Different.
 
-*Options.* Zoom Matching, Select Matched, Clear Existing (on), Create Expression and Open Properties (on). **Create
-Expression is shown disabled with a tooltip**: writing the rules as an expression is not built (the PCB editor's Find by
-Properties has its own query writer). **Mask and Dim modes are not built**, so there is no mode choice: the search
-selects. OK searches, selects, zooms and opens Properties; Apply does the same and leaves the dialog open, with the count
-of matches under the options.
+*Templates (#265).* Track and Pad have the rows of Altium's capture in its order. A track lists Layer, Net, the solder
+mask expansion (Soldermask Margin Override and Soldermask), Start X, Start Y, End X and End Y (X1, Y1, X2, Y2), Width
+and Locked. A pad lists Component (its footprint's Reference), Pad Number (Designator), Pad Type, Pin Type, Pad Shape,
+Size X and Size Y, Corner Radius Ratio, the hole, Fabrication Property, the mask and paste overrides, the thermal relief
+rows, Pad To Die Delay (propagation delay), Position X and Y, Locked (its footprint's) and Orientation (rotation).
+Size Y, Corner Radius Ratio and Hole Size Y are listed even where KiCad hides them for the template's own shape. The
+rest follow by name. Altium rows with no KiCad property are left out: for a track Keepout, Paste Mask Enabled and
+Expansion, Propagation Delay and Selected; for a pad Layer, Hole Size tolerances, the testpoint flags, tenting, Stack
+Mode, Plated, Jumper ID, X and Y Offset, Library, Library Template, Linked To Library, Custom Thermal Relief, Hole
+Rotation and Selected. An object that has no value for a row takes its footprint's, as a query expression does, so
+"Component Same" on a pad selects the pads of that footprint.
+
+*Options.* Zoom Matching, Select Matched, Clear Existing (on), Create Expression and Open Properties (on), and, in the
+PCB editor, the Display choice: Normal, Mask or Dim.
+
+*Create Expression.* With it on, Apply and OK write the Same and Different rows as one query expression, in the
+language of custom rules and Find by Properties, and select with that expression instead of the rows. The expression is
+shown, selectable, under the options, so it can be pasted into a rule. Every Same row is `A.Property == value`, every
+Different row `A.Property != value && A.Property != null` (an object without the property is neither), a yes or no is
+the property or its negation, an unset optional value is `null`, lengths are in millimeters and angles in degrees
+whatever the editor's units, a net is `A.NetName`, and the kind is `A.Type == 'Track'`. The rows are joined by `&&`
+in the dialog's order, and no row at all is `true`. The unit tests check that the expression selects exactly what the
+rows select, for every row of every kind on a board with tracks, a via, pads and footprints. The language cannot ask
+for a property whose name has a hyphen (the post-machining ones); such a row is left out of the expression and the
+status line says which.
+
+*Display modes.* Normal draws everything as it was. Mask draws the matches normally and the rest at 5 % of its own
+brightness (nearly black); Dim draws the rest at 35 % (faded). Both use the mask a selection memory recall's Mask uses
+(`SELECTION_TOOL::DimAllBut()`, painted by `PCB_RENDER_SETTINGS::SetItemMask()`), so there is one mask: the
+newest search or recall replaces it. The choice is remembered in the editor's settings
+(`find_similar.display_mode`: 0 Normal, 1 Mask, 2 Dim). Cancel after Apply leaves the mask, `Shift+C` (Clear Net
+Highlighting, "Clear Filter" in the menu) clears it with the net highlight, and Apply again with Normal or a search that
+finds nothing clears it too. With Zoom Matching on, each Apply zooms to the matches again. The schematic editor has no
+Create Expression and no mode choice. OK searches, selects, zooms and opens Properties; Apply does the same and leaves
+the dialog open, with the count of matches under the options.
 
 *Properties with many objects selected.* The header reads "Footprint / Footprints (and 12 more)" for one kind and "13
 objects selected" for a mix. A value that differs shows `*` (it was `<...>`). A per-object identifier (a reference, a pad
