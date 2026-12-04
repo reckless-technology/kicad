@@ -1463,6 +1463,18 @@ void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
         return;
     }
 
+    // The tool dispatcher listens to the canvas alone, so a function key pressed with the focus anywhere else in the
+    // frame (a panel, the toolbar, nothing in particular) never reached the actions bound to it: only the menu items'
+    // accelerators did. No panel control has a use for a function key bar the few it keeps for itself, and
+    // DispatchWxEvent() lets a key through that no action takes and one typed into an editable control.
+    const int keyCode = aEvent.GetKeyCode();
+
+    if( focused != GetCanvas() && keyCode >= WXK_F1 && keyCode <= WXK_F24 && m_toolDispatcher )
+    {
+        m_toolDispatcher->DispatchWxEvent( aEvent );
+        return;
+    }
+
     aEvent.Skip();
 }
 

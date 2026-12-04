@@ -713,7 +713,11 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
         // will run the un-shifted key and that's not what we want.  Wait to get the translated
         // key from wxEVT_CHAR.
         // See https://gitlab.com/kicad/code/kicad/-/issues/1809
-        if( type == wxEVT_CHAR_HOOK && ke->GetModifiers() == wxMOD_SHIFT )
+        // A function key has no shifted translation, and the canvas is not the only place such a key is dispatched
+        // from (EDA_DRAW_FRAME::onPanelFocusKey), where no wxEVT_CHAR follows a skipped hook.
+        const bool isFunctionKey = ke->GetKeyCode() >= WXK_F1 && ke->GetKeyCode() <= WXK_F24;
+
+        if( type == wxEVT_CHAR_HOOK && ke->GetModifiers() == wxMOD_SHIFT && !isFunctionKey )
         {
             aEvent.Skip();
             return;
@@ -731,8 +735,10 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
         {
             bool enabled = KIUI::IsInputControlEditable( focus );
 
-            // Never process key events for tools when a text entry has focus
-            if( enabled )
+            // Never process key events for tools when a text entry has focus. A function key types nothing, so it is
+            // kept from the tools only by a control that takes text: a check box or a list with the focus does not
+            // stop F5 reaching its action.
+            if( enabled && !( isFunctionKey && !KIUI::IsTextInputFocused( focus ) ) )
             {
                 aEvent.Skip();
                 return;

@@ -126,6 +126,14 @@ KICOMMON_API wxString WrapText( wxWindow* aWindow, const wxString& aText, int aW
 KICOMMON_API bool IsInputControlFocused( wxWindow* aFocus = nullptr );
 
 /**
+ * Check if a control that takes typed text has focus (a text box, a search box, a code editor, a spin box). A check box,
+ * a choice or a list is an input control (#IsInputControlFocused) but takes no text.
+ *
+ * @param aFocus Control that has focus, if null, wxWidgets will be queried
+ */
+KICOMMON_API bool IsTextInputFocused( wxWindow* aFocus = nullptr );
+
+/**
  * Check if a input control has focus.
  *
  * @param aControl is the control to test if editable.

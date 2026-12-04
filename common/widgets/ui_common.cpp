@@ -398,6 +398,17 @@ bool KIUI::IsInputControlFocused( wxWindow* aFocus )
 }
 
 
+bool KIUI::IsTextInputFocused( wxWindow* aFocus )
+{
+    if( aFocus == nullptr )
+        aFocus = wxWindow::FindFocus();
+
+    return aFocus && ( dynamic_cast<wxTextEntry*>( aFocus ) || dynamic_cast<wxStyledTextCtrl*>( aFocus )
+                       || dynamic_cast<wxSearchCtrl*>( aFocus ) || dynamic_cast<wxSpinCtrl*>( aFocus )
+                       || dynamic_cast<wxSpinCtrlDouble*>( aFocus ) );
+}
+
+
 bool KIUI::IsInputControlEditable( wxWindow* aFocus )
 {
     wxTextEntry*      textEntry = dynamic_cast<wxTextEntry*>( aFocus );
