@@ -108,6 +108,7 @@
 #include <tool/selection.h>
 #include <tool/zoom_tool.h>
 #include <tools/array_tool.h>
+#include <tools/live_highlight.h>
 #include <tools/pcb_grid_helper.h>
 #include <tools/pcb_selection_tool.h>
 #include <tools/pcb_picker_tool.h>
@@ -3097,6 +3098,10 @@ bool PCB_EDIT_FRAME::applyEditorMousePresetOnce()
 void PCB_EDIT_FRAME::CommonSettingsChanged( int aFlags )
 {
     PCB_BASE_EDIT_FRAME::CommonSettingsChanged( aFlags );
+
+    if( GetLiveHighlight() )
+        GetLiveHighlight()->Reevaluate();
+
     m_appearancePanel->CommonSettingsChanged( aFlags );
 
     PrepareLayerIndicator();

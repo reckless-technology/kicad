@@ -384,6 +384,16 @@ public:
 
     std::unique_ptr<PROF_COUNTER> m_PaintEventCounter;
 
+    /// What the canvas has drawn, for measuring an animation: frames that were drawn, not skipped, and the time DoRePaint
+    /// spent in all its calls, in microseconds
+    struct PAINT_STATISTICS
+    {
+        int64_t m_frames = 0;
+        int64_t m_busyMicroseconds = 0;
+    };
+
+    const PAINT_STATISTICS& GetPaintStatistics() const { return m_paintStatistics; }
+
     /**
      * Hook for subclasses to push per-frame grid sources onto the GAL.
      * Called from DoRePaint just before GAL::DrawGrid.
@@ -474,6 +484,7 @@ protected:
 
     /// True if GAL is currently redrawing the view
     bool                     m_drawing;
+    PAINT_STATISTICS         m_paintStatistics;
 
     /// Flag that determines if VIEW may use GAL for redrawing the screen.
     bool                     m_drawingEnabled;

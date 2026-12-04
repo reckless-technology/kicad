@@ -546,6 +546,9 @@ set( PCBNEW_CLASS_SRCS
     tools/click_candidates.cpp
     tools/board_editor_control.cpp
     tools/board_inspection_tool.cpp
+    tools/live_highlight.cpp
+    tools/live_highlight_ramp.cpp
+    tools/live_net_outline.cpp
     tools/board_reannotate_tool.cpp
     tools/convert_tool.cpp
     tools/diff_phase_skew_tool.cpp

@@ -79,6 +79,7 @@
 #include <bezier_curves.h>
 #include <kiface_base.h>
 #include <gr_text.h>
+#include <tools/live_highlight_ramp.h>
 #include <pgm_base.h>
 
 using namespace KIGFX;
@@ -257,6 +258,10 @@ bool PCB_RENDER_SETTINGS::GetLayerDim( int aLayer, COLOR4D& aToward, double& aKe
     aToward = COLOR4D::BLACK;
     aKeep = m_highlightEnabled ? m_highlightDimFactor : 1.0;
 
+    // The live highlight dims the same way, by its own level
+    if( m_liveHighlightNetCode >= 0 )
+        aKeep = std::min( aKeep, GetLiveKeptBrightness() );
+
     // Mirrors GetColor in dimmed high contrast, where zones, pad and via copper and clearance
     // outlines follow their copper layer
     int base = aLayer;
@@ -317,10 +322,24 @@ bool PCB_RENDER_SETTINGS::IsDimExempt( const VIEW_ITEM* aItem ) const
     if( item->IsBrightened() || item->IsSelected() )
         return true;
 
-    if( m_highlightEnabled && item->IsConnected() && item->IsOnCopperLayer() )
-        return m_highlightNetcodes.count( static_cast<const BOARD_CONNECTED_ITEM*>( item )->GetNetCode() ) > 0;
+    if( item->IsConnected() && item->IsOnCopperLayer() )
+    {
+        const int netCode = static_cast<const BOARD_CONNECTED_ITEM*>( item )->GetNetCode();
+
+        if( m_liveHighlightNetCode >= 0 && netCode == m_liveHighlightNetCode )
+            return true;
+
+        if( m_highlightEnabled )
+            return m_highlightNetcodes.count( netCode ) > 0;
+    }
 
     return false;
+}
+
+
+double PCB_RENDER_SETTINGS::GetLiveKeptBrightness() const
+{
+    return LiveHighlightKeptBrightness( m_liveHighlightLevel, HIGHLIGHT_KEPT_BRIGHTNESS );
 }
 
 
@@ -569,6 +588,13 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
             auto it_dark = m_layerColorsDark.find( aLayer );
             color = it_dark == m_layerColorsDark.end() ? color.Darkened( 1.0 - m_highlightDimFactor ) : it_dark->second;
         }
+    }
+
+    // The live highlight dims what a canvas that does not fade its layers has to dim item by item
+    if( !selected && !m_highlightEnabled && m_liveHighlightNetCode >= 0 && m_liveHighlightLevel > 0.0
+        && netCode != m_liveHighlightNetCode && !IsCanvasFadedLayer( originalLayer ) )
+    {
+        color.Darken( 1.0 - GetLiveKeptBrightness() );
     }
 
     // Apply high-contrast dimming

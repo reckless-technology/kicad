@@ -152,6 +152,23 @@ completed before the delay shows nothing. The keys typed so far show in the stat
 the popup carries the letters as accelerator text (`MENU_DEF::WithLetterHints()`, compiled for `__WXMAC__` only and
 not run there).
 
+Live net highlighting (#222; `pcbnew/tools/live_highlight.*`, `live_highlight_ramp.*`, `live_net_outline.*`) is Altium's
+Board Insight Live Highlighting. With the pointer over a copper object and Shift held (the default; "only when Shift is
+down" is a setting) the net is outlined in the outline color (pale yellow by default, with a black or white casing under
+it chosen by `LiveHighlightCasingColor()`, so it reads by luminance on a light or a dark board) and everything else dims
+to the same 60 % the net highlight keeps. It eases in over 250 ms and out over 850 ms: `LIVE_HIGHLIGHT_RAMP` is the
+timing, with no window and no clock of its own (tests in `test_live_highlight_ramp.cpp`), and a change of aim part way
+turns from where the level is. It is off while a tool has a command running and while a mouse button is down
+(Altium's "Apply Highlight During Interactive Editing" is off), and its settings (`aui.live_highlight_on`,
+`.live_highlight_shift_only`, `.live_highlight_outline_color`) are in Preferences > PCB Editor > Display Options. The
+`LIVE_HIGHLIGHT` controller listens to the canvas, runs a timer only while a ramp does, and changes nothing but the
+outline's alpha and the dim: a retained scene composites its layers with the dim (`VIEW::InvalidateSceneLayerDims()`),
+and the default OpenGL canvas recolors its cached groups in place, which costs in proportion to the board (one
+Ctrl+click highlight's worth per frame), so a tick that arrives late ends the ramp at once. The trace mask
+`KICAD_LIVE_HIGHLIGHT` (with `KICAD_ENABLE_WXTRACE=1`) logs frames, paint time and processor time of each ramp. The UI
+suite turns it off by default, as it does Board Insight's hover, because Shift-clicks would otherwise leave a ramp
+running under the next picture.
+
 ## Keeping up with upstream
 
 `reckless/main` is rebased onto upstream `master` only when Jonny asks for it, never on a schedule, so a rebase never

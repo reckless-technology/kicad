@@ -489,9 +489,11 @@ gtk-xft-dpi=98304
                                      'pos_x': 0, 'pos_y': 0 } }
 
             # Board Insight's hover box draws itself over the board whenever the pointer rests, which would change
-            # every picture taken with the pointer at rest: it is off unless a case turns it on
+            # every picture taken with the pointer at rest: it is off unless a case turns it on. Live net highlighting
+            # dims the board while Shift is held over a net, and for most of a second after, so a case that clicks with
+            # Shift would take its picture mid-ramp: it is off too, unless a case turns it on.
             if editor in ( 'pcbnew', 'footprint_editor' ):
-                settings[ 'aui' ] = { 'hover_on': False }
+                settings[ 'aui' ] = { 'hover_on': False, 'live_highlight_on': False }
 
             if extra_editor:
                 _merge( settings, extra_editor )

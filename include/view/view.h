@@ -762,6 +762,13 @@ public:
      */
     void SyncRetainedScene();
 
+    /**
+     * Have a retained scene read the layer dims again at the next paint, as when a ramping highlight changes how far
+     * a render settings' GetLayerDim() fades each layer. Nothing is rebuilt: the dim is a color the layers are
+     * composited with.
+     */
+    void InvalidateSceneLayerDims() { m_sceneLayersStale = true; }
+
     /// Return true if the layer is cached.
     inline bool IsCached( int aLayer ) const
     {
