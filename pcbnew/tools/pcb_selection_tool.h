@@ -36,6 +36,7 @@
 #include <tool/tool_menu.h>
 #include <tools/click_candidates.h>
 #include <tools/pcb_selection_conditions.h>
+#include <tools/pcb_select_scopes.h>
 #include <tools/pcb_tool_base.h>
 #include <tools/pcb_selection.h>
 
@@ -565,6 +566,28 @@ private:
     int unrouteSegment( const TOOL_EVENT& aEvent );
 
     /**
+     * Edit > Select and DeSelect: run the command of the event's action (see PCB_SELECT_SCOPES).
+     */
+    int selectByScope( const TOOL_EVENT& aEvent );
+
+    /// Select \a aItems (those the filter and the layer visibility allow) or deselect them
+    void applyScope( const std::vector<BOARD_ITEM*>& aItems, bool aIsSelect );
+
+    /// Select what is not selected and deselect what is, over every object that can be selected
+    void toggleSelectionOfAll();
+
+    /**
+     * Pick an area, a line or a lasso with the mouse, then select or deselect what it covers: two clicks (or a drag)
+     * for a rectangle or a line, a drag for a lasso. A right click or Escape ends it, with nothing changed.
+     */
+    int pickRegion( const TOOL_EVENT& aEvent, SELECT_SCOPE aScope, bool aIsSelect );
+
+    /**
+     * Prompt for objects and select the copper connected to each, until a right click or Escape.
+     */
+    int pickConnectedCopper( const TOOL_EVENT& aEvent );
+
+    /**
      * Select all copper connections belonging to the same net(s) as the items in the selection.
      */
     int selectNet( const TOOL_EVENT& aEvent );
@@ -698,6 +721,7 @@ private:
     KIGFX::VIEW_GROUP        m_enteredGroupOverlay;  ///< Overlay for the entered group's frame.
 
     SELECTION_MODE           m_selectionMode;        ///< Current selection mode
+    bool                     m_isCommandJustCancelled = false; ///< a Select or DeSelect command ended on a cancel
 
     bool                     m_lockedItemsFiltered;
 

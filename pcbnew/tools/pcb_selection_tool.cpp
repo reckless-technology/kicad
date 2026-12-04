@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <optional>
 #include <stack>
 using namespace std::placeholders;
 
@@ -46,6 +47,7 @@ using namespace std::placeholders;
 #include <collectors.h>
 #include <dialog_filter_selection.h>
 #include <view/view_controls.h>
+#include <gal/graphics_abstraction_layer.h>
 #include <gal/painter.h>
 #include <pcb_painter.h>
 #include <router/router_tool.h>
@@ -58,6 +60,7 @@ using namespace std::placeholders;
 #include <tools/constraint_edit_tool.h>
 #include <tools/pcb_selection_tool.h>
 #include <tools/pcb_actions.h>
+#include <tools/pcb_select_scopes.h>
 #include <tools/board_inspection_tool.h>
 #include <ratsnest/ratsnest_data.h>
 #include <trace_helpers.h>
@@ -619,6 +622,14 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
 
         // on left click, a selection is made, depending on modifiers ALT, SHIFT, CTRL:
         setModifiersState( evt->Modifier( MD_SHIFT ), evt->Modifier( MD_CTRL ), evt->Modifier( MD_ALT ) );
+
+        // A Select or DeSelect command that was just cancelled leaves its ending event to this loop: it is not ours
+        const bool isCancelOfCommand = m_isCommandJustCancelled && ( evt->IsCancel() || evt->IsClick( BUT_RIGHT ) );
+
+        m_isCommandJustCancelled = false;
+
+        if( isCancelOfCommand )
+            continue;
 
         PCB_BASE_FRAME* frame = getEditFrame<PCB_BASE_FRAME>();
         bool            brd_editor = frame && frame->IsType( FRAME_PCB_EDITOR );
@@ -2622,6 +2633,423 @@ int PCB_SELECTION_TOOL::unrouteSegment( const TOOL_EVENT& aEvent [[maybe_unused]
             select( item );
     }
 
+    return 0;
+}
+
+
+namespace
+{
+/// One command of the Edit > Select and Edit > DeSelect menus that the selection tool runs by rule or by pointing
+struct SCOPE_COMMAND
+{
+    const TOOL_ACTION* m_action;
+    SELECT_SCOPE       m_scope;
+    bool               m_isSelect; ///< false for the DeSelect commands
+};
+
+
+const std::vector<SCOPE_COMMAND>& scopeCommands()
+{
+    static const std::vector<SCOPE_COMMAND> commands = {
+        { &PCB_ACTIONS::selectOutsideArea, SELECT_SCOPE::OUTSIDE_AREA, true },
+        { &PCB_ACTIONS::selectTouchingRectangle, SELECT_SCOPE::TOUCHING_RECTANGLE, true },
+        { &PCB_ACTIONS::selectTouchingLine, SELECT_SCOPE::TOUCHING_LINE, true },
+        { &PCB_ACTIONS::selectConnectedCopper, SELECT_SCOPE::CONNECTED_COPPER, true },
+        { &PCB_ACTIONS::selectAllOnLayer, SELECT_SCOPE::ALL_ON_LAYER, true },
+        { &PCB_ACTIONS::selectFreeObjects, SELECT_SCOPE::FREE_OBJECTS, true },
+        { &PCB_ACTIONS::selectAllLocked, SELECT_SCOPE::ALL_LOCKED, true },
+        { &PCB_ACTIONS::selectOffGridPads, SELECT_SCOPE::OFF_GRID_PADS, true },
+        { &PCB_ACTIONS::toggleSelection, SELECT_SCOPE::TOGGLE, true },
+        { &PCB_ACTIONS::deselectLasso, SELECT_SCOPE::LASSO, false },
+        { &PCB_ACTIONS::deselectInsideArea, SELECT_SCOPE::INSIDE_AREA, false },
+        { &PCB_ACTIONS::deselectOutsideArea, SELECT_SCOPE::OUTSIDE_AREA, false },
+        { &PCB_ACTIONS::deselectTouchingRectangle, SELECT_SCOPE::TOUCHING_RECTANGLE, false },
+        { &PCB_ACTIONS::deselectTouchingLine, SELECT_SCOPE::TOUCHING_LINE, false },
+        { &PCB_ACTIONS::deselectAllOnLayer, SELECT_SCOPE::ALL_ON_LAYER, false },
+        { &PCB_ACTIONS::deselectFreeObjects, SELECT_SCOPE::FREE_OBJECTS, false },
+    };
+
+    return commands;
+}
+} // namespace
+
+
+int PCB_SELECTION_TOOL::selectByScope( const TOOL_EVENT& aEvent )
+{
+    const SCOPE_COMMAND* command = nullptr;
+
+    for( const SCOPE_COMMAND& candidate : scopeCommands() )
+    {
+        if( aEvent.IsAction( candidate.m_action ) )
+            command = &candidate;
+    }
+
+    if( !command )
+        return 0;
+
+    std::vector<BOARD_ITEM*> items;
+
+    switch( command->m_scope )
+    {
+    case SELECT_SCOPE::LASSO:
+    case SELECT_SCOPE::INSIDE_AREA:
+    case SELECT_SCOPE::OUTSIDE_AREA:
+    case SELECT_SCOPE::TOUCHING_RECTANGLE:
+    case SELECT_SCOPE::TOUCHING_LINE: return pickRegion( aEvent, command->m_scope, command->m_isSelect );
+
+    case SELECT_SCOPE::CONNECTED_COPPER: return pickConnectedCopper( aEvent );
+
+    case SELECT_SCOPE::TOGGLE: toggleSelectionOfAll(); return 0;
+
+    case SELECT_SCOPE::ALL_ON_LAYER:
+        items = PCB_SELECT_SCOPES::ItemsOnLayer( *board(), m_frame->GetActiveLayer() );
+        break;
+
+    case SELECT_SCOPE::FREE_OBJECTS: items = PCB_SELECT_SCOPES::FreeItems( *board() ); break;
+
+    case SELECT_SCOPE::ALL_LOCKED: items = PCB_SELECT_SCOPES::LockedItems( *board() ); break;
+
+    case SELECT_SCOPE::OFF_GRID_PADS:
+        for( PAD* pad : PCB_SELECT_SCOPES::OffGridPads( *board(), getView()->GetGAL()->GetGridSize(),
+                                                        getView()->GetGAL()->GetGridOrigin() ) )
+        {
+            items.push_back( pad );
+        }
+
+        break;
+    }
+
+    applyScope( items, command->m_isSelect );
+    return 0;
+}
+
+
+void PCB_SELECTION_TOOL::applyScope( const std::vector<BOARD_ITEM*>& aItems, bool aIsSelect )
+{
+    bool isChanged = false;
+
+    if( aIsSelect )
+    {
+        GENERAL_COLLECTOR collection;
+
+        for( BOARD_ITEM* item : aItems )
+        {
+            if( Selectable( item ) && itemPassesFilter( item, true, nullptr ) )
+                collection.Append( item );
+        }
+
+        FilterCollectorForHierarchy( collection, true );
+
+        for( EDA_ITEM* item : collection )
+        {
+            select( item );
+            isChanged = true;
+        }
+    }
+    else
+    {
+        for( BOARD_ITEM* item : aItems )
+        {
+            if( item->IsSelected() )
+            {
+                unselect( item );
+                isChanged = true;
+            }
+        }
+    }
+
+    if( isChanged )
+        m_toolMgr->ProcessEvent( aIsSelect ? EVENTS::SelectedEvent : EVENTS::UnselectedEvent );
+
+    m_frame->GetCanvas()->ForceRefresh();
+}
+
+
+void PCB_SELECTION_TOOL::toggleSelectionOfAll()
+{
+    GENERAL_COLLECTOR collection;
+    BOX2I             selectionBox;
+
+    selectionBox.SetMaximum();
+
+    getView()->Query( selectionBox,
+                      [&]( KIGFX::VIEW_ITEM* viewItem ) -> bool
+                      {
+                          if( viewItem->IsBOARD_ITEM() )
+                          {
+                              BOARD_ITEM* item = static_cast<BOARD_ITEM*>( viewItem );
+
+                              if( item && Selectable( item )
+                                  && ( item->IsSelected() || itemPassesFilter( item, true, nullptr ) ) )
+                                  collection.Append( item );
+                          }
+
+                          return true;
+                      } );
+
+    FilterCollectorForHierarchy( collection, true );
+
+    bool isAdded = false;
+    bool isRemoved = false;
+
+    for( EDA_ITEM* item : collection )
+    {
+        if( item->IsSelected() )
+        {
+            unselect( item );
+            isRemoved = true;
+        }
+        else
+        {
+            select( item );
+            isAdded = true;
+        }
+    }
+
+    if( isAdded )
+        m_toolMgr->ProcessEvent( EVENTS::SelectedEvent );
+
+    if( isRemoved )
+        m_toolMgr->ProcessEvent( EVENTS::UnselectedEvent );
+
+    m_frame->GetCanvas()->ForceRefresh();
+}
+
+
+int PCB_SELECTION_TOOL::pickRegion( const TOOL_EVENT& aEvent, SELECT_SCOPE aScope, bool aIsSelect )
+{
+    KIGFX::VIEW*          view = getView();
+    KIGFX::VIEW_CONTROLS* controls = getViewControls();
+
+    const bool isLasso = aScope == SELECT_SCOPE::LASSO;
+    const bool isLine = aScope == SELECT_SCOPE::TOUCHING_LINE;
+
+    // No Activate(): that would end Main(), which drops the selection on its way out, and a DeSelect command has to
+    // find what is selected. The handler's own loop sits on top of Main's until it returns.
+    SCOPED_TOOL_PUSHER pusher( m_frame, aEvent );
+
+    KIGFX::PREVIEW::SELECTION_AREA area;
+    view->Add( &area );
+
+    m_frame->GetCanvas()->SetCurrentCursor( isLasso ? KICURSOR::SELECT_LASSO : KICURSOR::SELECT_WINDOW );
+    controls->ShowCursor( true );
+    controls->SetAutoPan( true );
+    m_frame->DisplayToolMsg( isLasso  ? _( "Drag the outline" )
+                             : isLine ? _( "Choose a point" )
+                                      : _( "Choose a corner" ) );
+
+    std::optional<VECTOR2I> first;
+    VECTOR2I                end;
+    SHAPE_LINE_CHAIN        outline;
+    bool                    isDragging = false;
+    bool                    isFinished = false;
+
+    outline.SetClosed( true );
+
+    auto showArea = [&]()
+    {
+        if( isLasso )
+        {
+            area.SetMode( SELECTION_MODE::INSIDE_LASSO );
+            area.SetPoly( outline );
+        }
+        else if( isLine )
+        {
+            SHAPE_LINE_CHAIN lineOutline = PCB_SELECT_SCOPES::LineOutline( *first, end );
+
+            area.SetMode( SELECTION_MODE::TOUCHING_LASSO );
+            area.SetPoly( lineOutline );
+        }
+        else
+        {
+            area.SetMode( aScope == SELECT_SCOPE::TOUCHING_RECTANGLE ? SELECTION_MODE::TOUCHING_RECTANGLE
+                                                                     : SELECTION_MODE::INSIDE_RECTANGLE );
+            area.SetOrigin( *first );
+            area.SetEnd( end );
+        }
+
+        area.SetAdditive( false );
+        area.SetSubtractive( !aIsSelect );
+        area.SetExclusiveOr( false );
+        view->SetVisible( &area, true );
+        view->Update( &area );
+    };
+
+    while( TOOL_EVENT* evt = Wait() )
+    {
+        if( evt->IsCancelInteractive() || evt->IsActivate() || evt->IsClick( BUT_RIGHT ) )
+        {
+            // The event that ends this loop is handed to Main() as the loop's context is dropped, and Main() would
+            // clear the selection on a cancel or open its menu on a right click
+            m_isCommandJustCancelled = !evt->IsActivate();
+            evt->SetPassEvent( false );
+            break;
+        }
+        else if( evt->IsDrag( BUT_LEFT ) )
+        {
+            if( isLasso )
+            {
+                if( !isDragging )
+                    outline.Append( evt->DragOrigin() );
+
+                outline.Append( evt->Position() );
+                end = evt->Position();
+                first = outline.CPoint( 0 );
+            }
+            else
+            {
+                if( !first )
+                    first = evt->DragOrigin();
+
+                end = evt->Position();
+            }
+
+            isDragging = true;
+            showArea();
+        }
+        else if( evt->IsMouseUp( BUT_LEFT ) && isDragging )
+        {
+            isFinished = true;
+            break;
+        }
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) )
+        {
+            VECTOR2I where = evt->IsClick( BUT_LEFT ) ? evt->Position() : controls->GetCursorPosition();
+
+            if( isLasso )
+                continue; // a lasso is dragged
+
+            if( !first )
+            {
+                first = where;
+                end = where;
+                m_frame->DisplayToolMsg( isLine ? _( "Choose the other end" ) : _( "Choose the opposite corner" ) );
+            }
+            else
+            {
+                end = where;
+                isFinished = true;
+                break;
+            }
+        }
+        else if( evt->IsMotion() && first && !isLasso )
+        {
+            end = evt->Position();
+            showArea();
+        }
+        else
+        {
+            passEvent( evt, allowedActions );
+        }
+    }
+
+    controls->SetAutoPan( false );
+    view->SetVisible( &area, false );
+    view->Remove( &area );
+    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
+
+    if( !isFinished || !first )
+        return 0;
+
+    std::vector<BOARD_ITEM*> items;
+
+    if( aScope == SELECT_SCOPE::OUTSIDE_AREA )
+    {
+        BOX2I box( *first, end - *first );
+        box.Normalize();
+
+        items = PCB_SELECT_SCOPES::ItemsOutsideArea( *board(), box );
+        applyScope( items, aIsSelect );
+        return 0;
+    }
+
+    showArea();
+    items = CollectMultiple( area );
+    view->SetVisible( &area, false );
+
+    bool isChanged = false;
+
+    for( BOARD_ITEM* item : items )
+    {
+        if( aIsSelect )
+        {
+            select( item );
+            isChanged = true;
+        }
+        else if( item->IsSelected() )
+        {
+            unselect( item );
+            isChanged = true;
+        }
+    }
+
+    if( isChanged )
+        m_toolMgr->ProcessEvent( aIsSelect ? EVENTS::SelectedEvent : EVENTS::UnselectedEvent );
+
+    m_frame->GetCanvas()->ForceRefresh();
+    return 0;
+}
+
+
+int PCB_SELECTION_TOOL::pickConnectedCopper( const TOOL_EVENT& aEvent )
+{
+    KIGFX::VIEW_CONTROLS* controls = getViewControls();
+
+    // No Activate(): that would end Main(), which drops the selection on its way out, and a DeSelect command has to
+    // find what is selected. The handler's own loop sits on top of Main's until it returns.
+    SCOPED_TOOL_PUSHER pusher( m_frame, aEvent );
+
+    // Starting the command clears the selection, as Altium's does; each pick then adds to it
+    ClearSelection( true /*quiet mode*/ );
+    m_toolMgr->ProcessEvent( EVENTS::UnselectedEvent );
+
+    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
+    controls->ShowCursor( true );
+    m_frame->DisplayToolMsg( _( "Choose an object" ) );
+
+    while( TOOL_EVENT* evt = Wait() )
+    {
+        if( evt->IsCancelInteractive() || evt->IsActivate() || evt->IsClick( BUT_RIGHT ) )
+        {
+            // The event that ends this loop is handed to Main() as the loop's context is dropped, and Main() would
+            // clear the selection on a cancel or open its menu on a right click
+            m_isCommandJustCancelled = !evt->IsActivate();
+            evt->SetPassEvent( false );
+            break;
+        }
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) )
+        {
+            // Pick the one object under the cursor, take the copper it is connected to, and put back what was
+            // selected before
+            std::deque<EDA_ITEM*> picked = m_selection.GetItems();
+
+            ClearSelection( true );
+            selectCursor( true, connectedItemFilter );
+
+            std::vector<BOARD_CONNECTED_ITEM*> startItems;
+
+            for( EDA_ITEM* item : m_selection.GetItems() )
+            {
+                if( BOARD_CONNECTED_ITEM::ClassOf( item ) )
+                    startItems.push_back( static_cast<BOARD_CONNECTED_ITEM*>( item ) );
+            }
+
+            if( !startItems.empty() )
+                selectAllConnectedTracks( startItems, STOP_NEVER );
+
+            for( EDA_ITEM* item : picked )
+                select( item );
+
+            m_toolMgr->ProcessEvent( EVENTS::SelectedEvent );
+        }
+        else
+        {
+            passEvent( evt, allowedActions );
+        }
+    }
+
+    controls->SetAutoPan( false );
+    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
     return 0;
 }
 
@@ -5994,6 +6422,10 @@ void PCB_SELECTION_TOOL::setTransitions()
 
     Go( &PCB_SELECTION_TOOL::filterSelection,       PCB_ACTIONS::filterSelection.MakeEvent() );
     Go( &PCB_SELECTION_TOOL::expandConnection,      PCB_ACTIONS::selectConnection.MakeEvent() );
+
+    for( const SCOPE_COMMAND& command : scopeCommands() )
+        Go( &PCB_SELECTION_TOOL::selectByScope, command.m_action->MakeEvent() );
+
     Go( &PCB_SELECTION_TOOL::unrouteSelected,       PCB_ACTIONS::unrouteSelected.MakeEvent() );
     Go( &PCB_SELECTION_TOOL::unrouteSegment,        PCB_ACTIONS::unrouteSegment.MakeEvent() );
     Go( &PCB_SELECTION_TOOL::selectNet,             PCB_ACTIONS::selectNet.MakeEvent() );

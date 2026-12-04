@@ -454,6 +454,7 @@ set( PCBNEW_CLASS_SRCS
     tools/pcb_planning_mode.cpp
     tools/pcb_grid_menu.cpp
     tools/pcb_jump_targets.cpp
+    tools/pcb_select_scopes.cpp
     tools/pcb_move_modes.cpp
     tools/pcb_move_placement.cpp
     tools/pcb_connecting_copper.cpp

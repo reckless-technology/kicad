@@ -73,6 +73,26 @@ public:
     static TOOL_ACTION selectConnection;
     static TOOL_ACTION selectBoard;
 
+    /// Edit > Select (E S ...): the commands that pick by rule or by pointing, after Altium's
+    static TOOL_ACTION selectOutsideArea;
+    static TOOL_ACTION selectTouchingRectangle;
+    static TOOL_ACTION selectTouchingLine;
+    static TOOL_ACTION selectConnectedCopper;
+    static TOOL_ACTION selectAllOnLayer;
+    static TOOL_ACTION selectFreeObjects;
+    static TOOL_ACTION selectAllLocked;
+    static TOOL_ACTION selectOffGridPads;
+    static TOOL_ACTION toggleSelection;
+
+    /// Edit > DeSelect (X ... and E E ...)
+    static TOOL_ACTION deselectLasso;
+    static TOOL_ACTION deselectInsideArea;
+    static TOOL_ACTION deselectOutsideArea;
+    static TOOL_ACTION deselectTouchingRectangle;
+    static TOOL_ACTION deselectTouchingLine;
+    static TOOL_ACTION deselectAllOnLayer;
+    static TOOL_ACTION deselectFreeObjects;
+
     /// Removes all tracks from the selected items to the first pad
     static TOOL_ACTION unrouteSelected;
 

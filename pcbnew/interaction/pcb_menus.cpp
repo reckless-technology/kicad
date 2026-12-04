@@ -213,6 +213,26 @@ MENU_DEF buildPcbAlignMenu( const wxString& aLabel )
 } // namespace
 
 
+namespace
+{
+/// Edit > DeSelect: the menu is reached by X, and its keys-only copy by E (Altium's E E)
+MENU_DEF buildPcbDeselectMenu( const wxString& aLabel )
+{
+    using M = MENU_DEF;
+
+    return M::Submenu( aLabel, { M::Item( _( "Lasso D&eselect" ), PCB_ACTIONS::deselectLasso ),
+                                 M::Item( _( "&Inside Area" ), PCB_ACTIONS::deselectInsideArea ),
+                                 M::Item( _( "&Outside Area" ), PCB_ACTIONS::deselectOutsideArea ),
+                                 M::Item( _( "Touching &Line" ), PCB_ACTIONS::deselectTouchingLine ),
+                                 M::Item( _( "Touching &Rectangle" ), PCB_ACTIONS::deselectTouchingRectangle ),
+                                 M::Item( _( "&All" ), ACTIONS::unselectAll ), M::Separator(),
+                                 M::Item( _( "All on La&yer" ), PCB_ACTIONS::deselectAllOnLayer ),
+                                 M::Item( _( "&Free Objects" ), PCB_ACTIONS::deselectFreeObjects ), M::Separator(),
+                                 M::Item( _( "&Toggle Selection" ), PCB_ACTIONS::toggleSelection ) } );
+}
+} // namespace
+
+
 MENU_DEF PcbAlignMenu()
 {
     return buildPcbAlignMenu( _( "&Align" ) );
@@ -328,13 +348,23 @@ MENU_DEF PcbMenuBar()
                                           M::Item( _( "Fl&ip Selection" ), PCB_ACTIONS::flip ),
                                           M::Item( _( "R&otate Selection" ), PCB_ACTIONS::rotateCcw ) } ),
               M::Submenu( _( "&Select" ),
-                          { M::Item( _( "&All" ), ACTIONS::selectAll ), M::Item( _( "&Net" ), PCB_ACTIONS::selectNet ),
-                            M::Item( _( "Connected Co&pper" ), PCB_ACTIONS::selectConnection ),
-                            M::Item( _( "&Board" ), PCB_ACTIONS::selectBoard ),
-                            M::Item( _( "Physical &Connection" ), PCB_ACTIONS::selectConnection ).KeyOnly(),
+                          { M::Item( _( "Lasso S&elect" ), ACTIONS::selectSetLasso ),
                             M::Item( _( "&Inside Area" ), ACTIONS::selectSetRect ),
-                            M::Item( _( "Lasso S&elect" ), ACTIONS::selectSetLasso ) } ),
-              M::Submenu( _( "DeSelect (&X)" ), { M::Item( _( "&All" ), ACTIONS::unselectAll ) } ),
+                            M::Item( _( "&Outside Area" ), PCB_ACTIONS::selectOutsideArea ),
+                            M::Item( _( "To&uching Rectangle" ), PCB_ACTIONS::selectTouchingRectangle ),
+                            M::Item( _( "Touching &Line" ), PCB_ACTIONS::selectTouchingLine ),
+                            M::Item( _( "&All" ), ACTIONS::selectAll ),
+                            M::Item( _( "&Board" ), PCB_ACTIONS::selectBoard ), M::Separator(),
+                            M::Item( _( "&Net" ), PCB_ACTIONS::selectNet ),
+                            M::Item( _( "Connected Co&pper" ), PCB_ACTIONS::selectConnectedCopper ),
+                            M::Item( _( "Physical &Connection" ), PCB_ACTIONS::selectConnection ), M::Separator(),
+                            M::Item( _( "All on La&yer" ), PCB_ACTIONS::selectAllOnLayer ),
+                            M::Item( _( "&Free Objects" ), PCB_ACTIONS::selectFreeObjects ),
+                            M::Item( _( "All Loc&ked" ), PCB_ACTIONS::selectAllLocked ),
+                            M::Item( _( "Off &Grid Pads" ), PCB_ACTIONS::selectOffGridPads ), M::Separator(),
+                            M::Item( _( "&Toggle Selection" ), PCB_ACTIONS::toggleSelection ) } ),
+              buildPcbDeselectMenu( _( "DeSelect (&X)" ) ),
+              buildPcbDeselectMenu( _( "DeSelect (&E)" ) ).KeyOnly(),
               PcbAlignMenu(),
               PcbAlignKeysMenu(),
               M::Submenu( _( "&Jump" ),
@@ -562,6 +592,11 @@ const std::vector<MENU_OMISSION>& PcbMenuOmissions()
         { "U U N, U U C, U U O", nullptr, "Un-Route net, connection, component: new composite actions" },
         { "G", nullptr, "Snap grid popup: new, small (5.7)" },
         { "O D, Ctrl+D", nullptr, "View Options: new, small" },
+        { "S X, S -, Tab, Shift+Tab", nullptr,
+          "Select next and Select overlapped: KiCad has no step from the selection to the next connected or overlapped "
+          "object" },
+        { "S S", nullptr, "Physical Connection Single Layer: the connection walk has no stop at a layer change" },
+        { "S -", nullptr, "Component Connections, Component Nets and Room Connections: no such selection in KiCad" },
         { "D T", nullptr, "Manage Layer Sets: the Appearance panel's presets, which have no action" },
     };
 

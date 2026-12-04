@@ -172,6 +172,19 @@ differs from a poured one by pattern and luminance, never by hue alone. The Poly
 lists Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and Restore buttons. Keys taken: none (the
 roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).
 
+Edit > Select and DeSelect (#237) have Altium's items and letters, each on the selection tool
+(`PCB_SELECTION_TOOL::selectByScope`). The commands that pick by rule (All on Layer, Free Objects, All Locked, Off Grid
+Pads, Outside Area) get their items from `pcbnew/tools/pcb_select_scopes.cpp`, which touches no display and is
+unit-tested on a constructed board; the tool then applies the selection filter and layer visibility, so a hidden layer or
+a filtered kind is never selected. The area, line and lasso commands run a small modal loop in the same tool: two
+clicks or one drag pick a rectangle or a line, a drag draws a lasso, a right click or Esc ends with nothing changed, and
+the objects covered are taken by the same `CollectMultiple()` a drag uses. Connected Copper (`S` `P`, `Ctrl+H`)
+clears the selection, then selects the copper connected to each object clicked until a right click or Esc.
+Edit > DeSelect is reached by `X` and, as in Altium, by `E` `E` (a keys-only copy of the submenu). Select > Inside Area
+and Lasso Select stay the stock mode-setters for the next drag. Left out because KiCad cannot do them (they are in
+`PcbMenuOmissions()`, which the menu tests read): Select next (`Tab` in Altium) and Select overlapped (`Shift+Tab`), Physical
+Connection Single Layer, and Component Connections, Component Nets and Room Connections.
+
 ## Keeping up with upstream
 
 `reckless/main` is rebased onto upstream `master` only when Jonny asks for it, never on a schedule, so a rebase never
