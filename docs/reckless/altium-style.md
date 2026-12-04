@@ -1739,6 +1739,14 @@ Settled earlier from the owner's own Altium preferences: the wheel scrolls and `
 the schematic keeps wires attached and `Ctrl`+drag does not; in-place text editing is wanted; routing starts with
 look-ahead off.
 
+**Undo and redo (#300).** One `Ctrl+Z` undoes each of these as a whole, and `Ctrl+Y` redoes it: a component move, an
+interactive route (every segment and via from the first click to the end of the route: the router commits to the
+board once, when the route ends, in `LINE_PLACER::CommitPlacement`), a Repour All, a polygon pour placement, a
+re-annotation and a component placement. The Edit menu reads plain "Undo" and "Redo" (never "Undo Routing"), and
+"Nothing to Redo" when redo is greyed. A new action after an undo clears the redo list, as in KiCad; whether Altium
+keeps the undone entries in its history (move, undo, redo, undo, then a new route) is still to be confirmed on screen
+before this is changed.
+
 ## 10. Risks
 
 - **Upstream churn.** The menu bar files, `tool_manager.cpp`, `action_manager.cpp` and `router_tool.cpp` change

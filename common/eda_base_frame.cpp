@@ -778,24 +778,11 @@ void EDA_BASE_FRAME::HandleUpdateUIEvent( wxUpdateUIEvent& aEvent, EDA_BASE_FRAM
         return;
     }
 
+    // Altium-style labels: the entries never name the action ("Undo Routing"), and a redo with nothing to redo says so
     if( showRes && aEvent.GetId() == ACTIONS::undo.GetUIId() )
-    {
-        wxString msg = _( "Undo" );
-
-        if( enableRes )
-            msg += wxS( " " ) + aFrame->GetUndoActionDescription();
-
-        aEvent.SetText( msg );
-    }
+        aEvent.SetText( AddHotkeyName( _( "Undo" ), ACTIONS::undo.GetHotKey() ) );
     else if( showRes && aEvent.GetId() == ACTIONS::redo.GetUIId() )
-    {
-        wxString msg = _( "Redo" );
-
-        if( enableRes )
-            msg += wxS( " " ) + aFrame->GetRedoActionDescription();
-
-        aEvent.SetText( msg );
-    }
+        aEvent.SetText( AddHotkeyName( enableRes ? _( "Redo" ) : _( "Nothing to Redo" ), ACTIONS::redo.GetHotKey() ) );
 
     if( isCut || isCopy || isPaste )
     {
