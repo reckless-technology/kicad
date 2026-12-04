@@ -199,6 +199,22 @@ Configure after that. A tree configured first picks up the system or Homebrew in
 fails in hundredths of a second with `No module named pytest`, however the environment is set up afterwards. The way
 back from that is to reconfigure with `-DPYTHON_EXECUTABLE=<venv>/bin/python3`.
 
+### Windows: point `PYTHON_EXECUTABLE` at an environment with the test packages
+
+A vcpkg build finds vcpkg's own interpreter (`<vcpkg_installed>\x64-windows\tools\python3\python.exe`), which has no
+pytest, so `qa_cli` fails with `No module named pytest`. The suite only runs `kictium-cli` and imports nothing from the
+build, so any Python 3 will do, as the hosted `windows` CI job shows with the runner's own:
+
+```
+python -m venv <venv>
+<venv>\Scripts\python.exe -m pip install -r qa/tests/requirements.txt pytest-xdist
+cmake -B <build> "-DPYTHON_EXECUTABLE=<venv>\Scripts\python.exe"
+```
+
+Reconfiguring an existing tree that way rebuilds nothing. If every test that uses `tmp_path` fails with
+`PermissionError: [WinError 5] Access is denied: '...\Temp\pytest-of-<user>'`, an elevated run left that folder owned by
+Administrators: delete it from an elevated shell, or set `PYTEST_DEBUG_TEMPROOT` to another folder for the run.
+
 ### Warnings are errors
 
 `KICAD_WERROR` (cmake/Warnings.cmake) makes every compiler warning in KiCad's own code an error, through CMake's
