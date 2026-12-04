@@ -2995,7 +2995,7 @@ std::vector<PAD_CLEARANCE_RULE> padClearanceRules( const BOARD& aBoard )
             {
                 double            componentMillimeters = 0.0;
                 const std::string componentValue = gap[1].str();
-                const auto        componentParsed = std::from_chars(
+                const auto        componentParsed = fast_float::from_chars(
                         componentValue.data(), componentValue.data() + componentValue.size(), componentMillimeters );
 
                 if( componentParsed.ec != std::errc() )
