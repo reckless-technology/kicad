@@ -106,3 +106,4 @@ kicad_add_ui_test( ui_full_screen_eeschema    case_full_screen.py --editor eesch
 kicad_add_ui_test( ui_back_overlay             case_back_overlay.py )
 kicad_add_ui_test( ui_net_color_override      case_net_color_override.py )
 kicad_add_ui_test( ui_board_insight_hover      case_board_insight_hover.py )
+kicad_add_ui_test( ui_panel_function_keys     case_panel_function_keys.py )
