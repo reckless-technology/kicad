@@ -227,6 +227,17 @@ public:
     NET_COLOR_MODE GetNetColorMode() const { return m_netColorMode; }
     void SetNetColorMode( NET_COLOR_MODE aMode ) { m_netColorMode = aMode; }
 
+    /// Whether the color a net has (its own or its netclass's) is what its copper is drawn in: the override is on
+    /// for the board and has not been switched off for this net.
+    bool IsNetColorOverrideApplied( int aNetCode ) const
+    {
+        return m_netColorMode == NET_COLOR_MODE::ALL && !m_netsWithoutColorOverride.contains( aNetCode );
+    }
+
+    /// Nets whose copper is drawn in the layer's color although the override is on (Display Override > Selected Off)
+    std::set<int>&       GetNetsWithoutColorOverride() { return m_netsWithoutColorOverride; }
+    const std::set<int>& GetNetsWithoutColorOverride() const { return m_netsWithoutColorOverride; }
+
     bool IsGroupEditModeActive() const { return m_groupEditModeActive; }
     void SetGroupEditModeActive( bool aActive ) { m_groupEditModeActive = aActive; }
 
@@ -284,6 +295,9 @@ protected:
 
     /// Overrides for specific net colors, stored as netcodes for the ratsnest to access easily
     std::map<int, KIGFX::COLOR4D> m_netColors;
+
+    /// Net codes for which the net color override is switched off
+    std::set<int> m_netsWithoutColorOverride;
 
     /// Set of net codes that should not have their ratsnest displayed
     std::set<int> m_hiddenNets;

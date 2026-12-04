@@ -561,6 +561,22 @@ void PCB_BASE_EDIT_FRAME::UpdateHeadsUp()
     state.route = m_headsUpRoute;
     state.move = m_headsUpMove;
 
+    // The net a highlight holds on to, worked out once per highlight and per edit of the board
+    const auto* paintSettings = dynamic_cast<const KIGFX::PCB_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
+    int         highlightedNet = -1;
+
+    if( paintSettings && paintSettings->IsHighlightEnabled() && paintSettings->GetHighlightNetCodes().size() == 1 )
+        highlightedNet = *paintSettings->GetHighlightNetCodes().begin();
+
+    if( highlightedNet != m_headsUpHighlightNetCode || !m_isHeadsUpHighlightValid )
+    {
+        m_headsUpHighlight = highlightedNet >= 0 ? HeadsUpHighlight( *GetBoard(), highlightedNet ) : std::nullopt;
+        m_headsUpHighlightNetCode = highlightedNet;
+        m_isHeadsUpHighlightValid = true;
+    }
+
+    state.highlight = m_headsUpHighlight;
+
     if( state.move )
     {
         state.move->offset = VECTOR2D( m_originTransforms.ToDisplayRelX( state.move->offset.x ),

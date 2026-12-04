@@ -549,6 +549,8 @@ private:
         ID_CHANGE_COLOR = wxID_HIGHEST,
         ID_SET_NET_COLOR,
         ID_CLEAR_NET_COLOR,
+        ID_NET_OVERRIDE_ON,
+        ID_NET_OVERRIDE_OFF,
         ID_USE_SCHEMATIC_NET_COLOR,
         ID_SHOW_ALL_NETS,
         ID_HIDE_OTHER_NETS,

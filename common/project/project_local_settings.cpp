@@ -202,6 +202,9 @@ PROJECT_LOCAL_SETTINGS::PROJECT_LOCAL_SETTINGS( PROJECT* aProject, const wxStrin
 
     m_params.emplace_back( new PARAM_LIST<wxString>( "board.hidden_nets", &m_HiddenNets, {} ) );
 
+    m_params.emplace_back(
+            new PARAM_LIST<wxString>( "board.nets_without_color_override", &m_NetsWithoutColorOverride, {} ) );
+
     m_params.emplace_back( new PARAM_SET<wxString>( "board.hidden_netclasses",
                                                      &m_HiddenNetclasses, {} ) );
 

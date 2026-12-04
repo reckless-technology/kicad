@@ -34,6 +34,8 @@
 #include <core/typeinfo.h>
 #include <board_connected_item.h>
 #include <footprint.h>
+#include <length_delay_calculation/length_delay_calculation.h>
+#include <netinfo.h>
 #include <pad.h>
 #include <pcb_track.h>
 #include <view/view.h>
@@ -311,6 +313,15 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
                                 aState.item.reference.IsEmpty() ? none : aState.item.reference ),
               false } );
 
+    if( aState.highlight )
+    {
+        lines.push_back( { wxString::Format( _( "Highlight %s  Length %s  Nodes %d" ), aState.highlight->netName,
+                                             formatDistance( aState.units,
+                                                             static_cast<double>( aState.highlight->length ), true ),
+                                             aState.highlight->nodeCount ),
+                           false } );
+    }
+
     if( aState.route )
     {
         for( const wxString& row :
@@ -327,6 +338,48 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
     }
 
     return lines;
+}
+
+
+std::optional<HEADS_UP_HIGHLIGHT> HeadsUpHighlight( const BOARD& aBoard, int aNetCode )
+{
+    const NETINFO_ITEM* net = aBoard.FindNet( aNetCode );
+
+    if( !net )
+        return std::nullopt;
+
+    LENGTH_DELAY_CALCULATION* calculation = aBoard.GetLengthCalculation();
+
+    std::vector<LENGTH_DELAY_CALCULATION_ITEM> items;
+
+    for( const PCB_TRACK* track : aBoard.Tracks() )
+    {
+        if( track->GetNetCode() == aNetCode )
+            items.push_back( calculation->GetLengthCalculationItem( track ) );
+    }
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        for( const PAD* pad : footprint->Pads() )
+        {
+            if( pad->GetNetCode() == aNetCode )
+                items.push_back( calculation->GetLengthCalculationItem( pad ) );
+        }
+    }
+
+    constexpr PATH_OPTIMISATIONS optimisations = {
+        .OptimiseVias = true, .MergeTracks = true, .OptimiseTracesInPads = true, .InferViaInPad = false
+    };
+
+    const LENGTH_DELAY_STATS stats = calculation->CalculateLengthDetails( items, optimisations );
+
+    HEADS_UP_HIGHLIGHT highlight;
+
+    highlight.netName = net->GetNetname();
+    highlight.length = stats.TotalLength();
+    highlight.nodeCount = stats.NumPads;
+
+    return highlight;
 }
 
 

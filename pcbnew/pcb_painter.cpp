@@ -519,7 +519,7 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
     bool selected    = aItem->IsSelected();
 
     // Apply net color overrides
-    if( conItem && m_netColorMode == NET_COLOR_MODE::ALL && IsCopperLayer( aLayer ) )
+    if( conItem && IsNetColorOverrideApplied( netCode ) && IsCopperLayer( aLayer ) )
     {
         COLOR4D netColor = COLOR4D::UNSPECIFIED;
 

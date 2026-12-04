@@ -77,6 +77,7 @@ public:
     // Rotate through the available high-contrast, net color and ratsnest color modes
     int HighContrastModeCycle( const TOOL_EVENT& aEvent );
     int NetColorModeCycle( const TOOL_EVENT& aEvent );
+    int NetColorOverrideToggle( const TOOL_EVENT& aEvent );
     int RatsnestModeCycle( const TOOL_EVENT& aEvent );
 
     // Layer control

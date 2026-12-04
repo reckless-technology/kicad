@@ -128,7 +128,7 @@ pcbnew.EditorControl.clearHighlight	Shift+C
 # while routing, as follow mode (below)
 pcbnew.EditorControl.findSimilar	Shift+F
 pcbnew.Control.flipBoard	Ctrl+F
-pcbnew.Control.netColorMode	F5
+pcbnew.Control.netColorOverrideToggle	F5
 pcbnew.Control.layerNext	Num Pad *
 pcbnew.Control.layerPrev	Shift+Num Pad *
 # Views (5.7). L and Ctrl+D show the Appearance panel with the focus on its Layers or Objects tab; L typed in the panel

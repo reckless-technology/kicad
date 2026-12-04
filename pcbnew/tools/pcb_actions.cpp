@@ -2397,6 +2397,12 @@ TOOL_ACTION PCB_ACTIONS::netColorModeCycle( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Net Color Mode (3-state)" ) )
         .Tooltip( _( "Cycle between using net and netclass colors for all nets, just ratsnests, and none" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::netColorOverrideToggle( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.netColorOverrideToggle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Toggle Net Color Override" ) )
+        .Tooltip( _( "Draw the nets that have a color in it on the board, or turn that off" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::trackDisplayMode( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.trackDisplayMode" )
         .Scope( AS_GLOBAL )

@@ -303,6 +303,9 @@ public:
     /// It costs one comparison when nothing it shows has changed, and nothing at all while the display is hidden.
     void UpdateHeadsUp();
 
+    /// The highlighted net's length and node count are worked out again at the next update (the board changed).
+    void InvalidateHeadsUpHighlight() { m_isHeadsUpHighlightValid = false; }
+
     /// The router's state for the display's routing line, or nothing when no route is being laid.
     void SetHeadsUpRoute( const std::optional<HEADS_UP_ROUTE>& aRoute );
 
@@ -366,6 +369,9 @@ protected:
     PCB_LAYER_ID                         m_headsUpLookupLayer;
     bool                                 m_isHeadsUpLookupValid;
     HEADS_UP_ITEM                        m_headsUpItem;
+    std::optional<HEADS_UP_HIGHLIGHT>      m_headsUpHighlight;
+    int                                    m_headsUpHighlightNetCode = -1;
+    bool                                   m_isHeadsUpHighlightValid = false;
     std::unique_ptr<LAYER_PAIR_SETTINGS> m_layerPairSettings;
 
     PCB_VERTEX_EDITOR_PANE* m_vertexEditorPane;

@@ -20,6 +20,7 @@
 #ifndef PCB_HEADS_UP_MODEL_H
 #define PCB_HEADS_UP_MODEL_H
 
+#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -162,6 +163,16 @@ struct HEADS_UP_ITEM
     bool operator==( const HEADS_UP_ITEM& aOther ) const = default;
 };
 
+/// The net a Ctrl+click highlighted: what the display says about it beside the cursor's lines.
+struct HEADS_UP_HIGHLIGHT
+{
+    wxString netName;
+    int64_t  length = 0;    ///< routed length of the net, internal units: tracks, vias and pad-to-die
+    int      nodeCount = 0; ///< pads on the net
+
+    bool operator==( const HEADS_UP_HIGHLIGHT& aOther ) const = default;
+};
+
 /// Everything the display says. Two equal states say the same thing, so the window repaints only when they differ.
 struct HEADS_UP_STATE
 {
@@ -185,6 +196,9 @@ struct HEADS_UP_STATE
 
     std::optional<HEADS_UP_ROUTE> route;
     std::optional<HEADS_UP_MOVE>  move;
+
+    /// The highlighted net when exactly one net is highlighted
+    std::optional<HEADS_UP_HIGHLIGHT> highlight;
 
     bool operator==( const HEADS_UP_STATE& aOther ) const = default;
 };
@@ -210,6 +224,9 @@ std::vector<wxString> WrapAtCommas( const wxString& aLine, int aMaxCharacters );
  * wide as the router's state needs, so it is wrapped at commas into rows that fit the canvas.
  */
 std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState );
+
+/// The name, routed length and pad count of a net, for the highlight line. Empty for a net the board does not have.
+std::optional<HEADS_UP_HIGHLIGHT> HeadsUpHighlight( const BOARD& aBoard, int aNetCode );
 
 /// The lines of a move: "Moving 1 Object(s)", the offset, then the rotation and side of a single footprint. A prompt
 /// with no objects on the cursor is the prompt alone.
