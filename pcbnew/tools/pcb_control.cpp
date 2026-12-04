@@ -39,6 +39,7 @@
 #include <pcb_shape.h>
 #include <tools/pcb_board_shape.h>
 #include <tools/pcb_grid_menu.h>
+#include <tools/pcb_planning_mode.h>
 #include <tool/grid_menu.h>
 #include <view_presets.h>
 #include <widgets/appearance_controls.h>
@@ -144,6 +145,12 @@ PCB_CONTROL::~PCB_CONTROL()
 void PCB_CONTROL::Reset( RESET_REASON aReason )
 {
     m_frame = getEditFrame<PCB_BASE_FRAME>();
+
+    // A reloaded board brings its own layers, and the planning view's listener belongs to the old one
+    if( aReason == MODEL_RELOAD )
+        m_planningView.reset();
+    else if( m_planningView && ( aReason == GAL_SWITCH || aReason == REDRAW ) )
+        m_planningView->Reattach();
 
     if( aReason == MODEL_RELOAD || aReason == GAL_SWITCH || aReason == REDRAW )
     {
@@ -701,6 +708,43 @@ int PCB_CONTROL::ChooseViewPreset( const TOOL_EVENT& aEvent )
     frame->GetAppearancePanel()->ApplyViewPreset( aEvent.IsAction( &PCB_ACTIONS::viewPresetStandard2D )
                                                           ? VIEW_PRESET_2D::STANDARD_2D
                                                           : VIEW_PRESET_2D::TRANSPARENT_2D );
+    return 0;
+}
+
+
+int PCB_CONTROL::PlanningMode( const TOOL_EVENT& aEvent )
+{
+    PCB_BASE_EDIT_FRAME* frame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_frame );
+
+    // Planning is a view of the board, so the footprint editor, which shares these keys, ignores it
+    if( !frame || !frame->IsType( FRAME_PCB_EDITOR ) || !frame->GetAppearancePanel() )
+        return 0;
+
+    if( aEvent.IsAction( &PCB_ACTIONS::boardPlanningMode ) )
+    {
+        // Entering twice keeps what the first entry saved
+        if( m_planningView )
+            return 0;
+
+        m_planningSavedLayers = frame->GetAppearancePanel()->GetVisibleLayerSet();
+        m_planningSavedActiveLayer = frame->GetActiveLayer();
+        m_planningView = std::make_unique<PCB_PLANNING_VIEW>( board(), getView() );
+
+        frame->GetAppearancePanel()->SetVisibleLayerSet( PlanningModeLayers( board()->GetEnabledLayers() ) );
+        frame->SetActiveLayer( Edge_Cuts );
+    }
+    else
+    {
+        // The 2D layout is what the editor shows when it is not in planning mode, so 2 outside it does nothing
+        if( !m_planningView )
+            return 0;
+
+        m_planningView.reset();
+        frame->GetAppearancePanel()->SetVisibleLayerSet( m_planningSavedLayers );
+        frame->SetActiveLayer( m_planningSavedActiveLayer );
+    }
+
+    frame->GetCanvas()->Refresh();
     return 0;
 }
 
@@ -3654,6 +3698,8 @@ void PCB_CONTROL::setTransitions()
     Go( &PCB_CONTROL::ShowAppearanceTab,    PCB_ACTIONS::showAppearanceObjects.MakeEvent() );
     Go( &PCB_CONTROL::StepMaskLevel,        PCB_ACTIONS::maskLevelDown.MakeEvent() );
     Go( &PCB_CONTROL::StepMaskLevel,        PCB_ACTIONS::maskLevelUp.MakeEvent() );
+    Go( &PCB_CONTROL::PlanningMode,         PCB_ACTIONS::boardPlanningMode.MakeEvent() );
+    Go( &PCB_CONTROL::PlanningMode,         PCB_ACTIONS::layoutMode2D.MakeEvent() );
     Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapeFromSelection.MakeEvent() );
     Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapeCutout.MakeEvent() );
     Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapePrimitives.MakeEvent() );

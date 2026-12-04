@@ -292,6 +292,8 @@ MENU_DEF PcbMenuBar()
               M::Item( _( "&Redraw" ), ACTIONS::zoomRedraw ),
               M::Separator(),
               M::CheckItem( _( "Flip &Board" ), PCB_ACTIONS::flipBoard ),
+              M::CheckItem( _( "Board P&lanning Mode" ), PCB_ACTIONS::boardPlanningMode ),
+              M::Item( _( "2D La&yout Mode" ), PCB_ACTIONS::layoutMode2D ),
               M::Separator(),
               M::Item( _( "Full &Screen" ), ACTIONS::fullScreen ),
               M::Separator(),

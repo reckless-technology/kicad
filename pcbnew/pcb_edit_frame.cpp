@@ -1505,6 +1505,14 @@ void PCB_EDIT_FRAME::setupUIConditions()
                        };
             };
 
+    auto planningModeCond =
+            [this]( const SELECTION& )
+            {
+                PCB_CONTROL* control = m_toolManager->GetTool<PCB_CONTROL>();
+                return control && control->IsPlanningMode();
+            };
+
+    mgr->SetConditions( PCB_ACTIONS::boardPlanningMode,       CHECK( planningModeCond ) );
     mgr->SetConditions( PCB_ACTIONS::viewPresetStandard2D,    CHECK( viewPresetCond( VIEW_PRESET_2D::STANDARD_2D ) ) );
     mgr->SetConditions( PCB_ACTIONS::viewPresetTransparent2D, CHECK( viewPresetCond( VIEW_PRESET_2D::TRANSPARENT_2D ) ) );
 

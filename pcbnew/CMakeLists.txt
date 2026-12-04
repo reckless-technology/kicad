@@ -451,6 +451,7 @@ set( PCBNEW_CLASS_SRCS
     constraints/constraint_system_2d.cpp
     tools/constraint_edit_tool.cpp
     tools/pcb_board_shape.cpp
+    tools/pcb_planning_mode.cpp
     tools/pcb_grid_menu.cpp
     tools/pcb_jump_targets.cpp
     tools/pcb_move_modes.cpp

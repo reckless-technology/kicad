@@ -195,6 +195,7 @@ set( QA_PCBNEW_SRCS
     test_pcb_stack_draw_order.cpp
     test_heads_up_model.cpp
     test_pcb_board_shape.cpp
+    test_pcb_planning_mode.cpp
     test_pcb_grid_menu.cpp
     test_pcb_jump_targets.cpp
     test_pcb_move_modes.cpp

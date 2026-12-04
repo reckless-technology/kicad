@@ -1438,8 +1438,8 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `Ctrl+PgDn` | any | fit | `zoomFitScreen` | = |
 | `Home` / `End` | any | center on cursor / redraw | `zoomCenter` / `zoomRedraw` | = |
 | `Ctrl+F` | any | flip board view | `Control.flipBoard` | = |
-
-| `2` / `3` | idle | 2D / 3D | `show3DViewer` and its inverse | new (5.10) |
+| `1` / `2` | idle | Board Planning Mode / back to the 2D layout | `Control.boardPlanningMode` / `Control.layoutMode2D` | new (#292, 5.7) |
+| `3` | idle | 3D | `show3DViewer` | new (5.10) |
 | `F5` | any | net color override | `Control.netColorMode` | = |
 | `Ctrl+R` | selection | rubber stamp | `duplicate` | = |
 | `Backspace` | idle with a segment selected | unroute segment and select the next | `unrouteSegment` | = (same key) |
@@ -1766,3 +1766,17 @@ list holds it, then Grid Properties (`Ctrl+G`, the grid settings page of Prefere
 (`Shift+Ctrl+G`). Altium's Set Global Snap Grid is KiCad's grid overrides, which are item-specific grids and not a
 global value; the separate Snap Grid X and Y submenus are not built. Altium's modal Cartesian Grid Editor, with its link
 button, Fine and Coarse styles, multiplier and Grid Manager tables, is not built either: Ctrl+G opens KiCad's settings.
+
+**Board Planning Mode (`1`, back with `2`).** The visible layers are saved and replaced by Edge.Cuts, the margin and the
+drawing, comment, eco and user layers (`PlanningModeLayers`), which are KiCad's mechanical layers, so the layer tab bar,
+which follows the visible layers, shows only those; the active layer becomes Edge.Cuts. A `PCB_PLANNING_ITEM` on the
+lowest view layer draws the board polygon as one solid region, and the pads, footprint outlines, tracks and vias as dark
+ghosts on it. It redraws when the board changes (`PCB_PLANNING_VIEW` listens to the board). `2` puts the layers and the
+active layer back. **Colors are chosen by luminance**, because Jonny is colour blind: the region is a bright mid green
+(relative luminance 0.44, contrast 9.7 against the black canvas) and the ghosts a dark gray (0.05, 4.5 against the region),
+and a unit test holds both ratios. **`2` and routing:** the router's `2` places a via and is a context action of the
+router, active only while it runs; the planning keys are `pcbnew.Control` actions, which act idle. `3` already shares a
+key between the 3D viewer and the router the same way. Pressing `2` idle outside planning mode does nothing, since the
+2D layout is what the editor shows. Not built: the Design menu's Redefine, Edit and Move Board Shape and Slice Board
+Region (the board shape is edited and moved as ordinary Edge.Cuts shapes, and `S` `B` selects the board), and
+Altium's Multi-Layer tab, which KiCad has no counterpart for.

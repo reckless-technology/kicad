@@ -229,6 +229,12 @@ pcbnew.InteractiveRouter.SwitchRounding45
 # viewer too, through common.Control.zoomIn and zoomOut above. Alt+3, the stock key of the 3D viewer, is gone in this
 # profile.
 common.Control.show3DViewer	3
+# Board Planning Mode (#292): 1 enters it and 2 goes back to the 2D layout, as in Altium. Both are pcbnew.Control actions,
+# so they are taken in the PCB editor only, and idle: while routing the router's own 1 (look-ahead) and 2 (via) are
+# context actions of the router, which act only while it runs. 2 outside routing is the 2D layout, a no-op when the
+# editor is not in planning mode.
+pcbnew.Control.boardPlanningMode	1
+pcbnew.Control.layoutMode2D	2
 3DViewer.Control.showPcbEditor	2
 3DViewer.Control.viewTop	0
 3DViewer.Control.rotateZ90	9
