@@ -2615,7 +2615,7 @@ int BOARD_EDITOR_CONTROL::CrossProbe( const TOOL_EVENT& aEvent )
     m_toolMgr->RunAction( ACTIONS::pickerTool, &aEvent );
 
     // Altium prompts in the status bar
-    m_frame->DisplayToolMsg( _( "Choose Navigation Point" ) );
+    m_frame->DisplayToolMsg( _( "Choose Object To Navigate" ) );
 
     return 0;
 }

@@ -1559,7 +1559,7 @@ int SCH_EDITOR_CONTROL::CrossProbe( const TOOL_EVENT& aEvent )
     m_toolMgr->RunAction( ACTIONS::pickerTool, &aEvent );
 
     // Altium prompts in the status bar
-    m_frame->DisplayToolMsg( _( "Choose Object To Navigate" ) );
+    m_frame->DisplayToolMsg( _( "Choose Navigation Point" ) );
 
     return 0;
 }

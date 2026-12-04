@@ -16,13 +16,13 @@
 """
 Cross Probe (Tools > Cross Probe, T C), both directions, with the schematic and PCB editors in one process.
 
-From the PCB editor, T C asks "Choose Navigation Point" and a click on the footprint U3 picks it: the pick stays in the
+From the PCB editor, T C asks "Choose Object To Navigate" and a click on the footprint U3 picks it: the pick stays in the
 PCB editor (its prompt is still up and it is still the editor on top), and the schematic editor, which was not
 touched, has selected the symbol, zoomed in on it and dimmed everything else (captured). Shift+C there clears the dim
 and the zoom stays (captured, and the zoom readout). A right-click in the PCB editor ends the probe (its prompt goes), and
 a further click selects U2 there and probes nothing: the schematic editor is as it was.
 
-From the schematic editor the same, with "Choose Object To Navigate" and the op-amp U2A: the PCB editor zooms to U2 and
+From the schematic editor the same, with "Choose Navigation Point" and the op-amp U2A: the PCB editor zooms to U2 and
 dims the board. The dimmed copper is then measured against the board's background: by luminance (WCAG contrast ratio)
 the dimmed track must stand clearly lower than the same track undimmed.
 """
