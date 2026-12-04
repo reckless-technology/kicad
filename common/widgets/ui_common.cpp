@@ -403,9 +403,10 @@ bool KIUI::IsTextInputFocused( wxWindow* aFocus )
     if( aFocus == nullptr )
         aFocus = wxWindow::FindFocus();
 
-    return aFocus && ( dynamic_cast<wxTextEntry*>( aFocus ) || dynamic_cast<wxStyledTextCtrl*>( aFocus )
-                       || dynamic_cast<wxSearchCtrl*>( aFocus ) || dynamic_cast<wxSpinCtrl*>( aFocus )
-                       || dynamic_cast<wxSpinCtrlDouble*>( aFocus ) );
+    return aFocus
+           && ( dynamic_cast<wxTextEntry*>( aFocus ) || dynamic_cast<wxStyledTextCtrl*>( aFocus )
+                || dynamic_cast<wxSearchCtrl*>( aFocus ) || dynamic_cast<wxSpinCtrl*>( aFocus )
+                || dynamic_cast<wxSpinCtrlDouble*>( aFocus ) );
 }
 
 
