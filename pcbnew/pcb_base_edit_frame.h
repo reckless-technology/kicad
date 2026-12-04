@@ -28,6 +28,8 @@
 
 #include <pcb_base_frame.h>
 #include <libraries/library_table.h>
+#include <wx/timer.h>
+
 #include <widgets/pcb_heads_up_model.h>
 
 class APPEARANCE_CONTROLS;
@@ -268,6 +270,18 @@ public:
     /// Make the heads-up display, a child window of the canvas, hidden. Call ApplyHeadsUpSetting() after it.
     void CreateHeadsUp();
 
+    /// Whether the hover box of Board Insight is showing now
+    bool IsHoverShown() const;
+
+    /// Show the hover box for the cursor where it is, now, whatever the delay and the pointer say. For tests.
+    void ShowHoverNow();
+
+    /// Take the hover box away and stop waiting to show it
+    void HideHover();
+
+    /// Start the wait for the cursor to rest, as long as the hover delay in the settings
+    void StartHoverWait();
+
     /// Make the violation overlay and put it in the canvas. CreateHeadsUp() calls it.
     void CreateDrcOverlay();
 
@@ -302,6 +316,9 @@ public:
     /// Say the display's present state again: the cursor, the active layer, the grid and the item under the cursor.
     /// It costs one comparison when nothing it shows has changed, and nothing at all while the display is hidden.
     void UpdateHeadsUp();
+
+    /// Everything the heads-up display says for the cursor where it is, and the hover box with it
+    HEADS_UP_STATE buildHeadsUpState();
 
     /// The highlighted net's length and node count are worked out again at the next update (the board changed).
     void InvalidateHeadsUpHighlight() { m_isHeadsUpHighlightValid = false; }
@@ -360,6 +377,9 @@ protected:
     APPEARANCE_CONTROLS*                 m_appearancePanel;
     PCB_LAYER_TAB_BAR*                   m_layerTabBar;
     std::unique_ptr<PCB_HEADS_UP>        m_headsUp;
+    std::unique_ptr<PCB_HEADS_UP>        m_hoverBox; ///< Board Insight's hover mode: a second display, at the cursor
+    wxTimer                              m_hoverTimer;
+    wxPoint                              m_hoverRestPointer; ///< where the pointer was when the canvas last saw it move
     std::unique_ptr<PCB_DRC_RUN_BOX>       m_drcRunBox;
     std::unique_ptr<DRC_VIOLATION_OVERLAY> m_drcOverlay;
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;

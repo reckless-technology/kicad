@@ -19,6 +19,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+
+#include <wx/utils.h>
+
 #include <kiface_base.h>
 #include <kiplatform/ui.h>
 #include <background_jobs_monitor.h>
@@ -357,10 +361,141 @@ void PCB_BASE_EDIT_FRAME::CreateHeadsUp()
     m_headsUp = std::make_unique<PCB_HEADS_UP>();
     GetCanvas()->SetPersistentItem( m_headsUp.get() );
 
+    // Board Insight's hover mode is a second display of the same class, drawn at the cursor; it reads
+    // the same state through buildHeadsUpState() and says what BuildHoverLines() makes of it
+    m_hoverBox = std::make_unique<PCB_HEADS_UP>();
+    GetCanvas()->AddPersistentItem( m_hoverBox.get() );
+
+    m_hoverTimer.SetOwner( this );
+    Bind(
+            wxEVT_TIMER,
+            [this]( wxTimerEvent& )
+            {
+                ShowHoverNow();
+            },
+            m_hoverTimer.GetId() );
+
+    // A move of the pointer takes the box away and starts the wait again; so does anything else the user does
+    // over the canvas. The handlers leave the event for the canvas's own.
+    GetCanvas()->Bind( wxEVT_MOTION,
+                       [this]( wxMouseEvent& aEvent )
+                       {
+                           aEvent.Skip();
+
+                           if( aEvent.GetPosition() != m_hoverRestPointer )
+                           {
+                               m_hoverRestPointer = aEvent.GetPosition();
+                               HideHover();
+                               StartHoverWait();
+                           }
+                       } );
+
+    auto hideOnMouse = [this]( wxMouseEvent& aEvent )
+    {
+        aEvent.Skip();
+        HideHover();
+    };
+
+    GetCanvas()->Bind( wxEVT_LEFT_DOWN, hideOnMouse );
+    GetCanvas()->Bind( wxEVT_MIDDLE_DOWN, hideOnMouse );
+    GetCanvas()->Bind( wxEVT_RIGHT_DOWN, hideOnMouse );
+    GetCanvas()->Bind( wxEVT_MOUSEWHEEL, hideOnMouse );
+
+    GetCanvas()->Bind( wxEVT_KEY_DOWN,
+                       [this]( wxKeyEvent& aEvent )
+                       {
+                           aEvent.Skip();
+                           HideHover();
+                       } );
+
+    GetCanvas()->Bind( wxEVT_LEAVE_WINDOW,
+                       [this]( wxMouseEvent& aEvent )
+                       {
+                           aEvent.Skip();
+                           m_hoverTimer.Stop();
+                           HideHover();
+                       } );
+
     CreateDrcOverlay();
 
     m_drcRunBox = std::make_unique<PCB_DRC_RUN_BOX>();
     GetCanvas()->AddPersistentItem( m_drcRunBox.get() );
+}
+
+
+bool PCB_BASE_EDIT_FRAME::IsHoverShown() const
+{
+    return m_hoverBox && m_hoverBox->IsShown();
+}
+
+
+void PCB_BASE_EDIT_FRAME::HideHover()
+{
+    m_hoverTimer.Stop();
+
+    if( m_hoverBox && m_hoverBox->SetShown( false ) && !IsClosing() && GetCanvas() )
+    {
+        GetCanvas()->GetView()->Update( m_hoverBox.get(), KIGFX::ALL );
+        GetCanvas()->Refresh();
+    }
+}
+
+
+void PCB_BASE_EDIT_FRAME::StartHoverWait()
+{
+    PCB_VIEWERS_SETTINGS_BASE* settings = GetViewerSettingsBase();
+
+    if( settings && settings->m_IsHoverOn && !IsClosing() )
+    {
+        m_hoverTimer.StartOnce(
+                std::clamp( settings->m_HoverDelayMilliseconds, HOVER_MINIMUM_DELAY_MS, HOVER_MAXIMUM_DELAY_MS ) );
+    }
+}
+
+
+void PCB_BASE_EDIT_FRAME::ShowHoverNow()
+{
+    PCB_VIEWERS_SETTINGS_BASE* settings = GetViewerSettingsBase();
+
+    if( !m_hoverBox || !settings || !settings->m_IsHoverOn || IsClosing() || !GetBoard() || !GetScreen() )
+        return;
+
+    // Not while a tool has an interactive action going (routing, moving, dragging, drawing), or a button is down
+    if( !ToolStackIsEmpty() || m_headsUpRoute || m_headsUpMove )
+        return;
+
+    const wxMouseState mouse = wxGetMouseState();
+
+    if( mouse.LeftIsDown() || mouse.MiddleIsDown() || mouse.RightIsDown() )
+        return;
+
+    if( !GetCanvas()->GetClientRect().Contains( GetCanvas()->ScreenToClient( mouse.GetPosition() ) ) )
+        return;
+
+    KIGFX::VIEW* view = GetCanvas()->GetView();
+
+    const HEADS_UP_STATE state = buildHeadsUpState();
+    const VECTOR2D       cursor = GetCanvas()->GetViewControls()->GetCursorPosition();
+
+    bool isChanged = m_hoverBox->SetLines( BuildHoverLines( state, HoverDetailsFor( *GetBoard(), state.item ) ),
+                                           state.layerColor );
+
+    const int percent =
+            std::clamp( settings->m_HoverOpacityPercent, HOVER_MINIMUM_OPACITY_PERCENT, HOVER_MAXIMUM_OPACITY_PERCENT );
+
+    isChanged |= m_hoverBox->SetOpacity( percent / 100.0 );
+
+    if( COLOR_SETTINGS* theme = GetColorSettings() )
+        isChanged |= m_hoverBox->SetBackground( theme->GetColor( LAYER_PCB_BACKGROUND ) );
+
+    isChanged |= m_hoverBox->SetFollowing( true, cursor );
+    isChanged |= m_hoverBox->SetShown( true );
+
+    if( isChanged )
+    {
+        view->Update( m_hoverBox.get(), KIGFX::ALL );
+        GetCanvas()->Refresh();
+    }
 }
 
 
@@ -505,6 +640,30 @@ void PCB_BASE_EDIT_FRAME::UpdateHeadsUp()
     KIGFX::VIEW_CONTROLS* controls = GetCanvas()->GetViewControls();
     KIGFX::VIEW*          view = GetCanvas()->GetView();
 
+    const VECTOR2D cursor = controls->GetCursorPosition();
+
+    HEADS_UP_STATE state = buildHeadsUpState();
+
+    COLOR_SETTINGS* theme = GetColorSettings();
+
+    bool isChanged = m_headsUp->SetState( state );
+
+    if( theme )
+        isChanged |= m_headsUp->SetBackground( theme->GetColor( LAYER_PCB_BACKGROUND ) );
+
+    isChanged |= m_headsUp->SetFollowing( IsHeadsUpFollowing(), cursor );
+
+    // The cursor and the view's overlay are redrawn on every move already; this only says the item changed
+    if( isChanged )
+        view->Update( m_headsUp.get(), KIGFX::REPAINT );
+}
+
+
+HEADS_UP_STATE PCB_BASE_EDIT_FRAME::buildHeadsUpState()
+{
+    KIGFX::VIEW_CONTROLS* controls = GetCanvas()->GetViewControls();
+    KIGFX::VIEW*          view = GetCanvas()->GetView();
+
     const VECTOR2D     cursor = controls->GetCursorPosition();
     const PCB_LAYER_ID activeLayer = GetActiveLayer();
 
@@ -583,16 +742,7 @@ void PCB_BASE_EDIT_FRAME::UpdateHeadsUp()
                                        m_originTransforms.ToDisplayRelY( state.move->offset.y ) );
     }
 
-    bool isChanged = m_headsUp->SetState( state );
-
-    if( theme )
-        isChanged |= m_headsUp->SetBackground( theme->GetColor( LAYER_PCB_BACKGROUND ) );
-
-    isChanged |= m_headsUp->SetFollowing( IsHeadsUpFollowing(), cursor );
-
-    // The cursor and the view's overlay are redrawn on every move already; this only says the item changed
-    if( isChanged )
-        view->Update( m_headsUp.get(), KIGFX::REPAINT );
+    return state;
 }
 
 

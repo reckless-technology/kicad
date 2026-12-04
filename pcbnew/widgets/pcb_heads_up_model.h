@@ -208,6 +208,8 @@ struct HEADS_UP_LINE
 {
     wxString text;
     bool     isLayerLine = false;
+
+    bool operator==( const HEADS_UP_LINE& aOther ) const = default;
 };
 
 /// The most characters of the routing line in one row of the display
@@ -238,6 +240,35 @@ std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNI
  */
 std::optional<std::vector<wxString>> HeadsUpViolationLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard,
                                                             const HEADS_UP_ITEM& aItem, EDA_UNITS aUnits );
+
+/// The Board Insight hover mode (Altium-style note, 5.7): the box beside a resting cursor
+constexpr int HOVER_DEFAULT_DELAY_MS = 500;
+constexpr int HOVER_MINIMUM_DELAY_MS = 100;
+constexpr int HOVER_MAXIMUM_DELAY_MS = 5000;
+constexpr int HOVER_DEFAULT_OPACITY_PERCENT = 75;
+constexpr int HOVER_MINIMUM_OPACITY_PERCENT = 10;
+constexpr int HOVER_MAXIMUM_OPACITY_PERCENT = 100;
+
+/// The net and component details of what is under the resting cursor. An empty string is "none".
+struct HOVER_DETAILS
+{
+    wxString netName;
+    wxString netClass;
+    wxString reference;
+    wxString value;
+    wxString footprint; ///< the name of the footprint in its library, without the library's nickname
+
+    bool operator==( const HOVER_DETAILS& aOther ) const = default;
+};
+
+/// The details of a hovered item: its net's class, and the value and footprint of the component it belongs to
+HOVER_DETAILS HoverDetailsFor( const BOARD& aBoard, const HEADS_UP_ITEM& aItem );
+
+/**
+ * The lines of the hover box, top to bottom: the cursor, the delta from the last click, the layer and the snap grid
+ * of the heads-up display, then what the violations of the item say, its net details and its component details.
+ */
+std::vector<HEADS_UP_LINE> BuildHoverLines( const HEADS_UP_STATE& aState, const HOVER_DETAILS& aDetails );
 
 /// What the box over the canvas says while an on-line design rule check runs long (Altium-style note, 5.2)
 struct DRC_RUN_BOX_STATE

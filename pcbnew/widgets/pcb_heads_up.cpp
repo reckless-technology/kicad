@@ -55,7 +55,7 @@ constexpr double CHARACTER_ADVANCE = 0.82;
 /// the digits changing do not make it twitch
 constexpr int MINIMUM_CHARACTERS = 44;
 
-constexpr double PANEL_OPACITY = 0.78;
+constexpr double DEFAULT_PANEL_OPACITY = 0.78;
 
 double luminance( const KIGFX::COLOR4D& aColor )
 {
@@ -69,7 +69,8 @@ PCB_HEADS_UP::PCB_HEADS_UP() :
         m_isShown( false ),
         m_isFollowing( false ),
         m_background( 0.0, 0.0, 0.0, 1.0 ),
-        m_widestLine( MINIMUM_CHARACTERS )
+        m_widestLine( MINIMUM_CHARACTERS ),
+        m_opacity( DEFAULT_PANEL_OPACITY )
 {
 }
 
@@ -83,11 +84,43 @@ bool PCB_HEADS_UP::SetState( const HEADS_UP_STATE& aState )
     m_hasState = true;
     m_lines = BuildHeadsUpLines( m_state );
 
+    measureLines();
+
+    return true;
+}
+
+
+bool PCB_HEADS_UP::SetLines( const std::vector<HEADS_UP_LINE>& aLines, const KIGFX::COLOR4D& aLayerColor )
+{
+    if( m_hasState && aLines == m_lines && aLayerColor == m_state.layerColor )
+        return false;
+
+    m_state = HEADS_UP_STATE();
+    m_state.layerColor = aLayerColor;
+    m_hasState = true;
+    m_lines = aLines;
+
+    measureLines();
+
+    return true;
+}
+
+
+void PCB_HEADS_UP::measureLines()
+{
     m_widestLine = MINIMUM_CHARACTERS;
 
     for( const HEADS_UP_LINE& line : m_lines )
         m_widestLine = std::max( m_widestLine, static_cast<int>( line.text.length() ) );
+}
 
+
+bool PCB_HEADS_UP::SetOpacity( double aOpacity )
+{
+    if( aOpacity == m_opacity )
+        return false;
+
+    m_opacity = aOpacity;
     return true;
 }
 
@@ -190,8 +223,8 @@ void PCB_HEADS_UP::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView ) c
 
     // A dark canvas gets a black panel and white text, a light one a white panel and black text
     const bool           isDarkCanvas = luminance( m_background ) < 0.5;
-    const KIGFX::COLOR4D panelColor = isDarkCanvas ? KIGFX::COLOR4D( 0.0, 0.0, 0.0, PANEL_OPACITY )
-                                                   : KIGFX::COLOR4D( 1.0, 1.0, 1.0, PANEL_OPACITY );
+    const KIGFX::COLOR4D panelColor =
+            isDarkCanvas ? KIGFX::COLOR4D( 0.0, 0.0, 0.0, m_opacity ) : KIGFX::COLOR4D( 1.0, 1.0, 1.0, m_opacity );
     const KIGFX::COLOR4D textColor =
             isDarkCanvas ? KIGFX::COLOR4D( 1.0, 1.0, 1.0, 1.0 ) : KIGFX::COLOR4D( 0.0, 0.0, 0.0, 1.0 );
 
