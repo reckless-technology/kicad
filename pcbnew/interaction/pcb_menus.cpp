@@ -372,21 +372,19 @@ MENU_DEF PcbMenuBar()
     // The constraints submenu is the list the context menu uses, so the two cannot drift
     M place = PcbPlaceMenu();
 
-    M design = M::Submenu( _( "&Design" ),
-                           { M::Item( _( "&Rules..." ), PCB_ACTIONS::rulesEditor ),
-                             M::Item( _( "Rule &Wizard..." ), PCB_ACTIONS::ruleWizard ),
-                             M::Item( _( "Layer Stac&k Manager..." ), PCB_ACTIONS::boardSetup ).KeyOnly(),
-                             M::Item( _( "&Classes..." ), PCB_ACTIONS::boardSetup ).KeyOnly(), M::Separator(),
-                             M::Item( _( "&Import Changes From Schematic..." ), ACTIONS::updatePcbFromSchematic ),
-                             M::Item( _( "&Update Schematic from PCB..." ), ACTIONS::updateSchematicFromPcb ),
-                             M::Separator(), M::Item( _( "&Net Inspector" ), PCB_ACTIONS::showNetInspector ),
-                             M::Separator(),
-                             M::Submenu( _( "Board &Shape" ),
-                                         { M::Item( _( "&Define from Selected Objects" ),
-                                                    PCB_ACTIONS::boardShapeFromSelection ),
-                                           M::Item( _( "Create &Primitives From Board Shape" ),
-                                                    PCB_ACTIONS::boardShapePrimitives ),
-                                           M::Item( _( "Define Board &Cutout" ), PCB_ACTIONS::boardShapeCutout ) } ) } );
+    M design = M::Submenu(
+            _( "&Design" ),
+            { M::Item( _( "&Rules..." ), PCB_ACTIONS::rulesEditor ),
+              M::Item( _( "Rule &Wizard..." ), PCB_ACTIONS::ruleWizard ),
+              M::Item( _( "Layer Stac&k Manager..." ), PCB_ACTIONS::boardSetup ).KeyOnly(),
+              M::Item( _( "&Classes..." ), PCB_ACTIONS::boardSetup ).KeyOnly(), M::Separator(),
+              M::Item( _( "&Import Changes From Schematic..." ), ACTIONS::updatePcbFromSchematic ),
+              M::Item( _( "&Update Schematic from PCB..." ), ACTIONS::updateSchematicFromPcb ), M::Separator(),
+              M::Item( _( "&Net Inspector" ), PCB_ACTIONS::showNetInspector ), M::Separator(),
+              M::Submenu( _( "Board &Shape" ),
+                          { M::Item( _( "&Define from Selected Objects" ), PCB_ACTIONS::boardShapeFromSelection ),
+                            M::Item( _( "Create &Primitives From Board Shape" ), PCB_ACTIONS::boardShapePrimitives ),
+                            M::Item( _( "Define Board &Cutout" ), PCB_ACTIONS::boardShapeCutout ) } ) } );
 
     M tools = M::Submenu(
             _( "&Tools" ),

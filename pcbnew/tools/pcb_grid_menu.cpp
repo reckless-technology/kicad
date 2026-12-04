@@ -77,8 +77,8 @@ void PCB_GRID_MENU::UpdateTitle()
 
 void PCB_GRID_MENU::update()
 {
-    WINDOW_SETTINGS* cfg = m_parent->GetWindowSettings( m_parent->config() );
-    const int        current = cfg->grid.last_size_idx;
+    WINDOW_SETTINGS*   cfg = m_parent->GetWindowSettings( m_parent->config() );
+    const int          current = cfg->grid.last_size_idx;
     const EDA_IU_SCALE scale = m_parent->GetIuScale();
 
     while( GetMenuItemCount() > 0 )

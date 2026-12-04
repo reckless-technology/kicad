@@ -82,7 +82,7 @@ BOOST_FIXTURE_TEST_CASE( RectangleBecomesTheBoardShape, SHAPE_FIXTURE )
     PCB_SHAPE* drawn = addRectangle( Dwgs_User, 0, 0, 50, 30 );
     drawn->SetFilled( true );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT       commit( dummyTool );
     BOARD_SHAPE_RESULT result = DefineBoardShape( board, { drawn }, BOARD_SHAPE_MODE::REPLACE_OUTLINE, commit );
     commit.Push( wxT( "Define" ) );
 
@@ -101,7 +101,7 @@ BOOST_FIXTURE_TEST_CASE( CircleBecomesTheBoardShape, SHAPE_FIXTURE )
 {
     PCB_SHAPE* circle = add( SHAPE_T::CIRCLE, Cmts_User, VECTOR2I( 20 * MM, 20 * MM ), VECTOR2I( 30 * MM, 20 * MM ) );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT       commit( dummyTool );
     BOARD_SHAPE_RESULT result = DefineBoardShape( board, { circle }, BOARD_SHAPE_MODE::REPLACE_OUTLINE, commit );
     commit.Push( wxT( "Define" ) );
 
@@ -120,7 +120,7 @@ BOOST_FIXTURE_TEST_CASE( PolygonBecomesTheBoardShape, SHAPE_FIXTURE )
     polygon->SetFilled( true );
     board.Add( polygon );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT       commit( dummyTool );
     BOARD_SHAPE_RESULT result = DefineBoardShape( board, { polygon }, BOARD_SHAPE_MODE::REPLACE_OUTLINE, commit );
     commit.Push( wxT( "Define" ) );
 
@@ -132,14 +132,14 @@ BOOST_FIXTURE_TEST_CASE( PolygonBecomesTheBoardShape, SHAPE_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( ChainedLinesBecomeTheBoardShape, SHAPE_FIXTURE )
 {
-    const VECTOR2I corner[4] = { VECTOR2I( 0, 0 ), VECTOR2I( 30 * MM, 0 ), VECTOR2I( 30 * MM, 20 * MM ),
-                                 VECTOR2I( 0, 20 * MM ) };
+    const VECTOR2I          corner[4] = { VECTOR2I( 0, 0 ), VECTOR2I( 30 * MM, 0 ), VECTOR2I( 30 * MM, 20 * MM ),
+                                          VECTOR2I( 0, 20 * MM ) };
     std::vector<PCB_SHAPE*> lines;
 
     for( int i = 0; i < 4; ++i )
         lines.push_back( add( SHAPE_T::SEGMENT, User_1, corner[i], corner[( i + 1 ) % 4] ) );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT       commit( dummyTool );
     BOARD_SHAPE_RESULT result = DefineBoardShape( board, lines, BOARD_SHAPE_MODE::REPLACE_OUTLINE, commit );
     commit.Push( wxT( "Define" ) );
 
@@ -156,7 +156,7 @@ BOOST_FIXTURE_TEST_CASE( OpenLinesAreRefusedAndNothingChanges, SHAPE_FIXTURE )
     PCB_SHAPE* a = add( SHAPE_T::SEGMENT, User_1, VECTOR2I( 0, 0 ), VECTOR2I( 30 * MM, 0 ) );
     PCB_SHAPE* b = add( SHAPE_T::SEGMENT, User_1, VECTOR2I( 30 * MM, 0 ), VECTOR2I( 30 * MM, 20 * MM ) );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT       commit( dummyTool );
     BOARD_SHAPE_RESULT result = DefineBoardShape( board, { a, b }, BOARD_SHAPE_MODE::REPLACE_OUTLINE, commit );
 
     BOOST_CHECK( !result.IsOk() );
@@ -169,7 +169,7 @@ BOOST_FIXTURE_TEST_CASE( OpenLinesAreRefusedAndNothingChanges, SHAPE_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( NothingSelectedIsRefused, SHAPE_FIXTURE )
 {
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT       commit( dummyTool );
     BOARD_SHAPE_RESULT result = DefineBoardShape( board, {}, BOARD_SHAPE_MODE::REPLACE_OUTLINE, commit );
 
     BOOST_CHECK( !result.IsOk() );
@@ -181,7 +181,7 @@ BOOST_FIXTURE_TEST_CASE( CutoutKeepsTheOutline, SHAPE_FIXTURE )
     addRectangle( Edge_Cuts, 0, 0, 50, 40 );
     PCB_SHAPE* hole = add( SHAPE_T::CIRCLE, Dwgs_User, VECTOR2I( 25 * MM, 20 * MM ), VECTOR2I( 30 * MM, 20 * MM ) );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT       commit( dummyTool );
     BOARD_SHAPE_RESULT result = DefineBoardShape( board, { hole }, BOARD_SHAPE_MODE::ADD_CUTOUT, commit );
     commit.Push( wxT( "Cutout" ) );
 
@@ -202,7 +202,7 @@ BOOST_FIXTURE_TEST_CASE( PrimitivesCopyTheOutline, SHAPE_FIXTURE )
     addRectangle( Edge_Cuts, 0, 0, 50, 40 );
     add( SHAPE_T::CIRCLE, Edge_Cuts, VECTOR2I( 25 * MM, 20 * MM ), VECTOR2I( 30 * MM, 20 * MM ) );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT       commit( dummyTool );
     BOARD_SHAPE_RESULT result = CreatePrimitivesFromBoardShape( board, Dwgs_User, commit );
     commit.Push( wxT( "Primitives" ) );
 
