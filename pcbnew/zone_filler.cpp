@@ -587,8 +587,17 @@ bool ZONE_FILLER::zoneKnockoutMayInteract( const ZONE* aZone, const ZONE* aKnock
  *
  * Caller is also responsible for re-building connectivity afterwards.
  */
-bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aZones, bool aCheck, wxWindow* aParent )
+bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, wxWindow* aParent )
 {
+    // A shelved polygon pour is never filled
+    std::vector<ZONE*> aZones;
+
+    for( ZONE* zone : aRequestedZones )
+    {
+        if( !zone->IsShelved() )
+            aZones.push_back( zone );
+    }
+
     std::lock_guard<KISPINLOCK> lock( m_board->GetConnectivity()->GetLock() );
 
     // Keyed on knockout geometry only; valid for this fill's passes (pre-knockout fill is rebuilt

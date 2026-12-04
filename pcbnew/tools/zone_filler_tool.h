@@ -66,6 +66,15 @@ public:
     int ZoneFill( const TOOL_EVENT& aEvent );
     int ZoneFillAll( const TOOL_EVENT& aEvent );
     int ZoneFillDirty( const TOOL_EVENT& aEvent );
+
+    /// Tools > Polygon Pours > Repour Modified: fill the pours that changed since they were poured.
+    int ZoneFillModified( const TOOL_EVENT& aEvent );
+
+    /// Tools > Polygon Pours > Shelve: hide every polygon pour, outline included, and take its fill away.
+    int ZoneShelve( const TOOL_EVENT& aEvent );
+
+    /// Tools > Polygon Pours > Restore: bring the shelved pours back unfilled, which makes them modified.
+    int ZoneRestore( const TOOL_EVENT& aEvent );
     int ZoneUnfill( const TOOL_EVENT& aEvent );
     int ZoneUnfillAll( const TOOL_EVENT& aEvent );
 
@@ -88,6 +97,9 @@ public:
 private:
     /// Refocus on an idle event (used after the Progress Reporter messes up the focus).
     void singleShotRefocus( wxIdleEvent& );
+
+    /// Fill \a aZones (the shelved ones are skipped) behind a progress dialog, one undo step.
+    int fillZones( const std::vector<ZONE*>& aZones );
 
     void rebuildConnectivity( bool aHeadless = false );
     void refresh();

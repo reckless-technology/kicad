@@ -21,6 +21,7 @@
 #include <cstdint>
 #include <thread>
 #include <zone.h>
+#include <zone_pour_state.h>
 #include <connectivity/connectivity_data.h>
 #include <board_commit.h>
 #include <footprint.h>
@@ -277,7 +278,7 @@ int ZONE_FILLER_TOOL::ZoneFillDirty( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     for( ZONE* zone : board()->Zones() )
     {
-        if( !zone->IsFilled() || m_dirtyZoneIDs.count( zone->m_Uuid ) )
+        if( !zone->IsShelved() && ( !zone->IsFilled() || m_dirtyZoneIDs.count( zone->m_Uuid ) ) )
             toFill.push_back( zone );
     }
 
@@ -414,6 +415,31 @@ int ZONE_FILLER_TOOL::ZoneFill( const TOOL_EVENT& aEvent )
         }
     }
 
+    return fillZones( toFill );
+}
+
+
+int ZONE_FILLER_TOOL::ZoneFillModified( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( m_fillInProgress )
+    {
+        wxBell();
+        return -1;
+    }
+
+    std::vector<ZONE*> toFill = POLYGON_POURS::ModifiedPours( *board() );
+
+    if( toFill.empty() )
+        return 0;
+
+    return fillZones( toFill );
+}
+
+
+int ZONE_FILLER_TOOL::fillZones( const std::vector<ZONE*>& aZones )
+{
+    std::vector<ZONE*> toFill = aZones;
+
     // Bail out of the filler if there is nothing to fill
     if( toFill.empty() )
     {
@@ -495,6 +521,52 @@ int ZONE_FILLER_TOOL::ZoneUnfill( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int ZONE_FILLER_TOOL::ZoneShelve( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    std::vector<ZONE*> toShelve = POLYGON_POURS::ShelvablePours( *board() );
+
+    if( toShelve.empty() )
+        return 0;
+
+    BOARD_COMMIT commit( this );
+
+    for( ZONE* zone : toShelve )
+    {
+        commit.Modify( zone );
+        POLYGON_POURS::Shelve( *zone );
+    }
+
+    commit.Push( _( "Shelve Polygon Pours" ), ZONE_FILL_OP );
+
+    rebuildConnectivity( false );
+    refresh();
+    return 0;
+}
+
+
+int ZONE_FILLER_TOOL::ZoneRestore( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    std::vector<ZONE*> toRestore = POLYGON_POURS::ShelvedPours( *board() );
+
+    if( toRestore.empty() )
+        return 0;
+
+    BOARD_COMMIT commit( this );
+
+    for( ZONE* zone : toRestore )
+    {
+        commit.Modify( zone );
+        POLYGON_POURS::Restore( *zone );
+    }
+
+    commit.Push( _( "Restore Polygon Pours" ), ZONE_FILL_OP );
+
+    rebuildConnectivity( false );
+    refresh();
+    return 0;
+}
+
+
 int ZONE_FILLER_TOOL::ZoneUnfillAll( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     BOARD_COMMIT commit( this );
@@ -566,9 +638,9 @@ void ZONE_FILLER_TOOL::refresh()
 
 bool ZONE_FILLER_TOOL::IsZoneFillAction( const TOOL_EVENT* aEvent )
 {
-    return aEvent->IsAction( &PCB_ACTIONS::zoneFill )
-           || aEvent->IsAction( &PCB_ACTIONS::zoneFillAll )
-           || aEvent->IsAction( &PCB_ACTIONS::zoneUnfill )
+    return aEvent->IsAction( &PCB_ACTIONS::zoneFill ) || aEvent->IsAction( &PCB_ACTIONS::zoneFillModified )
+           || aEvent->IsAction( &PCB_ACTIONS::zoneShelve ) || aEvent->IsAction( &PCB_ACTIONS::zoneRestore )
+           || aEvent->IsAction( &PCB_ACTIONS::zoneFillAll ) || aEvent->IsAction( &PCB_ACTIONS::zoneUnfill )
            || aEvent->IsAction( &PCB_ACTIONS::zoneUnfillAll );
 
     // Don't include zoneFillDirty; that's a system action not a user action
@@ -580,6 +652,9 @@ void ZONE_FILLER_TOOL::setTransitions()
     // Zone actions
     Go( &ZONE_FILLER_TOOL::ZoneFill,      PCB_ACTIONS::zoneFill.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneFillAll,   PCB_ACTIONS::zoneFillAll.MakeEvent() );
+    Go( &ZONE_FILLER_TOOL::ZoneFillModified, PCB_ACTIONS::zoneFillModified.MakeEvent() );
+    Go( &ZONE_FILLER_TOOL::ZoneShelve, PCB_ACTIONS::zoneShelve.MakeEvent() );
+    Go( &ZONE_FILLER_TOOL::ZoneRestore, PCB_ACTIONS::zoneRestore.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneFillDirty, PCB_ACTIONS::zoneFillDirty.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneUnfill,    PCB_ACTIONS::zoneUnfill.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneUnfillAll, PCB_ACTIONS::zoneUnfillAll.MakeEvent() );

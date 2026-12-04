@@ -33,6 +33,7 @@
 #include <tool/selection_conditions.h>
 
 class ACTION_MENU;
+class TOOL_MANAGER;
 class CONDITIONAL_MENU;
 class TOOL_ACTION;
 class TOOL_INTERACTIVE;
@@ -67,6 +68,13 @@ struct MENU_DEF
     /// its zoom is about the window center, and the key sequence's is about the cursor). Null: m_action.
     const TOOL_ACTION* m_keyAction = nullptr;
 
+    /// A caption (with its `&` mnemonic) worked out each time the menu is built or opened, from the state of the editor
+    /// (counts in a label, "Shelve 8 Polygon(s)"). Empty: m_label. The mnemonic of m_label is the one that counts.
+    std::function<wxString( TOOL_MANAGER* )> m_caption;
+
+    /// Whether the leaf can be chosen, worked out with the caption. Empty: always.
+    std::function<bool( TOOL_MANAGER* )> m_isEnabled;
+
     /// Empty for an entry that is always there. Otherwise it is asked when the menu is built, and a false answer leaves
     /// the entry out (an advanced setting that is off, a program that runs on its own). The tree still holds it.
     std::function<bool()> m_isAvailable;
@@ -94,6 +102,10 @@ struct MENU_DEF
 
     /// A copy of this node that is built only when \a aPredicate answers true.
     MENU_DEF When( const std::function<bool()>& aPredicate ) const;
+
+    /// A copy of this leaf with a caption and, optionally, an enabled state that follow the state of the editor.
+    MENU_DEF WithCaption( const std::function<wxString( TOOL_MANAGER* )>& aCaption,
+                          const std::function<bool( TOOL_MANAGER* )>&     aIsEnabled = nullptr ) const;
 
     /// A copy of this node that only the key-sequence engine sees: no menu is built for it.
     MENU_DEF KeyOnly() const;

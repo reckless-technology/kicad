@@ -508,6 +508,9 @@ public:
     // Zone actions
     static TOOL_ACTION zoneFill;
     static TOOL_ACTION zoneFillAll;
+    static TOOL_ACTION zoneFillModified;
+    static TOOL_ACTION zoneShelve;
+    static TOOL_ACTION zoneRestore;
     static TOOL_ACTION zoneFillDirty;
     static TOOL_ACTION zoneUnfill;
     static TOOL_ACTION zoneUnfillAll;

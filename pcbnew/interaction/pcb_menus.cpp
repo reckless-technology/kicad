@@ -27,6 +27,11 @@
 #include <key_sequence.h>
 #include <kiface_base.h>
 #include <pcb_edit_frame.h>
+#include <board.h>
+#include <tool/tool_manager.h>
+#include <tools/pcb_selection_tool.h>
+#include <zone.h>
+#include <zone_pour_state.h>
 #include <pgm_base.h>
 #include <settings/common_settings.h>
 #include <tool/action_menu.h>
@@ -47,6 +52,67 @@ static bool isNotMacOS()
 #else
     return true;
 #endif
+}
+
+
+/// The polygon pours of the editor's board and of its selection: what the captions of Tools > Polygon Pours count.
+static POLYGON_POURS::COUNTS poursOf( TOOL_MANAGER* aToolManager )
+{
+    BOARD* board = aToolManager ? dynamic_cast<BOARD*>( aToolManager->GetModel() ) : nullptr;
+
+    if( !board )
+        return POLYGON_POURS::COUNTS();
+
+    std::vector<ZONE*> selected;
+
+    if( PCB_SELECTION_TOOL* selectionTool = aToolManager->GetTool<PCB_SELECTION_TOOL>() )
+    {
+        for( EDA_ITEM* item : selectionTool->GetSelection() )
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( item ) )
+                selected.push_back( zone );
+        }
+    }
+
+    return POLYGON_POURS::Count( *board, &selected );
+}
+
+
+/// A Tools > Polygon Pours entry whose caption carries \a aCaption's count, and which is greyed while the count of
+/// \a aActsOn is zero.
+static MENU_DEF pourItem( const wxString& aLabel, const TOOL_ACTION&                  aAction,
+                          wxString ( *aCaption )( const POLYGON_POURS::COUNTS& ), int POLYGON_POURS::COUNTS::* aActsOn )
+{
+    return MENU_DEF::Item( aLabel, aAction )
+            .WithCaption(
+                    [aCaption]( TOOL_MANAGER* aMgr )
+                    {
+                        return aCaption( poursOf( aMgr ) );
+                    },
+                    [aActsOn]( TOOL_MANAGER* aMgr )
+                    {
+                        return poursOf( aMgr ).*aActsOn > 0;
+                    } );
+}
+
+
+/// The Tools > Polygon Pours menu: counts in the captions, an entry greyed when it has nothing to act on.
+static MENU_DEF PolygonPoursMenu()
+{
+    using M = MENU_DEF;
+    using COUNTS = POLYGON_POURS::COUNTS;
+
+    return M::Submenu( _( "Poly&gon Pours" ), { pourItem( _( "Repour &All" ), PCB_ACTIONS::zoneFillAll,
+                                                          POLYGON_POURS::RepourAllCaption, &COUNTS::m_shelvable ),
+                                                pourItem( _( "&Repour Selected" ), PCB_ACTIONS::zoneFill,
+                                                          POLYGON_POURS::RepourSelectedCaption, &COUNTS::m_selected ),
+                                                pourItem( _( "Repour M&odified" ), PCB_ACTIONS::zoneFillModified,
+                                                          POLYGON_POURS::RepourModifiedCaption, &COUNTS::m_modified ),
+                                                M::Item( _( "Polygon &Manager..." ), PCB_ACTIONS::zonesManager ),
+                                                pourItem( _( "S&helve" ), PCB_ACTIONS::zoneShelve,
+                                                          POLYGON_POURS::ShelveCaption, &COUNTS::m_shelvable ),
+                                                pourItem( _( "R&estore" ), PCB_ACTIONS::zoneRestore,
+                                                          POLYGON_POURS::RestoreCaption, &COUNTS::m_shelved ) } );
 }
 
 
@@ -390,11 +456,7 @@ MENU_DEF PcbMenuBar()
             _( "&Tools" ),
             { M::Item( _( "&Design Rule Check..." ), PCB_ACTIONS::runDRC ),
               M::Item( _( "Reset Error &Markers" ), PCB_ACTIONS::resetErrorMarkers ),
-              M::Submenu( _( "Poly&gon Pours" ),
-                          { M::Item( _( "Repour &All" ), PCB_ACTIONS::zoneFillAll ),
-                            M::Item( _( "&Repour Selected" ), PCB_ACTIONS::zoneFill ),
-                            M::Item( _( "Polygon &Manager..." ), PCB_ACTIONS::zonesManager ),
-                            M::Item( _( "S&helve All Polygons" ), PCB_ACTIONS::zoneUnfillAll ) } ),
+              PolygonPoursMenu(),
               M::Item( _( "T&eardrops..." ), PCB_ACTIONS::editTeardrops ),
               M::Item( _( "Re-A&nnotate..." ), PCB_ACTIONS::boardReannotate ),
               M::Item( _( "Via Stitc&hing" ), PCB_ACTIONS::drawViaStitchArea ),

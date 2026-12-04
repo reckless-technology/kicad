@@ -4152,6 +4152,10 @@ bool PCB_SELECTION_TOOL::itemPassesFilter( BOARD_ITEM* aItem, bool aMultiSelect,
     {
         ZONE* zone = static_cast<ZONE*>( aItem );
 
+        // A shelved polygon pour is hidden, so it cannot be picked
+        if( zone->IsShelved() )
+            return false;
+
         if( ( !m_filter.zones && !zone->GetIsRuleArea() )
             || ( !m_filter.keepouts && zone->GetIsRuleArea() ) )
         {
