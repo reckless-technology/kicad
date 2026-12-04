@@ -55,6 +55,9 @@ kicad_add_ui_test( ui_no_images_eeschema        case_no_images.py --editor eesch
 kicad_add_ui_test( ui_no_images_pcbnew          case_no_images.py --editor pcbnew )
 kicad_add_ui_test( ui_key_sequence_route       case_key_sequence.py )
 kicad_add_ui_test( ui_key_sequence_delay       case_key_sequence_delay.py )
+foreach( scenario two star )
+    kicad_add_ui_test( ui_route_via_keys_${scenario} case_route_via_keys.py --scenario ${scenario} )
+endforeach()
 kicad_add_ui_test( ui_positional_reannotate    case_positional_reannotate.py )
 kicad_add_ui_test( ui_rules_editor             case_rules_editor.py )
 # the rules editor case opens the editor twice and drives forty steps, one more than a case of one dialog does

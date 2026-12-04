@@ -170,6 +170,9 @@ private:
     PCB_LAYER_ID                 m_originalActiveLayer;
     PCB_LAYER_ID                 m_viaStackResumeLayer;
 
+    /// The via on the cursor is Altium's key 2 via: the next click places it and the route stays on its layer
+    bool m_viaStaysOnLayer;
+
     bool                         m_inRouterTool;         // Re-entrancy guard
     bool                         m_inRouteSelected;
 

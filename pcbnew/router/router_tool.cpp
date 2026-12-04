@@ -181,14 +181,18 @@ private:
 enum VIA_ACTION_FLAGS
 {
     // Via type
-    VIA_MASK     = 0x07,
-    VIA          = 0x00,     ///< Normal via
-    BLIND_VIA    = 0x01,     ///< blind via
-    BURIED_VIA   = 0x02,     ///< buried via
-    MICROVIA     = 0x04,     ///< Microvia
+    VIA_MASK = 0x07,
+    VIA = 0x00,        ///< Normal via
+    BLIND_VIA = 0x01,  ///< blind via
+    BURIED_VIA = 0x02, ///< buried via
+    MICROVIA = 0x04,   ///< Microvia
 
     // Select layer
-    SELECT_LAYER = VIA_MASK + 1,    ///< Ask user to select layer before adding via
+    SELECT_LAYER = VIA_MASK + 1, ///< Ask user to select layer before adding via
+
+    /// The via is placed at the cursor and the route goes on on the layer it was on (Altium's key 2), where
+    /// the other via commands continue on the layer at the via's other end. Only a through via can stay.
+    STAY_ON_LAYER = 0x10,
 };
 
 
@@ -210,6 +214,17 @@ static const TOOL_ACTION ACT_PlaceThroughVia( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::via )
         .Flags( AF_NONE )
         .Parameter<int>( VIA_ACTION_FLAGS::VIA ) );
+
+static const TOOL_ACTION ACT_PlaceThroughViaStayOnLayer(
+        TOOL_ACTION_ARGS()
+                .Name( "pcbnew.InteractiveRouter.PlaceViaStayOnLayer" )
+                .Scope( AS_CONTEXT )
+                .FriendlyName( _( "Place Through Via and Stay on Layer" ) )
+                .Tooltip( _( "Adds a through-hole via at the end of currently routed track and keeps routing on the "
+                             "current layer." ) )
+                .Icon( BITMAPS::via )
+                .Flags( AF_NONE )
+                .Parameter<int>( VIA_ACTION_FLAGS::VIA | VIA_ACTION_FLAGS::STAY_ON_LAYER ) );
 
 static const TOOL_ACTION ACT_PlaceBlindVia( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveRouter.PlaceBlindVia" )
@@ -369,6 +384,7 @@ ROUTER_TOOL::ROUTER_TOOL() :
         m_lastTargetLayer( UNDEFINED_LAYER ),
         m_originalActiveLayer( UNDEFINED_LAYER ),
         m_viaStackResumeLayer( UNDEFINED_LAYER ),
+        m_viaStaysOnLayer( false ),
         m_inRouterTool( false ),
         m_inRouteSelected( false )
 {
@@ -744,6 +760,7 @@ bool ROUTER_TOOL::Init()
     menu.AddItem( PCB_ACTIONS::dragFreeAngle,         notRoutingCond );
 
     menu.AddItem( ACT_PlaceThroughVia,                SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_PlaceThroughViaStayOnLayer, SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( ACT_PlaceBlindVia,                  SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( ACT_PlaceMicroVia,                  SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( ACT_PlaceViaStack, SELECTION_CONDITIONS::ShowAlways );
@@ -1271,6 +1288,7 @@ int ROUTER_TOOL::onViaCommand( const TOOL_EVENT& aEvent )
     else
     {
         m_router->ToggleViaPlacement();
+        m_viaStaysOnLayer = false;
         frame()->SetActiveLayer( m_iface->GetBoardLayerFromPNSLayer( m_router->GetCurrentLayer() ) );
         updateEndItem( aEvent );
         m_router->Move( m_endSnapPoint, m_endItem );
@@ -1429,6 +1447,8 @@ int ROUTER_TOOL::onViaStackCommand( const TOOL_EVENT& aEvent )
 
     if( !m_router->IsPlacingVia() )
         m_router->ToggleViaPlacement();
+
+    m_viaStaysOnLayer = false;
 
     if( m_router->RoutingInProgress() )
     {
@@ -1608,8 +1628,9 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
 
     PNS::SIZES_SETTINGS sizes = m_router->Sizes();
 
-    VIATYPE viaType     = VIATYPE::THROUGH;
+    VIATYPE viaType = VIATYPE::THROUGH;
     bool    selectLayer = false;
+    bool    staysOnLayer = false;
 
     // Otherwise it is one of the router-specific via commands
     if( targetLayer == UNDEFINED_LAYER )
@@ -1618,6 +1639,7 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
         selectLayer           = actViaFlags & VIA_ACTION_FLAGS::SELECT_LAYER;
 
         viaType = getViaTypeFromFlags( actViaFlags );
+        staysOnLayer = ( actViaFlags & VIA_ACTION_FLAGS::STAY_ON_LAYER ) && viaType == VIATYPE::THROUGH;
 
         // ask the user for a target layer
         if( selectLayer )
@@ -1664,6 +1686,13 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
                        || ( targetLayer == F_Cu && currentLayer == B_Cu ) ) )
     {
         viaType = VIATYPE::THROUGH;
+    }
+
+    if( targetLayer == UNDEFINED_LAYER && staysOnLayer )
+    {
+        // The route goes on on this layer, so the via needs no layer of its own: the other end of the layer pair is
+        // only there for the via's size rules
+        targetLayer = ( currentLayer == pairTop ) ? pairBottom : pairTop;
     }
 
     if( targetLayer == UNDEFINED_LAYER )
@@ -1789,6 +1818,8 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
     if( !m_router->IsPlacingVia() )
         m_router->ToggleViaPlacement();
 
+    m_viaStaysOnLayer = staysOnLayer && m_router->IsPlacingVia();
+
     if( m_router->RoutingInProgress() )
     {
         updateEndItem( aEvent );
@@ -1824,6 +1855,7 @@ bool ROUTER_TOOL::prepareInteractive( VECTOR2D aStartPosition )
     }
 
     m_originalActiveLayer = editFrame->GetActiveLayer();
+    m_viaStaysOnLayer = false;
 
     // The layer change and the highlight below both recolour the whole view, and nothing is
     // painted between them. Hold the first back so the highlight does the only pass.
@@ -2075,6 +2107,7 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
         {
             updateEndItem( *evt );
             bool needLayerSwitch = m_router->IsPlacingVia();
+            const bool staysOnLayer = needLayerSwitch && m_viaStaysOnLayer;
             bool forceCommit = false;
 
             recordPendingStackViaPos();
@@ -2083,9 +2116,16 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
                 break;
 
             if( !m_router->IsPlacingVia() )
+            {
                 m_stackDropAwaitingVia = false;
+                m_viaStaysOnLayer = false;
+            }
 
-            if( needLayerSwitch )
+            if( staysOnLayer )
+            {
+                updateSizesAfterRouterEvent( m_router->GetCurrentLayer(), m_endSnapPoint );
+            }
+            else if( needLayerSwitch )
             {
                 switchLayerOnViaPlacement();
             }
@@ -2901,7 +2941,7 @@ int ROUTER_TOOL::MainLoop( const TOOL_EVENT& aEvent )
             if( evt->HasPosition() )
                 performRouting( evt->Position() );
         }
-        else if( evt->IsAction( &ACT_PlaceThroughVia ) )
+        else if( evt->IsAction( &ACT_PlaceThroughVia ) || evt->IsAction( &ACT_PlaceThroughViaStayOnLayer ) )
         {
             m_toolMgr->RunAction( PCB_ACTIONS::layerToggle );
         }
@@ -4146,6 +4186,7 @@ void ROUTER_TOOL::setTransitions()
     Go( &ROUTER_TOOL::SpreadTracks,           PCB_ACTIONS::routerSpreadTracks.MakeEvent() );
     
     Go( &ROUTER_TOOL::onViaCommand,           ACT_PlaceThroughVia.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaCommand, ACT_PlaceThroughViaStayOnLayer.MakeEvent() );
     Go( &ROUTER_TOOL::onViaCommand,           ACT_PlaceBlindVia.MakeEvent() );
     Go( &ROUTER_TOOL::onViaCommand,           ACT_PlaceMicroVia.MakeEvent() );
     Go( &ROUTER_TOOL::onViaStackCommand, ACT_PlaceViaStack.MakeEvent() );

@@ -208,7 +208,7 @@ BOOST_AUTO_TEST_CASE( TheRoutersOwnActionsHaveTheirKeysUnderTheProfile )
     for( const EXPECTED& entry : std::vector<EXPECTED>( {
                  { "pcbnew.InteractiveRouter.SwitchPosture", WXK_SPACE },
                  { "pcbnew.InteractiveRouter.SwitchRoundingToNext", SHIFT_SPACE },
-                 { "pcbnew.InteractiveRouter.PlaceVia", '2' },
+                 { "pcbnew.InteractiveRouter.PlaceViaStayOnLayer", '2' },
                  { "pcbnew.InteractiveRouter.ContinueFromEnd", '9' },
                  { "pcbnew.InteractiveRouter.SelLayerAndPlaceVia", MD_CTRL + 'L' },
                  { "pcbnew.InteractiveRouter.CustomTrackViaSize", WXK_TAB },
@@ -261,7 +261,7 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
                  { '1', "pcbnew.InteractiveRouter.ToggleLookAhead" },
                  { MD_SHIFT + 'D', "pcbnew.InteractiveRouter.ToggleLoopRemoval" },
                  { '9', "pcbnew.InteractiveRouter.ContinueFromEnd" },
-                 { '2', "pcbnew.InteractiveRouter.PlaceVia" },
+                 { '2', "pcbnew.InteractiveRouter.PlaceViaStayOnLayer" },
                  { MD_SHIFT + 'W', "pcbnew.InteractiveRouter.ShowTrackWidthMenu" },
                  { MD_SHIFT + 'V', "pcbnew.InteractiveRouter.ShowViaSizeMenu" },
                  { MD_CTRL + 'L', "pcbnew.InteractiveRouter.SelLayerAndPlaceVia" },

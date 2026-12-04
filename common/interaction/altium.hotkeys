@@ -182,14 +182,15 @@ pcbnew.InteractiveDrawing.spacingDecreaseWhileTuning	3
 pcbnew.InteractiveDrawing.spacingIncreaseWhileTuning	4
 # The router's keys while routing (5.8, step 5). The first group is bound to the router's own context actions, which act
 # only while the router is on the stack and so leave the key what it means idle: Space and Shift+Space turn the corner
-# (the posture and the corner mode), 2 places a via (on the paired layer, not Altium's stay-on-layer via), 9 continues
+# (the posture and the corner mode), 2 places a via and stays on the layer, as Altium's does (the via's other side is not followed; V and Ctrl+L
+# place a via that continues on the paired layer), 9 continues
 # from the other end, and Ctrl+L picks the layer for a via. The second group are aliases of global actions: Shift+R cycles
 # the router mode, 3 and 4 step to the next track width and via size, and numpad + and - (and + and -) change layer,
 # inserting a via, where idle they step through every visible layer (below). Backspace (undo the segment), Enter (click)
 # and Tab (the size dialog, above) are the keys KiCad has already, and are not bound here.
 pcbnew.InteractiveRouter.SwitchPosture	Space
 pcbnew.InteractiveRouter.SwitchRoundingToNext	Shift+Space
-pcbnew.InteractiveRouter.PlaceVia	2
+pcbnew.InteractiveRouter.PlaceViaStayOnLayer	2
 pcbnew.InteractiveRouter.ContinueFromEnd	9
 pcbnew.InteractiveRouter.SelLayerAndPlaceVia	Ctrl+L
 pcbnew.InteractiveRouter.ToggleLookAhead	1
