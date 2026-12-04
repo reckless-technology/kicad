@@ -705,6 +705,13 @@ public:
 
     static TOOL_ACTION inspectClearance;
 
+    /// Altium-style measuring (issue 302): edge to edge between two picked primitives, between the two selected
+    /// objects, the tags they leave on the board, and the Board Report checklist of Board Information
+    static TOOL_ACTION measurePrimitives;
+    static TOOL_ACTION measureSelectedObjects;
+    static TOOL_ACTION clearMeasurements;
+    static TOOL_ACTION boardReport;
+
     /// Show the detail box of violations; the parameter is a VIOLATION_DETAIL_REQUEST (the right-click Violations menu)
     static TOOL_ACTION showViolationDetail;
     static TOOL_ACTION inspectConstraints;

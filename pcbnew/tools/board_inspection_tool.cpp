@@ -48,6 +48,7 @@
 #include <pcb_painter.h>
 #include <connectivity/connectivity_data.h>
 #include <drc/drc_engine.h>
+#include <dialogs/dialog_board_report.h>
 #include <dialogs/dialog_board_statistics.h>
 #include <dialogs/dialog_book_reporter.h>
 #include <dialogs/panel_setup_rules_base.h>
@@ -161,6 +162,14 @@ bool BOARD_INSPECTION_TOOL::Init()
 void BOARD_INSPECTION_TOOL::Reset( RESET_REASON aReason [[maybe_unused]] )
 {
     m_frame = getEditFrame<PCB_EDIT_FRAME>();
+}
+
+
+int BOARD_INSPECTION_TOOL::ShowBoardReport( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    DIALOG_BOARD_REPORT dialog( m_frame );
+    dialog.ShowModal();
+    return 0;
 }
 
 
@@ -3090,6 +3099,9 @@ int BOARD_INSPECTION_TOOL::ClearHighlight( const TOOL_EVENT& aEvent [[maybe_unus
     m_frame->SetMsgPanel( board );
     m_frame->SendCrossProbeNetName( "" );
     m_frame->UpdateHeadsUp();
+
+    // Shift+C also takes away the tags the measuring commands left on the board
+    m_toolMgr->RunAction( PCB_ACTIONS::clearMeasurements );
     return 0;
 }
 
@@ -3413,6 +3425,7 @@ void BOARD_INSPECTION_TOOL::setTransitions()
     Go( &BOARD_INSPECTION_TOOL::RedrawLocalRatsnest, PCB_ACTIONS::redrawLocalRatsnest.MakeEvent() );
 
     Go( &BOARD_INSPECTION_TOOL::ShowBoardStatistics, PCB_ACTIONS::boardStatistics.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::ShowBoardReport, PCB_ACTIONS::boardReport.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::InspectClearance,    PCB_ACTIONS::inspectClearance.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::ShowViolationDetail, PCB_ACTIONS::showViolationDetail.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::InspectConstraints,  PCB_ACTIONS::inspectConstraints.MakeEvent() );

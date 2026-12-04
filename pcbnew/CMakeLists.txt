@@ -34,7 +34,9 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_barcode_properties.cpp
     dialogs/dialog_barcode_properties_base.cpp
     dialogs/dialog_board_setup.cpp
+    dialogs/dialog_board_report.cpp
     dialogs/dialog_board_statistics.cpp
+    dialogs/dialog_measure_result.cpp
     dialogs/dialog_board_statistics_base.cpp
     board_positional_reannotate.cpp
     dialogs/dialog_board_reannotate.cpp
@@ -546,6 +548,9 @@ set( PCBNEW_CLASS_SRCS
     tools/click_candidates.cpp
     tools/board_editor_control.cpp
     tools/board_inspection_tool.cpp
+    tools/board_measure_tool.cpp
+    tools/pcb_board_report.cpp
+    tools/pcb_measure_model.cpp
     tools/board_reannotate_tool.cpp
     tools/convert_tool.cpp
     tools/diff_phase_skew_tool.cpp
@@ -598,6 +603,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/pcb_drc_run_box.cpp
     widgets/pcb_heads_up.cpp
     widgets/pcb_heads_up_model.cpp
+    widgets/pcb_measure_tags.cpp
     widgets/pcb_snap_toggles.cpp
     widgets/footprint_wizard_properties_panel.cpp
     widgets/constraint_list_view.cpp
