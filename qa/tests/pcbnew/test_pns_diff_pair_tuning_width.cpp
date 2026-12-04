@@ -67,8 +67,8 @@ BOOST_FIXTURE_TEST_CASE( DiffPairTuningStopsAtTrackWidthChanges, DIFF_PAIR_TUNIN
     PCB_TRACK& startTrack = static_cast<PCB_TRACK&>( KI_TEST::RequireBoardItemWithTypeAndId(
             *m_board, PCB_TRACE_T, KIID( "5ca809fb-b7f4-4a3c-b239-272a2b12320f" ) ) );
 
-    PNS::ROUTER          router;
     PNS_KICAD_IFACE_BASE iface;
+    PNS::ROUTER          router;
     iface.SetBoard( m_board.get() );
     router.SetInterface( &iface );
     router.ClearWorld();
@@ -101,8 +101,8 @@ BOOST_FIXTURE_TEST_CASE( DiffPairThroughViaSpansFullStack, DIFF_PAIR_TUNING_WIDT
             *m_board, PCB_PAD_T, KIID( "ac8b01c9-e917-4508-be81-bb61731d5b93" ) ) );
 
     PNS::ROUTING_SETTINGS settings( nullptr, "" );
-    PNS::ROUTER           router;
     PNS_KICAD_IFACE_BASE  iface;
+    PNS::ROUTER           router;
 
     iface.SetBoard( m_board.get() );
     router.SetInterface( &iface );

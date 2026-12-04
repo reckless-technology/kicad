@@ -785,7 +785,9 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
     {
         VIA vh = aCurrent.Via();
         VIA* via = nullptr;
-        const JOINT* jtStart = m_currentNode->FindJoint( vh.Pos(), &aCurrent );
+        // Look the joint up by the via: a line holding only a pushed stitching via has no net or
+        // layers of its own, so a lookup by the line finds nothing.
+        const JOINT* jtStart = m_currentNode->FindJoint( vh.Pos(), &vh );
 
         if( !jtStart )
             return SH_INCOMPLETE;
@@ -1244,6 +1246,28 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OB
 
        // TODO: is this possible at all? We don't shove solids.
         //return SH_INCOMPLETE;
+    }
+    else if( aCurrent->OfKind( ITEM::HOLE_T ) )
+    {
+        // A hole keeps its clearance to the via's copper and its hole-to-hole clearance to the
+        // via's hole, which applies even between holes of one net.  Without a force here the via
+        // stays put and the shove repeats the same collision until it runs out of iterations.
+        PNS_DBG( Dbg(), Message, wxT( "collidee-is-hole" ) );
+        solidCollision = aCurrent->Shape( -1 )->Collide( aObstacleVia->Shape( -1 ), clearance, &mtvSolid );
+
+        if( const HOLE* viaHole = aObstacleVia->Hole() )
+        {
+            VECTOR2I mtvHole;
+            int      holeToHoleClearance = getClearance( aCurrent, viaHole );
+
+            if( aCurrent->Shape( -1 )->Collide( viaHole->Shape( -1 ), holeToHoleClearance, &mtvHole ) )
+            {
+                solidCollision = true;
+
+                if( mtvHole.SquaredEuclideanNorm() > mtvSolid.SquaredEuclideanNorm() )
+                    mtvSolid = mtvHole;
+            }
+        }
     }
 
     // fixme: we may have a sign issue in Collide(CIRCLE, LINE_CHAIN)

@@ -93,8 +93,8 @@ BOOST_FIXTURE_TEST_CASE( TuningPathWalksThroughInlinePad, TUNING_PATH_FIXTURE )
     BOOST_REQUIRE_GT( fullNetLength, 0 );
 
     // Build a PNS world from the board the same way the router does.
-    PNS::ROUTER          router;
     PNS_KICAD_IFACE_BASE iface;
+    PNS::ROUTER          router;
     iface.SetBoard( m_board.get() );
     router.SetInterface( &iface );
     router.ClearWorld();
