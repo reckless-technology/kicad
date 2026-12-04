@@ -846,9 +846,10 @@ All by rebinding unless marked new. Target keys are in section 6.4.
 - `1` toggles look-ahead: a new action that flips `fix_all_segments` for the session and shows it in the HUD.
   The owner routes with look-ahead off, so a click commits everything up to the cursor: leave `fix_all_segments`
   at its default, true.
-- `Shift+D` toggles `remove_loops` (new action). `9` → `routerContinueFromEnd`. `2` → place a via; KiCad's via
-  always continues on the paired layer, where Altium's `2` stays on the layer. A stay-on-layer via is a router
-  change; leave it for later and document the difference.
+- `Shift+D` toggles `remove_loops` (new action). `9` → `routerContinueFromEnd`. `2` → place a via and stay on the
+  layer, as Altium's does (#219): `PlaceViaStayOnLayer` is the router's through-via command with a `STAY_ON_LAYER`
+  flag, which skips the layer change that normally follows the click that places the via. The other via commands
+  (`V`, `Ctrl+L`, numpad `+`, `*`, `-`) still continue on the other side.
 - Conflict modes: Altium's Push and HugNPush both map to Shove; Walkaround to Walk around; Ignore to Highlight
   collisions with "allow DRC violations"; Stop at first obstacle to Highlight collisions without it. Jumping over
   obstacles and shoving vias are settings in the router dialog (`O` `T`, section 6).
@@ -1470,7 +1471,7 @@ Routing, from the list in section 3.4:
 | `3` / `4` | next width / via size | `trackWidthInc` / `viaSizeInc` | = |
 | numpad `+`, `*` / `-` | next / previous layer with via | `layerNext` / `layerPrev` | = |
 | `Ctrl+L` | select layer | `InteractiveRouter.SelLayerAndPlaceVia` | = |
-| `2` | add via | `InteractiveRouter.PlaceVia` | = (continues on the paired layer; see 5.8) |
+| `2` | add via, stay on the layer | `InteractiveRouter.PlaceViaStayOnLayer` | new (#219): the via goes at the cursor and the route continues on the layer it was on |
 | `6` | change via type | cycle through, blind, micro | new, small |
 | `9` | swap to opposite route point | `InteractiveRouter.ContinueFromEnd` | = |
 | `Tab` | edit width and via | `InteractiveRouter.CustomTrackViaSize` | = |
