@@ -99,6 +99,7 @@ def case( session, arguments ):
     session.check_picture( 'top_highlighted', region )
 
     # choosing it again on the highlighted layer takes the highlight off
+    top = session.capture( 'top_state', region )
     steps.open_tab_menu( session, 'front_copper_tab' )
     steps.choose( session, 'highlight' )
     session.move( *session.position( 'pcbnew', 'canvas_center' ) )
