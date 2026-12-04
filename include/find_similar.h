@@ -39,6 +39,14 @@ class PROPERTY_BASE;
  * and a mode: Any (the row does not matter), Same (a match has the template's value) or Different (a match has some
  * other value).  The rows come from the property system, so every kind of object is covered, in both editors, without a
  * list of properties of its own.  A candidate matches when every row agrees.
+ *
+ * Tracks and pads have templates of their own, the rows Altium lists for them in its order: for a track Layer, Net, the
+ * solder mask expansion, X1 Y1 X2 Y2 (Start and End), Width and Locked; for a pad also its Component, Designator (Pad
+ * Number), hole, shape, sizes, mask and paste overrides, delay, position and rotation.  Rows Altium lists and KiCad has
+ * no property for are left out.
+ *
+ * An object that lacks a property takes the value its parent footprint has for it, as a query expression does, so a
+ * pad is on a footprint's side of the board, or is locked with it.
  */
 class FIND_SIMILAR
 {
@@ -49,6 +57,18 @@ public:
         SAME,
         DIFFERENT
     };
+
+    /// How the board is drawn after a search: Normal leaves it as it was, Mask nearly blacks out what did not match and
+    /// Dim fades it.  The numeric values are what the settings file keeps.
+    enum class DISPLAY_MODE
+    {
+        NORMAL = 0,
+        MASK = 1,
+        DIM = 2
+    };
+
+    /// The share of its own brightness that an object which did not match keeps in a display mode, 1 for Normal.
+    static double KeepFractionFor( DISPLAY_MODE aMode );
 
     /// The three collapsible groups of rows in Altium's dialog.
     enum class GROUP
@@ -62,10 +82,14 @@ public:
     {
         PROPERTY_BASE* m_property = nullptr;
         wxString       m_name;
+        wxString       m_label; ///< What the dialog calls the row, when that is not the property's name
         GROUP          m_group = GROUP::OBJECT_SPECIFIC;
         wxVariant      m_templateValue;
         wxString       m_displayValue; ///< The template's value as the dialog shows it
         MODE           m_mode = MODE::ANY;
+
+        /// The row's name as the dialog shows it
+        const wxString& DisplayName() const { return m_label.IsEmpty() ? m_name : m_label; }
     };
 
     /// Turns a value of a property into the text the dialog shows.

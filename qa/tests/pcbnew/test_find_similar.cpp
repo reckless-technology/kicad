@@ -26,13 +26,16 @@
 #include <footprint.h>
 #include <lib_id.h>
 #include <lseq.h>
+#include <netinfo.h>
 #include <pad.h>
+#include <properties/property.h>
 #include <properties/property_mgr.h>
 #include <pcb_track.h>
 #include <tools/pcb_find_similar.h>
 
 #include <algorithm>
 #include <memory>
+#include <set>
 
 
 namespace
@@ -94,6 +97,59 @@ struct FIND_SIMILAR_BOARD
     PCB_TRACK* trackFrontWide = nullptr;
     PCB_VIA*   via = nullptr;
 };
+} // namespace
+
+
+namespace
+{
+/// The small board with pads, nets and an arc added, so the expression has several kinds to select among
+struct FIND_SIMILAR_EXPRESSION_BOARD : public FIND_SIMILAR_BOARD
+{
+    FIND_SIMILAR_EXPRESSION_BOARD()
+    {
+        board.Add( new NETINFO_ITEM( &board, wxS( "GND" ), 1 ) );
+        board.Add( new NETINFO_ITEM( &board, wxS( "VCC" ), 2 ) );
+        board.BuildListOfNets();
+
+        trackFrontThin->SetNetCode( 1 );
+        trackFrontThin2->SetNetCode( 1 );
+        trackBackThin->SetNetCode( 2 );
+        trackFrontWide->SetNetCode( 2 );
+        via->SetNetCode( 1 );
+        via->SetWidth( PADSTACK::ALL_LAYERS, pcbIUScale.mmToIU( 0.8 ) );
+
+        padRound = addPad( footprintR1, wxS( "1" ), PAD_SHAPE::CIRCLE, 0.8, 0.8, 1 );
+        padRound2 = addPad( footprintR2, wxS( "1" ), PAD_SHAPE::CIRCLE, 0.8, 0.8, 1 );
+        padRect = addPad( footprintR1, wxS( "2" ), PAD_SHAPE::RECTANGLE, 0.9, 0.95, 2 );
+        padBack = addPad( footprintC1, wxS( "1" ), PAD_SHAPE::OVAL, 1.2, 0.6, 2 );
+        padBack->SetLayerSet( PAD::SMDMask().FlipStandardLayers() );
+    }
+
+    PAD* addPad( FOOTPRINT* aFootprint, const wxString& aNumber, PAD_SHAPE aShape, double aWidthMm, double aHeightMm,
+                 int aNetCode )
+    {
+        PAD* pad = new PAD( aFootprint );
+        pad->SetNumber( aNumber );
+        pad->SetShape( PADSTACK::ALL_LAYERS, aShape );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( aWidthMm ), pcbIUScale.mmToIU( aHeightMm ) ) );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( PAD::SMDMask() );
+        pad->SetNetCode( aNetCode );
+        aFootprint->Add( pad );
+        return pad;
+    }
+
+    PAD* padRound = nullptr;
+    PAD* padRound2 = nullptr;
+    PAD* padRect = nullptr;
+    PAD* padBack = nullptr;
+};
+
+
+std::set<const EDA_ITEM*> asSet( const std::vector<EDA_ITEM*>& aItems )
+{
+    return std::set<const EDA_ITEM*>( aItems.begin(), aItems.end() );
+}
 } // namespace
 
 
@@ -279,6 +335,218 @@ BOOST_FIXTURE_TEST_CASE( TheCandidatesIncludeWhatSitsInsideFootprints, FIND_SIMI
     BOOST_CHECK( contains( all, pad ) );
     BOOST_CHECK( contains( all, footprintR1->GetField( FIELD_T::REFERENCE ) ) );
     BOOST_CHECK( contains( all, via ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( TrackTemplateIsInTheCapturesOrder, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    // Altium's track template: Layer, Net, the solder mask expansion, X1 Y1 X2 Y2, Width, Locked.  KiCad has no
+    // Keepout, paste, propagation delay or Selected on a track, so those rows are not there.
+    FIND_SIMILAR criteria( trackFrontThin );
+
+    const wxString expected[] = { wxS( "Layer" ),      wxS( "Net" ),     wxS( "Soldermask Margin Override" ),
+                                  wxS( "Soldermask" ), wxS( "Start X" ), wxS( "Start Y" ),
+                                  wxS( "End X" ),      wxS( "End Y" ),   wxS( "Width" ),
+                                  wxS( "Locked" ) };
+
+    // The kind is a row of its own, in the Kind group, and the rest follow in the capture's order
+    std::vector<wxString> names;
+
+    for( const FIND_SIMILAR::ROW& row : criteria.Rows() )
+    {
+        if( row.m_group != FIND_SIMILAR::GROUP::KIND )
+            names.push_back( row.m_name );
+    }
+
+    BOOST_REQUIRE_GE( names.size(), std::size( expected ) );
+
+    for( size_t index = 0; index < std::size( expected ); ++index )
+        BOOST_CHECK_EQUAL( names[index], expected[index] );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( PadTemplateHasWhatTheCaptureListsAndKiCadHas, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    FIND_SIMILAR criteria( padRound );
+
+    // The component the pad is on and whether it is locked, which a pad has from its footprint
+    FIND_SIMILAR::ROW* component = criteria.FindRow( wxS( "Reference" ) );
+
+    BOOST_REQUIRE( component );
+    BOOST_CHECK_EQUAL( component->DisplayName(), wxString( wxS( "Component" ) ) );
+    BOOST_CHECK_EQUAL( component->m_templateValue.GetString(), wxString( wxS( "R1" ) ) );
+    BOOST_CHECK( criteria.FindRow( wxS( "Locked" ) ) );
+
+    // A round pad has no height or corner radius of its own, but the capture lists both
+    for( const wxString& name :
+         { wxS( "Pad Number" ), wxS( "Size X" ), wxS( "Size Y" ), wxS( "Corner Radius Ratio" ), wxS( "Hole Size X" ),
+           wxS( "Hole Size Y" ), wxS( "Pad Shape" ), wxS( "Orientation" ), wxS( "Position X" ), wxS( "Position Y" ),
+           wxS( "Pad To Die Delay" ), wxS( "Soldermask Margin Override" ), wxS( "Solderpaste Margin Override" ) } )
+    {
+        BOOST_CHECK_MESSAGE( criteria.FindRow( name ), "a pad has a row for " << name );
+    }
+
+    // Each row once: the property manager lists some of a pad's twice
+    std::set<wxString> seen;
+
+    for( const FIND_SIMILAR::ROW& row : criteria.Rows() )
+        BOOST_CHECK_MESSAGE( seen.insert( row.m_name ).second, row.m_name << " is listed once" );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( ComponentSelectsThePadsOfOneFootprint, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    FIND_SIMILAR criteria( padRound );
+    criteria.FindRow( wxS( "Reference" ) )->m_mode = FIND_SIMILAR::MODE::SAME;
+
+    std::vector<EDA_ITEM*> matches = criteria.Filter( candidates() );
+
+    BOOST_CHECK_EQUAL( matches.size(), 2u );
+    BOOST_CHECK( contains( matches, padRound ) );
+    BOOST_CHECK( contains( matches, padRect ) );
+    BOOST_CHECK( !contains( matches, padRound2 ) );
+
+    BOOST_CHECK_EQUAL( BuildFindSimilarExpression( criteria ).m_text,
+                       wxString( wxS( "A.Reference == 'R1' && A.Type == 'Pad'" ) ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( ExpressionIsWrittenInTheRulesLanguage, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    FIND_SIMILAR criteria( trackFrontThin );
+    criteria.FindRow( wxS( "Layer" ) )->m_mode = FIND_SIMILAR::MODE::DIFFERENT;
+    criteria.FindRow( wxS( "Width" ) )->m_mode = FIND_SIMILAR::MODE::SAME;
+    criteria.FindRow( wxS( "Locked" ) )->m_mode = FIND_SIMILAR::MODE::SAME;
+    criteria.FindRow( wxS( "Net" ) )->m_mode = FIND_SIMILAR::MODE::SAME;
+
+    // In the rows' order, lengths in millimeters whatever the editor shows, a net by its name, a yes or no as the
+    // property or its negation, and the kind where the rows put it
+    FIND_SIMILAR_EXPRESSION expression = BuildFindSimilarExpression( criteria );
+
+    BOOST_CHECK( expression.m_skippedRows.empty() );
+    BOOST_CHECK( expression.m_text.Contains( wxS( "A.Layer != 'F.Cu' && A.Layer != null" ) ) );
+    BOOST_CHECK( expression.m_text.Contains( wxS( "A.NetName == 'GND'" ) ) );
+    BOOST_CHECK( expression.m_text.Contains( wxS( "A.Width == 0.25mm" ) ) );
+    BOOST_CHECK( expression.m_text.Contains( wxS( "!A.Locked && A.Locked != null" ) ) );
+    BOOST_CHECK( expression.m_text.EndsWith( wxS( "A.Type == 'Track'" ) ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( ExpressionWithNoRowsSelectsEverything, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    FIND_SIMILAR criteria( trackFrontThin );
+    criteria.FindRow( wxS( "Type" ) )->m_mode = FIND_SIMILAR::MODE::ANY;
+
+    FIND_SIMILAR_EXPRESSION expression = BuildFindSimilarExpression( criteria );
+
+    BOOST_CHECK_EQUAL( expression.m_text, wxString( wxS( "true" ) ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( ExpressionKeepsAnOddWidthExactly, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    // A width that is not a round number of micrometers must come back as the same width
+    trackBackThin->SetWidth( 123457 );
+
+    FIND_SIMILAR criteria( trackBackThin );
+    criteria.FindRow( wxS( "Width" ) )->m_mode = FIND_SIMILAR::MODE::SAME;
+
+    FIND_SIMILAR_EXPRESSION expression = BuildFindSimilarExpression( criteria );
+
+    BOOST_CHECK( expression.m_text.Contains( wxS( "A.Width == 0.123457mm" ) ) );
+
+    std::vector<EDA_ITEM*> found;
+    wxString               error;
+
+    BOOST_REQUIRE( SelectByExpression( expression.m_text, candidates(), found, error ) );
+    BOOST_REQUIRE_EQUAL( found.size(), 1u );
+    BOOST_CHECK( found.front() == trackBackThin );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( AnExpressionThatDoesNotCompileIsRefused, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    std::vector<EDA_ITEM*> found;
+    wxString               error;
+
+    BOOST_CHECK( !SelectByExpression( wxS( "A.Width ==" ), candidates(), found, error ) );
+    BOOST_CHECK( !error.IsEmpty() );
+    BOOST_CHECK( found.empty() );
+
+    BOOST_CHECK( !SelectByExpression( wxS( "A.NoSuchProperty == 1mm" ), candidates(), found, error ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( MaskIsDarkerThanDimAndDimThanNormal )
+{
+    const double normal = FIND_SIMILAR::KeepFractionFor( FIND_SIMILAR::DISPLAY_MODE::NORMAL );
+    const double dim = FIND_SIMILAR::KeepFractionFor( FIND_SIMILAR::DISPLAY_MODE::DIM );
+    const double mask = FIND_SIMILAR::KeepFractionFor( FIND_SIMILAR::DISPLAY_MODE::MASK );
+
+    BOOST_CHECK_EQUAL( normal, 1.0 );
+    BOOST_CHECK_LT( dim, 0.5 );
+    BOOST_CHECK_LT( mask, 0.1 );
+    BOOST_CHECK_LT( mask, dim );
+    BOOST_CHECK_GT( mask, 0.0 );
+}
+
+
+/// Every row of every kind of template, Same and Different, with the kind kept and with the kind left open: the
+/// expression selects exactly what the rows select.
+BOOST_FIXTURE_TEST_CASE( ExpressionSelectsWhatTheRowsSelect, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    const std::vector<EDA_ITEM*> everything = candidates();
+    int                          checked = 0;
+
+    for( EDA_ITEM* item : std::vector<EDA_ITEM*>{ trackFrontThin, trackBackThin, via, padRound, padRect, padBack,
+                                                  footprintR1, footprintC1 } )
+    {
+        for( FIND_SIMILAR::MODE kindMode : { FIND_SIMILAR::MODE::SAME, FIND_SIMILAR::MODE::ANY } )
+        {
+            FIND_SIMILAR base( item );
+
+            for( size_t index = 0; index < base.Rows().size(); ++index )
+            {
+                if( base.Rows()[index].m_group == FIND_SIMILAR::GROUP::KIND )
+                    continue;
+
+                for( FIND_SIMILAR::MODE mode : { FIND_SIMILAR::MODE::SAME, FIND_SIMILAR::MODE::DIFFERENT } )
+                {
+                    FIND_SIMILAR criteria( item );
+                    criteria.FindRow( wxS( "Type" ) )->m_mode = kindMode;
+                    criteria.Rows()[index].m_mode = mode;
+
+                    const wxString where =
+                            wxString::Format( "%s, %s %s, kind %s", item->GetClass(), criteria.Rows()[index].m_name,
+                                              mode == FIND_SIMILAR::MODE::SAME ? "Same" : "Different",
+                                              kindMode == FIND_SIMILAR::MODE::SAME ? "Same" : "Any" );
+
+                    FIND_SIMILAR_EXPRESSION expression = BuildFindSimilarExpression( criteria );
+
+                    // The language cannot ask for a property whose name has a hyphen; the expression leaves it out
+                    if( !expression.m_skippedRows.empty() )
+                    {
+                        BOOST_CHECK_MESSAGE( criteria.Rows()[index].m_name.Contains( wxS( "-" ) ),
+                                             where << ": a row was left out" );
+                        continue;
+                    }
+
+                    std::vector<EDA_ITEM*> found;
+                    wxString               error;
+
+                    BOOST_REQUIRE_MESSAGE( SelectByExpression( expression.m_text, everything, found, error ),
+                                           where << ": '" << expression.m_text << "' does not compile: " << error );
+
+                    BOOST_CHECK_MESSAGE( asSet( found ) == asSet( criteria.Filter( everything ) ),
+                                         where << ": '" << expression.m_text << "' selected " << found.size()
+                                               << " and the rows " << criteria.Filter( everything ).size() );
+                    ++checked;
+                }
+            }
+        }
+    }
+
+    BOOST_CHECK_GT( checked, 100 );
 }
 
 

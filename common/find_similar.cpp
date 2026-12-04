@@ -56,6 +56,96 @@ bool isAvailable( EDA_ITEM* aItem, PROPERTY_BASE* aProperty )
 {
     return PROPERTY_MANAGER::Instance().IsAvailableFor( TYPE_HASH( *aItem ), aProperty, aItem );
 }
+
+
+/**
+ * The property a row names on an object, and the object that has it: the object itself, or the footprint it sits in
+ * when it has no such property of its own, which is how a query expression reads `A.Reference` on a pad.
+ */
+PROPERTY_BASE* resolveProperty( EDA_ITEM* aItem, const wxString& aName, EDA_ITEM*& aOwner )
+{
+    PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
+    PROPERTY_BASE*    property = propMgr.GetProperty( aItem, aName );
+
+    aOwner = aItem;
+
+    if( property )
+        return property;
+
+    EDA_ITEM* parent = aItem->GetParent();
+
+    if( !parent || parent->Type() != PCB_FOOTPRINT_T )
+        return nullptr;
+
+    // The footprint's own fields: the expression language reads them only on the footprint
+    if( aName == wxS( "Value" ) || aName == wxS( "Datasheet" ) || aName == wxS( "Description" ) )
+        return nullptr;
+
+    aOwner = parent;
+    return propMgr.GetProperty( parent, aName );
+}
+
+
+/// The order Altium lists a kind's rows in; the rows it does not name follow, by name
+const std::vector<wxString>& rowOrderFor( const EDA_ITEM* aTemplate )
+{
+    static const std::vector<wxString> none;
+
+    static const std::vector<wxString> track = {
+        _HKI( "Layer" ),      _HKI( "Net" ),     _HKI( "Soldermask Margin Override" ),
+        _HKI( "Soldermask" ), _HKI( "Start X" ), _HKI( "Start Y" ),
+        _HKI( "End X" ),      _HKI( "End Y" ),   _HKI( "Width" ),
+        _HKI( "Locked" ),
+    };
+
+    static const std::vector<wxString> pad = {
+        _HKI( "Net" ),
+        _HKI( "Reference" ),
+        _HKI( "Pad Number" ),
+        _HKI( "Pad Type" ),
+        _HKI( "Pin Type" ),
+        _HKI( "Pad Shape" ),
+        _HKI( "Size X" ),
+        _HKI( "Size Y" ),
+        _HKI( "Corner Radius Ratio" ),
+        _HKI( "Hole Shape" ),
+        _HKI( "Hole Size X" ),
+        _HKI( "Hole Size Y" ),
+        _HKI( "Fabrication Property" ),
+        _HKI( "Soldermask Margin Override" ),
+        _HKI( "Solderpaste Margin Override" ),
+        _HKI( "Solderpaste Margin Ratio Override" ),
+        _HKI( "Zone Connection Style" ),
+        _HKI( "Thermal Relief Gap" ),
+        _HKI( "Thermal Relief Spoke Width" ),
+        _HKI( "Thermal Relief Spoke Angle" ),
+        _HKI( "Pad To Die Delay" ),
+        _HKI( "Position X" ),
+        _HKI( "Position Y" ),
+        _HKI( "Locked" ),
+        _HKI( "Orientation" ),
+    };
+
+    switch( aTemplate->Type() )
+    {
+    case PCB_TRACE_T: return track;
+    case PCB_PAD_T: return pad;
+    default: return none;
+    }
+}
+
+
+/// Rows Altium always lists for a kind although KiCad hides the property while it does not apply to the template
+/// (a round pad has no height, a rectangular one no corner radius)
+bool isListedWhenUnavailable( const EDA_ITEM* aTemplate, const PROPERTY_BASE* aProperty )
+{
+    if( aTemplate->Type() != PCB_PAD_T )
+        return false;
+
+    const wxString& name = aProperty->Name();
+
+    return name == wxS( "Size Y" ) || name == wxS( "Corner Radius Ratio" ) || name == wxS( "Hole Size Y" );
+}
 } // namespace
 
 
@@ -78,6 +168,19 @@ bool FIND_SIMILAR::GetValue( const EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wx
         converted = any.GetAs( &aValue );
 
     return converted && !aValue.IsNull();
+}
+
+
+double FIND_SIMILAR::KeepFractionFor( DISPLAY_MODE aMode )
+{
+    switch( aMode )
+    {
+    case DISPLAY_MODE::MASK: return 0.05;
+    case DISPLAY_MODE::DIM: return 0.35;
+    case DISPLAY_MODE::NORMAL: break;
+    }
+
+    return 1.0;
 }
 
 
@@ -133,19 +236,21 @@ FIND_SIMILAR::FIND_SIMILAR( EDA_ITEM* aTemplate, const VALUE_FORMATTER& aFormatt
 
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
 
-    for( PROPERTY_BASE* property : propMgr.GetProperties( aTemplate ) )
+    auto addRow = [&]( EDA_ITEM* aOwner, PROPERTY_BASE* aProperty, const wxString& aLabel )
     {
-        if( !isListed( property ) || !isAvailable( aTemplate, property ) )
-            continue;
+        // The property manager lists a property once for each class that registers it
+        if( FindRow( aProperty->Name() ) )
+            return;
 
         ROW row;
 
-        if( !GetValue( aTemplate, property, row.m_templateValue ) )
-            continue;
+        if( !GetValue( aOwner, aProperty, row.m_templateValue ) )
+            return;
 
-        row.m_property = property;
-        row.m_name = property->Name();
-        row.m_group = GroupFor( *property );
+        row.m_property = aProperty;
+        row.m_name = aProperty->Name();
+        row.m_label = aLabel;
+        row.m_group = GroupFor( *aProperty );
 
         if( row.m_group == GROUP::KIND )
         {
@@ -154,7 +259,7 @@ FIND_SIMILAR::FIND_SIMILAR( EDA_ITEM* aTemplate, const VALUE_FORMATTER& aFormatt
         }
         else if( aFormatter )
         {
-            row.m_displayValue = aFormatter( property, row.m_templateValue );
+            row.m_displayValue = aFormatter( aProperty, row.m_templateValue );
         }
         else
         {
@@ -162,12 +267,50 @@ FIND_SIMILAR::FIND_SIMILAR( EDA_ITEM* aTemplate, const VALUE_FORMATTER& aFormatt
         }
 
         m_rows.push_back( std::move( row ) );
+    };
+
+    for( PROPERTY_BASE* property : propMgr.GetProperties( aTemplate ) )
+    {
+        if( !isListed( property ) )
+            continue;
+
+        if( isAvailable( aTemplate, property ) || isListedWhenUnavailable( aTemplate, property ) )
+            addRow( aTemplate, property, wxEmptyString );
     }
 
-    // The property manager hands the properties over in no fixed order, and the dialog is to look the same every time
+    // What a footprint's child has from the footprint: a pad is on a component, and is locked with it
+    if( EDA_ITEM* footprint = aTemplate->GetParent();
+        footprint && footprint->Type() == PCB_FOOTPRINT_T && aTemplate->Type() == PCB_PAD_T )
+    {
+        for( const wxString& name : { wxString( _HKI( "Reference" ) ), wxString( _HKI( "Locked" ) ) } )
+        {
+            PROPERTY_BASE* property = propMgr.GetProperty( footprint, name );
+
+            if( property && isAvailable( footprint, property ) )
+                addRow( footprint, property, name == _HKI( "Reference" ) ? _( "Component" ) : wxString() );
+        }
+    }
+
+    // The property manager hands the properties over in no fixed order, and the dialog is to look the same every time:
+    // the kind's own order where Altium has one, then by name
+    const std::vector<wxString>& order = rowOrderFor( aTemplate );
+
+    auto rank = [&order]( const ROW& aRow ) -> size_t
+    {
+        auto found = std::find( order.begin(), order.end(), aRow.m_name );
+
+        return static_cast<size_t>( found - order.begin() );
+    };
+
     std::stable_sort( m_rows.begin(), m_rows.end(),
-                      []( const ROW& aLeft, const ROW& aRight )
+                      [&]( const ROW& aLeft, const ROW& aRight )
                       {
+                          size_t leftRank = rank( aLeft );
+                          size_t rightRank = rank( aRight );
+
+                          if( leftRank != rightRank )
+                              return leftRank < rightRank;
+
                           return aLeft.m_name < aRight.m_name;
                       } );
 }
@@ -199,23 +342,24 @@ bool FIND_SIMILAR::HasCriteria() const
 
 bool FIND_SIMILAR::Matches( const EDA_ITEM* aCandidate ) const
 {
-    PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
-    EDA_ITEM*         candidate = const_cast<EDA_ITEM*>( aCandidate );
+    EDA_ITEM* candidate = const_cast<EDA_ITEM*>( aCandidate );
 
     for( const ROW& row : m_rows )
     {
         if( row.m_mode == MODE::ANY )
             continue;
 
-        // An object without the property has no value to be the same as, or different from
-        PROPERTY_BASE* property = propMgr.GetProperty( candidate, row.m_name );
+        // An object without the property has no value to be the same as, or different from, unless the footprint it
+        // sits in has it
+        EDA_ITEM*      owner = candidate;
+        PROPERTY_BASE* property = resolveProperty( candidate, row.m_name, owner );
 
-        if( !property || !isAvailable( candidate, property ) )
+        if( !property || !isAvailable( owner, property ) )
             return false;
 
         wxVariant value;
 
-        if( !GetValue( candidate, property, value ) )
+        if( !GetValue( owner, property, value ) )
             return false;
 
         bool isSame = value == row.m_templateValue;
