@@ -22,6 +22,7 @@
 #include <math/util.h>      // for KiROUND
 #include <macros.h>
 #include <charconv>
+#include <fast_float/fast_float.h>
 #include <wx/translation.h>
 
 
@@ -249,7 +250,7 @@ bool EDA_UNIT_UTILS::ParseInternalUnits( const std::string& aInput, const EDA_IU
 {
     double value;
 
-    if( std::from_chars( aInput.data(), aInput.data() + aInput.size(), value ).ec != std::errc() )
+    if( fast_float::from_chars( aInput.data(), aInput.data() + aInput.size(), value ).ec != std::errc() )
         return false;
 
     aOut = value * aIuScale.IU_PER_MM;
