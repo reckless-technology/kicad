@@ -70,6 +70,7 @@
 #include <dialogs/dialog_exchange_footprints.h>
 #include <dialogs/dialog_migrate_3d_models.h>
 #include <dialog_board_setup.h>
+#include <dialogs/dialog_layer_stack_manager.h>
 #include <dialogs/dialog_pcb_rules.h>
 #include <dialogs/dialog_dimension_properties.h>
 #include <board_tables/generated_table_refresh.h>
@@ -2082,6 +2083,17 @@ void PCB_EDIT_FRAME::ShowBoardSetupDialog( const wxString& aInitialPage, wxWindo
 
     // Reset m_boardSetupDlg after the dialog is closed
     m_boardSetupDlg = nullptr;
+}
+
+
+void PCB_EDIT_FRAME::ShowLayerStackManagerDialog( wxWindow* aParent )
+{
+    DIALOG_LAYER_STACK_MANAGER dlg( this, aParent );
+
+    dlg.ShowQuasiModal();
+
+    GetCanvas()->Refresh();
+    GetCanvas()->SetFocus();
 }
 
 

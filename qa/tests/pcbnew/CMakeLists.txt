@@ -193,6 +193,7 @@ set( QA_PCBNEW_SRCS
     test_zone.cpp
     test_zone_filler.cpp
     test_pcb_context_menu.cpp
+    test_layer_stack_manager.cpp
     test_layer_tab_bar_model.cpp
     test_pcb_stack_draw_order.cpp
     test_heads_up_model.cpp

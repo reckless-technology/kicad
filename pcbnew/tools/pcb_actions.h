@@ -555,6 +555,7 @@ public:
     static TOOL_ACTION openNonKicadBoard;
     static TOOL_ACTION exportFootprints;
     static TOOL_ACTION boardSetup;
+    static TOOL_ACTION layerStackManager;
 
     /// Design > Board Shape (D S): the board shape is the graphics on Edge.Cuts
     static TOOL_ACTION boardShapeFromSelection;

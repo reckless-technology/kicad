@@ -78,6 +78,7 @@ public:
     int CrossProbe( const TOOL_EVENT& aEvent );
 
     int BoardSetup( const TOOL_EVENT& aEvent );
+    int LayerStackManager( const TOOL_EVENT& aEvent );
     int PredefinedSizes( const TOOL_EVENT& aEvent );
 
     /// The PCB Rules and Constraints Editor

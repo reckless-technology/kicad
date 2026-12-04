@@ -1885,6 +1885,12 @@ TOOL_ACTION PCB_ACTIONS::boardShapePrimitives( TOOL_ACTION_ARGS()
         .Tooltip( _( "Copy the board shape from Edge.Cuts to the active drawing layer as graphic shapes" ) )
         .Icon( BITMAPS::add_graphical_segments ) );
 
+TOOL_ACTION PCB_ACTIONS::layerStackManager( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.EditorControl.layerStackManager" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Layer Stack Manager..." ) )
+        .Tooltip( _( "Edit the board's layer stack: copper, dielectric, mask and silkscreen layers, and the via types" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::importNetlist( TOOL_ACTION_ARGS()
         .Name( "pcbnew.EditorControl.importNetlist" )
         .Scope( AS_GLOBAL )
