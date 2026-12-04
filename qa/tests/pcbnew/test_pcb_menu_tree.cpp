@@ -79,7 +79,23 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "S B", "pcbnew.InteractiveSelection.SelectBoard", true },
         { "S C", "pcbnew.InteractiveSelection.SelectConnection", true },
         { "S N", "pcbnew.InteractiveSelection.SelectNet", true },
-        { "S P", "pcbnew.InteractiveSelection.SelectConnection", true },
+        { "S P", "pcbnew.InteractiveSelection.SelectConnectedCopper", true },
+        { "S O", "pcbnew.InteractiveSelection.SelectOutsideArea", true },
+        { "S U", "pcbnew.InteractiveSelection.SelectTouchingRectangle", true },
+        { "S L", "pcbnew.InteractiveSelection.SelectTouchingLine", true },
+        { "S Y", "pcbnew.InteractiveSelection.SelectAllOnLayer", true },
+        { "S F", "pcbnew.InteractiveSelection.SelectFreeObjects", true },
+        { "S K", "pcbnew.InteractiveSelection.SelectAllLocked", true },
+        { "S G", "pcbnew.InteractiveSelection.SelectOffGridPads", true },
+        { "S T", "pcbnew.InteractiveSelection.ToggleSelection", true },
+        { "X E", "pcbnew.InteractiveSelection.DeselectLasso", true },
+        { "X I", "pcbnew.InteractiveSelection.DeselectInsideArea", true },
+        { "X O", "pcbnew.InteractiveSelection.DeselectOutsideArea", true },
+        { "X L", "pcbnew.InteractiveSelection.DeselectTouchingLine", true },
+        { "X R", "pcbnew.InteractiveSelection.DeselectTouchingRectangle", true },
+        { "X Y", "pcbnew.InteractiveSelection.DeselectAllOnLayer", true },
+        { "X F", "pcbnew.InteractiveSelection.DeselectFreeObjects", true },
+        { "X T", "pcbnew.InteractiveSelection.ToggleSelection", true },
         { "S I", "common.Interactive.selectSetRect", true },
         { "S E", "common.Interactive.selectSetLasso", true },
         { "X A", "common.Interactive.unselectAll", true },
@@ -211,6 +227,77 @@ BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped 
     BOOST_CHECK_EQUAL( tableRows().size() - engineRows().size(), 1u ); // the pad
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SequenceProblems( bar, PcbSequenceRoots(), engineRows() ),
                                         "a sequence of the note's table 6.3 does not run the action the note names" );
+}
+
+
+BOOST_AUTO_TEST_CASE( EditDeselectIsAlsoReachedByEEAsInAltium )
+{
+    MENU_DEF bar = PcbMenuBar();
+
+    const std::vector<std::pair<char, const char*>> entries = {
+        { 'E', "pcbnew.InteractiveSelection.DeselectLasso" },
+        { 'I', "pcbnew.InteractiveSelection.DeselectInsideArea" },
+        { 'O', "pcbnew.InteractiveSelection.DeselectOutsideArea" },
+        { 'L', "pcbnew.InteractiveSelection.DeselectTouchingLine" },
+        { 'R', "pcbnew.InteractiveSelection.DeselectTouchingRectangle" },
+        { 'A', "common.Interactive.unselectAll" },
+        { 'Y', "pcbnew.InteractiveSelection.DeselectAllOnLayer" },
+        { 'F', "pcbnew.InteractiveSelection.DeselectFreeObjects" },
+        { 'T', "pcbnew.InteractiveSelection.ToggleSelection" },
+    };
+
+    for( const auto& [letter, actionName] : entries )
+    {
+        const MENU_DEF* viaEdit = KEY_SEQUENCE::Resolve( bar, { 'E', 'E', wxUniChar( letter ) } );
+        const MENU_DEF* viaPopup = KEY_SEQUENCE::Resolve( bar, { 'X', wxUniChar( letter ) } );
+
+        BOOST_REQUIRE_MESSAGE( viaEdit && viaEdit->m_action, "E E " << letter << " runs nothing" );
+        BOOST_REQUIRE_MESSAGE( viaPopup && viaPopup->m_action, "X " << letter << " runs nothing" );
+        BOOST_CHECK_EQUAL( viaEdit->m_action->GetName(), std::string( actionName ) );
+        BOOST_CHECK_EQUAL( viaPopup->m_action->GetName(), std::string( actionName ) );
+    }
+
+    // The E E copy is for the keys only: the Edit menu draws one DeSelect submenu
+    const MENU_DEF* keys = KEY_SEQUENCE::Resolve( bar, { 'E', 'E' } );
+    const MENU_DEF* drawn = KEY_SEQUENCE::Resolve( bar, { 'E', 'X' } );
+
+    BOOST_REQUIRE( keys );
+    BOOST_REQUIRE( drawn );
+    BOOST_CHECK( keys->m_isKeyOnly );
+    BOOST_CHECK( !drawn->m_isKeyOnly );
+}
+
+
+BOOST_AUTO_TEST_CASE( EditSelectCarriesAltiumsLettersForEveryItemKiCadCanDo )
+{
+    MENU_DEF bar = PcbMenuBar();
+
+    const std::vector<std::pair<char, const char*>> entries = {
+        { 'E', "common.Interactive.selectSetLasso" },
+        { 'I', "common.Interactive.selectSetRect" },
+        { 'O', "pcbnew.InteractiveSelection.SelectOutsideArea" },
+        { 'U', "pcbnew.InteractiveSelection.SelectTouchingRectangle" },
+        { 'L', "pcbnew.InteractiveSelection.SelectTouchingLine" },
+        { 'A', "common.Interactive.selectAll" },
+        { 'B', "pcbnew.InteractiveSelection.SelectBoard" },
+        { 'N', "pcbnew.InteractiveSelection.SelectNet" },
+        { 'P', "pcbnew.InteractiveSelection.SelectConnectedCopper" },
+        { 'C', "pcbnew.InteractiveSelection.SelectConnection" },
+        { 'Y', "pcbnew.InteractiveSelection.SelectAllOnLayer" },
+        { 'F', "pcbnew.InteractiveSelection.SelectFreeObjects" },
+        { 'K', "pcbnew.InteractiveSelection.SelectAllLocked" },
+        { 'G', "pcbnew.InteractiveSelection.SelectOffGridPads" },
+        { 'T', "pcbnew.InteractiveSelection.ToggleSelection" },
+    };
+
+    for( const auto& [letter, actionName] : entries )
+    {
+        const MENU_DEF* item = KEY_SEQUENCE::Resolve( bar, { 'E', 'S', wxUniChar( letter ) } );
+
+        BOOST_REQUIRE_MESSAGE( item && item->m_action, "E S " << letter << " runs nothing" );
+        BOOST_CHECK_EQUAL( item->m_action->GetName(), std::string( actionName ) );
+        BOOST_CHECK( !item->m_isKeyOnly );
+    }
 }
 
 

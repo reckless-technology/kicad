@@ -3205,6 +3205,102 @@ TOOL_ACTION PCB_ACTIONS::syncSelectionWithNets( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveSelection.SyncSelectionWithNets" )
         .Scope( AS_GLOBAL ) );
 
+TOOL_ACTION PCB_ACTIONS::selectOutsideArea( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectOutsideArea" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select Outside Area" ) )
+        .Tooltip( _( "Selects the objects that lie wholly outside a rectangle picked with two clicks" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::selectTouchingRectangle( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectTouchingRectangle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select Touching Rectangle" ) )
+        .Tooltip( _( "Selects the objects a rectangle picked with two clicks touches" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::selectTouchingLine( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectTouchingLine" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select Touching Line" ) )
+        .Tooltip( _( "Selects the objects a line picked with two clicks touches" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::selectConnectedCopper( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectConnectedCopper" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select Connected Copper" ) )
+        .Tooltip( _( "Selects the copper connected to each object clicked, until you right-click" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::selectAllOnLayer( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectAllOnLayer" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select All on Layer" ) )
+        .Tooltip( _( "Selects every object on the active layer" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::selectFreeObjects( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectFreeObjects" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select Free Objects" ) )
+        .Tooltip( _( "Selects the objects that belong to no footprint" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::selectAllLocked( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectAllLocked" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select All Locked" ) )
+        .Tooltip( _( "Selects every locked object" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::selectOffGridPads( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.SelectOffGridPads" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Select Off Grid Pads" ) )
+        .Tooltip( _( "Selects the pads whose centers are not on the grid" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::toggleSelection( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.ToggleSelection" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Toggle Selection" ) )
+        .Tooltip( _( "Selects what is not selected and deselects what is" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::deselectLasso( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.DeselectLasso" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Lasso Deselect" ) )
+        .Tooltip( _( "Deselects the objects inside a freehand outline drawn with the mouse" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::deselectInsideArea( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.DeselectInsideArea" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Deselect Inside Area" ) )
+        .Tooltip( _( "Deselects the objects wholly inside a rectangle picked with two clicks" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::deselectOutsideArea( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.DeselectOutsideArea" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Deselect Outside Area" ) )
+        .Tooltip( _( "Deselects the objects wholly outside a rectangle picked with two clicks" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::deselectTouchingRectangle( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.DeselectTouchingRectangle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Deselect Touching Rectangle" ) )
+        .Tooltip( _( "Deselects the objects a rectangle picked with two clicks touches" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::deselectTouchingLine( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.DeselectTouchingLine" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Deselect Touching Line" ) )
+        .Tooltip( _( "Deselects the objects a line picked with two clicks touches" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::deselectAllOnLayer( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.DeselectAllOnLayer" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Deselect All on Layer" ) )
+        .Tooltip( _( "Deselects every object on the active layer" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::deselectFreeObjects( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveSelection.DeselectFreeObjects" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Deselect Free Objects" ) )
+        .Tooltip( _( "Deselects the objects that belong to no footprint" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::selectBoard( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveSelection.SelectBoard" )
         .Scope( AS_GLOBAL )

@@ -292,7 +292,7 @@ BOOST_AUTO_TEST_CASE( TheAlignKeysAndCtrlBAndCtrlHAreBoundAsAltiumHasThem )
         { "pcbnew.AlignAndDistribute.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
         { "pcbnew.AlignAndDistribute.distributeHorizontallyGaps", MD_CTRL + MD_SHIFT + 'H' },
         { "pcbnew.AlignAndDistribute.distributeVerticallyGaps", MD_CTRL + MD_SHIFT + 'V' },
-        { "pcbnew.InteractiveSelection.SelectConnection", MD_CTRL + 'H' },
+        { "pcbnew.InteractiveSelection.SelectConnectedCopper", MD_CTRL + 'H' },
         { "pcbnew.InteractiveSelection.SelectBoard", MD_CTRL + 'B' },
         { "eeschema.Align.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
         { "eeschema.AlignToGrid", MD_CTRL + MD_SHIFT + 'D' },

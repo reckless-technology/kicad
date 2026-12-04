@@ -1377,9 +1377,18 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `M` `O` | Rotate Selection | `InteractiveEdit.rotateCcw` | = |
 | `S` `A` / `S` `B` (also `Ctrl+B`) | Select All / Board Shape and Contents | `selectAll` / `InteractiveSelection.SelectBoard` | new (#225) |
 | `S` `N` | Select Net | `InteractiveSelection.SelectNet` | = |
-| `S` `P` (also `Ctrl+H`) / `S` `C` | Connected Copper / Physical Connection | `InteractiveSelection.SelectConnection` | = |
-| `S` `I` / `S` `E` | Inside Area / Lasso | `selectSetRect` / `selectSetLasso` | = |
-| `X` `A` | DeSelect All | `unselectAll` | = |
+| `S` `P` (also `Ctrl+H`) | Connected Copper: prompts for an object, selects the copper connected to it, and prompts again until a right click or Esc; starting it clears the selection | `InteractiveSelection.SelectConnectedCopper` | new (#237) |
+| `S` `C` | Physical Connection | `InteractiveSelection.SelectConnection` | = |
+| `S` `I` / `S` `E` | Inside Area / Lasso (a mode for the next drag) | `selectSetRect` / `selectSetLasso` | = |
+| `S` `O` / `S` `U` / `S` `L` | Outside Area / Touching Rectangle / Touching Line: two clicks (or a drag) pick the rectangle or the line | `InteractiveSelection.SelectOutsideArea`, `SelectTouchingRectangle`, `SelectTouchingLine` | new (#237) |
+| `S` `Y` / `S` `F` / `S` `K` / `S` `G` | All on Layer (the active one) / Free Objects (in no footprint) / All Locked / Off Grid Pads (center not on the grid) | `InteractiveSelection.SelectAllOnLayer`, `SelectFreeObjects`, `SelectAllLocked`, `SelectOffGridPads` | new (#237) |
+| `S` `T` / `X` `T` | Toggle Selection: every selectable object the other way round | `InteractiveSelection.ToggleSelection` | new (#237) |
+| `X` `A` (also `E` `E` `A`) | DeSelect All | `unselectAll` | = |
+| `X` `E` / `X` `I` / `X` `O` / `X` `R` / `X` `L` | Lasso Deselect (a drag) / Inside Area / Outside Area / Touching Rectangle / Touching Line | `InteractiveSelection.DeselectLasso`, `DeselectInsideArea`, `DeselectOutsideArea`, `DeselectTouchingRectangle`, `DeselectTouchingLine` | new (#237) |
+| `X` `Y` / `X` `F` | DeSelect All on Layer / Free Objects | `InteractiveSelection.DeselectAllOnLayer`, `DeselectFreeObjects` | new (#237) |
+| `S` `X`, `Tab` / `Shift+Tab` | Select next / Select overlapped | - (KiCad has no step from the selection to the next connected or overlapped object) | - |
+| `S` `S` | Physical Connection Single Layer | - (the connection walk has no stop at a layer change) | - |
+| Component Connections, Component Nets, Room Connections | selections of a component's connections or nets, or a room's | - (no such selection in KiCad) | - |
 | `A` `L` / `R` / `T` / `B` / `C` / `V` / `D` / `S` | Align and distribute | `AlignAndDistribute.*` | = |
 | `J` `C` / `J` `N` / `J` `P` | Jump to component, net, pad | `Jump.component`, `Jump.net`, `Jump.pad` (a small entry box) | new (part 1 of #205) |
 | `J` `A` / `J` `O` | Jump to absolute / current origin | `Jump.absoluteOrigin`, `Jump.currentOrigin` (`Ctrl+Home`, `Ctrl+End`) | new (part 1 of #205) |

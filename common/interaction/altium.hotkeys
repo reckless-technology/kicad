@@ -91,7 +91,7 @@ pcbnew.AlignAndDistribute.distributeHorizontallyGaps	Ctrl+Shift+H
 pcbnew.AlignAndDistribute.distributeVerticallyGaps	Ctrl+Shift+V
 # The router's Place Via Stack had Ctrl+Shift+V while routing; distributing vertically takes it
 pcbnew.InteractiveRouter.PlaceViaStack	
-pcbnew.InteractiveSelection.SelectConnection	Ctrl+H
+pcbnew.InteractiveSelection.SelectConnectedCopper	Ctrl+H
 pcbnew.InteractiveSelection.SelectBoard	Ctrl+B
 eeschema.Align.alignBottom	Ctrl+Shift+B
 eeschema.AlignToGrid	Ctrl+Shift+D
