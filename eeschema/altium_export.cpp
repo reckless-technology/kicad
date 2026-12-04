@@ -36,8 +36,10 @@
 #include <sch_io/altium/altium_schdoc_writer.h>
 #include <sch_io/altium/altium_schlib_writer.h>
 
+#include <wx/filefn.h>
 #include <wx/filename.h>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <set>
@@ -113,6 +115,48 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
     std::vector<wxString>           written =
             ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy( rootFile.GetFullPath(), root, aSchematic, &omissions );
 
+    // A project can have several top-level sheets: each is written with its own hierarchy beside the first. The
+    // project file is the first sheet's, and lists them all below.
+    std::set<wxString> usedRootNames = { rootFile.GetName().Lower() };
+
+    for( SCH_SHEET* topLevel : aSchematic.GetTopLevelSheets() )
+    {
+        if( topLevel == root || !topLevel->GetScreen() )
+            continue;
+
+        wxString stem = wxFileName( topLevel->GetScreen()->GetFileName() ).GetName();
+
+        if( stem.IsEmpty() )
+            stem = wxS( "sheet" );
+
+        wxString candidate = stem;
+
+        for( int suffix = 1; usedRootNames.count( candidate.Lower() ); suffix++ )
+            candidate = wxString::Format( wxS( "%s_%d" ), stem, suffix );
+
+        usedRootNames.insert( candidate.Lower() );
+
+        wxFileName otherRoot( aDirectory, candidate, wxS( "SchDoc" ) );
+        wxFileName otherProject( otherRoot );
+        otherProject.SetExt( wxS( "PrjPcb" ) );
+
+        for( const wxString& file : ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy( otherRoot.GetFullPath(), topLevel,
+                                                                                    aSchematic, &omissions ) )
+        {
+            // Its project file is not wanted: the one project lists every document
+            if( wxFileName( file ).GetExt().CmpNoCase( wxS( "PrjPcb" ) ) == 0 )
+            {
+                if( !wxFileName( file ).SameAs( projectFile ) )
+                    wxRemoveFile( file );
+
+                continue;
+            }
+
+            if( std::find( written.begin(), written.end(), file ) == written.end() )
+                written.push_back( file );
+        }
+    }
+
     for( const wxString& file : written )
         report.AddFile( file );
 
@@ -170,10 +214,23 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
 
         wxFileName libraryFile( rootFile );
         libraryFile.SetExt( wxS( "SchLib" ) );
-        ALTIUM_SCHLIB_WRITER().Write( libraryFile.GetFullPath(), pointers );
+        ALTIUM_SCHLIB_WRITER libraryWriter;
 
-        report.AddFile( libraryFile.GetFullPath() );
-        documents.push_back( libraryFile.GetFullName() );
+        try
+        {
+            libraryWriter.Write( libraryFile.GetFullPath(), pointers );
+            report.AddFile( libraryFile.GetFullPath() );
+            report.AddLosses( libraryWriter.GetLosses(), wxS( "SchLib" ) );
+            documents.push_back( libraryFile.GetFullName() );
+        }
+        catch( const IO_ERROR& ioe )
+        {
+            // The schematic is written whatever happens to its library, and the report says what is missing
+            if( libraryFile.FileExists() )
+                wxRemoveFile( libraryFile.GetFullPath() );
+
+            report.AddFailure( wxS( "SchLib" ), ioe.What() );
+        }
     }
 
     ALTIUM_PROJECT_FILE::AddDocuments( projectFile.GetFullPath(), keptDocuments );
@@ -188,8 +245,10 @@ ALTIUM_EXPORT_REPORT ExportSymbolsToAltium( const std::vector<const LIB_SYMBOL*>
     ALTIUM_EXPORT_REPORT report;
     report.m_directory = wxFileName( aFilePath ).GetPath();
 
-    ALTIUM_SCHLIB_WRITER().Write( aFilePath, aSymbols );
+    ALTIUM_SCHLIB_WRITER writer;
+    writer.Write( aFilePath, aSymbols );
     report.AddFile( aFilePath );
+    report.AddLosses( writer.GetLosses(), wxS( "SchLib" ) );
 
     return report;
 }

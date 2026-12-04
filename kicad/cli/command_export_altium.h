@@ -24,7 +24,8 @@
 
 namespace CLI
 {
-/// `sch export altium`, `pcb export altium` and `project export altium`: the design as Altium Designer files
+/// `sch|pcb|project export altium`: the design as Altium Designer files; `sym|fp export altium`: one library as a
+/// .SchLib or .PcbLib
 class EXPORT_ALTIUM_COMMAND : public COMMAND
 {
 public:
@@ -32,7 +33,9 @@ public:
     {
         SCHEMATIC,
         BOARD,
-        PROJECT
+        PROJECT,
+        SYMBOL_LIBRARY,
+        FOOTPRINT_LIBRARY
     };
 
     explicit EXPORT_ALTIUM_COMMAND( SCOPE aScope );
@@ -41,6 +44,8 @@ protected:
     int doPerform( KIWAY& aKiway ) override;
 
 private:
+    int exportLibrary( KIWAY& aKiway );
+
     SCOPE m_scope;
 };
 

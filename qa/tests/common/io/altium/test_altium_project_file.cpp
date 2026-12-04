@@ -88,4 +88,26 @@ BOOST_AUTO_TEST_CASE( ReportAddsLossesAndDropsZeroCounts )
 }
 
 
+BOOST_AUTO_TEST_CASE( ReportKeepsFailuresThroughMerge )
+{
+    ALTIUM_EXPORT_REPORT first;
+    first.AddFile( wxS( "a" ) );
+    BOOST_CHECK( !first.HasFailures() );
+    BOOST_CHECK( first.Summary().Contains( wxS( "nothing left out" ) ) );
+
+    ALTIUM_EXPORT_REPORT second;
+    second.AddFailure( wxS( "PcbLib" ), wxS( "Cannot write x.PcbLib" ) );
+    second.AddFailure( wxS( "SchLib" ), wxS( "Cannot write x.SchLib" ) );
+
+    first.Merge( second );
+
+    BOOST_CHECK( first.HasFailures() );
+    BOOST_REQUIRE_EQUAL( first.m_failures.size(), 2u );
+    BOOST_CHECK_EQUAL( first.m_failures[0], wxS( "PcbLib: Cannot write x.PcbLib" ) );
+    BOOST_CHECK( first.Summary().Contains( wxS( "2 writes failed" ) ) );
+    BOOST_CHECK( !first.Summary().Contains( wxS( "nothing left out" ) ) );
+    BOOST_CHECK( first.Details().Contains( wxS( "SchLib: Cannot write x.SchLib" ) ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

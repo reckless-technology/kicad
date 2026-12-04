@@ -53,6 +53,7 @@ public:
     int JobExportBom( JOB* aJob );
     int JobExportPythonBom( JOB* aJob );
     int JobExportAltium( JOB* aJob );
+    int JobSymExportAltium( JOB* aJob );
     int JobExportNetlist( JOB* aJob );
     int JobExportPlot( JOB* aJob );
     int JobSchErc( JOB* aJob );

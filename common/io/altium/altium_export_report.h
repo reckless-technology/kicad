@@ -45,10 +45,21 @@ struct ALTIUM_EXPORT_REPORT
     /// What was left out or changed, by reason, with how many items
     std::map<wxString, int> m_losses;
 
+    /// What could not be written at all, one line each ("SchLib: Cannot write ..."); the export is then incomplete
+    std::vector<wxString> m_failures;
+
     /// The written log of the export, if one was made
     wxString m_logFile;
 
     void AddFile( const wxString& aPath ) { m_filesWritten.push_back( aPath ); }
+
+    /// Record a write that failed, prefixed with \a aSource ("SchLib", say)
+    void AddFailure( const wxString& aSource, const wxString& aMessage )
+    {
+        m_failures.push_back( aSource + wxS( ": " ) + aMessage );
+    }
+
+    bool HasFailures() const { return !m_failures.empty(); }
 
     /// Add \a aLosses, each reason prefixed with \a aSource ("PcbDoc", say) when that is not empty; zero counts are dropped.
     void AddLosses( const std::map<wxString, int>& aLosses, const wxString& aSource = wxEmptyString )
@@ -77,6 +88,8 @@ struct ALTIUM_EXPORT_REPORT
 
         for( const auto& [reason, count] : aOther.m_losses )
             m_losses[reason] += count;
+
+        m_failures.insert( m_failures.end(), aOther.m_failures.begin(), aOther.m_failures.end() );
     }
 
     /// The number of items left out or changed, over every reason
@@ -96,8 +109,14 @@ struct ALTIUM_EXPORT_REPORT
         wxString text = wxString::Format( wxPLURAL( "%zu file written", "%zu files written", m_filesWritten.size() ),
                                           m_filesWritten.size() );
 
+        if( !m_failures.empty() )
+        {
+            text << wxString::Format( wxPLURAL( ", %zu write failed.", ", %zu writes failed.", m_failures.size() ),
+                                      m_failures.size() );
+        }
+
         if( m_losses.empty() )
-            return text + wxS( ", nothing left out." );
+            return m_failures.empty() ? text + wxS( ", nothing left out." ) : text;
 
         return text
                + wxString::Format(
@@ -114,6 +133,14 @@ struct ALTIUM_EXPORT_REPORT
 
         for( const wxString& file : m_filesWritten )
             text << wxS( "  " ) << file.AfterLast( '/' ).AfterLast( '\\' ) << wxS( "\n" );
+
+        if( !m_failures.empty() )
+        {
+            text << wxS( "\nNot written (the export is incomplete):\n" );
+
+            for( const wxString& failure : m_failures )
+                text << wxS( "  " ) << failure << wxS( "\n" );
+        }
 
         if( m_losses.empty() )
         {

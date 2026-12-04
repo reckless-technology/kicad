@@ -54,6 +54,7 @@ public:
 
     int JobExportBom( JOB* aJob );
     int JobExportAltium( JOB* aJob );
+    int JobFpExportAltium( JOB* aJob );
     int JobExportStep( JOB* aJob );
     int JobExportRender( JOB* aJob );
     int JobExportSvg( JOB* aJob );

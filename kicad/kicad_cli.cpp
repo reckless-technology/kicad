@@ -217,6 +217,8 @@ static CLI::SCH_EXPORT_PYTHONBOM_COMMAND exportSchPythonBomCmd{};
 static CLI::EXPORT_ALTIUM_COMMAND        exportSchAltiumCmd{ CLI::EXPORT_ALTIUM_COMMAND::SCOPE::SCHEMATIC };
 static CLI::EXPORT_ALTIUM_COMMAND        exportPcbAltiumCmd{ CLI::EXPORT_ALTIUM_COMMAND::SCOPE::BOARD };
 static CLI::EXPORT_ALTIUM_COMMAND        exportProjectAltiumCmd{ CLI::EXPORT_ALTIUM_COMMAND::SCOPE::PROJECT };
+static CLI::EXPORT_ALTIUM_COMMAND        exportSymAltiumCmd{ CLI::EXPORT_ALTIUM_COMMAND::SCOPE::SYMBOL_LIBRARY };
+static CLI::EXPORT_ALTIUM_COMMAND        exportFpAltiumCmd{ CLI::EXPORT_ALTIUM_COMMAND::SCOPE::FOOTPRINT_LIBRARY };
 static CLI::PROJECT_EXPORT_COMMAND       exportProjectCmd{};
 static CLI::SCH_EXPORT_NETLIST_COMMAND   exportSchNetlistCmd{};
 static CLI::SCH_EXPORT_PLOT_COMMAND      exportSchDxfCmd{ "dxf", UTF8STDSTR( _( "Export DXF" ) ), SCH_PLOT_FORMAT::DXF,
@@ -270,6 +272,7 @@ static std::vector<COMMAND_ENTRY> commandStack = {
             {
                 &fpExportCmd,
                 {
+                    &exportFpAltiumCmd,
                     &fpExportSvgCmd
                 }
             },
@@ -397,6 +400,7 @@ static std::vector<COMMAND_ENTRY> commandStack = {
             {
                 &symExportCmd,
                 {
+                    &exportSymAltiumCmd,
                     &symExportSvgCmd
                 }
             },

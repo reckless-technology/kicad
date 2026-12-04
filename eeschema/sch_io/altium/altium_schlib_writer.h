@@ -25,6 +25,7 @@
 #define ALTIUM_SCHLIB_WRITER_H_
 
 #include <cstdint>
+#include <map>
 #include <vector>
 
 #include <wx/string.h>
@@ -67,8 +68,12 @@ public:
     /// @throw IO_ERROR if the file cannot be written
     void Write( const wxString& aFilePath, const std::vector<const LIB_SYMBOL*>& aSymbols ) const;
 
+    /// What the last Serialize() or Write() left out, by reason, with how many items
+    const std::map<wxString, int>& GetLosses() const { return m_losses; }
+
 private:
-    OPTIONS m_options;
+    OPTIONS                         m_options;
+    mutable std::map<wxString, int> m_losses;
 };
 
 #endif // ALTIUM_SCHLIB_WRITER_H_

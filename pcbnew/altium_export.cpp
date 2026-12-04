@@ -66,12 +66,13 @@ ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirect
             report.AddLosses( libraryWriter.GetLosses(), wxS( "PcbLib" ) );
             documents.push_back( libraryFile.GetFullName() );
         }
-        catch( const std::exception& )
+        catch( const std::exception& error )
         {
-            // Counted as a loss of the library, so the summary says so; the file may be partly written
+            // Reported as a failure, so the summary and the exit code say so; the file may be partly written
             if( libraryFile.FileExists() )
                 wxRemoveFile( libraryFile.GetFullPath() );
-            report.m_losses[wxS( "PcbLib: the footprint library could not be written" )]++;
+
+            report.AddFailure( wxS( "PcbLib" ), wxString::FromUTF8( error.what() ) );
         }
     }
 

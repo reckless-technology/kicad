@@ -33,12 +33,17 @@ std::vector<uint8_t> ALTIUM_SCHLIB_WRITER::Serialize( const std::vector<const LI
 {
     FONT_TABLE fonts( m_options.m_fontFace );
 
+    m_losses.clear();
+
     std::vector<std::unique_ptr<SYMBOL_WRITER>> writers;
 
     for( const LIB_SYMBOL* symbol : aSymbols )
     {
         writers.push_back( std::make_unique<SYMBOL_WRITER>( *symbol, fonts, symbol->GetName() ) );
         writers.back()->Build();
+
+        for( const auto& [reason, count] : writers.back()->Losses() )
+            m_losses[reason] += count;
     }
 
     // Storage keys: the name where it fits, and a SectionKeys stream where it does not
