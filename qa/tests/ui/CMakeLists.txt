@@ -94,6 +94,8 @@ kicad_add_ui_test( ui_document_properties_eeschema  case_document_properties_ees
 kicad_add_ui_test( ui_panel_focus             case_panel_focus.py )
 kicad_add_ui_test( ui_schematic_wire_menu      case_wire_menu.py )
 kicad_add_ui_test( ui_schematic_nudge          case_nudge.py )
+kicad_add_ui_test( ui_nudge_keys_eeschema     case_nudge_keys.py --editor eeschema )
+kicad_add_ui_test( ui_nudge_keys_pcbnew        case_nudge_keys.py --editor pcbnew )
 kicad_add_ui_test( ui_find_similar_pcbnew     case_find_similar_pcbnew.py )
 kicad_add_ui_test( ui_find_similar_eeschema   case_find_similar_eeschema.py )
 kicad_add_ui_test( ui_multi_edit              case_multi_edit.py )
