@@ -38,6 +38,7 @@
 #include <tools/pcb_actions.h>
 #include <pcb_shape.h>
 #include <tools/pcb_board_shape.h>
+#include <tools/pcb_grid_menu.h>
 #include <tool/grid_menu.h>
 #include <view_presets.h>
 #include <widgets/appearance_controls.h>
@@ -792,7 +793,7 @@ int PCB_CONTROL::StepMaskLevel( const TOOL_EVENT& aEvent )
 
 int PCB_CONTROL::ShowGridMenu( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    GRID_MENU menu( m_frame );
+    PCB_GRID_MENU menu( m_frame );
 
     menu.SetTool( this );
     m_frame->PopupMenu( &menu, m_frame->ScreenToClient( KIPLATFORM::UI::GetMousePosition() ) );

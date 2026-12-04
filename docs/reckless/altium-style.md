@@ -1381,7 +1381,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `V` `U` (also `Q`) | Toggle Units | `toggleUnits` | = |
 | `N` `S` `A` / `N` `H` `A` | Show / hide all connection lines | `Control.showRatsnest` | = |
 | `N` `S` `N` / `N` `H` `N` | Show / hide a net's connection lines | `EditorControl.showNet` / `hideNet` | = |
-| `G` | Snap grid popup | grid list at the cursor | new, small (5.7) |
+| `G` | Snap grid popup | the Altium steps of the grid list at the cursor (5.15) | new, small (5.7, #292) |
 | `D` `R` | Design Rules: the rules editor, see [`rules-editor.md`](rules-editor.md) | `DRETool.rulesEditor` | new (R3 to R10) |
 | `D` `K` | Layer Stack Manager | `boardSetup` (Board Stackup page) | = |
 | `D` `C` | Classes | `boardSetup` (Net Classes page) | = |
@@ -1760,3 +1760,9 @@ click switches the display origin to the grid origin, so the position readout is
 absolute until the display origin was changed in Preferences). Reset puts the origin at (0, 0), which reads the same as
 absolute.
 
+**The `G` list (#292).** The PCB editors' `G` popup (`PCB_GRID_MENU`) offers the frame's grids that Altium's list has, the
+seven mil steps (1, 5, 10, 20, 25, 50, 100) and the seven millimeter steps (0.025 to 2.5), each only if the frame's grid
+list holds it, then Grid Properties (`Ctrl+G`, the grid settings page of Preferences) and Grid Overrides
+(`Shift+Ctrl+G`). Altium's Set Global Snap Grid is KiCad's grid overrides, which are item-specific grids and not a
+global value; the separate Snap Grid X and Y submenus are not built. Altium's modal Cartesian Grid Editor, with its link
+button, Fine and Coarse styles, multiplier and Grid Manager tables, is not built either: Ctrl+G opens KiCad's settings.
