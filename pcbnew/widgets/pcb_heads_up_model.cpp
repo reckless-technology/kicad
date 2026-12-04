@@ -183,6 +183,23 @@ wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits )
 }
 
 
+wxString HeadsUpCornerModeName( LEADER_MODE aMode )
+{
+    switch( aMode )
+    {
+    case LEADER_MODE::DEG45: return _( "Line 90/45" );
+    case LEADER_MODE::DEG90: return _( "Line 90" );
+    default: return _( "Line Any Angle" );
+    }
+}
+
+
+wxString BuildHeadsUpPourPrompt( LEADER_MODE aMode )
+{
+    return wxString::Format( _( "Placing Polygon Pour: %s" ), HeadsUpCornerModeName( aMode ) );
+}
+
+
 std::vector<wxString> BuildHeadsUpMoveLines( const HEADS_UP_MOVE& aMove, EDA_UNITS aUnits )
 {
     std::vector<wxString> lines;

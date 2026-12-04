@@ -126,7 +126,23 @@ std::unique_ptr<ZONE> ZONE_CREATE_HELPER::createNewZone( bool aKeepout [[maybe_u
             zoneInfo.m_Netcode = bci->GetNetCode();
     }
 
-    if( m_params.m_mode != ZONE_MODE::GRAPHIC_POLYGON && m_params.m_mode != ZONE_MODE::STITCH && !m_params.m_thieving )
+    if( m_params.m_isPour )
+    {
+        // A pour starts at once from the last used settings (the board's defaults, which the zone dialogs
+        // update), named so that the polygon manager can tell pours apart
+        if( m_tool.m_lastPourSettings )
+        {
+            const int netCode = zoneInfo.m_Netcode;
+
+            zoneInfo = *m_tool.m_lastPourSettings;
+            zoneInfo.m_Layers.reset().set( m_params.m_layer );
+            zoneInfo.m_Netcode = netCode;
+        }
+
+        zoneInfo.m_Name = board->GetUniqueZoneName( _( "Polygon Pour" ) );
+    }
+    else if( m_params.m_mode != ZONE_MODE::GRAPHIC_POLYGON && m_params.m_mode != ZONE_MODE::STITCH
+             && !m_params.m_thieving )
     {
         // When drawing a new zone, skip the pre-draw dialog for thieving copper and
         // graphic polygons as it is more disruptive than useful
@@ -247,8 +263,15 @@ void ZONE_CREATE_HELPER::commitZone( std::unique_ptr<ZONE> aZone )
 
             aZone->HatchBorder();
 
+            if( m_params.m_isPour )
+            {
+                ZONE_SETTINGS settings;
+                settings << *aZone;
+                m_tool.m_lastPourSettings = settings;
+            }
+
             commit.Add( aZone.get() );
-            commit.Push( _( "Draw Zone" ) );
+            commit.Push( m_params.m_isPour ? _( "Place Polygon Pour" ) : _( "Draw Zone" ) );
 
             m_tool.GetManager()->RunAction<EDA_ITEM*>( ACTIONS::selectItem, aZone.release() );
             break;

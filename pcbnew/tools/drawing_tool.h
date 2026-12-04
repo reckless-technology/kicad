@@ -33,6 +33,7 @@
 #include <tools/pcb_selection.h>
 #include <tools/pcb_tool_base.h>
 #include <tools/pcb_actions.h>
+#include <zone_settings.h>
 
 namespace KIGFX
 {
@@ -412,6 +413,7 @@ private:
     PCB_BASE_EDIT_FRAME*      m_frame;
     MODE                      m_mode;
     bool                      m_inDrawingTool;     // Re-entrancy guard
+    std::optional<ZONE_SETTINGS> m_lastPourSettings;  ///< the settings of the last polygon pour placed
 
     PCB_LAYER_ID              m_layer;             // The layer we last drew on
     STROKE_PARAMS             m_stroke;            // Current stroke for multi-segment drawing
