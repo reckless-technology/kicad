@@ -3288,6 +3288,27 @@ TOOL_ACTION PCB_ACTIONS::zoneFillAll( TOOL_ACTION_ARGS()
         .Tooltip( _( "Update copper fill of all zones" ) )
         .Icon( BITMAPS::fill_zone ) );
 
+TOOL_ACTION PCB_ACTIONS::zoneFillModified( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ZoneFiller.zoneFillModified" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Repour Modified Polygons" ) )
+        .Tooltip( _( "Update copper fill of the polygon pours changed since they were poured" ) )
+        .Icon( BITMAPS::fill_zone ) );
+
+TOOL_ACTION PCB_ACTIONS::zoneShelve( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ZoneFiller.zoneShelve" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Shelve Polygons" ) )
+        .Tooltip( _( "Hide every polygon pour, outline included, and remove its copper fill" ) )
+        .Icon( BITMAPS::zone_unfill ) );
+
+TOOL_ACTION PCB_ACTIONS::zoneRestore( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ZoneFiller.zoneRestore" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Restore Shelved Polygons" ) )
+        .Tooltip( _( "Show the shelved polygon pours again, unpoured, until they are repoured" ) )
+        .Icon( BITMAPS::fill_zone ) );
+
 TOOL_ACTION PCB_ACTIONS::zoneFillDirty( TOOL_ACTION_ARGS()
         .Name( "pcbnew.ZoneFiller.zoneFillDirty" )
         .Scope( AS_CONTEXT ) );

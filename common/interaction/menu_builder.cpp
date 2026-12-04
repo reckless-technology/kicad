@@ -46,7 +46,13 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
         }
         else if( entry.IsAction() )
         {
-            menu->Add( *entry.m_action, entry.m_isCheck, entry.m_label );
+            wxMenuItem* item = menu->Add( *entry.m_action, entry.m_isCheck, entry.m_label );
+
+            if( entry.m_caption || entry.m_isEnabled )
+            {
+                menu->SetDynamicItem( item->GetId(), entry.m_caption ? entry.m_caption : nullptr,
+                                      entry.m_isEnabled ? entry.m_isEnabled : nullptr );
+            }
         }
         else
         {

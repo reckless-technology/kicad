@@ -101,6 +101,16 @@ MENU_DEF MENU_DEF::KeyOnly() const
 }
 
 
+MENU_DEF MENU_DEF::WithCaption( const std::function<wxString( TOOL_MANAGER* )>& aCaption,
+                                const std::function<bool( TOOL_MANAGER* )>&     aIsEnabled ) const
+{
+    MENU_DEF def = *this;
+    def.m_caption = aCaption;
+    def.m_isEnabled = aIsEnabled;
+    return def;
+}
+
+
 MENU_DEF MENU_DEF::ByKey( const TOOL_ACTION& aAction ) const
 {
     MENU_DEF def = *this;
@@ -121,7 +131,19 @@ MENU_DEF MENU_DEF::WithLetterHints( const MENU_DEF& aNode )
         if( child.IsSubmenu() )
             child = WithLetterHints( child );
         else if( child.Mnemonic() )
-            child.m_label += wxS( "\t" ) + wxString( child.Mnemonic() );
+        {
+            const wxString hint = wxS( "\t" ) + wxString( child.Mnemonic() );
+
+            child.m_label += hint;
+
+            if( child.m_caption )
+            {
+                child.m_caption = [caption = child.m_caption, hint]( TOOL_MANAGER* aToolManager )
+                {
+                    return caption( aToolManager ) + hint;
+                };
+            }
+        }
     }
 
     return hinted;

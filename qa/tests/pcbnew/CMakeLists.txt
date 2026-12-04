@@ -194,6 +194,7 @@ set( QA_PCBNEW_SRCS
     test_layer_tab_bar_model.cpp
     test_pcb_stack_draw_order.cpp
     test_heads_up_model.cpp
+    test_polygon_pours.cpp
     test_pcb_jump_targets.cpp
     test_pcb_move_modes.cpp
     test_pcb_move_placement.cpp

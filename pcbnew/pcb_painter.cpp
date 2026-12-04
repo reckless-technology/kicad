@@ -23,6 +23,7 @@
 
 #include <advanced_config.h>
 #include <board.h>
+#include <zone_pour_state.h>
 #include <netinfo.h>
 #include <board_design_settings.h>
 #include <pcb_drill_chart.h>
@@ -3867,8 +3868,58 @@ bool KIGFX::ZoneOutlineDrawnOnLayer( bool aOutlineOnly, int aLayer )
 }
 
 
+static void drawModifiedPourPattern( KIGFX::GAL* aGal, const SHAPE_POLY_SET& aOutline, const COLOR4D& aColor )
+{
+    if( aOutline.OutlineCount() == 0 )
+        return;
+
+    const BOX2I bbox = aOutline.BBox();
+    const int   width = bbox.GetWidth();
+    const int   height = bbox.GetHeight();
+    const int   pitch = std::max( std::max( width, height ) / 40, 200000 );
+    const int   stripWidth = pitch / 3;
+
+    SHAPE_POLY_SET strips;
+
+    // diagonal strips, 45 degrees, across the bounding box
+    for( int offset = -height; offset < width + height; offset += pitch )
+    {
+        SHAPE_LINE_CHAIN strip;
+        const int        x = bbox.GetX() + offset;
+        const int        y = bbox.GetY();
+
+        strip.Append( x, y );
+        strip.Append( x + stripWidth, y );
+        strip.Append( x + stripWidth - height, y + height );
+        strip.Append( x - height, y + height );
+        strip.SetClosed( true );
+
+        strips.AddOutline( strip );
+    }
+
+    strips.BooleanIntersection( aOutline );
+
+    // Only the strips are drawn: a tint under them would be at the strips' depth, where the GAL's depth test hides
+    // what is drawn after it. They are the layer color brightened to a high luminance.
+    COLOR4D pattern = aColor.Brightened( 0.5 ).WithAlpha( 0.85 );
+
+    aGal->SetIsFill( true );
+    aGal->SetIsStroke( false );
+
+    // the strips have no cached triangulation, so each is drawn as a plain polygon
+    aGal->SetFillColor( pattern );
+
+    for( int i = 0; i < strips.OutlineCount(); ++i )
+        aGal->DrawPolygon( strips.COutline( i ) );
+}
+
+
 void PCB_PAINTER::draw( const ZONE* aZone, int aLayer )
 {
+    // A shelved polygon pour is not drawn at all, its outline included
+    if( aZone->IsShelved() )
+        return;
+
     SHAPE_POLY_SET        zoneOutlineStorage;
     const SHAPE_POLY_SET* zoneOutline = &zoneOutlineStorage;
 
@@ -3968,7 +4019,15 @@ void PCB_PAINTER::draw( const ZONE* aZone, int aLayer )
         const std::shared_ptr<SHAPE_POLY_SET>& polySet = aZone->GetFilledPolysList( layer );
 
         if( polySet->OutlineCount() == 0 )  // Nothing to draw
+        {
+            // A polygon pour with no fill, changed since it was poured or restored from the shelf, is drawn as a
+            // light diagonal pattern, so that it is told from a poured one by its pattern and its luminance, never
+            // by its hue (Altium draws it as a solid violation color).
+            if( displayMode == ZONE_DISPLAY_MODE::SHOW_FILLED && POLYGON_POURS::IsModified( *aZone ) )
+                drawModifiedPourPattern( m_gal, *zoneOutline, color );
+
             return;
+        }
 
         m_gal->SetStrokeColor( color );
         m_gal->SetFillColor( color );

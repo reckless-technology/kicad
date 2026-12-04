@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+# This program source code file is part of KiCad, a free EDA CAD application.
+#
+# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#
+# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <http://www.gnu.org/licenses/>.
+"""
+Tools > Polygon Pours (T G): the typed-key submenu with live counts in its captions. With no pour the entries that have
+nothing to act on are greyed; after a pour is placed it counts one (and one modified); Shelve (T G H) hides it, and the
+menu then offers one to restore; Restore (T G E) brings it back unpoured, drawn as a pattern that differs from a poured
+pour by luminance and by pattern, never by hue alone; Repour Modified (T G O) pours it.
+"""
+
+import os
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+
+BOARD_REGION = ( 36, 205, 984, 600 )
+CORNERS = ( ( 300, 300 ), ( 600, 300 ), ( 600, 500 ), ( 300, 500 ) )
+POINTER = ( 450, 650 )
+# the popup is drawn at the pointer
+MENU_REGION = ( 440, 640, 420, 190 )
+POINTER_MASK = ( 330, 385, 170, 120 )
+# time for the pending sequence's popup after the keys
+POPUP_DELAY = 0.8
+
+
+def show_menu( session, name, baseline ):
+    """Type T G, wait for the popup and check it."""
+    session.move( *POINTER )
+    session.key( 't', 'g' )
+    session.wait_for_change( MENU_REGION, baseline )
+    session.wait_idle( MENU_REGION )
+    session.check_picture( name, MENU_REGION )
+
+
+def case( session, arguments ):
+    session.start_editor( 'pcbnew' )
+
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    empty = session.capture( 'empty', MENU_REGION )
+
+    # no pour yet: every entry has nothing to act on
+    show_menu( session, 'menu_no_pours', empty )
+    session.key( 'Escape' )
+    session.wait_idle( MENU_REGION )
+
+    # place one pour (it is poured at once), and end placement with a second right-click
+    session.key( 'p', 'g' )
+
+    for corner in CORNERS:
+        session.click( *corner )
+
+    session.click( *CORNERS[2], button = 3 )
+    session.click( *CORNERS[0], button = 3 )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    poured = session.capture( 'poured', BOARD_REGION )
+    show_menu( session, 'menu_one_poured', session.capture( 'poured_menu_base', MENU_REGION ) )
+    session.key( 'Escape' )
+    session.wait_idle( MENU_REGION )
+
+    # shelve: the pour is gone from the picture, and the menu offers it for restoring
+    session.key( 't', 'g', 'h' )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    shelved = session.capture( 'shelved_state', BOARD_REGION )
+    session.check( session.pictures_differ( poured, shelved, masks = ( POINTER_MASK, ) ), 'shelving hides the pour' )
+    session.check_picture( 'shelved', BOARD_REGION, masks = ( POINTER_MASK, ) )
+    show_menu( session, 'menu_shelved', session.capture( 'shelved_menu_base', MENU_REGION ) )
+    session.key( 'Escape' )
+    session.wait_idle( BOARD_REGION )
+
+    # restore: back unpoured, drawn as modified, and the menu counts it
+    session.key( 't', 'g', 'e' )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    restored = session.capture( 'restored_state', BOARD_REGION )
+    session.check( session.pictures_differ( shelved, restored, masks = ( POINTER_MASK, ) ), 'restoring shows the pour' )
+    session.check_picture( 'restored_modified', BOARD_REGION, masks = ( POINTER_MASK, ) )
+    show_menu( session, 'menu_modified', session.capture( 'modified_menu_base', MENU_REGION ) )
+    session.key( 'Escape' )
+    session.wait_idle( BOARD_REGION )
+
+    # repour modified: the pour is poured again, and differs from the modified picture
+    session.key( 't', 'g', 'o' )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    repoured = session.capture( 'repoured', BOARD_REGION )
+    session.check( session.pictures_differ( restored, repoured, masks = ( POINTER_MASK, ) ),
+                   'a repour changes the modified pattern to a pour' )
+
+
+if __name__ == '__main__':
+    sys.exit( harness.run_case( case, 'polygon_pours_menu' ) )

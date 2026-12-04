@@ -21,6 +21,7 @@
  */
 
 #include <pcb_edit_frame.h>
+#include <zone_pour_state.h>
 #include <tool/tool_manager.h>
 #include <tools/pcb_selection_tool.h>
 #include <board_design_settings.h>
@@ -108,6 +109,8 @@ bool PCB_EDIT_FRAME::LoadProjectSettings()
         if( localSettings.m_HiddenNetclasses.count( net->GetNetClass()->GetName() ) )
             hiddenNets.insert( net->GetNetCode() );
     }
+
+    POLYGON_POURS::ApplyShelvedIds( *GetBoard(), localSettings.m_ShelvedPours );
 
     PCB_SELECTION_TOOL*       selTool = GetToolManager()->GetTool<PCB_SELECTION_TOOL>();
     PCB_SELECTION_FILTER_OPTIONS& filterOpts = selTool->GetFilter();
@@ -240,6 +243,8 @@ void PCB_EDIT_FRAME::saveProjectSettings()
     const NETINFO_LIST&         nets = GetBoard()->GetNetInfo();
     KIGFX::RENDER_SETTINGS*     rs = GetCanvas()->GetView()->GetPainter()->GetSettings();
     KIGFX::PCB_RENDER_SETTINGS* renderSettings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( rs );
+
+    localSettings.m_ShelvedPours = POLYGON_POURS::ShelvedIds( *GetBoard() );
 
     localSettings.m_HiddenNets.clear();
 

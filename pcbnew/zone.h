@@ -307,6 +307,13 @@ public:
     void SetIsFilled( bool isFilled ) { m_isFilled = isFilled; }
 
     bool NeedRefill() const { return m_needRefill; }
+
+    /**
+     * A shelved polygon pour is hidden, outline included, has no fill and is not refilled. The state is not in the
+     * board file: the project's local settings keep which pours are shelved (see zone_pour_state.h).
+     */
+    bool IsShelved() const { return m_isShelved; }
+    void SetShelved( bool aIsShelved ) { m_isShelved = aIsShelved; }
     void SetNeedRefill( bool aNeedRefill ) { m_needRefill = aNeedRefill; }
 
     ZONE_CONNECTION GetPadConnection() const { return m_PadConnection; }
@@ -1015,6 +1022,9 @@ protected:
 
     /** True when a zone was filled, false after deleting the filled areas. */
     bool                  m_isFilled;
+
+    /** True for a polygon pour that has been shelved: hidden, unfilled, never refilled. Not saved with the board. */
+    bool m_isShelved = false;
 
     /**
      * False when a zone was refilled, true after changes in zone params.

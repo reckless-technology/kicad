@@ -168,6 +168,13 @@ public:
     void UpdateAll();
 
     /**
+     * Make the entry \a aId follow the state of the editor: its caption and whether it can be chosen are worked out
+     * again each time the menu is opened (and now).
+     */
+    void SetDynamicItem( int aId, const std::function<wxString( TOOL_MANAGER* )>& aCaption,
+                         const std::function<bool( TOOL_MANAGER* )>& aIsEnabled );
+
+    /**
      * Used by some menus to just-in-time translate their titles.
      */
     virtual void UpdateTitle()
@@ -285,6 +292,18 @@ protected:
 
     /// The label each item had before a key was added to it as text (macOS, see updateHotKeys()), by item ID.
     std::map<int, wxString> m_plainLabels;
+
+    struct DYNAMIC_ITEM
+    {
+        std::function<wxString( TOOL_MANAGER* )> m_caption;
+        std::function<bool( TOOL_MANAGER* )>     m_isEnabled;
+    };
+
+    /// The entries whose caption follows the editor, by item ID.
+    std::map<int, DYNAMIC_ITEM> m_dynamicItems;
+
+    /// Work out the captions and enabled states of m_dynamicItems.
+    void refreshDynamicItems();
 
     /// List of submenus.
     std::list<ACTION_MENU*> m_submenus;

@@ -316,6 +316,42 @@ void ACTION_MENU::UpdateAll()
 }
 
 
+void ACTION_MENU::SetDynamicItem( int aId, const std::function<wxString( TOOL_MANAGER* )>& aCaption,
+                                  const std::function<bool( TOOL_MANAGER* )>& aIsEnabled )
+{
+    m_dynamicItems[aId] = { aCaption, aIsEnabled };
+    refreshDynamicItems();
+}
+
+
+void ACTION_MENU::refreshDynamicItems()
+{
+    TOOL_MANAGER* toolMgr = getToolManager();
+
+    for( const auto& [id, dynamic] : m_dynamicItems )
+    {
+        wxMenuItem* item = FindChildItem( id );
+
+        if( !item )
+            continue;
+
+        if( dynamic.m_caption )
+        {
+            const wxString caption = dynamic.m_caption( toolMgr );
+
+            if( item->GetItemLabel() != caption )
+                item->SetItemLabel( caption );
+        }
+
+        if( dynamic.m_isEnabled )
+            item->Enable( dynamic.m_isEnabled( toolMgr ) );
+    }
+
+    if( m_tool )
+        updateHotKeys();
+}
+
+
 void ACTION_MENU::ClearDirty()
 {
     m_dirty = false;
@@ -454,6 +490,8 @@ void ACTION_MENU::OnMenuEvent( wxMenuEvent& aEvent )
 
     if( type == wxEVT_MENU_OPEN )
     {
+        refreshDynamicItems();
+
         if( m_dirty && toolMgr )
             toolMgr->RunAction<ACTION_MENU*>( ACTIONS::updateMenu, this );
 
