@@ -324,6 +324,9 @@ public:
     static TOOL_ACTION layerPrevWhileRouting;
     static TOOL_ACTION routerToggleLookAhead;
     static TOOL_ACTION routerToggleLoopRemoval;
+    static TOOL_ACTION routerToggleLengthGauge;
+    static TOOL_ACTION routerCycleGloss;
+    static TOOL_ACTION routerStartAccordion;
     static TOOL_ACTION routerShowTrackWidthMenu;
     static TOOL_ACTION routerShowViaSizeMenu;
     static TOOL_ACTION routerRouteSelected;

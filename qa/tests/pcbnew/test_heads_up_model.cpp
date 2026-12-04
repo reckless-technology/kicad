@@ -57,6 +57,8 @@
 #include <widgets/pcb_heads_up_model.h>
 #include <zone.h>
 
+#include <router/pns_itemset.h>
+#include <router/pns_line.h>
 #include <router/pns_routing_settings.h>
 #include <router/pns_sizes_settings.h>
 
@@ -150,7 +152,7 @@ BOOST_AUTO_TEST_CASE( AGridThatIsNotSquareSaysBothSides )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheRoutingLineComesLastAndOnlyWhileRouting )
+BOOST_AUTO_TEST_CASE( TheRoutingLinesComeLastAndOnlyWhileRouting )
 {
     HEADS_UP_STATE state = sampleState( EDA_UNITS::MM );
 
@@ -159,19 +161,20 @@ BOOST_AUTO_TEST_CASE( TheRoutingLineComesLastAndOnlyWhileRouting )
     state.route = HEADS_UP_ROUTE();
 
     const std::vector<HEADS_UP_LINE> lines = BuildHeadsUpLines( state );
+    const std::vector<wxString>      rows = BuildHeadsUpRouteLines( *state.route, EDA_UNITS::MM );
 
-    // The routing line is wrapped at commas into rows that fit, and the rows say all of it
-    BOOST_REQUIRE_GT( lines.size(), 5u );
+    // The modes line is wrapped at commas into rows that fit, and the rows say all of it; the net length and the track
+    // being laid are the last row, on a line of their own
+    BOOST_REQUIRE_GT( rows.size(), 1u );
+    BOOST_REQUIRE_EQUAL( lines.size(), 5u + rows.size() );
 
-    wxString joined;
+    for( size_t row = 0; row < rows.size(); row++ )
+        BOOST_CHECK_EQUAL( lines[5 + row].text, rows[row] );
 
-    for( size_t row = 5; row < lines.size(); row++ )
-    {
-        BOOST_CHECK_LE( static_cast<int>( lines[row].text.length() ), HEADS_UP_ROUTE_ROW_CHARACTERS );
-        joined += ( joined.IsEmpty() ? wxS( "" ) : wxS( " " ) ) + lines[row].text;
-    }
+    for( size_t row = 0; row + 1 < rows.size(); row++ )
+        BOOST_CHECK_LE( static_cast<int>( rows[row].length() ), HEADS_UP_ROUTE_ROW_CHARACTERS );
 
-    BOOST_CHECK_EQUAL( joined, BuildHeadsUpRouteLine( *state.route, EDA_UNITS::MM ) );
+    BOOST_CHECK( rows.back().StartsWith( wxS( "Net Length(" ) ) );
 }
 
 
@@ -194,12 +197,42 @@ BOOST_AUTO_TEST_CASE( AWrappedLineBreaksOnlyAfterACommaAndKeepsALongPartWhole )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheRoutingLineIsBuiltFromTheRoutersOwnSettings )
+namespace
+{
+/// The routing lines, the modes line wrapped back into one
+wxString joinedModesLine( const HEADS_UP_ROUTE& aRoute )
+{
+    std::vector<wxString> rows = BuildHeadsUpRouteLines( aRoute, EDA_UNITS::MM );
+    rows.pop_back();
+
+    wxString joined;
+
+    for( const wxString& row : rows )
+        joined += ( joined.IsEmpty() ? wxS( "" ) : wxS( " " ) ) + row;
+
+    return joined;
+}
+
+HEADS_UP_ROUTE routeFrom( const PNS::ROUTING_SETTINGS& aSettings, const PNS::SIZES_SETTINGS& aSizes,
+                          bool                  aIsDiffPair = false,
+                          HEADS_UP_WIDTH_SOURCE aWidthSource = HEADS_UP_WIDTH_SOURCE::NET_CLASS,
+                          HEADS_UP_WIDTH_SOURCE aViaSizeSource = HEADS_UP_WIDTH_SOURCE::NET_CLASS,
+                          const wxString& aLayerTo = wxS( "B.Cu" ), long long aRoutedNetLength = 0,
+                          HEADS_UP_ROUTE_LENGTHS aLengths = {}, bool aIsLengthGaugeShown = true )
+{
+    return HeadsUpRouteFromRouter( aSettings, aSizes, aIsDiffPair, aWidthSource, aViaSizeSource, wxS( "F.Cu" ),
+                                   aLayerTo, wxS( "GND" ), aRoutedNetLength, aLengths, aIsLengthGaugeShown );
+}
+} // namespace
+
+
+BOOST_AUTO_TEST_CASE( TheRoutingLinesAreBuiltFromTheRoutersOwnSettings )
 {
     PNS::ROUTING_SETTINGS settings( nullptr, "" );
     settings.SetFreeAngleMode( false );
     settings.SetCornerMode( DIRECTION_45::CORNER_MODE::ROUNDED_45 );
     settings.SetMode( PNS::PNS_MODE::RM_Walkaround );
+    settings.SetOptimizerEffort( PNS::OE_FULL );
 
     PNS::SIZES_SETTINGS sizes;
     sizes.SetTrackWidth( pcbIUScale.mmToIU( 0.25 ) );
@@ -207,33 +240,61 @@ BOOST_AUTO_TEST_CASE( TheRoutingLineIsBuiltFromTheRoutersOwnSettings )
     sizes.SetViaDrill( pcbIUScale.mmToIU( 0.4 ) );
     sizes.SetDiffPairWidth( pcbIUScale.mmToIU( 0.15 ) );
 
-    const HEADS_UP_ROUTE route = HeadsUpRouteFromRouter( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::NET_CLASS,
-                                                         wxS( "F.Cu" ), wxS( "B.Cu" ), pcbIUScale.mmToIU( 12.5 ) );
+    // The net is 10 mm long before this route, which has laid 2.5 mm so far and is 1.5 mm on its last segment
+    HEADS_UP_ROUTE_LENGTHS lengths;
+    lengths.laid = pcbIUScale.mmToIU( 2.5 );
+    lengths.segment = pcbIUScale.mmToIU( 1.5 );
+
+    const HEADS_UP_ROUTE route =
+            routeFrom( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::NET_CLASS, HEADS_UP_WIDTH_SOURCE::USER,
+                       wxS( "B.Cu" ), pcbIUScale.mmToIU( 10 ), lengths );
 
     BOOST_CHECK( route.cornerMode == HEADS_UP_CORNER_MODE::ROUNDED_45 );
     BOOST_CHECK( route.routerMode == HEADS_UP_ROUTER_MODE::WALK_AROUND );
+    BOOST_CHECK( route.gloss == HEADS_UP_GLOSS::STRONG );
+    BOOST_CHECK( route.viaType == HEADS_UP_VIA_TYPE::THROUGH );
     BOOST_CHECK_EQUAL( route.trackWidth, pcbIUScale.mmToIU( 0.25 ) );
+    BOOST_CHECK_EQUAL( route.netLength, pcbIUScale.mmToIU( 12.5 ) );
 
-    BOOST_CHECK_EQUAL( BuildHeadsUpRouteLine( route, EDA_UNITS::MM ),
-                       wxS( "45-degree rounded, Walk around, look-ahead off, width 0.2500 mm (net class), via 0.8000 / "
-                            "0.4000 mm, F.Cu > B.Cu, length 12.5000 mm" ) );
+    const std::vector<wxString> rows = BuildHeadsUpRouteLines( route, EDA_UNITS::MM );
+
+    // Corner and conflict mode, the sources, the via span and the gloss; then the net length and the track
+    BOOST_CHECK_EQUAL( joinedModesLine( route ),
+                       wxS( "Track 45-degree rounded:Walk around, look-ahead off, [Width From: Net Class], "
+                            "[Via-Size From: User Choice], [Thru F.Cu:B.Cu], Gloss: Strong" ) );
+    BOOST_CHECK_EQUAL( rows.back(), wxS( "Net Length(GND) = 12.5000 mm  Track[0.2500 mm x 1.5000 mm]" ) );
 
     // The look-ahead is the router's fix-all-segments the other way round, and a session's choice shows at once
     BOOST_CHECK( !route.isLookAheadOn );
 
     settings.ToggleSessionFixAllSegments();
 
-    const HEADS_UP_ROUTE lookingAhead =
-            HeadsUpRouteFromRouter( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::NET_CLASS, wxS( "F.Cu" ),
-                                    wxS( "B.Cu" ), pcbIUScale.mmToIU( 12.5 ) );
-
-    BOOST_CHECK( lookingAhead.isLookAheadOn );
-    BOOST_CHECK( BuildHeadsUpRouteLine( lookingAhead, EDA_UNITS::MM )
-                         .Contains( wxS( "Walk around, look-ahead on, width" ) ) );
+    BOOST_CHECK( routeFrom( settings, sizes ).isLookAheadOn );
+    BOOST_CHECK(
+            joinedModesLine( routeFrom( settings, sizes ) ).Contains( wxS( "Walk around, look-ahead on, [Width" ) ) );
 }
 
 
-BOOST_AUTO_TEST_CASE( TheRoutingLineFollowsEachModeAndSource )
+BOOST_AUTO_TEST_CASE( TheLengthGaugeHidesTheNetLengthAndKeepsTheTrack )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    PNS::SIZES_SETTINGS   sizes;
+    sizes.SetTrackWidth( pcbIUScale.mmToIU( 0.2 ) );
+
+    const HEADS_UP_ROUTE shown = routeFrom( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::NET_CLASS,
+                                            HEADS_UP_WIDTH_SOURCE::NET_CLASS, wxS( "B.Cu" ), 0, {}, true );
+    const HEADS_UP_ROUTE hidden = routeFrom( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::NET_CLASS,
+                                             HEADS_UP_WIDTH_SOURCE::NET_CLASS, wxS( "B.Cu" ), 0, {}, false );
+
+    BOOST_CHECK( BuildHeadsUpRouteLines( shown, EDA_UNITS::MM ).back().StartsWith( wxS( "Net Length(GND)" ) ) );
+    BOOST_CHECK_EQUAL( BuildHeadsUpRouteLines( hidden, EDA_UNITS::MM ).back(), wxS( "Track[0.2000 mm x 0.0000 mm]" ) );
+
+    // The modes line is the same either way
+    BOOST_CHECK_EQUAL( joinedModesLine( shown ), joinedModesLine( hidden ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheRoutingLinesFollowEachModeSourceViaAndGloss )
 {
     PNS::ROUTING_SETTINGS settings( nullptr, "" );
     PNS::SIZES_SETTINGS   sizes;
@@ -242,29 +303,103 @@ BOOST_AUTO_TEST_CASE( TheRoutingLineFollowsEachModeAndSource )
 
     settings.SetMode( PNS::PNS_MODE::RM_Shove );
     settings.SetCornerMode( DIRECTION_45::CORNER_MODE::MITERED_90 );
+    settings.SetOptimizerEffort( PNS::OE_LOW );
+    sizes.SetViaType( VIATYPE::MICROVIA );
 
-    HEADS_UP_ROUTE route = HeadsUpRouteFromRouter( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::USER, wxS( "F.Cu" ),
-                                                   wxS( "F.Cu" ), 0 );
+    HEADS_UP_ROUTE route = routeFrom( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::USER, HEADS_UP_WIDTH_SOURCE::USER,
+                                      wxS( "F.Cu" ) );
 
     BOOST_CHECK( route.routerMode == HEADS_UP_ROUTER_MODE::SHOVE );
     BOOST_CHECK( route.cornerMode == HEADS_UP_CORNER_MODE::MITERED_90 );
+    BOOST_CHECK( route.gloss == HEADS_UP_GLOSS::OFF );
+    BOOST_CHECK( route.viaType == HEADS_UP_VIA_TYPE::MICRO );
 
     // One layer on both ends is said once
-    BOOST_CHECK( BuildHeadsUpRouteLine( route, EDA_UNITS::MM ).Contains( wxS( "(user), via" ) ) );
-    BOOST_CHECK( BuildHeadsUpRouteLine( route, EDA_UNITS::MM ).Contains( wxS( "90-degree, Shove" ) ) );
-    BOOST_CHECK( BuildHeadsUpRouteLine( route, EDA_UNITS::MM ).Contains( wxS( ", F.Cu, length" ) ) );
+    const wxString modes = joinedModesLine( route );
+
+    BOOST_CHECK( modes.StartsWith( wxS( "Track 90-degree:Shove," ) ) );
+    BOOST_CHECK( modes.Contains( wxS( "[Width From: User Choice]" ) ) );
+    BOOST_CHECK( modes.Contains( wxS( "[Via-Size From: User Choice]" ) ) );
+    BOOST_CHECK( modes.Contains( wxS( "[Micro F.Cu]" ) ) );
+    BOOST_CHECK( modes.EndsWith( wxS( "Gloss: Off" ) ) );
 
     settings.SetMode( PNS::PNS_MODE::RM_MarkObstacles );
     settings.SetFreeAngleMode( true );
+    settings.SetOptimizerEffort( PNS::OE_MEDIUM );
+    sizes.SetViaType( VIATYPE::BLIND );
 
-    route = HeadsUpRouteFromRouter( settings, sizes, true, HEADS_UP_WIDTH_SOURCE::CUSTOM, wxS( "F.Cu" ), wxS( "B.Cu" ),
-                                    0 );
+    route = routeFrom( settings, sizes, true, HEADS_UP_WIDTH_SOURCE::CUSTOM, HEADS_UP_WIDTH_SOURCE::CUSTOM );
 
     // A free-angle route is a mode of its own whatever the corner mode says, and a pair is as wide as the pair
     BOOST_CHECK( route.cornerMode == HEADS_UP_CORNER_MODE::FREE_ANGLE );
     BOOST_CHECK( route.routerMode == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS );
     BOOST_CHECK_EQUAL( route.trackWidth, pcbIUScale.mmToIU( 0.1 ) );
-    BOOST_CHECK( BuildHeadsUpRouteLine( route, EDA_UNITS::MM ).Contains( wxS( "(custom)" ) ) );
+    BOOST_CHECK( joinedModesLine( route ).Contains( wxS( "[Width From: Custom]" ) ) );
+    BOOST_CHECK( joinedModesLine( route ).Contains( wxS( "[Blind F.Cu:B.Cu]" ) ) );
+    BOOST_CHECK( joinedModesLine( route ).EndsWith( wxS( "Gloss: Weak" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheGlossKeyStepsTheOptimizerEffortOffWeakStrongAndRound )
+{
+    PNS::PNS_OPTIMIZATION_EFFORT effort = PNS::OE_LOW;
+
+    BOOST_CHECK( HeadsUpGlossFromEffort( effort ) == HEADS_UP_GLOSS::OFF );
+
+    effort = NextGlossEffort( effort );
+    BOOST_CHECK( effort == PNS::OE_MEDIUM );
+    BOOST_CHECK( HeadsUpGlossFromEffort( effort ) == HEADS_UP_GLOSS::WEAK );
+
+    effort = NextGlossEffort( effort );
+    BOOST_CHECK( effort == PNS::OE_FULL );
+    BOOST_CHECK( HeadsUpGlossFromEffort( effort ) == HEADS_UP_GLOSS::STRONG );
+
+    effort = NextGlossEffort( effort );
+    BOOST_CHECK( effort == PNS::OE_LOW );
+
+    // The step is on the router's own setting, which the heads-up line reads
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    PNS::SIZES_SETTINGS   sizes;
+
+    settings.SetOptimizerEffort( PNS::OE_MEDIUM );
+    settings.SetOptimizerEffort( NextGlossEffort( settings.OptimizerEffort() ) );
+
+    BOOST_CHECK( routeFrom( settings, sizes ).gloss == HEADS_UP_GLOSS::STRONG );
+
+    for( HEADS_UP_GLOSS gloss : { HEADS_UP_GLOSS::OFF, HEADS_UP_GLOSS::WEAK, HEADS_UP_GLOSS::STRONG } )
+        BOOST_CHECK( HeadsUpGlossFromEffort( EffortFromHeadsUpGloss( gloss ) ) == gloss );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheRouteLengthsAreTheTraceAndItsLastSegment )
+{
+    // Nothing being laid
+    BOOST_CHECK_EQUAL( HeadsUpRouteLengths( PNS::ITEM_SET() ).laid, 0 );
+    BOOST_CHECK_EQUAL( HeadsUpRouteLengths( PNS::ITEM_SET() ).segment, 0 );
+
+    // Two segments, 3 mm and 4 mm: the trace is 7 mm and the one on the cursor 4 mm
+    PNS::LINE line;
+    line.SetWidth( pcbIUScale.mmToIU( 0.2 ) );
+    line.SetShape( SHAPE_LINE_CHAIN( { VECTOR2I( 0, 0 ), VECTOR2I( pcbIUScale.mmToIU( 3 ), 0 ),
+                                       VECTOR2I( pcbIUScale.mmToIU( 3 ), pcbIUScale.mmToIU( 4 ) ) } ) );
+
+    PNS::ITEM_SET traces( &line );
+
+    const HEADS_UP_ROUTE_LENGTHS lengths = HeadsUpRouteLengths( traces );
+
+    BOOST_CHECK_EQUAL( lengths.laid, pcbIUScale.mmToIU( 7 ) );
+    BOOST_CHECK_EQUAL( lengths.segment, pcbIUScale.mmToIU( 4 ) );
+
+    // The net's length on the heads-up line is what the board held plus the trace being laid
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    PNS::SIZES_SETTINGS   sizes;
+
+    const HEADS_UP_ROUTE route =
+            routeFrom( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::NET_CLASS, HEADS_UP_WIDTH_SOURCE::NET_CLASS,
+                       wxS( "B.Cu" ), pcbIUScale.mmToIU( 20 ), lengths );
+
+    BOOST_CHECK_EQUAL( route.netLength, pcbIUScale.mmToIU( 27 ) );
+    BOOST_CHECK_EQUAL( route.segmentLength, pcbIUScale.mmToIU( 4 ) );
 }
 
 

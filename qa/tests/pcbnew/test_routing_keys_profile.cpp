@@ -158,6 +158,9 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
         { PCB_ACTIONS::routerToggleLoopRemoval, MD_SHIFT + 'D', 0 },
         { PCB_ACTIONS::routerShowTrackWidthMenu, MD_SHIFT + 'W', 0 },
         { PCB_ACTIONS::routerShowViaSizeMenu, MD_SHIFT + 'V', 0 },
+        { PCB_ACTIONS::routerToggleLengthGauge, MD_SHIFT + 'G', 0 },
+        { PCB_ACTIONS::routerCycleGloss, MD_CTRL + MD_SHIFT + 'G', 0 },
+        { PCB_ACTIONS::routerStartAccordion, MD_SHIFT + 'A', 0 },
         { PCB_ACTIONS::browseViolations, MD_SHIFT + 'V', 0 },
         { PCB_ACTIONS::amplDecreaseWhileTuning, ',', 0 },
         { PCB_ACTIONS::amplIncreaseWhileTuning, '.', 0 },
@@ -185,7 +188,8 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
     // The two router toggles and the two menus are the router's own, never global: idle, their keys mean what they meant
     for( const TOOL_ACTION* routerAction :
          { &PCB_ACTIONS::routerToggleLookAhead, &PCB_ACTIONS::routerToggleLoopRemoval,
-           &PCB_ACTIONS::routerShowTrackWidthMenu, &PCB_ACTIONS::routerShowViaSizeMenu } )
+           &PCB_ACTIONS::routerShowTrackWidthMenu, &PCB_ACTIONS::routerShowViaSizeMenu,
+           &PCB_ACTIONS::routerToggleLengthGauge, &PCB_ACTIONS::routerCycleGloss, &PCB_ACTIONS::routerStartAccordion } )
     {
         BOOST_CHECK( routerAction->GetScope() == AS_CONTEXT );
         BOOST_CHECK_EQUAL( routerAction->GetToolName(), ROUTER );
@@ -264,6 +268,9 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
                  { '2', "pcbnew.InteractiveRouter.PlaceViaStayOnLayer" },
                  { MD_SHIFT + 'W', "pcbnew.InteractiveRouter.ShowTrackWidthMenu" },
                  { MD_SHIFT + 'V', "pcbnew.InteractiveRouter.ShowViaSizeMenu" },
+                 { MD_SHIFT + 'G', "pcbnew.InteractiveRouter.ToggleLengthGauge" },
+                 { MD_CTRL + MD_SHIFT + 'G', "pcbnew.InteractiveRouter.CycleGlossEffort" },
+                 { MD_SHIFT + 'A', "pcbnew.InteractiveRouter.StartAccordion" },
                  { MD_CTRL + 'L', "pcbnew.InteractiveRouter.SelLayerAndPlaceVia" },
                  { NUMPAD_PLUS, "pcbnew.Control.layerNext" },
                  { '+', "pcbnew.Control.layerNext" },
@@ -337,6 +344,16 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
     BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'V' ), PCB_ACTIONS::browseViolations.GetName() ) );
     BOOST_CHECK( isAmong( idleGlobals( MD_CTRL + 'L' ), PCB_ACTIONS::lengthTunerSettings.GetName() ) );
     BOOST_CHECK( isAmong( idleGlobals( '9' ), PCB_ACTIONS::tuneSkew.GetName() ) );
+
+    // Shift+G and Ctrl+Shift+G are what they were: the heads-up display following the cursor, and the grid overrides
+    BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'G' ), PCB_ACTIONS::toggleHeadsUpFollow.GetName() ) );
+    BOOST_CHECK( idleGlobals( MD_SHIFT + 'G' ).contextAction.empty() );
+    BOOST_CHECK( isAmong( idleGlobals( MD_CTRL + MD_SHIFT + 'G' ), ACTIONS::toggleGridOverrides.GetName() ) );
+    BOOST_CHECK( idleGlobals( MD_CTRL + MD_SHIFT + 'G' ).contextAction.empty() );
+
+    // Shift+A has no idle meaning
+    BOOST_CHECK( idleGlobals( MD_SHIFT + 'A' ).contextAction.empty() );
+    BOOST_CHECK( idleGlobals( MD_SHIFT + 'A' ).globalActions.empty() );
 
     for( int key : std::vector<int>{ '1', '2', '4', ',', '.', MD_SHIFT + 'D' } )
     {
