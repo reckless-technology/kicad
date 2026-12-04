@@ -347,11 +347,11 @@ BOOST_FIXTURE_TEST_CASE( CopperAreaCountsOverlapsOnce, REPORT_BOARD )
     BOOST_REQUIRE( topLine.AfterFirst( ' ' ).BeforeFirst( ' ' ).ToCDouble( &area ) );
 
     const double pads = 2.0 * 3.14159265 * 0.5 * 0.5; // two 1 mm circles
-    const double track = 5.0 * 0.25;
+    const double trackArea = 5.0 * 0.25;
     const double viaPlate = 3.14159265 * 0.4 * 0.4; // 0.8 mm across
 
-    BOOST_CHECK_LT( area, pads + track + viaPlate );
-    BOOST_CHECK_GT( area, track );
+    BOOST_CHECK_LT( area, pads + trackArea + viaPlate );
+    BOOST_CHECK_GT( area, trackArea );
 }
 
 
