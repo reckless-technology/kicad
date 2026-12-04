@@ -470,6 +470,9 @@ gtk-xft-dpi=98304
             'system': { 'language': 'English', 'local_history_debounce': 0 },
             'auto_backup': { 'enabled': False },
             'session': { 'remember_open_files': False },
+            # Auto pan is on in a new configuration (Altium's default), and a pointer parked near a canvas edge while a
+            # part is carried would keep the view scrolling for ever: the cases fix it off, as before it was on
+            'input': { 'auto_pan': False },
         }
 
         if extra_common:
