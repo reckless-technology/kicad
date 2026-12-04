@@ -18,13 +18,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <vector>
+
 #include "panel_display_options_base.h"
+
+#include <pcb_stack_draw_order.h>
 
 class PCBNEW_SETTINGS;
 class APP_SETTINGS_BASE;
 class PANEL_GAL_OPTIONS;
 class COLOR_SWATCH;
 class wxCheckBox;
+class wxButton;
+class wxListBox;
 
 
 class PANEL_DISPLAY_OPTIONS : public PANEL_DISPLAY_OPTIONS_BASE
@@ -41,6 +47,18 @@ public:
 private:
     void loadPCBSettings( PCBNEW_SETTINGS* aCfg );
 
+    /// Add the Layer Drawing Order list, with Promote, Demote and Default, to the PCB editor's page
+    void createLayerDrawingOrderControls();
+
+    /// Show m_layerDrawingOrder in the list, keeping the class at an index selected
+    void fillLayerDrawingOrderList( int aSelectedIndex );
+
+    void onLayerDrawingOrderSelection( wxCommandEvent& aEvent );
+    void onPromote( wxCommandEvent& aEvent );
+    void onDemote( wxCommandEvent& aEvent );
+    void onDefaultOrder( wxCommandEvent& aEvent );
+    void updateLayerDrawingOrderButtons();
+
 private:
     bool               m_isPCBEdit;
 
@@ -49,5 +67,11 @@ private:
     wxCheckBox*        m_liveHighlightShiftOnly = nullptr;
     COLOR_SWATCH*      m_liveHighlightColor = nullptr;
     PANEL_GAL_OPTIONS* m_galOptsPanel;
+
+    std::vector<LAYER_DRAWING_CLASS> m_layerDrawingOrder;
+    wxListBox*                       m_layerOrderList = nullptr;
+    wxButton*                        m_promoteButton = nullptr;
+    wxButton*                        m_demoteButton = nullptr;
+    wxButton*                        m_defaultOrderButton = nullptr;
 };
 

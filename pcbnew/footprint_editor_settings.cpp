@@ -62,6 +62,7 @@ FOOTPRINT_EDITOR_SETTINGS::FOOTPRINT_EDITOR_SETTINGS() :
 {
     addMatchPropertiesParam();
     addLayerTabBarParam();
+    addLayerTabLabelParams();
     addStackDrawOrderParam();
     addHeadsUpParams();
 

@@ -973,6 +973,10 @@ void PCB_BASE_FRAME::CommonSettingsChanged( int aFlags )
 
     view->UpdateAllItems( KIGFX::COLOR );
 
+    // The layer drawing order is a setting: seat the layers by it again
+    if( GetActiveLayer() != UNDEFINED_LAYER )
+        GetCanvas()->SetHighContrastLayer( GetActiveLayer() );
+
     RecreateToolbars();
 
     // The 3D viewer isn't in the Kiway, so send its update manually

@@ -269,6 +269,9 @@ public:
     /// True when the bar is showing now.
     bool IsLayerTabBarShown();
 
+    /// Draw the bar again: the length of the names or the numbers on them changed.
+    void RefreshLayerTabBar();
+
     /// The View menu item: store the opposite of what is showing, explicitly.
     void ToggleLayerTabBar();
 

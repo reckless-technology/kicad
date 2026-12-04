@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+# This program source code file is part of KiCad, a free EDA CAD application.
+#
+# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#
+# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <http://www.gnu.org/licenses/>.
+"""
+Shared steps of the layer tab menu cases (#221, #220): open the right-click menu of a layer tab, walk it with the
+keyboard and find its window.
+"""
+
+import os
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+
+# The entries of the menu, in the order Altium Designer 21.7.2 lists them (capture round 5), each reached by this many
+# presses of Down from the top. Separators are skipped by the keyboard.
+MENU_ENTRIES = [ 'hide', 'highlight', 'hide_layers', 'show_layers', 'layer_stack_manager', 'configure_drill_symbols',
+                 'layer_drawing_order', 'layer_tab_options', 'short_names', 'medium_names', 'long_names',
+                 'layer_numbers', 'flipped' ]
+
+
+def open_tab_menu( session, tab = 'front_copper_tab' ):
+    """Right-click a layer tab and return the geometry of the popup menu's window."""
+    before = { window[0] for window in session.mapped_windows() }
+    session.click( *session.position( 'pcbnew', tab ), button = 3 )
+
+    def menu_windows():
+        return [ window for window in session.mapped_windows()
+                 if window[0] not in before and window[4] > 100 and window[5] > 100 ]
+
+    popup = harness.wait_for( menu_windows, 10, 'the layer tab menu window' )
+    session.wait_idle()
+    return popup[0]
+
+
+def menu_region( popup ):
+    """The region that holds the menu and a submenu opened beside it"""
+    return ( popup[2] - 4, popup[3] - 4, popup[4] + 330, popup[5] + 8 )
+
+
+def choose( session, entry ):
+    """With the menu open, walk down to an entry with the keyboard and press Return."""
+    walk_to( session, entry )
+    session.key( 'Return' )
+    session.wait_idle()
+
+
+def walk_to( session, entry ):
+    """Select an entry: Home picks the first one of the menu, then Down once for each entry before it."""
+    session.key( 'Home' )
+    presses = MENU_ENTRIES.index( entry )
+
+    if presses:
+        session.key( *( [ 'Down' ] * presses ) )
+
+
+def close_menu( session ):
+    session.key( 'Escape' )
+    session.wait_idle()

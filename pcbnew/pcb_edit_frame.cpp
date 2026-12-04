@@ -3113,6 +3113,7 @@ void PCB_EDIT_FRAME::CommonSettingsChanged( int aFlags )
         GetLiveHighlight()->Reevaluate();
 
     m_appearancePanel->CommonSettingsChanged( aFlags );
+    RefreshLayerTabBar();
 
     PrepareLayerIndicator();
 

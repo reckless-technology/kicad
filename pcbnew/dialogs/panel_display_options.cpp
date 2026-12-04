@@ -18,6 +18,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <wx/button.h>
+#include <wx/intl.h>
+#include <wx/listbox.h>
+#include <wx/sizer.h>
+#include <wx/statline.h>
+#include <wx/stattext.h>
+
 #include <pgm_base.h>
 #include <settings/settings_manager.h>
 #include <pcbnew_settings.h>
@@ -79,7 +86,121 @@ PANEL_DISPLAY_OPTIONS::PANEL_DISPLAY_OPTIONS( wxWindow* aParent, APP_SETTINGS_BA
                                              "under it so that it shows on any board" ) );
         colorRow->Add( m_liveHighlightColor, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
         sizer->Add( colorRow, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5 );
+
+        createLayerDrawingOrderControls();
     }
+}
+
+
+void PANEL_DISPLAY_OPTIONS::createLayerDrawingOrderControls()
+{
+    // The list is Altium's Layer Drawing Order: the layer classes, the one drawn on top first, and three buttons
+    wxWindow* page = m_optionsBook->GetPage( 1 );
+
+    // The page's one column of groups ends with a spacer that takes the spare height; the new group goes in before it
+    wxSizer* pageSizer = page->GetSizer()->GetItem( static_cast<size_t>( 0 ) )->GetSizer();
+    size_t   position = pageSizer->GetItemCount() - 1;
+
+    wxStaticText* label = new wxStaticText( page, wxID_ANY, _( "Layer Drawing Order" ) );
+    pageSizer->Insert( position++, label, 0, wxTOP | wxRIGHT | wxLEFT, 13 );
+    pageSizer->Insert( position++,
+                       new wxStaticLine( page, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL ), 0,
+                       wxEXPAND | wxTOP | wxBOTTOM, 2 );
+
+    wxBoxSizer* row = new wxBoxSizer( wxHORIZONTAL );
+
+    m_layerOrderList = new wxListBox( page, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, nullptr, wxLB_SINGLE );
+    m_layerOrderList->SetName( wxS( "LayerDrawingOrderList" ) );
+    m_layerOrderList->SetToolTip( _( "The layer class at the top of the list is drawn on top." ) );
+
+    // A smaller face lets all sixteen classes show without a scroll bar on this page, which has little room left
+    m_layerOrderList->SetFont( m_layerOrderList->GetFont().Smaller() );
+    m_layerOrderList->SetMinSize( wxSize( FromDIP( 190 ), 16 * FromDIP( 22 ) + FromDIP( 4 ) ) );
+    row->Add( m_layerOrderList, 1, wxEXPAND | wxALL, 5 );
+
+    wxBoxSizer* buttons = new wxBoxSizer( wxVERTICAL );
+    m_promoteButton = new wxButton( page, wxID_ANY, _( "Promote" ) );
+    m_demoteButton = new wxButton( page, wxID_ANY, _( "Demote" ) );
+    m_defaultOrderButton = new wxButton( page, wxID_ANY, _( "Default" ) );
+    m_promoteButton->SetName( wxS( "LayerDrawingOrderPromote" ) );
+    m_demoteButton->SetName( wxS( "LayerDrawingOrderDemote" ) );
+    m_defaultOrderButton->SetName( wxS( "LayerDrawingOrderDefault" ) );
+    buttons->Add( m_promoteButton, 0, wxEXPAND | wxBOTTOM, 5 );
+    buttons->Add( m_demoteButton, 0, wxEXPAND | wxBOTTOM, 5 );
+    buttons->Add( m_defaultOrderButton, 0, wxEXPAND, 0 );
+    row->Add( buttons, 0, wxALL, 5 );
+
+    pageSizer->Insert( position, row, 0, wxEXPAND | wxRIGHT | wxLEFT, 5 );
+
+    m_layerOrderList->Bind( wxEVT_LISTBOX, &PANEL_DISPLAY_OPTIONS::onLayerDrawingOrderSelection, this );
+    m_promoteButton->Bind( wxEVT_BUTTON, &PANEL_DISPLAY_OPTIONS::onPromote, this );
+    m_demoteButton->Bind( wxEVT_BUTTON, &PANEL_DISPLAY_OPTIONS::onDemote, this );
+    m_defaultOrderButton->Bind( wxEVT_BUTTON, &PANEL_DISPLAY_OPTIONS::onDefaultOrder, this );
+
+    m_layerDrawingOrder = DefaultLayerDrawingOrder();
+    fillLayerDrawingOrderList( -1 );
+    page->Layout();
+    Layout();
+}
+
+
+void PANEL_DISPLAY_OPTIONS::fillLayerDrawingOrderList( int aSelectedIndex )
+{
+    if( !m_layerOrderList )
+        return;
+
+    m_layerOrderList->Clear();
+
+    for( LAYER_DRAWING_CLASS drawingClass : m_layerDrawingOrder )
+        m_layerOrderList->Append( LayerDrawingClassLabel( drawingClass ) );
+
+    if( aSelectedIndex >= 0 && aSelectedIndex < static_cast<int>( m_layerDrawingOrder.size() ) )
+        m_layerOrderList->SetSelection( aSelectedIndex );
+
+    updateLayerDrawingOrderButtons();
+}
+
+
+void PANEL_DISPLAY_OPTIONS::updateLayerDrawingOrderButtons()
+{
+    const int selected = m_layerOrderList->GetSelection();
+
+    m_promoteButton->Enable( selected > 0 );
+    m_demoteButton->Enable( selected != wxNOT_FOUND && selected + 1 < static_cast<int>( m_layerDrawingOrder.size() ) );
+    m_defaultOrderButton->Enable( m_layerDrawingOrder != DefaultLayerDrawingOrder() );
+}
+
+
+void PANEL_DISPLAY_OPTIONS::onLayerDrawingOrderSelection( wxCommandEvent& )
+{
+    updateLayerDrawingOrderButtons();
+}
+
+
+void PANEL_DISPLAY_OPTIONS::onPromote( wxCommandEvent& )
+{
+    const int selected = m_layerOrderList->GetSelection();
+
+    if( selected != wxNOT_FOUND )
+        fillLayerDrawingOrderList(
+                static_cast<int>( PromoteLayerDrawingClass( m_layerDrawingOrder, static_cast<size_t>( selected ) ) ) );
+}
+
+
+void PANEL_DISPLAY_OPTIONS::onDemote( wxCommandEvent& )
+{
+    const int selected = m_layerOrderList->GetSelection();
+
+    if( selected != wxNOT_FOUND )
+        fillLayerDrawingOrderList(
+                static_cast<int>( DemoteLayerDrawingClass( m_layerDrawingOrder, static_cast<size_t>( selected ) ) ) );
+}
+
+
+void PANEL_DISPLAY_OPTIONS::onDefaultOrder( wxCommandEvent& )
+{
+    m_layerDrawingOrder = DefaultLayerDrawingOrder();
+    fillLayerDrawingOrderList( m_layerOrderList->GetSelection() );
 }
 
 
@@ -109,6 +230,9 @@ void PANEL_DISPLAY_OPTIONS::loadPCBSettings( PCBNEW_SETTINGS* aCfg )
     m_liveHighlightOn->SetValue( aCfg->m_IsLiveHighlightOn );
     m_liveHighlightShiftOnly->SetValue( aCfg->m_IsLiveHighlightShiftOnly );
     m_liveHighlightColor->SetSwatchColor( aCfg->m_LiveHighlightOutlineColor, false );
+
+    m_layerDrawingOrder = LayerDrawingOrderFromKeys( aCfg->m_LayerDrawingOrder );
+    fillLayerDrawingOrderList( m_layerOrderList ? m_layerOrderList->GetSelection() : -1 );
 }
 
 
@@ -160,6 +284,7 @@ bool PANEL_DISPLAY_OPTIONS::TransferDataFromWindow()
             cfg->m_IsLiveHighlightOn = m_liveHighlightOn->GetValue();
             cfg->m_IsLiveHighlightShiftOnly = m_liveHighlightShiftOnly->GetValue();
             cfg->m_LiveHighlightOutlineColor = m_liveHighlightColor->GetSwatchColor().WithAlpha( 1.0 );
+            cfg->m_LayerDrawingOrder = LayerDrawingOrderToKeys( m_layerDrawingOrder );
         }
     }
 

@@ -29,6 +29,7 @@
 #include <pcb_display_options.h>
 
 #include <set>
+#include <vector>
 
 namespace PNS
 {
@@ -110,6 +111,12 @@ public:
     /// The draw order that follows the layer stack: -1 is the default (on), 0 is off and 1 is on
     int m_StackDrawOrderMode = -1;
 
+    /// How much of a layer's name its tab shows: 0 short, 1 medium, 2 long
+    int m_LayerTabNameLength = 2;
+
+    /// The tabs carry the layer's number before its name
+    bool m_IsLayerTabNumberShown = false;
+
     /// The heads-up display over the canvas: -1 is the default (on), 0 is off and 1 is on
     int m_HeadsUpMode = -1;
 
@@ -148,6 +155,9 @@ protected:
 
     /// Opt-in, like the match properties: cvpcb has no layer tab bar.
     void addLayerTabBarParam();
+
+    /// Opt-in, like the layer tab bar: cvpcb has no tabs to show names on.
+    void addLayerTabLabelParams();
 
     /// Opt-in, like the layer tab bar: cvpcb draws no copper stack.
     void addStackDrawOrderParam();
@@ -340,6 +350,9 @@ public:
     bool      m_ImportKeepKiCadLayerNames;
 
     std::unique_ptr<PNS::ROUTING_SETTINGS> m_PnsSettings;
+
+    /// The layer drawing order, nearest the viewer first, as class keys (see LAYER_DRAWING_CLASS). Both editors read it.
+    std::vector<wxString> m_LayerDrawingOrder;
 
     int       m_FootprintViewerLibListWidth;
     int       m_FootprintViewerFPListWidth;
