@@ -225,72 +225,55 @@ their code fails that build like any other, on MSVC as well as clang.
 
 ## CI
 
-`.github/workflows/ci.yml` (#207) builds and tests on GitHub's hosted runners; there is no self-hosted machine.
+Hosted runners only: `.github/workflows/ci.yml` and `weekly.yml`. Medians measured 2026-12-03 from the Actions run
+history (`gh run view --json jobs`, job start to completion).
 
-| Job | Runs on | Builds | Tests | Runs when |
-|---|---|---|---|---|
-| `linux` | Ubuntu 24.04 | clang 20, `-DKICAD_WERROR`, `-g1`, ccache | every ctest test except the UI suite, then the UI smoke suite under Xvfb | every pull request and every push to `reckless/main` |
-| `windows` | Windows Server 2025 | MSVC `/W4 /WX`, vcpkg (binary archives cached), ccache | non-blocking until green | push to `reckless/main` and by hand |
-| `macos` | macOS 15, arm64 | Apple clang, Homebrew, ccache | all | push to `reckless/main` and by hand |
+- **Every pull request:** `checks` (source checks, formatting of the changed lines, metadata) and `linux` (build with
+  warnings as errors, every ctest test except the UI suite, then the UI smoke suite under Xvfb).
+- **Every push to `reckless/main`, and by hand:** those two plus `windows` and `macos`. Neither of the last two runs on
+  a pull request, so a Windows or macOS break shows after the merge.
+- **Weekly** (Saturday 03:17 UTC, and by hand): CodeQL, a build with the newest GCC, AddressSanitizer with
+  UndefinedBehaviorSanitizer, ThreadSanitizer and valgrind. Report only.
 
-The `macos` job pins the deployment target (`MACOS_MIN_VERSION`, so `CMAKE_OSX_DEPLOYMENT_TARGET`) to 15.0, the oldest macOS Apple still supports, instead of the runner's own version (#354); the reason is in the comment in `ci.yml`.
+Toolchains:
 
-Policy (the owner's decisions of 2026-11-30):
+- `linux`: Ubuntu 24.04, clang 20, ccache, `-g1`. `KICAD_WERROR` defaults on under clang, so warnings are errors.
+- `windows`: Windows Server 2025, MSVC `/W4` with warnings as errors (the MSVC default), vcpkg in manifest mode with
+  binary archives kept in the Actions cache, ccache.
+- `macos`: macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache, `-g1`. It sets `KICAD_WERROR=ON` explicitly.
+  Its deployment target is 15.0 (`MACOS_MIN_VERSION`), not the runner's own version.
 
-- **A pull request runs `linux` only.** `windows` and `macos` run on `reckless/main`, so a platform break shows up after
-  the merge. Windows and macOS work is deferred; the Windows tests do not block.
-- **The UI smoke suite gates `linux`.** Its pictures match on the runner because the dependencies action installs
-  `adwaita-icon-theme` and `librsvg2-common` (GTK Recommends, skipped by `--no-install-recommends`; without them the
-  runner had no icon theme and no SVG loader). A `checks` job (#263: wxLogDebug and wxASSERT-on-null guards,
-  formatting of the pull request's changed lines with clang-format 22.1.8, and Linux metadata validation) runs beside
-  `linux`; its metadata step is report-only, and a report-only step does not block.
-- **A push run on `reckless/main` is never cancelled once it runs**, so it finishes and saves the caches. The
-  concurrency group holds one running and one pending run, though: a newer push replaces a pending one, which ends as
-  `cancelled` without starting a job (run 46381682307, for `0a158b5725`, was replaced by the run for `255a935cbf`
-  at the second it was queued). Merging commits in quick succession therefore skips the intermediate runs.
-- **Caches are saved only by `reckless/main`.** A cache saved by a pull request is visible to that branch alone, so
-  pull requests restore what the last push saved and never save their own. Each push run prunes the cache entries it
-  supersedes (`.github/scripts/prune-caches.sh`).
-- **apt is retried.** Every Linux job's `apt-get` calls pass `-o Acquire::Retries=5` and 60-second HTTP timeouts,
-  because a run failed in "Install dependencies" after 23 minutes on 503s from the Ubuntu security mirror (run
-  46425132873). The downloaded `.deb` files are not cached: the cache budget below is already over its limit, and the
-  dependency download is about a minute when the mirrors answer.
-- **Weekly analysis** (`.github/workflows/weekly.yml`): CodeQL, a build with the newest GCC, AddressSanitizer with
-  UndefinedBehaviorSanitizer, ThreadSanitizer, and valgrind memcheck. Saturday 03:17 UTC and by hand. All of it is
-  report-only; none of it gates a pull request or saves a shared cache.
+Scheduling: a push run on `reckless/main` is never cancelled once running. The concurrency group holds one running and
+one pending run, so a newer push replaces a pending one, which ends `cancelled` without starting a job. Quick
+successive merges therefore skip the intermediate runs.
 
-Cache budget: the repository's Actions cache is capped at 10 GB, and GitHub evicts the oldest entries when it is
-exceeded. The entries are one ccache for each of Linux (1 GB cap), macOS (1 GB cap) and Windows (3 GB cap), the vcpkg
-archives for Windows (about 0.7 GB), and the small nng and wxWidgets/ngspice entries for macOS. The Linux and macOS
-objects are compiled with `-g1`, about a tenth of `-g`'s size (103 MB against 9 MB of objects over 24 sampled
-translation units): at the old 3 GB cap and `-g` the ccache evicted itself and hit 1.45 % of the time. On 2026-11-30
-the active total was 10.4 GB, over the budget, because caches saved by pull-request runs before this policy took
-effect were still there (2.8 GB each for Linux and macOS); the Linux entry saved by `reckless/main` was no longer
-listed.
+Caches: only `reckless/main` saves them. Pull requests restore what the last push saved and never save their own, since
+a cache saved by a pull request is visible to that branch alone. Each push run prunes the entries it supersedes
+(`.github/scripts/prune-caches.sh`). The repository's Actions cache is capped at 10 GB. The ccache caps are 1 GB for
+Linux, 1 GB for macOS and 3 GB for Windows. Linux and macOS objects use `-g1`, about a tenth of `-g`'s size. On
+2026-11-30 a pull request restored a full 1 GB Linux ccache and hit only 43 % of calls, so 2 GB is the size to try
+next; not yet changed.
 
-Measured, hosted runners, 2026-11-30, `linux` job, cold ccache (no cache found for the key or its prefix):
+Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), because run 46425132873 failed in
+"Install dependencies" on 503s from the Ubuntu security mirror.
 
-| Run | Commit | Build step | Test step | UI suite | Whole job |
-|---|---|---|---|---|---|
-| 46363304589 (pull request) | 9740bb377e | 131 min | 5 min | 5 min | 143 min |
-| 46382529246 (pull request) | 3e0324c9a7 | 71 min | 3 min | 5 min | 80 min |
-| 46362196885 (`reckless/main`, 3 GB cap, `-g`) | adc131b7fe | 86 min | 3 min | 4 min | 96 min |
-| 46394929503 (pull request) | 3544051a3b | 127 min | 5 min | 7 min | 139 min |
-| 46394753729 (`reckless/main`, first run with the 1 GB `-g1` cache; no cache found) | 255a935cbf | 92 min | 4 min | 6 min | 103 min |
+| Job | Runs measured | Median | Range |
+|---|---|---|---|
+| `linux`, pull requests | last 5 successful | 82.9 min | 77.8 to 106.8 |
+| `checks`, pull requests | last 5 successful | 6.2 min | 3.5 to 9.4 |
+| `windows`, `reckless/main` | last 5 completed | 204.3 min | 132.1 to 204.4 (one passed, four failed) |
+| `macos`, `reckless/main` | last 5 completed | 86.7 min | 76.0 to 92.2 (all failed) |
 
-Warm, `linux` job, restored from the `reckless/main` entry saved by run 46394753729:
+None of the last 50 runs on `reckless/main` passed as a whole; the Windows test step is `continue-on-error` (#207).
 
-| Run | Build step | Test step | UI suite | Whole job | ccache |
-|---|---|---|---|---|---|
-| 46429586387 (pull request, 2026-11-30) | 38 min | 3 min | 8 min | 54 min | 1557 of 3614 calls hit (43 %), cache full at 1.0 of 1.0 GB |
+The UI smoke suite gates pull requests on hosted Linux: its step has no `continue-on-error`, so a failing picture fails
+`linux`. The differences are uploaded as the `linux-ui-output` artifact.
 
-The first five rows missed the cache (cold), and their spread (71 to 131 min) is the runner's, not the code's. The warm
-row is the one that matters for pull requests: 54 minutes against 71 to 143 cold. But **a 1 GB ccache is not enough**:
-it was full on restore and only 43 % of calls hit, although that pull request changed no source file, so the objects that
-missed had been evicted from the cache (the 933 MB `-g1` entry holds less than the build writes). The size to try next
-is 2 GB, which fits the budget once the stale pull-request entries are gone; not changed here.
-`macos` on 2026-11-30 (run 46362196885): build 120 min cold, tests 8 min; the next `reckless/main` run (46394753729) built for 142 min and failed, as did its `windows` job, so macOS and Windows on `reckless/main` were red that day. `windows` (same run): dependencies and
-configure 102 min with a cold vcpkg cache.
+To reproduce a hosted Linux UI failure locally:
+
+    env -u DISPLAY xvfb-run -a ctest -L ui --output-on-failure
+
+`env -u DISPLAY` stops the suite reaching a real display; `xvfb-run -a` supplies a virtual one.
 
 ## Commits
 
