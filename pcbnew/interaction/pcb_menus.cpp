@@ -392,7 +392,7 @@ MENU_DEF PcbMenuBar()
               M::Item( _( "Re-A&nnotate..." ), PCB_ACTIONS::boardReannotate ),
               M::Item( _( "Via Stitc&hing" ), PCB_ACTIONS::drawViaStitchArea ),
               M::Item( _( "&Cross Probe" ), PCB_ACTIONS::crossProbe ),
-              M::Item( _( "Cross Se&lect Mode" ), ACTIONS::crossSelectMode ),
+              M::Item( _( "Cross Select Mode" ), ACTIONS::crossSelectMode ),
               M::Separator(),
               M::Submenu( _( "Edit &Objects" ),
                           { M::Item( _( "Extend &Graphic" ), PCB_ACTIONS::extendGraphic ),

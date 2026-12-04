@@ -1450,7 +1450,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `T` `N` | Re-Annotate | `ReannotateTool.ShowReannotateDialog` | = |
 | `T` `H` | Via Stitching | `InteractiveDrawing.drawViaStitchArea` | = |
 | `T` `C` | Cross Probe | `EditorControl.crossProbe` | new (5.15) |
-| `T` `L` | Cross Select Mode (`Shift+Ctrl+X`) | `common.Control.crossSelectMode` | new (5.15) |
+| (none) | Cross Select Mode (`Shift+Ctrl+X`; every letter of its name is taken in this menu) | `common.Control.crossSelectMode` | new (5.15) |
 | `T` `B` | 3D Body Placement | footprint 3D Models tab | new (5.10) |
 | `T` `P` / `O` `P` | Preferences | `openPreferences` | = |
 | `O` `K` | Layer Stack Manager | `boardSetup` | = |
