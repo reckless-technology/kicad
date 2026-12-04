@@ -34,6 +34,7 @@
 #include <geometry/rtree/packed_rtree.h>
 
 #include <drc/drc_engine.h>
+#include <drc/drc_copper_item_tree.h>
 #include <drc/drc_rtree.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>

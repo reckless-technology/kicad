@@ -246,6 +246,10 @@ void PCB_BASE_EDIT_FRAME::RestoreCopyFromUndoList( wxCommandEvent& aEvent [[mayb
     // Inform tools that undo command was issued
     m_toolManager->ProcessEvent( { TC_MESSAGE, TA_UNDO_REDO_PRE, AS_GLOBAL } );
 
+    // The DRC trees are kept across the undo or redo and brought up to date from what it restores, instead of being
+    // dropped by the IncrementTimeStamp() calls of PutDataInPreviousState() and OnModify()
+    BOARD::DRC_TREES_EDIT drcTreesEdit( GetBoard() );
+
     // Get the old list
     PICKED_ITEMS_LIST* list = PopCommandFromUndoList();
 
@@ -291,6 +295,10 @@ void PCB_BASE_EDIT_FRAME::RestoreCopyFromRedoList( wxCommandEvent& aEvent [[mayb
 
     // Inform tools that redo command was issued
     m_toolManager->ProcessEvent( EVENTS::UndoRedoPreEvent );
+
+    // The DRC trees are kept across the undo or redo and brought up to date from what it restores, instead of being
+    // dropped by the IncrementTimeStamp() calls of PutDataInPreviousState() and OnModify()
+    BOARD::DRC_TREES_EDIT drcTreesEdit( GetBoard() );
 
     // Get the old list
     PICKED_ITEMS_LIST* list = PopCommandFromRedoList();
@@ -537,6 +545,8 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
 
                 if( item->GetParentFootprint() )
                     parent = item->GetParentFootprint();
+
+                GetBoard()->NoteDrcTreesChange( item );
 
                 view->Remove( item );
                 parent->Remove( item, REMOVE_MODE::BULK );

@@ -29,6 +29,7 @@
 #include <wx/filename.h>
 
 #include <drc/drc_engine.h>
+#include <drc/drc_copper_item_tree.h>
 #include <drc/drc_rtree.h>
 #include <board_design_settings.h>
 #include <drill/drill_chart_model.h>
@@ -335,6 +336,9 @@ BOARD::~BOARD()
     // ~BOARD_ITEM must not walk their parent chain back into freed memory
     ClearItemByIdCache();
 
+    // The trees point at the items freed below
+    InvalidateDrcTrees();
+
     // Clean up the owned elements
     DeleteMARKERs();
 
@@ -447,6 +451,12 @@ wxString BOARD::GetDesignRulesPath() const
 
 void BOARD::IncrementTimeStamp()
 {
+    incrementTimeStamp( m_drcTreesEditDepth > 0 );
+}
+
+
+void BOARD::incrementTimeStamp( bool aKeepDrcTrees )
+{
     std::unique_lock<std::shared_mutex> writeLock( m_CachesMutex );
 
     m_timeStamp++;
@@ -494,7 +504,8 @@ void BOARD::IncrementTimeStamp()
 
         m_ZoneBBoxCache.clear();
 
-        m_CopperItemRTreeCache = nullptr;
+        if( !aKeepDrcTrees )
+            m_CopperItemRTreeCache = nullptr;
 
         // These are always regenerated before use, but still probably safer to clear them
         // while we're here.
@@ -504,9 +515,136 @@ void BOARD::IncrementTimeStamp()
         m_DRCCopperZones.clear();
         m_DRCCopperZonesByLayer.clear();
         m_ZoneIsolatedIslandsMap.clear();
-        m_CopperZoneRTreeCache.clear();
+
+        if( !aKeepDrcTrees )
+            m_CopperZoneRTreeCache.clear();
 
         m_maxClearanceValue.reset();
+    }
+}
+
+
+BOARD::DRC_TREES_EDIT::DRC_TREES_EDIT( BOARD* aBoard ) :
+        m_board( aBoard )
+{
+    if( m_board )
+        m_board->m_drcTreesEditDepth++;
+}
+
+
+BOARD::DRC_TREES_EDIT::~DRC_TREES_EDIT()
+{
+    if( !m_board )
+        return;
+
+    if( --m_board->m_drcTreesEditDepth > 0 )
+        return;
+
+    try
+    {
+        m_board->applyDrcTreesEdit();
+    }
+    catch( ... )
+    {
+        // Never leave a tree that missed an edit
+        m_board->InvalidateDrcTrees();
+    }
+}
+
+
+void BOARD::DRC_TREES_EDIT::Changed( const BOARD_ITEM* aItem )
+{
+    if( m_board )
+        m_board->NoteDrcTreesChange( aItem );
+}
+
+
+void BOARD::DRC_TREES_EDIT::Apply()
+{
+    if( m_board )
+        m_board->applyDrcTreesEdit();
+}
+
+
+void BOARD::NoteDrcTreesChange( const BOARD_ITEM* aItem )
+{
+    if( !aItem || aItem->Type() == PCB_MARKER_T || aItem->Type() == PCB_NETINFO_T )
+        return;
+
+    if( m_drcTreesEditDepth == 0 )
+    {
+        InvalidateDrcTrees();
+        return;
+    }
+
+    // A group or a generator stands for its members, which are owners of their own
+    if( aItem->Type() == PCB_GROUP_T || aItem->Type() == PCB_GENERATOR_T )
+    {
+        aItem->RunOnChildren(
+                [&]( BOARD_ITEM* aMember )
+                {
+                    NoteDrcTreesChange( aMember );
+                },
+                RECURSE_MODE::NO_RECURSE );
+    }
+
+    m_drcTreesEditOwners.insert( DRC_COPPER_ITEM_TREE::OwnerOf( aItem ) );
+}
+
+
+void BOARD::InvalidateDrcTrees()
+{
+    if( !m_CopperItemRTreeCache && m_CopperZoneRTreeCache.empty() )
+        return;
+
+    std::unique_lock<std::shared_mutex> writeLock( m_CachesMutex );
+
+    m_CopperItemRTreeCache = nullptr;
+    m_CopperZoneRTreeCache.clear();
+}
+
+
+void BOARD::applyDrcTreesEdit()
+{
+    std::unordered_set<const BOARD_ITEM*> owners;
+    owners.swap( m_drcTreesEditOwners );
+
+    if( owners.empty() || ( !m_CopperItemRTreeCache && m_CopperZoneRTreeCache.empty() ) )
+        return;
+
+    std::unique_lock<std::shared_mutex> writeLock( m_CachesMutex );
+
+    // A tree someone else still holds is left to them unchanged; the board builds a new one when it next needs one
+    if( m_CopperItemRTreeCache
+        && ( m_CopperItemRTreeCache.use_count() > 1 || !m_CopperItemRTreeCache->Update( this, owners ) ) )
+    {
+        m_CopperItemRTreeCache = nullptr;
+    }
+
+    if( m_CopperZoneRTreeCache.empty() )
+        return;
+
+    // A zone fill tree is dropped when its zone is no longer on the board or its owner was edited.  Only the zones
+    // reached here, on the board, are dereferenced; a tree's key is only compared.
+    std::unordered_map<const ZONE*, const BOARD_ITEM*> zoneOwners;
+
+    for( ZONE* zone : m_zones )
+        zoneOwners.emplace( zone, zone );
+
+    for( FOOTPRINT* footprint : m_footprints )
+    {
+        for( ZONE* zone : footprint->Zones() )
+            zoneOwners.emplace( zone, footprint );
+    }
+
+    for( auto it = m_CopperZoneRTreeCache.begin(); it != m_CopperZoneRTreeCache.end(); )
+    {
+        auto owner = zoneOwners.find( it->first );
+
+        if( owner == zoneOwners.end() || owners.contains( owner->second ) )
+            it = m_CopperZoneRTreeCache.erase( it );
+        else
+            ++it;
     }
 }
 
@@ -1676,6 +1814,8 @@ void BOARD::Add( BOARD_ITEM* aBoardItem, ADD_MODE aMode, bool aSkipConnectivity 
     if( !aSkipConnectivity )
         m_connectivity->Add( aBoardItem );
 
+    NoteDrcTreesChange( aBoardItem );
+
     if( aMode != ADD_MODE::BULK_INSERT && aMode != ADD_MODE::BULK_APPEND )
         InvokeListeners( &BOARD_LISTENER::OnBoardItemAdded, *this, aBoardItem );
 
@@ -1709,6 +1849,7 @@ void BOARD::BulkRemoveStaleTeardrops( BOARD_COMMIT& aCommit )
 
         if( zone->IsTeardropArea() && zone->HasFlag( STRUCT_DELETED ) )
         {
+            NoteDrcTreesChange( zone );
             m_itemIndex.Unbind( zone->m_Uuid );
             m_zones.erase( m_zones.begin() + ii );
             IncrementTimeStamp();
@@ -1825,8 +1966,13 @@ void BOARD::Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aRemoveMode )
 
     m_connectivity->Remove( aBoardItem );
 
-    // Bump here, not in ~FOOTPRINT/~ZONE, so an item kept alive after removal (undo) still invalidates
-    IncrementTimeStamp();
+    // Inside an edit this records the item, still alive, for the DRC trees; outside one it drops them
+    NoteDrcTreesChange( aBoardItem );
+
+    // Bump here, not in ~FOOTPRINT/~ZONE, so an item kept alive after removal (undo) still invalidates.  No DRC tree
+    // holds a marker or a net.
+    incrementTimeStamp( m_drcTreesEditDepth > 0 || aBoardItem->Type() == PCB_MARKER_T
+                        || aBoardItem->Type() == PCB_NETINFO_T );
 
     if( aRemoveMode != REMOVE_MODE::BULK )
         InvokeListeners( &BOARD_LISTENER::OnBoardItemRemoved, *this, aBoardItem );
@@ -1839,6 +1985,9 @@ void BOARD::RemoveAll( std::initializer_list<KICAD_T> aTypes )
 {
     std::vector<BOARD_ITEM*>   removed;
     std::vector<NETINFO_ITEM*> removedNets;
+
+    // Callers free what this removes as soon as it returns, inside an edit or not
+    InvalidateDrcTrees();
 
     for( const KICAD_T& type : aTypes )
     {
@@ -2106,7 +2255,7 @@ void BOARD::DeleteMARKERs()
         delete marker;
 
     m_markers.clear();
-    IncrementTimeStamp();
+    incrementTimeStamp( true ); // no DRC tree holds a marker
 }
 
 
@@ -2130,7 +2279,7 @@ void BOARD::DeleteMARKERs( bool aWarningsAndErrors, bool aExclusions )
     }
 
     m_markers = std::move( remaining );
-    IncrementTimeStamp();
+    incrementTimeStamp( true ); // no DRC tree holds a marker
 }
 
 

@@ -71,7 +71,7 @@ public:
         std::shared_ptr<SHAPE> parentShape;
     };
 
-private:
+protected:
     using drc_rtree = KIRTREE::PACKED_RTREE<ITEM_WITH_SHAPE*, int, 2>;
     using drc_rtree_builder = typename drc_rtree::Builder;
 
@@ -81,7 +81,7 @@ public:
         m_count = 0;
     }
 
-    ~DRC_RTREE()
+    virtual ~DRC_RTREE()
     {
         for( ITEM_WITH_SHAPE* p : m_owned )
             delete p;
@@ -104,9 +104,6 @@ public:
     void Insert( BOARD_ITEM* aItem, PCB_LAYER_ID aRefLayer, PCB_LAYER_ID aTargetLayer,
                  DRC_CONSTRAINT_T aConstraintType, int aWorstClearance, bool aAtomicTables = false )
     {
-        wxCHECK( aTargetLayer != UNDEFINED_LAYER, /* void */ );
-        wxCHECK_MSG( !m_tree.count( aTargetLayer ), /* void */, wxT( "Insert after Build() is silently wrong" ) );
-
         if( aItem->Type() == PCB_FIELD_T && !static_cast<PCB_FIELD*>( aItem )->IsVisible() )
             return;
 
@@ -115,51 +112,20 @@ public:
         if( aAtomicTables && aItem->Type() == PCB_TABLECELL_T )
             parent = aItem->GetParent();
 
-        std::vector<const SHAPE*> subshapes;
         std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( aRefLayer, FLASHING::DEFAULT, aConstraintType );
 
-        wxCHECK2_MSG( shape, return, wxT( "Item does not have a valid shape for this layer" ) );
+        insertShape( aItem, parent, shape, aTargetLayer, aWorstClearance );
+    }
 
-        if( shape->HasIndexableSubshapes() )
-            shape->GetIndexableSubshapes( subshapes );
-        else
-            subshapes.push_back( shape.get() );
-
-        for( const SHAPE* subshape : subshapes )
-        {
-            if( dynamic_cast<const SHAPE_NULL*>( subshape ) )
-                continue;
-
-            BOX2I bbox = subshape->BBox();
-
-            bbox.Inflate( aWorstClearance );
-
-            const int        mmin[2] = { bbox.GetX(), bbox.GetY() };
-            const int        mmax[2] = { bbox.GetRight(), bbox.GetBottom() };
-            ITEM_WITH_SHAPE* itemShape = new ITEM_WITH_SHAPE( parent, subshape, shape );
-
-            m_owned.push_back( itemShape );
-            m_builders[aTargetLayer].Add( mmin, mmax, itemShape );
-            recordPadding( aTargetLayer, aWorstClearance );
-            m_count++;
-        }
-
-        if( aItem->Type() == PCB_PAD_T && aItem->HasHole() )
-        {
-            std::shared_ptr<SHAPE> hole = aItem->GetEffectiveHoleShape();
-            BOX2I                  bbox = hole->BBox();
-
-            bbox.Inflate( aWorstClearance );
-
-            const int        mmin[2] = { bbox.GetX(), bbox.GetY() };
-            const int        mmax[2] = { bbox.GetRight(), bbox.GetBottom() };
-            ITEM_WITH_SHAPE* itemShape = new ITEM_WITH_SHAPE( parent, hole, shape );
-
-            m_owned.push_back( itemShape );
-            m_builders[aTargetLayer].Add( mmin, mmax, itemShape );
-            recordPadding( aTargetLayer, aWorstClearance );
-            m_count++;
-        }
+    /**
+     * Insert @a aShape as @a aItem's shape on @a aLayer, as Insert() inserts the item's own effective shape.  For a
+     * shape the tree is to own apart from the item, such as a copy of a zone's fill that the zone may later change in
+     * place.
+     */
+    void InsertShape( BOARD_ITEM* aItem, const std::shared_ptr<SHAPE>& aShape, PCB_LAYER_ID aLayer,
+                      int aWorstClearance = 0 )
+    {
+        insertShape( aItem, aItem, aShape, aLayer, aWorstClearance );
     }
 
     /**
@@ -709,7 +675,68 @@ public:
     }
 
 
-private:
+protected:
+    /**
+     * Call @a aEmit( min, max, entry ) with each entry Insert() makes for @a aItem with @a aShape: one for each
+     * indexable subshape and one for a pad's hole, each box grown by @a aWorstClearance.  @a aEmit owns the entry.
+     */
+    template <typename EMIT>
+    static void makeEntries( BOARD_ITEM* aItem, BOARD_ITEM* aParent, const std::shared_ptr<SHAPE>& aShape,
+                             int aWorstClearance, EMIT&& aEmit )
+    {
+        std::vector<const SHAPE*> subshapes;
+
+        if( aShape->HasIndexableSubshapes() )
+            aShape->GetIndexableSubshapes( subshapes );
+        else
+            subshapes.push_back( aShape.get() );
+
+        for( const SHAPE* subshape : subshapes )
+        {
+            if( dynamic_cast<const SHAPE_NULL*>( subshape ) )
+                continue;
+
+            BOX2I bbox = subshape->BBox();
+
+            bbox.Inflate( aWorstClearance );
+
+            const int mmin[2] = { bbox.GetX(), bbox.GetY() };
+            const int mmax[2] = { bbox.GetRight(), bbox.GetBottom() };
+
+            aEmit( mmin, mmax, new ITEM_WITH_SHAPE( aParent, subshape, aShape ) );
+        }
+
+        if( aItem->Type() == PCB_PAD_T && aItem->HasHole() )
+        {
+            std::shared_ptr<SHAPE> hole = aItem->GetEffectiveHoleShape();
+            BOX2I                  bbox = hole->BBox();
+
+            bbox.Inflate( aWorstClearance );
+
+            const int mmin[2] = { bbox.GetX(), bbox.GetY() };
+            const int mmax[2] = { bbox.GetRight(), bbox.GetBottom() };
+
+            aEmit( mmin, mmax, new ITEM_WITH_SHAPE( aParent, hole, aShape ) );
+        }
+    }
+
+    void insertShape( BOARD_ITEM* aItem, BOARD_ITEM* aParent, const std::shared_ptr<SHAPE>& aShape,
+                      PCB_LAYER_ID aTargetLayer, int aWorstClearance )
+    {
+        wxCHECK( aTargetLayer != UNDEFINED_LAYER, /* void */ );
+        wxCHECK_MSG( !m_tree.count( aTargetLayer ), /* void */, wxT( "Insert after Build() is silently wrong" ) );
+        wxCHECK2_MSG( aShape, return, wxT( "Item does not have a valid shape for this layer" ) );
+
+        makeEntries( aItem, aParent, aShape, aWorstClearance,
+                     [&]( const int aMin[2], const int aMax[2], ITEM_WITH_SHAPE* aEntry )
+                     {
+                         m_owned.push_back( aEntry );
+                         m_builders[aTargetLayer].Add( aMin, aMax, aEntry );
+                         recordPadding( aTargetLayer, aWorstClearance );
+                         m_count++;
+                     } );
+    }
+
     void recordPadding( PCB_LAYER_ID aLayer, int aPadding )
     {
         auto [it, inserted] = m_minPadding.emplace( aLayer, aPadding );

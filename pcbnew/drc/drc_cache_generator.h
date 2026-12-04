@@ -24,6 +24,8 @@
 
 #include <drc/drc_test_provider.h>
 
+class DRC_COPPER_ITEM_TREE;
+
 
 class DRC_CACHE_GENERATOR : public DRC_TEST_PROVIDER
 {
@@ -45,8 +47,7 @@ public:
     /**
      * Rebuild only the board's copper item R-tree, at the board's current largest clearance.
      *
-     * Run() calls this as one of its steps; a scoped run calls it alone after an edit, since
-     * the tree holds each item's shape at the place it had when the tree was built.
+     * Run() calls this as one of its steps, and a scoped run when the board has no tree it can use.
      *
      * @return false if the run was cancelled.
      */
@@ -57,13 +58,19 @@ public:
      * of @a aScope: the largest clearances, the zone lists, the copper item tree and the fill trees
      * of the zones the scope reaches.  Connectivity is not rebuilt: a commit keeps it current.
      *
+     * The copper item tree and the zone fill trees a commit kept (BOARD::DRC_TREES_EDIT) are used as
+     * they are, unless the tree was grown by another clearance or for other copper layers.
+     *
      * @return false if the run was cancelled.
      */
     bool RunScoped( const DRC_ITEM_SCOPE& aScope );
 
 private:
-    /// The board's largest clearance and largest physical clearance, as the R-trees are inflated by
-    void computeLargestClearances();
+    /**
+     * The board's largest clearance and largest physical clearance, as the R-trees are inflated by.
+     * The item part of it is read from @a aKeptTree when there is one, instead of from every pad.
+     */
+    void computeLargestClearances( const DRC_COPPER_ITEM_TREE* aKeptTree = nullptr );
 
     /// Fill the board's zone lists; return every zone, rule areas and footprints' zones included
     std::vector<ZONE*> collectZones();

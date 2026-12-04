@@ -59,6 +59,7 @@
 #include <footprint.h>
 #include <geometry/shape_segment.h>
 #include <drc/drc_engine.h>
+#include <drc/drc_copper_item_tree.h>
 #include <drc/drc_rtree.h>
 #include <drc/drc_rule.h>
 #include <properties/property.h>

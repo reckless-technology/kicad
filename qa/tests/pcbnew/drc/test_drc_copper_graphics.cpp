@@ -22,6 +22,7 @@
 #include <board.h>
 #include <board_design_settings.h>
 #include <drc/drc_engine.h>
+#include <drc/drc_copper_item_tree.h>
 #include <drc/drc_rtree.h>
 #include <footprint.h>
 #include <netclass.h>

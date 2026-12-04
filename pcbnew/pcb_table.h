@@ -189,8 +189,16 @@ public:
      */
     void ResizeCells( int aRows, int aCols );
 
+    /**
+     * Tell the board's DRC trees, which index the cells of a table on copper, that cells are about to be freed: inside
+     * an edit they index the table again when it ends, and outside one they are dropped.
+     */
+    void NoteCellsLeaving();
+
     void ClearCells()
     {
+        NoteCellsLeaving();
+
         for( PCB_TABLECELL* cell : m_cells )
             delete cell;
 
@@ -199,6 +207,8 @@ public:
 
     void DeleteMarkedCells()
     {
+        NoteCellsLeaving();
+
         std::erase_if( m_cells,
                 []( PCB_TABLECELL* cell )
                 {

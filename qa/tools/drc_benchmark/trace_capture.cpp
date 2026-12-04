@@ -32,6 +32,7 @@ DRC_PROFILE_LOG::DRC_PROFILE_LOG() :
 void DRC_PROFILE_LOG::Clear()
 {
     m_providerMs.clear();
+    m_scopedStepMs.clear();
     m_totalMs = 0.0;
 }
 
@@ -82,6 +83,21 @@ bool DRC_PROFILE_LOG::ParseLine( const wxString& aMsg )
 
         m_providerMs[name] += ms;
 
+        return true;
+    }
+
+    int stepPos = aMsg.Find( wxT( "Scoped DRC cache step '" ) );
+
+    if( stepPos != wxNOT_FOUND )
+    {
+        wxString rest = aMsg.Mid( stepPos + 23 );
+        int      quote = rest.Find( '\'' );
+        double   ms = 0.0;
+
+        if( quote == wxNOT_FOUND || !extractMs( aMsg, ms ) )
+            return false;
+
+        m_scopedStepMs[rest.Left( quote )] += ms;
         return true;
     }
 

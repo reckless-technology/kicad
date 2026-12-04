@@ -532,6 +532,7 @@ void PCB_GENERATED_TABLE::SetColumns( std::vector<GENERATED_TABLE_COLUMN> aColum
 
         moveShownCells( visible, remap );
         placeCells( remap );
+        NoteCellsLeaving();
 
         for( size_t ii = 0; ii < m_cells.size(); ++ii )
         {
@@ -803,6 +804,8 @@ void PCB_GENERATED_TABLE::migrateRows( int aRows, int aCols, const std::vector<s
         if( heightIt != m_rowHeights.end() )
             newRowHeights[ii] = heightIt->second;
     }
+
+    NoteCellsLeaving();
 
     for( size_t ii = 0; ii < m_cells.size(); ++ii )
     {
