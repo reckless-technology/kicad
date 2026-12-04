@@ -30,6 +30,7 @@
 #include <board_item.h>
 #include <eda_units.h>
 #include <layer_ids.h>
+#include <geometry/shape_line_chain.h>
 #include <math/util.h>
 #include <core/typeinfo.h>
 #include <board_connected_item.h>
@@ -45,6 +46,8 @@
 #include <drc/drc_violation_index.h>
 #include <drc/drc_violation_text.h>
 #include <router/pns_routing_settings.h>
+#include <router/pns_itemset.h>
+#include <router/pns_line.h>
 #include <router/pns_sizes_settings.h>
 #include <wx/intl.h>
 
@@ -70,9 +73,71 @@ HEADS_UP_WIDTH_SOURCE HeadsUpWidthSource( bool aIsCustomSizeInUse, bool aIsNetCl
 }
 
 
+HEADS_UP_GLOSS HeadsUpGlossFromEffort( PNS::PNS_OPTIMIZATION_EFFORT aEffort )
+{
+    switch( aEffort )
+    {
+    case PNS::OE_LOW: return HEADS_UP_GLOSS::OFF;
+    case PNS::OE_MEDIUM: return HEADS_UP_GLOSS::WEAK;
+    case PNS::OE_FULL: return HEADS_UP_GLOSS::STRONG;
+    }
+
+    return HEADS_UP_GLOSS::WEAK;
+}
+
+
+PNS::PNS_OPTIMIZATION_EFFORT EffortFromHeadsUpGloss( HEADS_UP_GLOSS aGloss )
+{
+    switch( aGloss )
+    {
+    case HEADS_UP_GLOSS::OFF: return PNS::OE_LOW;
+    case HEADS_UP_GLOSS::WEAK: return PNS::OE_MEDIUM;
+    case HEADS_UP_GLOSS::STRONG: return PNS::OE_FULL;
+    }
+
+    return PNS::OE_MEDIUM;
+}
+
+
+PNS::PNS_OPTIMIZATION_EFFORT NextGlossEffort( PNS::PNS_OPTIMIZATION_EFFORT aEffort )
+{
+    switch( HeadsUpGlossFromEffort( aEffort ) )
+    {
+    case HEADS_UP_GLOSS::OFF: return EffortFromHeadsUpGloss( HEADS_UP_GLOSS::WEAK );
+    case HEADS_UP_GLOSS::WEAK: return EffortFromHeadsUpGloss( HEADS_UP_GLOSS::STRONG );
+    case HEADS_UP_GLOSS::STRONG: return EffortFromHeadsUpGloss( HEADS_UP_GLOSS::OFF );
+    }
+
+    return PNS::OE_MEDIUM;
+}
+
+
+HEADS_UP_ROUTE_LENGTHS HeadsUpRouteLengths( const PNS::ITEM_SET& aTraces )
+{
+    HEADS_UP_ROUTE_LENGTHS lengths;
+
+    if( aTraces.Count() > 0 )
+    {
+        if( const PNS::LINE* line = dynamic_cast<const PNS::LINE*>( aTraces[0] ) )
+        {
+            const SHAPE_LINE_CHAIN& chain = line->CLine();
+
+            lengths.laid = chain.Length();
+
+            if( chain.SegmentCount() > 0 )
+                lengths.segment = chain.CSegment( chain.SegmentCount() - 1 ).Length();
+        }
+    }
+
+    return lengths;
+}
+
+
 HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, const PNS::SIZES_SETTINGS& aSizes,
-                                       bool aIsDiffPair, HEADS_UP_WIDTH_SOURCE aWidthSource, const wxString& aLayerFrom,
-                                       const wxString& aLayerTo, long long aNetLength )
+                                       bool aIsDiffPair, HEADS_UP_WIDTH_SOURCE aWidthSource,
+                                       HEADS_UP_WIDTH_SOURCE aViaSizeSource, const wxString& aLayerFrom,
+                                       const wxString& aLayerTo, const wxString& aNetName, long long aRoutedNetLength,
+                                       const HEADS_UP_ROUTE_LENGTHS& aLengths, bool aIsLengthGaugeShown )
 {
     HEADS_UP_ROUTE route;
 
@@ -103,13 +168,26 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
     // Altium's look-ahead is the router's "fix all segments" the other way round
     route.isLookAheadOn = !aSettings.GetFixAllSegments();
 
+    route.gloss = HeadsUpGlossFromEffort( aSettings.OptimizerEffort() );
+
+    switch( aSizes.ViaType() )
+    {
+    case VIATYPE::BLIND: route.viaType = HEADS_UP_VIA_TYPE::BLIND_BURIED; break;
+    case VIATYPE::MICROVIA: route.viaType = HEADS_UP_VIA_TYPE::MICRO; break;
+    default: route.viaType = HEADS_UP_VIA_TYPE::THROUGH; break;
+    }
+
     route.trackWidth = aIsDiffPair ? aSizes.DiffPairWidth() : aSizes.TrackWidth();
     route.widthSource = aWidthSource;
     route.viaDiameter = aSizes.ViaDiameter();
     route.viaDrill = aSizes.ViaDrill();
+    route.viaSizeSource = aViaSizeSource;
     route.layerFrom = aLayerFrom;
     route.layerTo = aLayerTo;
-    route.netLength = aNetLength;
+    route.netName = aNetName;
+    route.netLength = aRoutedNetLength + aLengths.laid;
+    route.segmentLength = aLengths.segment;
+    route.isLengthGaugeShown = aIsLengthGaugeShown;
 
     return route;
 }
@@ -137,7 +215,7 @@ std::vector<wxString> BuildDrcRunBoxLines( const DRC_RUN_BOX_STATE& aState )
 }
 
 
-wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits )
+std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits )
 {
     wxString corner;
 
@@ -159,27 +237,64 @@ wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits )
     case HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS: mode = _( "Highlight collisions" ); break;
     }
 
-    wxString source;
-
-    switch( aRoute.widthSource )
+    auto sourceName = []( HEADS_UP_WIDTH_SOURCE aSource )
     {
-    case HEADS_UP_WIDTH_SOURCE::NET_CLASS: source = _( "net class" ); break;
-    case HEADS_UP_WIDTH_SOURCE::USER: source = _( "user" ); break;
-    case HEADS_UP_WIDTH_SOURCE::CUSTOM: source = _( "custom" ); break;
+        switch( aSource )
+        {
+        case HEADS_UP_WIDTH_SOURCE::NET_CLASS: return _( "Net Class" );
+        case HEADS_UP_WIDTH_SOURCE::USER: return _( "User Choice" );
+        case HEADS_UP_WIDTH_SOURCE::CUSTOM: return _( "Custom" );
+        }
+
+        return wxString();
+    };
+
+    wxString viaType;
+
+    switch( aRoute.viaType )
+    {
+    case HEADS_UP_VIA_TYPE::THROUGH: viaType = _( "Thru" ); break;
+    case HEADS_UP_VIA_TYPE::BLIND_BURIED: viaType = _( "Blind" ); break;
+    case HEADS_UP_VIA_TYPE::MICRO: viaType = _( "Micro" ); break;
+    }
+
+    wxString gloss;
+
+    switch( aRoute.gloss )
+    {
+    case HEADS_UP_GLOSS::OFF: gloss = _( "Off" ); break;
+    case HEADS_UP_GLOSS::WEAK: gloss = _( "Weak" ); break;
+    case HEADS_UP_GLOSS::STRONG: gloss = _( "Strong" ); break;
     }
 
     wxString layers = aRoute.layerFrom;
 
     if( !aRoute.layerTo.IsEmpty() && aRoute.layerTo != aRoute.layerFrom )
-        layers += wxS( " > " ) + aRoute.layerTo;
+        layers += wxS( ":" ) + aRoute.layerTo;
 
     const wxString lookAhead = aRoute.isLookAheadOn ? _( "look-ahead on" ) : _( "look-ahead off" );
 
-    return wxString::Format( _( "%s, %s, %s, width %s (%s), via %s / %s, %s, length %s" ), corner, mode, lookAhead,
-                             formatDistance( aUnits, aRoute.trackWidth, true ), source,
-                             formatDistance( aUnits, aRoute.viaDiameter, false ),
-                             formatDistance( aUnits, aRoute.viaDrill, true ), layers,
-                             formatDistance( aUnits, static_cast<double>( aRoute.netLength ), true ) );
+    // Altium's line: corner and conflict mode, the sources, the via and the gloss; commas let it wrap onto rows
+    const wxString modes = wxString::Format(
+            _( "Track %s:%s, %s, [Width From: %s], [Via-Size From: %s], [%s %s], Gloss: %s" ), corner, mode, lookAhead,
+            sourceName( aRoute.widthSource ), sourceName( aRoute.viaSizeSource ), viaType, layers, gloss );
+
+    // and the second: the net as it is routed, with what is being laid, and the track on the cursor
+    wxString lengths = wxString::Format( _( "Track[%s x %s]" ), formatDistance( aUnits, aRoute.trackWidth, true ),
+                                         formatDistance( aUnits, static_cast<double>( aRoute.segmentLength ), true ) );
+
+    if( aRoute.isLengthGaugeShown )
+    {
+        lengths = wxString::Format( _( "Net Length(%s) = %s  " ),
+                                    aRoute.netName.IsEmpty() ? wxString( wxS( "-" ) ) : aRoute.netName,
+                                    formatDistance( aUnits, static_cast<double>( aRoute.netLength ), true ) )
+                  + lengths;
+    }
+
+    std::vector<wxString> rows = WrapAtCommas( modes, HEADS_UP_ROUTE_ROW_CHARACTERS );
+    rows.push_back( lengths );
+
+    return rows;
 }
 
 
@@ -358,11 +473,8 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
 
     if( aState.route )
     {
-        for( const wxString& row :
-             WrapAtCommas( BuildHeadsUpRouteLine( *aState.route, aState.units ), HEADS_UP_ROUTE_ROW_CHARACTERS ) )
-        {
+        for( const wxString& row : BuildHeadsUpRouteLines( *aState.route, aState.units ) )
             lines.push_back( { row, false } );
-        }
     }
 
     if( aState.move )

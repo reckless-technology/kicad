@@ -3819,6 +3819,27 @@ TOOL_ACTION PCB_ACTIONS::routerToggleLoopRemoval( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Toggle Loop Removal" ) )
         .Tooltip( _( "Switch the removal of loops made by the route you lay on or off" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::routerToggleLengthGauge( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.ToggleLengthGauge" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Toggle Length Gauge" ) )
+        .Tooltip( _( "Show or hide the net length in the heads-up display while routing. With no route running, "
+                     "the key does what it does with no command: it makes the display follow the cursor." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerCycleGloss( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.CycleGlossEffort" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Cycle Gloss Effort" ) )
+        .Tooltip( _( "Step the router's optimizer effort through off, weak and strong. With no route running, the "
+                     "key does what it does with no command: it toggles the grid overrides." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerStartAccordion( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.StartAccordion" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Tune Length of the Route" ) )
+        .Tooltip( _( "Finish the route as laid so far and hand over to the length tuner, with the track just laid "
+                     "under the cursor ready to be tuned" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::routerShowTrackWidthMenu( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveRouter.ShowTrackWidthMenu" )
         .Scope( AS_CONTEXT )

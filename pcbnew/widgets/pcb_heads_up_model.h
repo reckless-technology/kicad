@@ -33,6 +33,7 @@
 #include <layer_ids.h>
 #include <math/vector2d.h>
 #include <tools/pcb_measure_model.h>
+#include <router/pns_routing_settings.h>
 #include <tools/pcb_move_modes.h>
 #include <tools/pcb_move_placement.h>
 
@@ -47,6 +48,7 @@ class VIEW;
 
 namespace PNS
 {
+class ITEM_SET;
 class ROUTING_SETTINGS;
 class SIZES_SETTINGS;
 } // namespace PNS
@@ -91,13 +93,38 @@ enum class HEADS_UP_ROUTER_MODE
     HIGHLIGHT_COLLISIONS
 };
 
-/// Where the track width being routed with came from
+/// Where the track width or the via size being routed with came from
 enum class HEADS_UP_WIDTH_SOURCE
 {
     NET_CLASS, ///< the net class of the net, through the design rules
-    USER,      ///< a width chosen from the track and via size list
+    USER,      ///< a size chosen from the track and via size list
     CUSTOM     ///< the custom track and via sizes of the router's size dialog
 };
+
+/// How hard the router glosses the track it lays: the router's optimizer effort, as Altium's gloss strength
+enum class HEADS_UP_GLOSS
+{
+    OFF,   ///< no optimizing (PNS::OE_LOW)
+    WEAK,  ///< merge segments (PNS::OE_MEDIUM)
+    STRONG ///< the full optimizer (PNS::OE_FULL)
+};
+
+/// The kind of via a route places
+enum class HEADS_UP_VIA_TYPE
+{
+    THROUGH,
+    BLIND_BURIED,
+    MICRO
+};
+
+/// The gloss strength the router's optimizer effort stands for
+HEADS_UP_GLOSS HeadsUpGlossFromEffort( PNS::PNS_OPTIMIZATION_EFFORT aEffort );
+
+/// The optimizer effort a gloss strength stands for
+PNS::PNS_OPTIMIZATION_EFFORT EffortFromHeadsUpGloss( HEADS_UP_GLOSS aGloss );
+
+/// The optimizer effort after \a aEffort when the gloss key is pressed: off, weak, strong, and round again
+PNS::PNS_OPTIMIZATION_EFFORT NextGlossEffort( PNS::PNS_OPTIMIZATION_EFFORT aEffort );
 
 /**
  * Which of the three width sources a router is on.
@@ -117,21 +144,47 @@ struct HEADS_UP_ROUTE
     HEADS_UP_WIDTH_SOURCE widthSource = HEADS_UP_WIDTH_SOURCE::NET_CLASS;
     int                   viaDiameter = 0; ///< internal units
     int                   viaDrill = 0;    ///< internal units
+    HEADS_UP_WIDTH_SOURCE viaSizeSource = HEADS_UP_WIDTH_SOURCE::NET_CLASS;
+    HEADS_UP_VIA_TYPE     viaType = HEADS_UP_VIA_TYPE::THROUGH;
+    HEADS_UP_GLOSS        gloss = HEADS_UP_GLOSS::WEAK;
     wxString              layerFrom;
-    wxString              layerTo;       ///< the layer a via takes the route to
-    long long             netLength = 0; ///< internal units
+    wxString              layerTo;                   ///< the layer a via takes the route to
+    wxString              netName;                   ///< the net being routed
+    long long             netLength = 0;             ///< internal units: the net as routed, with what is being laid
+    long long             segmentLength = 0;         ///< internal units: the segment on the cursor
+    bool                  isLengthGaugeShown = true; ///< the net length is said (Shift+G while routing toggles it)
 
     bool operator==( const HEADS_UP_ROUTE& aOther ) const = default;
 };
 
+/// How long the route being laid is, as the router has it now
+struct HEADS_UP_ROUTE_LENGTHS
+{
+    long long laid = 0;    ///< the whole trace being laid, internal units
+    long long segment = 0; ///< its last segment, the one on the cursor, internal units
+};
+
 /**
- * Build the routing line's state from the router's own settings.
+ * The lengths of the trace the router is laying.
+ *
+ * @param aTraces the placer's traces. A differential pair is two lines of the same length, so the first stands for it.
+ */
+HEADS_UP_ROUTE_LENGTHS HeadsUpRouteLengths( const PNS::ITEM_SET& aTraces );
+
+/**
+ * Build the routing lines' state from the router's own settings.
  *
  * @param aIsDiffPair the router is laying a differential pair, so the width is the pair's.
+ * @param aNetName the net being routed.
+ * @param aRoutedNetLength the length of the net before this route, internal units; the route being laid is added.
+ * @param aLengths the route being laid.
+ * @param aIsLengthGaugeShown whether the net length is said.
  */
 HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, const PNS::SIZES_SETTINGS& aSizes,
-                                       bool aIsDiffPair, HEADS_UP_WIDTH_SOURCE aWidthSource, const wxString& aLayerFrom,
-                                       const wxString& aLayerTo, long long aNetLength );
+                                       bool aIsDiffPair, HEADS_UP_WIDTH_SOURCE aWidthSource,
+                                       HEADS_UP_WIDTH_SOURCE aViaSizeSource, const wxString& aLayerFrom,
+                                       const wxString& aLayerTo, const wxString& aNetName, long long aRoutedNetLength,
+                                       const HEADS_UP_ROUTE_LENGTHS& aLengths, bool aIsLengthGaugeShown );
 
 /**
  * A move in progress, as the display's move lines show it. Only what a move has today: the count, the offset, the
@@ -296,8 +349,11 @@ std::vector<wxString> BuildDrcRunBoxLines( const DRC_RUN_BOX_STATE& aState );
 /// The Checking line alone, which the status bar shows as well
 wxString BuildDrcCheckingLine( const wxString& aChecking );
 
-/// The routing line alone
-wxString BuildHeadsUpRouteLine( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits );
+/**
+ * The routing lines alone: first the modes and sources (corner, conflict, width, via size, via, gloss; wrapped at commas
+ * into rows that fit), then the net length with the track being laid.
+ */
+std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits );
 
 /// The cursor's offset from the local origin (what #ACTIONS::resetLocalCoords sets to the cursor)
 VECTOR2D HeadsUpDelta( const VECTOR2D& aCursor, const BASE_SCREEN& aScreen );

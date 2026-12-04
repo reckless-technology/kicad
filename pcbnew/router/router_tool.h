@@ -26,6 +26,7 @@
 #include "pns_tool_base.h"
 #include <board_design_settings.h>
 
+class NETINFO_ITEM;
 class PCB_SELECTION_TOOL;
 class PCB_VIA;
 
@@ -85,6 +86,10 @@ public:
     /// Flip the look-ahead for the session, and the removal of loops (note 5.8)
     int ToggleLookAhead( const TOOL_EVENT& aEvent );
     int ToggleLoopRemoval( const TOOL_EVENT& aEvent );
+
+    /// Show or hide the net length in the heads-up display, and step the optimizer effort: off, weak, strong (5.8)
+    int ToggleLengthGauge( const TOOL_EVENT& aEvent );
+    int CycleGlossEffort( const TOOL_EVENT& aEvent );
 
     /// Pop up the track widths or the via sizes at the cursor
     int ShowTrackWidthMenu( const TOOL_EVENT& aEvent );
@@ -172,6 +177,16 @@ private:
 
     /// The via on the cursor is Altium's key 2 via: the next click places it and the route stays on its layer
     bool m_viaStaysOnLayer;
+
+    /// The net length is said in the heads-up display's routing line; Shift+G while routing flips it, for the session
+    bool m_isLengthGaugeShown = true;
+
+    /// The net the heads-up display last measured, and its length before this route: found once per net, not per move
+    NETINFO_ITEM* m_measuredNet = nullptr;
+    long long     m_measuredNetLength = 0;
+
+    /// Shift+A while routing: the route is finished as laid and the length tuner is started when the loop is left
+    bool m_isHandingOverToTuner = false;
 
     bool                         m_inRouterTool;         // Re-entrancy guard
     bool                         m_inRouteSelected;

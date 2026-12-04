@@ -2015,6 +2015,8 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
     // iteration and its cost dominates at interactive frame rates.
     UI_UPDATE_INTERVAL_GUARD uiGuard( 200 );
 
+    bool handsOverToPairTuner = false;
+
     while( TOOL_EVENT* evt = Wait() )
     {
         // Snapping uses ViewGetLOD(), which uses the layerVisibilityCache.  Catch any visibility
@@ -2083,6 +2085,16 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
                 // Warp the mouse so the user is at the point we managed to route to
                 controls()->WarpMouseCursor( m_router->Placer()->CurrentEnd(), true, true );
             }
+        }
+        else if( evt->IsAction( &PCB_ACTIONS::routerStartAccordion ) )
+        {
+            // Shift+A: the route as laid so far is finished and the length tuner takes over, once the loop is left
+            updateEndItem( *evt );
+            handsOverToPairTuner = m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR;
+            m_isHandingOverToTuner = true;
+
+            m_router->FixRoute( m_endSnapPoint, m_endItem, true, false );
+            break;
         }
         else if( evt->IsAction( &PCB_ACTIONS::routerContinueFromEnd ) )
         {
@@ -2238,6 +2250,15 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
     // The PNS world is now torn down, so it is safe to add a queued staggered stack to the board.
     if( m_pendingViaStack )
         commitPendingViaStack();
+
+    if( m_isHandingOverToTuner )
+    {
+        m_isHandingOverToTuner = false;
+
+        // The tuner picks the track under the cursor, which is the end of the one just laid
+        m_toolMgr->RunAction( handsOverToPairTuner ? PCB_ACTIONS::tuneDiffPair : PCB_ACTIONS::tuneSingleTrack );
+        m_toolMgr->RunAction( ACTIONS::refreshPreview );
+    }
 }
 
 
@@ -2321,6 +2342,44 @@ int ROUTER_TOOL::ToggleLoopRemoval( const TOOL_EVENT& aEvent [[maybe_unused]] )
     PNS::ROUTING_SETTINGS& settings = m_router->Settings();
 
     settings.SetRemoveLoops( !settings.RemoveLoops() );
+    UpdateMessagePanel();
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::ToggleLengthGauge( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    // The key is a context action of the router, and the router is on the tool stack with no route running too: there
+    // it keeps the meaning it has with no command
+    if( !m_router->RoutingInProgress() )
+    {
+        m_toolMgr->RunAction( PCB_ACTIONS::toggleHeadsUpFollow );
+        return 0;
+    }
+
+    m_isLengthGaugeShown = !m_isLengthGaugeShown;
+    updateHeadsUpRoute();
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::CycleGlossEffort( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_router->RoutingInProgress() )
+    {
+        m_toolMgr->RunAction( ACTIONS::toggleGridOverrides );
+        return 0;
+    }
+
+    PNS::ROUTING_SETTINGS& settings = m_router->Settings();
+
+    settings.SetOptimizerEffort( NextGlossEffort( settings.OptimizerEffort() ) );
+
+    // The head of the route is placed again, so that it shows the new effort
+    updateEndItem( aEvent );
+    m_router->Move( m_endSnapPoint, m_endItem );
     UpdateMessagePanel();
 
     return 0;
@@ -4086,6 +4145,7 @@ void ROUTER_TOOL::updateHeadsUpRoute()
 {
     if( m_router->GetState() != PNS::ROUTER::ROUTE_TRACK || !m_router->Placer() )
     {
+        m_measuredNet = nullptr;
         frame()->SetHeadsUpRoute( std::nullopt );
         return;
     }
@@ -4099,14 +4159,24 @@ void ROUTER_TOOL::updateHeadsUpRoute()
     else if( currentLayer == sizes.GetLayerBottom() )
         otherLayer = sizes.GetLayerTop();
 
-    long long           length = 0;
-    const PNS::ITEM_SET traces = m_router->Placer()->Traces();
+    // The net as it is on the board, measured once when the net is first seen: a move of the cursor must not walk
+    // every track of the net again. The route being laid is added to it.
+    wxString netName;
 
-    // A differential pair is two lines of the same length, so the first stands for the net
-    if( traces.Count() > 0 )
+    if( !m_router->GetCurrentNets().empty() )
     {
-        if( const PNS::LINE* line = dynamic_cast<const PNS::LINE*>( traces[0] ) )
-            length = line->CLine().Length();
+        NETINFO_ITEM* net = static_cast<NETINFO_ITEM*>( m_router->GetCurrentNets()[0] );
+
+        if( net != m_measuredNet )
+        {
+            m_measuredNet = net;
+            m_measuredNetLength = 0;
+
+            if( std::optional<HEADS_UP_HIGHLIGHT> measured = HeadsUpHighlight( *board(), net->GetNetCode() ) )
+                m_measuredNetLength = measured->length;
+        }
+
+        netName = net->GetNetname();
     }
 
     const BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
@@ -4114,8 +4184,10 @@ void ROUTER_TOOL::updateHeadsUpRoute()
     frame()->SetHeadsUpRoute( HeadsUpRouteFromRouter(
             m_router->Settings(), sizes, m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR,
             HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassTrack() ),
+            HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassVia() ),
             board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
-            board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), length ) );
+            board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName, m_measuredNetLength,
+            HeadsUpRouteLengths( m_router->Placer()->Traces() ), m_isLengthGaugeShown ) );
 }
 
 
@@ -4283,6 +4355,8 @@ void ROUTER_TOOL::setTransitions()
     Go( &ROUTER_TOOL::CycleRouterMode,        PCB_ACTIONS::cycleRouterMode.MakeEvent() );
     Go( &ROUTER_TOOL::ToggleLookAhead, PCB_ACTIONS::routerToggleLookAhead.MakeEvent() );
     Go( &ROUTER_TOOL::ToggleLoopRemoval, PCB_ACTIONS::routerToggleLoopRemoval.MakeEvent() );
+    Go( &ROUTER_TOOL::ToggleLengthGauge, PCB_ACTIONS::routerToggleLengthGauge.MakeEvent() );
+    Go( &ROUTER_TOOL::CycleGlossEffort, PCB_ACTIONS::routerCycleGloss.MakeEvent() );
     Go( &ROUTER_TOOL::ShowTrackWidthMenu, PCB_ACTIONS::routerShowTrackWidthMenu.MakeEvent() );
     Go( &ROUTER_TOOL::ShowViaSizeMenu, PCB_ACTIONS::routerShowViaSizeMenu.MakeEvent() );
     Go( &ROUTER_TOOL::InlineDrag,             PCB_ACTIONS::routerInlineDrag.MakeEvent() );

@@ -712,20 +712,27 @@ have it.
   arrives as a tool event, so it needs no hook of its own. The lookup ranks pads over vias over tracks over zones over
   footprint bodies, and an item on the active layer over one that is not, and honors layer visibility but not the
   object-kind switches. It does not refresh if the board changes under a still cursor, until the next move.
-- **The routing line.** `ROUTER_TOOL::updateHeadsUpRoute` hands the frame the router's own settings and sizes
-  (`HeadsUpRouteFromRouter`) after every move, click, mode, size or layer command, and clears them when the route ends;
-  the frame keeps the last one only so the display can draw it. Corner mode (free-angle first), router mode, whether look-ahead is on (step 5), track width
-  (the pair's width when routing a pair) with its source, via diameter and drill, the layer and the one a via takes the
-  route to, then the length. The source is custom when the board design settings use the custom size, the net class when
-  they take the width from it and the list otherwise (`HeadsUpWidthSource`). The length is that of the route being laid,
-  not of the whole net, which would walk every track of the board on each move. The line is wrapped at commas into rows
-  of 60 characters.
+- **The routing lines** (rewritten for #218, piece 1, after Altium's `Track 45:HugNPush Obstacles [Width From: Rule Preferred]
+  [Via-Size From: Rule Preferred][Thru 1:2] Gloss: Strong` and `Net Length() = ... Track[40mil x ...]`).
+  `ROUTER_TOOL::updateHeadsUpRoute` hands the frame the router's own settings and sizes (`HeadsUpRouteFromRouter`) after every move,
+  click, mode, size or layer command, and clears them when the route ends; the frame keeps the last one only so the display can
+  draw it. **The first line** says `Track <corner mode>:<router mode>`, whether look-ahead is on (step 5), `[Width From: ...]`,
+  `[Via-Size From: ...]`, `[<via type> <layer>:<layer a via goes to>]` and `Gloss: <strength>`, wrapped at commas into rows of 60
+  characters. Corner mode is free-angle first, then the four corner styles; the router mode is the conflict mode (Shove stands for
+  Altium's Push and HugNPush, 5.8). A source is Custom when the board design settings use the custom size, Net Class when they
+  take the width, or the via size, from it and User Choice otherwise (`HeadsUpWidthSource`, the same function for both). The via
+  type (Thru, Blind, Micro) is the router's sizes settings' `ViaType()`. The gloss is the router's optimizer effort, `OE_LOW`,
+  `OE_MEDIUM` and `OE_FULL` as Off, Weak and Strong (`HeadsUpGlossFromEffort`). **The second line** is `Net Length(<net>) = ...`
+  with `Track[<width> x <length>]`: the net's length as the board holds it, measured once when the net is first seen in a route
+  (`HeadsUpHighlight`, the length calculation of the matched-length rule, vias and pad-to-die included, so never per move), plus the
+  trace being laid (`HeadsUpRouteLengths`, the placer's trace, the first line of a pair), and the track being laid is its width and
+  the length of the segment on the cursor. `Shift+G` hides the net length for the session (5.8); the track stays.
 - **Keys.** `Shift+H` (`pcbnew.Control.toggleHeadsUp`), `Shift+G` (`toggleHeadsUpFollow`) and `Insert`
   (`resetHeadsUpDelta`) are PCB-editor actions. Checked against the table and the sequence roots: `Shift+H` has no other
   owner; a sequence root is a plain letter, so none is a prefix of these. `Shift+G` is also `gridPrev`, which the
   schematic keeps, and in the PCB editors the frame's own action is promoted over a `common.` one on the same key, as
-  `G` already is over `gridNext`; Altium's length gauge on `Shift+G` while routing is not built (6.4), so following
-  holds the key there. **`Space`:** stock KiCad binds `resetLocalCoords` to it. The profile has already taken `Space` in
+  `G` already is over `gridNext`; Altium's length gauge on `Shift+G` while routing is the router's own
+  context action (5.8, #218), so following holds the key everywhere else, the length tuner included. **`Space`:** stock KiCad binds `resetLocalCoords` to it. The profile has already taken `Space` in
   both editors for the in-command rotate keys (context aliases, which run only inside a move or placement), so
   `resetLocalCoords` has had no key under the profile since step 4 and `Space` keeps only that role. **`Insert`** cannot
   go on `resetLocalCoords` itself: it is a `common.` action, and the table's rule would take `Insert` in the schematic
@@ -937,7 +944,24 @@ and the global action that held the key idle stays where it was.
   drawing commands too, so these keys are inert there, and idle `3` is still the 3D viewer.
 - *Differential-pair extras.* None of `5` (via pattern), `Shift+6` (gap source) and `Shift+B` (width and gap sources together) has
   an action in KiCad: the pair's dimensions are chosen in `DIFF_PAIR_MENU` and its dialog, which have no key. Not bound. Likewise
-  not bound are `6` (change via type), the length gauge and the accordions.
+  not bound is `6` (change via type); the length gauge, the gloss effort and the accordion are in the next item.
+- *Gauge, gloss and accordion* (#218, piece 1), three context actions of the router tool, none with a key in stock KiCad:
+  `Shift+G` is `ToggleLengthGauge`, `Ctrl+Shift+G` (Altium's Shift+Ctrl+G) is `CycleGlossEffort` and `Shift+A` is `StartAccordion`.
+  **Which key means what:** `Shift+G` is idle the heads-up display following the cursor (5.7) and `Ctrl+Shift+G` the grid overrides;
+  the table binds both to their own actions already, so nothing is given back. The router is on the tool stack with no route
+  running too (after `P` `T`, before the first click), and a key bound to a context action runs it there, so the two toggles run
+  the idle action themselves when `RoutingInProgress()` is false: `Shift+G` still makes the display follow the cursor and
+  `Ctrl+Shift+G` still toggles the grid overrides, and `Shift+A` has no idle meaning. *The gauge* is the net-length half of the second
+  heads-up line, shown by default and hidden for the session (a member of the router tool, not a stored setting): in Altium's
+  capture the gauge is that readout, so no on-canvas drawing is built. *The gloss* steps the stored optimizer effort
+  (`tools.pns.effort`, the router dialog's setting), Off, Weak, Strong and round, as the conflict mode cycle steps and stores the
+  mode, and places the head of the route again so the picture follows; Weak is KiCad's default. **The accordion hands over, it does
+  not run inside the route:** KiCad's tuner is the drawing tool's picker (`DRAWING_TOOL::PlaceTuningPattern`), which hovers a
+  track, takes one click to start the pattern on it and a second to size it, and its `PNS::ROUTER` is the generator tool's own, not
+  the interactive router's. `Shift+A` therefore finishes the route as laid (the code of a double-click), leaves the route loop,
+  and runs `tuneSingleTrack` (`tuneDiffPair` for a pair) followed by a refresh of the preview, so that the track just laid, under
+  the cursor, is already the one picked. That needs no change of the router; what Altium does beyond it, growing the accordion from
+  the live end of an unfinished route, would be one, and is not built.
 - *Keys the table takes and gives back.* A key the table binds is taken from every other action of the editor. The new router keys
   would have taken `Shift+R` (`rotateCw`), `Shift+W` (`trackWidthDec`), `Shift+V` (`layerPairPresetsCycle`), `Ctrl+L`
   (`lengthTunerSettings`) and `9` (`tuneSkew`) from idle editing, so each is bound again to its own action. Idle, those keys are
@@ -1661,7 +1685,10 @@ Routing, from the list in section 3.4:
 | `Tab` | edit width and via | `InteractiveRouter.CustomTrackViaSize` | = |
 | `Shift+F1`, `` ` `` | key list | router context menu at the cursor | new (5.5) |
 | right-click, `Esc` | drop this route, stay in routing | `cancelInteractive` | new (5.5) |
-| `L`, `/`, `7`, `8`, `Shift+F`, `Shift+A`, `Shift+G`, `Shift+T`, `Ctrl+W` | switch layer of trace, fanout via, next target, select transition, follow mode, accordions, length gauge, subnet swap, clearance boundaries | - | - |
+| `Shift+G` | length gauge: show or hide the net length in the heads-up display's routing line | `InteractiveRouter.ToggleLengthGauge` | new (#218), while routing only; idle it follows the cursor |
+| `Ctrl+Shift+G` | gloss effort: off, weak, strong | `InteractiveRouter.CycleGlossEffort` | new (#218), while routing only; idle it toggles the grid overrides |
+| `Shift+A` | accordion: finish the route and tune its length | `InteractiveRouter.StartAccordion` | new (#218): hands over to `tuneSingleTrack` or `tuneDiffPair` with the track just laid picked (5.8) |
+| `L`, `/`, `7`, `8`, `Shift+F`, `Shift+T`, `Ctrl+W` | switch layer of trace, fanout via, next target, select transition, follow mode, subnet swap, clearance boundaries | - | - |
 
 ### 6.5 3D viewer
 

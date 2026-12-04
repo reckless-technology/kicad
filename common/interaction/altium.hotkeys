@@ -16,7 +16,7 @@
 #   - The in-command keys (Space, Shift+Space, L, X, Y and Tab, and the router's and the length tuner's) are bound below to
 #     context actions and aliases, which act only while the command they belong to runs; with no command running, those keys mean what they mean idle.
 #   - Routing keys that Altium has and KiCad's router has no action for: `6` (via type), `5`, `Shift+6` and `Shift+B` (the
-#     differential pair's via pattern and sources), the length gauge and the accordions (5.8, as built).
+#     differential pair's via pattern and sources), and the subnet swap (5.8, as built).
 #   - Anything that needs a new action and is not built yet: in-place editing.
 #   - Ctrl+Space, the flip of the corner of the wires being dragged: the drag builds its corners as the pointer moves and
 #     keeps no posture to flip (docs/reckless/altium-style.md, 5.9, as built).
@@ -202,6 +202,13 @@ pcbnew.InteractiveRouter.ToggleLookAhead	1
 pcbnew.InteractiveRouter.ToggleLoopRemoval	Shift+D
 pcbnew.InteractiveRouter.ShowTrackWidthMenu	Shift+W
 pcbnew.InteractiveRouter.ShowViaSizeMenu	Shift+V
+# Shift+G shows or hides the net length in the heads-up display's routing line, Ctrl+Shift+G steps the optimizer effort (off,
+# weak, strong) and Shift+A finishes the route and hands over to the length tuner (5.8). Idle, Shift+G is the heads-up display
+# following the cursor and Ctrl+Shift+G the grid overrides, both bound again below and above: these act only while a route
+# runs, and with the router on the stack and no route they run the idle action themselves
+pcbnew.InteractiveRouter.ToggleLengthGauge	Shift+G
+pcbnew.InteractiveRouter.CycleGlossEffort	Ctrl+Shift+G
+pcbnew.InteractiveRouter.StartAccordion	Shift+A
 pcbnew.InteractiveRouter.cycleRouterModeWhileRouting	Shift+R
 pcbnew.InteractiveRouter.trackWidthIncWhileRouting	3
 pcbnew.InteractiveRouter.viaSizeIncWhileRouting	4
