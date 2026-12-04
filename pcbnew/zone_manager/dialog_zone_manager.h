@@ -87,6 +87,11 @@ protected:
     void OnMoveDownClick( wxCommandEvent& aEvent ) override;
     void OnMoveBottomClick( wxCommandEvent& aEvent ) override;
     void OnDeleteClick( wxCommandEvent& aEvent ) override;
+
+    /// Shelve or restore the selected pour (Altium's Shelving...): the change is made on the dialog's copy and lands
+    /// with OK, like every other edit here.
+    void OnShelveClick( wxCommandEvent& aEvent );
+    void OnRestoreClick( wxCommandEvent& aEvent );
     void OnAutoAssignClick( wxCommandEvent& aEvent ) override;
     void OnFilterCtrlCancel( wxCommandEvent& aEvent ) override;
     void OnFilterCtrlSearch( wxCommandEvent& aEvent ) override;
@@ -121,5 +126,7 @@ private:
     bool                                  m_isFillingZones;
     bool                                  m_zoneFillComplete;
     std::vector<ZONE*>                    m_zonesToDelete;
+    wxButton*                             m_btnShelve = nullptr;
+    wxButton*                             m_btnRestore = nullptr;
     bool                                  m_canvasSelectReady;
 };

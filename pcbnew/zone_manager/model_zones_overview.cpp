@@ -27,6 +27,7 @@
 #include <pcb_edit_frame.h>
 #include <wx/variant.h>
 #include "model_zones_overview.h"
+#include <zone_pour_state.h>
 
 
 wxDEFINE_EVENT( EVT_ZONES_OVERVIEW_COUNT_CHANGE, wxCommandEvent );
@@ -138,6 +139,15 @@ void MODEL_ZONES_OVERVIEW::GetValueByRow( wxVariant& aVariant, unsigned aRow, un
                                                              wxSize( LAYER_BAR_WIDTH, LAYER_BAR_HEIGHT ) ) );
         break;
     }
+
+    case AREA:
+        aVariant = m_frame->MessageTextFromValue( const_cast<ZONE&>( cur ).CalculateOutlineArea(), true,
+                                                  EDA_DATA_TYPE::AREA );
+        break;
+
+    case SHELVED: aVariant = cur.IsShelved() ? _( "Yes" ) : _( "No" ); break;
+
+    case MODIFIED: aVariant = POLYGON_POURS::IsModified( cur ) ? _( "Yes" ) : _( "No" ); break;
 
     default:
         break;

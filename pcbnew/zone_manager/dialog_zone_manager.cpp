@@ -42,6 +42,8 @@
 #include <string_utils.h>
 #include <zone_filler.h>
 #include <zone_utils.h>
+#include <zone_pour_state.h>
+#include <wx/button.h>
 
 #include <zone_manager/model_zones_overview.h>
 #include <dialogs/panel_zone_properties.h>
@@ -70,6 +72,16 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
     m_btnDelete->SetBitmap( KiBitmapBundle( BITMAPS::small_trash ) );
     m_btnAutoAssign->SetBitmap( KiBitmapBundle( BITMAPS::small_sort_desc ) );
 
+    m_btnShelve = new wxButton( m_listPanel, wxID_ANY, _( "Shelve" ) );
+    m_btnShelve->SetToolTip( _( "Hide the selected polygon pour and remove its fill" ) );
+    m_btnRestore = new wxButton( m_listPanel, wxID_ANY, _( "Restore" ) );
+    m_btnRestore->SetToolTip( _( "Show the selected shelved polygon pour again, unpoured" ) );
+    m_sizerZoneOP->Add( 30, 0, 0, 0, 5 );
+    m_sizerZoneOP->Add( m_btnShelve, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+    m_sizerZoneOP->Add( m_btnRestore, 0, wxALIGN_CENTER_VERTICAL, 5 );
+    m_btnShelve->Bind( wxEVT_BUTTON, &DIALOG_ZONE_MANAGER::OnShelveClick, this );
+    m_btnRestore->Bind( wxEVT_BUTTON, &DIALOG_ZONE_MANAGER::OnRestoreClick, this );
+
     m_panelZoneProperties = new PANEL_ZONE_PROPERTIES( m_zonePanel, aParent, m_zoneSettingsBag );
     m_sizerProperties->Add( m_panelZoneProperties, 1,  wxEXPAND, 5 );
 
@@ -77,12 +89,25 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
     m_sizerPreview->Add( m_zonePreviewNotebook, 1, wxBOTTOM | wxLEFT | wxRIGHT | wxEXPAND, 5 );
     m_sizerPreview->Layout();
 
+    // room for the Area, Shelved and Modified columns beside Name, Net and Layers
+    m_listPanel->SetMinSize( wxSize( FromDIP( 470 ), -1 ) );
+
     for( const auto& [k, v] : MODEL_ZONES_OVERVIEW::GetColumnNames() )
     {
+        int width = wxCOL_WIDTH_DEFAULT;
+
+        switch( k )
+        {
+        case MODEL_ZONES_OVERVIEW::AREA: width = FromDIP( 110 ); break;
+        case MODEL_ZONES_OVERVIEW::SHELVED: width = FromDIP( 70 ); break;
+        case MODEL_ZONES_OVERVIEW::MODIFIED: width = FromDIP( 75 ); break;
+        default: break;
+        }
+
         if( k == MODEL_ZONES_OVERVIEW::LAYERS )
             m_viewZonesOverview->AppendIconTextColumn( v, k, wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_DEFAULT );
         else
-            m_viewZonesOverview->AppendTextColumn( v, k, wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_DEFAULT );
+            m_viewZonesOverview->AppendTextColumn( v, k, wxDATAVIEW_CELL_INERT, width );
     }
 
     m_modelZonesOverview = new MODEL_ZONES_OVERVIEW( this, m_pcbFrame, m_zoneSettingsBag );
@@ -370,8 +395,12 @@ void DIALOG_ZONE_MANAGER::OnOk( wxCommandEvent& aEvt )
 
         *zone = *zoneClone;
 
+        // A pour shelved here has no fill to put back
         for( const auto& [ layer, fill ] : filled_zone_to_restore )
-            zone->SetFilledPolysList( layer, *fill );
+        {
+            if( !zone->IsShelved() )
+                zone->SetFilledPolysList( layer, *fill );
+        }
     }
 
     aEvt.Skip();
@@ -454,6 +483,30 @@ void DIALOG_ZONE_MANAGER::OnMoveDownClick( wxCommandEvent& aEvent [[maybe_unused
 void DIALOG_ZONE_MANAGER::OnMoveBottomClick( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     MoveSelectedZonePriority( ZONE_INDEX_MOVEMENT::MOVE_TO_BOTTOM );
+}
+
+
+void DIALOG_ZONE_MANAGER::OnShelveClick( wxCommandEvent& aEvent [[maybe_unused]] )
+{
+    if( ZONE* clone = m_modelZonesOverview->GetZone( m_viewZonesOverview->GetSelection() ) )
+    {
+        POLYGON_POURS::Shelve( *clone );
+        m_modelZonesOverview->RowChanged(
+                m_modelZonesOverview->GetRow( m_modelZonesOverview->GetItemByZone( clone ) ) );
+    }
+}
+
+
+void DIALOG_ZONE_MANAGER::OnRestoreClick( wxCommandEvent& aEvent [[maybe_unused]] )
+{
+    if( ZONE* clone = m_modelZonesOverview->GetZone( m_viewZonesOverview->GetSelection() ) )
+    {
+        if( clone->IsShelved() )
+            POLYGON_POURS::Restore( *clone );
+
+        m_modelZonesOverview->RowChanged(
+                m_modelZonesOverview->GetRow( m_modelZonesOverview->GetItemByZone( clone ) ) );
+    }
 }
 
 
