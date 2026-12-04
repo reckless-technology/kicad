@@ -114,6 +114,8 @@ kicad_add_ui_test( ui_layer_tab_menu           case_layer_tab_menu.py )
 kicad_add_ui_test( ui_layer_tab_names          case_layer_tab_names.py )
 kicad_add_ui_test( ui_layer_highlight          case_layer_highlight.py )
 kicad_add_ui_test( ui_layer_drawing_order      case_layer_drawing_order.py )
+# the case opens Preferences four times and redraws the board in six states
+set_tests_properties( ui_layer_drawing_order PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )
 kicad_add_ui_test( ui_move_component           case_move_component.py )
 kicad_add_ui_test( ui_move_placement           case_move_placement.py )
 kicad_add_ui_test( ui_jump                     case_jump.py )

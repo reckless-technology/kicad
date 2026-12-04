@@ -95,14 +95,27 @@ PANEL_DISPLAY_OPTIONS::PANEL_DISPLAY_OPTIONS( wxWindow* aParent, APP_SETTINGS_BA
 void PANEL_DISPLAY_OPTIONS::createLayerDrawingOrderControls()
 {
     // The list is Altium's Layer Drawing Order: the layer classes, the one drawn on top first, and three buttons
-    wxWindow* page = m_optionsBook->GetPage( 1 );
+    wxWindow* page = this;
 
-    // The page's one column of groups ends with a spacer that takes the spare height; the new group goes in before it
-    wxSizer* pageSizer = page->GetSizer()->GetItem( static_cast<size_t>( 0 ) )->GetSizer();
-    size_t   position = pageSizer->GetItemCount() - 1;
+    // The new group goes at the foot of the left column (grid, cursor, pads and clearance outlines), which has height
+    // to spare; the right column holds the page's other groups and is full
+    wxSizer* pageSizer = GetSizer()
+                                 ->GetItem( static_cast<size_t>( 0 ) )
+                                 ->GetSizer()
+                                 ->GetItem( static_cast<size_t>( 0 ) )
+                                 ->GetSizer();
+    size_t   position = pageSizer->GetItemCount();
+
+    // The last group of the column (pads and clearance outlines) stretches to fill the column; it keeps its own height
+    // now, which gives the list the room
+    if( wxSizer* padsSizer = pageSizer->GetItem( position - 1 )->GetSizer() )
+    {
+        for( wxSizerItem* item : padsSizer->GetChildren() )
+            item->SetProportion( 0 );
+    }
 
     wxStaticText* label = new wxStaticText( page, wxID_ANY, _( "Layer Drawing Order" ) );
-    pageSizer->Insert( position++, label, 0, wxTOP | wxRIGHT | wxLEFT, 13 );
+    pageSizer->Insert( position++, label, 0, wxTOP | wxRIGHT | wxLEFT, 18 );
     pageSizer->Insert( position++,
                        new wxStaticLine( page, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL ), 0,
                        wxEXPAND | wxTOP | wxBOTTOM, 2 );
@@ -113,9 +126,9 @@ void PANEL_DISPLAY_OPTIONS::createLayerDrawingOrderControls()
     m_layerOrderList->SetName( wxS( "LayerDrawingOrderList" ) );
     m_layerOrderList->SetToolTip( _( "The layer class at the top of the list is drawn on top." ) );
 
-    // A smaller face lets all sixteen classes show without a scroll bar on this page, which has little room left
+    // A smaller face lets more of the sixteen classes show; the list scrolls for the rest
     m_layerOrderList->SetFont( m_layerOrderList->GetFont().Smaller() );
-    m_layerOrderList->SetMinSize( wxSize( FromDIP( 190 ), 16 * FromDIP( 22 ) + FromDIP( 4 ) ) );
+    m_layerOrderList->SetMinSize( wxSize( FromDIP( 190 ), 7 * FromDIP( 22 ) + FromDIP( 4 ) ) );
     row->Add( m_layerOrderList, 1, wxEXPAND | wxALL, 5 );
 
     wxBoxSizer* buttons = new wxBoxSizer( wxVERTICAL );
