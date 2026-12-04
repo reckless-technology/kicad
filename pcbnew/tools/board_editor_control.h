@@ -74,6 +74,9 @@ public:
     /// Find Similar Objects: from a template the user clicks, or from the selected object.
     int FindSimilar( const TOOL_EVENT& aEvent );
 
+    /// Tools > Cross Probe: pick objects one after another and show each in the schematic editor, until right-click
+    int CrossProbe( const TOOL_EVENT& aEvent );
+
     int BoardSetup( const TOOL_EVENT& aEvent );
     int PredefinedSizes( const TOOL_EVENT& aEvent );
 

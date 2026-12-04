@@ -2683,14 +2683,17 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_SCH::handleSyncSelection(
 
     SyncSelectionResponse response;
 
-    const CROSS_PROBING_SETTINGS& settings = frame()->eeconfig()->m_CrossProbing;
+    const SELECTION_SYNC_PLAN plan = PlanSelectionSync( kiapi::common::SelectionSyncContext( aCtx.Request.context() ),
+                                                        Pgm().GetCommonSettings()->m_Navigation );
 
-    if( !settings.on_selection && aCtx.Request.context() != SyncSelectionContext::SSC_EXPLICIT )
+    if( !plan.isAccepted )
     {
         response.set_status( CPS_DISABLED );
-        response.set_message( "implicit selection sync disabled by user" );
+        response.set_message( "selection sync disabled by user" );
         return response;
     }
+
+    const bool isExplicit = aCtx.Request.context() == SyncSelectionContext::SSC_EXPLICIT;
 
     // A request carrying no items asks for nothing to be selected, so there is nothing to find.
     if( aCtx.Request.items_size() == 0 )
@@ -2714,7 +2717,23 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_SCH::handleSyncSelection(
 
         frame()->SetSyncingSelection( true ); // recursion guard
 
-        frame()->GetToolManager()->GetTool<SCH_SELECTION_TOOL>()->SyncSelection( sheetPath, focusItem, items );
+        if( isExplicit )
+        {
+            frame()->GetToolManager()->GetTool<SCH_SELECTION_TOOL>()->SyncSelection( sheetPath, focusItem, items );
+        }
+        else if( !plan.mayChangeSheet && sheetPath != frame()->GetCurrentSheet() )
+        {
+            // An object on a sheet that is not open: the mode changes no sheet, so nothing here is selected
+            frame()->GetToolManager()->GetTool<SCH_SELECTION_TOOL>()->SyncSelection( std::nullopt, nullptr, {} );
+        }
+        else
+        {
+            frame()->GetToolManager()->GetTool<SCH_SELECTION_TOOL>()->SyncSelectionWithPlan( sheetPath, focusItem,
+                                                                                             items, plan );
+
+            if( plan.doesFocusDocument && frame()->IsShownOnScreen() )
+                frame()->Raise();
+        }
 
         frame()->SetSyncingSelection( false );
 

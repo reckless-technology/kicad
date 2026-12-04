@@ -35,6 +35,8 @@
 #include <math/vector2d.h>
 #include <math/vector3.h>
 #include <gal/color4d.h>
+#include <api/common/commands/cross_probe_commands.pb.h>
+#include <navigation.h>
 
 class LINE_ENDING;
 class SHAPE_LINE_CHAIN;
@@ -55,6 +57,17 @@ extern const KICOMMON_API wxChar* const traceApi;
 
 namespace kiapi::common
 {
+
+/// What a SyncSelection of this context does to the editor that receives it, see PlanSelectionSync()
+inline SELECTION_SYNC_CONTEXT SelectionSyncContext( commands::SyncSelectionContext aContext )
+{
+    switch( aContext )
+    {
+    case commands::SyncSelectionContext::SSC_CROSS_PROBE: return SELECTION_SYNC_CONTEXT::CROSS_PROBE;
+    case commands::SyncSelectionContext::SSC_EXPLICIT: return SELECTION_SYNC_CONTEXT::EXPLICIT;
+    default: return SELECTION_SYNC_CONTEXT::CROSS_SELECT;
+    }
+}
 
 KICOMMON_API ApiResponseStatus MakeResponseStatus( ApiStatusCode aCode, const std::string& aMessage = "" );
 

@@ -1923,7 +1923,7 @@ KIGFX::VC_SETTINGS EDA_DRAW_PANEL_GAL::GetVcSettings()
     vcSettings.m_warpCursor = cfg->m_Input.center_on_zoom;
     vcSettings.m_focusFollowSchPcb = cfg->m_Input.focus_follow_sch_pcb;
     vcSettings.m_autoPanSettingEnabled = cfg->m_Input.auto_pan;
-    vcSettings.m_autoPanAcceleration = static_cast<float>( cfg->m_Input.auto_pan_acceleration );
+    vcSettings.m_autoPanPixelsPerSecond = static_cast<float>( cfg->m_Input.auto_pan_speed );
     vcSettings.m_horizontalPan = cfg->m_Input.horizontal_pan;
     vcSettings.m_zoomAcceleration = cfg->m_Input.zoom_acceleration;
     vcSettings.m_zoomSpeed = cfg->m_Input.zoom_speed;

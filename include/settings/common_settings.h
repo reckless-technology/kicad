@@ -111,7 +111,10 @@ public:
     {
         bool focus_follow_sch_pcb;
         bool auto_pan;
-        int  auto_pan_acceleration;
+
+        /// How fast auto pan scrolls once the pointer is well past the edge of the canvas, in screen pixels a second.
+        /// Nearer the edge it scrolls slower (the adaptive style).
+        int  auto_pan_speed;
         bool center_on_zoom;
         bool immediate_actions;
         bool warp_mouse_on_move;
@@ -146,6 +149,38 @@ public:
 
         bool reverse_scroll_zoom;
         bool reverse_scroll_pan_h;
+    };
+
+    /// Which objects Cross Select Mode mirrors into the other editor (Altium's "Objects for cross selection").
+    struct CROSS_SELECT_KINDS
+    {
+        bool components;
+        bool nets;
+        bool pins;
+    };
+
+    /**
+     * Cross Select Mode: what is selected in one editor is selected in the other at once. The sub-options only apply
+     * while the mode is on, and all of them are off by default.
+     */
+    struct CROSS_SELECT
+    {
+        bool enabled;        ///< The mode itself (Shift+Ctrl+X)
+        bool dimming;        ///< Dim what the mirrored selection leaves out
+        bool zooming;        ///< Zoom the other editor to the mirrored selection
+        bool reposition;     ///< Center the other editor on the mirrored component, without zooming (Ctrl+Shift+Y)
+        bool focus_document; ///< Bring the other editor's window forward if it is showing
+        CROSS_SELECT_KINDS kinds;
+    };
+
+    /// Preferences > Common > Navigation, the counterpart of Altium's Preferences > System > Navigation.
+    struct NAVIGATION
+    {
+        bool         highlight_zoom;        ///< Cross Probe zooms the other editor in on the object
+        int          highlight_zoom_level;  ///< 0 (far) to 100 (close): how tightly it zooms
+        bool         highlight_dim;         ///< Cross Probe dims everything but the object
+        int          highlight_dim_percent; ///< 0 (none) to 100 (invisible): how far the rest is dimmed
+        CROSS_SELECT cross_select;
     };
 
     struct SPACEMOUSE
@@ -297,6 +332,7 @@ public:
     AUTO_BACKUP         m_Backup;
     ENVIRONMENT         m_Env;
     INPUT               m_Input;
+    NAVIGATION             m_Navigation;
     SPACEMOUSE          m_SpaceMouse;
     GRAPHICS            m_Graphics;
     SESSION             m_Session;

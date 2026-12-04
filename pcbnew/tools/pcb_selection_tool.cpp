@@ -559,6 +559,18 @@ const void* PCB_SELECTION_TOOL::memoryDocument()
 
 void PCB_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* aItems )
 {
+    applyItemMask( aItems, KIGFX::PCB_RENDER_SETTINGS::ITEM_MASK_OPACITY );
+}
+
+
+void PCB_SELECTION_TOOL::DimAllBut( const EDA_ITEMS& aItems, double aKeepFraction )
+{
+    applyItemMask( &aItems, aKeepFraction );
+}
+
+
+void PCB_SELECTION_TOOL::applyItemMask( const EDA_ITEMS* aItems, double aKeepFraction )
+{
     KIGFX::PCB_PAINTER*         painter = static_cast<KIGFX::PCB_PAINTER*>( view()->GetPainter() );
     KIGFX::PCB_RENDER_SETTINGS* settings = painter->GetSettings();
     bool                        isChanged = true;
@@ -570,7 +582,7 @@ void PCB_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* aItems )
         for( EDA_ITEM* item : *aItems )
             masked.insert( item->m_Uuid );
 
-        settings->SetItemMask( std::move( masked ) );
+        settings->SetItemMask( std::move( masked ), aKeepFraction );
     }
     else
     {
@@ -4036,7 +4048,15 @@ int PCB_SELECTION_TOOL::syncSelectionWithNets( const TOOL_EVENT& aEvent )
 }
 
 
-void PCB_SELECTION_TOOL::doSyncSelection( const std::vector<BOARD_ITEM*>& aItems, bool aWithNets )
+void PCB_SELECTION_TOOL::SyncSelectionWithPlan( const std::vector<BOARD_ITEM*>& aItems, bool aWithNets,
+                                                const SELECTION_SYNC_PLAN& aPlan )
+{
+    doSyncSelection( aItems, aWithNets, &aPlan );
+}
+
+
+void PCB_SELECTION_TOOL::doSyncSelection( const std::vector<BOARD_ITEM*>& aItems, bool aWithNets,
+                                          const SELECTION_SYNC_PLAN* aPlan )
 {
     if( m_selection.Front() && m_selection.Front()->IsMoving() )
         return;
@@ -4060,7 +4080,25 @@ void PCB_SELECTION_TOOL::doSyncSelection( const std::vector<BOARD_ITEM*>& aItems
 
     BOX2I bbox = m_selection.GetBoundingBox();
 
-    if( bbox.GetWidth() != 0 && bbox.GetHeight() != 0 )
+    if( aPlan )
+    {
+        // Cross Probe and Cross Select Mode: the Navigation preferences say what happens, not the editor's own options
+        if( bbox.GetWidth() != 0 && bbox.GetHeight() != 0 )
+        {
+            if( aPlan->doesZoom )
+                m_frame->ZoomToNavigationBox( bbox, aPlan->zoomLevel );
+            else if( aPlan->doesReposition )
+                m_frame->CenterViewOn( bbox.Centre() );
+        }
+
+        if( aPlan->isDimmed && m_selection.Size() > 0 )
+        {
+            EDA_ITEMS kept( m_selection.begin(), m_selection.end() );
+
+            DimAllBut( kept, DimmedKeepFraction( aPlan->dimmingPercent ) );
+        }
+    }
+    else if( bbox.GetWidth() != 0 && bbox.GetHeight() != 0 )
     {
         if( m_frame->GetPcbNewSettings()->m_CrossProbing.center_on_items )
         {
@@ -4075,6 +4113,8 @@ void PCB_SELECTION_TOOL::doSyncSelection( const std::vector<BOARD_ITEM*>& aItems
 
     if( m_selection.Size() > 0 )
         m_toolMgr->ProcessEvent( EVENTS::SelectedEvent );
+    else if( aPlan )
+        m_toolMgr->ProcessEvent( EVENTS::ClearedEvent ); // the quiet clear above told the panels nothing
 }
 
 

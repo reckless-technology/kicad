@@ -57,6 +57,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
         m_Backup(),
         m_Env(),
         m_Input(),
+        m_Navigation(),
         m_SpaceMouse(),
         m_Graphics(),
         m_Session(),
@@ -260,10 +261,35 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "input.focus_follow_sch_pcb",
             &m_Input.focus_follow_sch_pcb, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.auto_pan", &m_Input.auto_pan, false ) );
+    // Altium's Autopan Options: on, Adaptive, 1200 pixels a second
+    m_params.emplace_back( new PARAM<bool>( "input.auto_pan", &m_Input.auto_pan, true ) );
 
-    m_params.emplace_back( new PARAM<int>( "input.auto_pan_acceleration",
-            &m_Input.auto_pan_acceleration, 5 ) );
+    m_params.emplace_back( new PARAM<int>( "input.auto_pan_speed", &m_Input.auto_pan_speed, 1200, 100, 5000 ) );
+
+    // Navigation, from Altium's Preferences > System > Navigation (capture of #224): highlight by zooming (Close) and
+    // dimming (about 80 %), and Cross Select Mode off with every sub-option off and the three kinds on
+    m_params.emplace_back( new PARAM<bool>( "navigation.highlight_zoom", &m_Navigation.highlight_zoom, true ) );
+    m_params.emplace_back(
+            new PARAM<int>( "navigation.highlight_zoom_level", &m_Navigation.highlight_zoom_level, 100, 0, 100 ) );
+    m_params.emplace_back( new PARAM<bool>( "navigation.highlight_dim", &m_Navigation.highlight_dim, true ) );
+    m_params.emplace_back(
+            new PARAM<int>( "navigation.highlight_dim_percent", &m_Navigation.highlight_dim_percent, 80, 0, 100 ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "navigation.cross_select.enabled", &m_Navigation.cross_select.enabled, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "navigation.cross_select.dimming", &m_Navigation.cross_select.dimming, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "navigation.cross_select.zooming", &m_Navigation.cross_select.zooming, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "navigation.cross_select.reposition", &m_Navigation.cross_select.reposition, false ) );
+    m_params.emplace_back( new PARAM<bool>( "navigation.cross_select.focus_document",
+                                            &m_Navigation.cross_select.focus_document, false ) );
+    m_params.emplace_back( new PARAM<bool>( "navigation.cross_select.components",
+                                            &m_Navigation.cross_select.kinds.components, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "navigation.cross_select.nets", &m_Navigation.cross_select.kinds.nets, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "navigation.cross_select.pins", &m_Navigation.cross_select.kinds.pins, true ) );
 
     m_params.emplace_back( new PARAM<bool>( "input.center_on_zoom",
             &m_Input.center_on_zoom, true ) );

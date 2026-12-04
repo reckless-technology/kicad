@@ -2336,7 +2336,8 @@ void BOARD_EDITOR_CONTROL::doCrossProbePcbToSch( const TOOL_EVENT& aEvent, bool 
     if( aEvent.Matches( EVENTS::PointSelectedEvent ) )
         focusItem = selection.GetLastAddedItem();
 
-    m_frame->SendSelectItemsToSch( selection.GetItems(), focusItem, aForce );
+    m_frame->SendSelectItemsToSch( selection.GetItems(), focusItem,
+                                   aForce ? SELECTION_SYNC_CONTEXT::EXPLICIT : SELECTION_SYNC_CONTEXT::CROSS_SELECT );
 
     // Update 3D viewer highlighting
     m_frame->Update3DView( false, frame()->GetPcbNewSettings()->IsLive3DRefreshOn() );
@@ -2569,6 +2570,57 @@ int BOARD_EDITOR_CONTROL::FindSimilar( const TOOL_EVENT& aEvent )
 }
 
 
+int BOARD_EDITOR_CONTROL::CrossProbe( const TOOL_EVENT& aEvent )
+{
+    PCB_PICKER_TOOL* picker = m_toolMgr->GetTool<PCB_PICKER_TOOL>();
+
+    Activate();
+
+    picker->SetCursor( KICURSOR::BULLSEYE );
+    picker->SetSnapping( false );
+    picker->ClearHandlers();
+
+    picker->SetClickHandler(
+            [this]( const VECTOR2D& aPosition ) -> bool
+            {
+                HOVER_PICKER hover( m_toolMgr );
+
+                BOARD_ITEM* item = hover.Pick( VECTOR2I( aPosition ),
+                                               []( BOARD_ITEM& )
+                                               {
+                                                   return true;
+                                               } );
+
+                // A footprint's text and graphics are probed as the footprint they belong to
+                if( item && item->Type() != PCB_PAD_T && item->GetParentFootprint() )
+                    item = item->GetParentFootprint();
+
+                if( item )
+                {
+                    std::deque<EDA_ITEM*> items = { item };
+
+                    m_frame->SendSelectItemsToSch( items, nullptr, SELECTION_SYNC_CONTEXT::CROSS_PROBE );
+                }
+
+                // The probe goes on until a right-click or Esc ends it
+                return true;
+            } );
+
+    picker->SetFinalizeHandler(
+            [this]( const int& )
+            {
+                m_frame->DisplayToolMsg( wxEmptyString );
+            } );
+
+    m_toolMgr->RunAction( ACTIONS::pickerTool, &aEvent );
+
+    // Altium prompts in the status bar
+    m_frame->DisplayToolMsg( _( "Choose Navigation Point" ) );
+
+    return 0;
+}
+
+
 void BOARD_EDITOR_CONTROL::showFindSimilarDialog( EDA_ITEM* aTemplate )
 {
     FIND_SIMILAR criteria( aTemplate,
@@ -2658,6 +2710,7 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::FindNext,               ACTIONS::findPrevious.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::FindByProperties, PCB_ACTIONS::findByProperties.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::FindSimilar, PCB_ACTIONS::findSimilar.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::CrossProbe, PCB_ACTIONS::crossProbe.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::FindSimilar, PCB_ACTIONS::findSimilarFromSelection.MakeEvent() );
 
     Go( &BOARD_EDITOR_CONTROL::OpenNonKicadBoard,      PCB_ACTIONS::openNonKicadBoard.MakeEvent() );

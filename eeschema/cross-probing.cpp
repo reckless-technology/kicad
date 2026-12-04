@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <set>
 #include <wx/tokenzr.h>
 #include <api/api_utils.h>
 #include <api/common/commands/cross_probe_commands.pb.h>
@@ -34,6 +35,7 @@
 #include <reporter.h>
 #include <connectivity/conn_navigation.h>
 #include <connectivity/conn_netchain_manager.h>
+#include <navigation.h>
 #include <sch_netchain.h>
 #include <sch_sheet.h>
 #include <sch_symbol.h>
@@ -263,9 +265,6 @@ void SCH_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
         return;
     }
 
-    if( !crossProbingSettings.on_selection )
-        return;
-
     if( text == nullptr )
         return;
 
@@ -329,9 +328,22 @@ void SCH_EDIT_FRAME::HandleRemoteNetHighlight( const wxString& aNetName )
 }
 
 
-void SCH_EDIT_FRAME::SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems, bool aForce )
+void SCH_EDIT_FRAME::SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems, SELECTION_SYNC_CONTEXT aContext )
 {
+    const COMMON_SETTINGS::NAVIGATION& navigation = Pgm().GetCommonSettings()->m_Navigation;
+    const bool                         isCrossSelect = aContext == SELECTION_SYNC_CONTEXT::CROSS_SELECT;
+
+    // Without Cross Select Mode a selection change goes nowhere
+    if( isCrossSelect && !navigation.cross_select.enabled )
+        return;
+
+    auto isKindSent = [&]( CROSS_SELECT_KIND aKind )
+    {
+        return !isCrossSelect || IsCrossSelectKindEnabled( navigation.cross_select.kinds, aKind );
+    };
+
     kiapi::common::commands::SyncSelection sync;
+    std::set<wxString>                     netNames;
 
     for( EDA_ITEM* item : aItems )
     {
@@ -339,6 +351,9 @@ void SCH_EDIT_FRAME::SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems,
         {
         case SCH_SYMBOL_T:
         {
+            if( !isKindSent( CROSS_SELECT_KIND::COMPONENT ) )
+                break;
+
             SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
             kiapi::common::commands::SelectionSpec* spec = sync.add_items();
             spec->mutable_footprint()->set_reference( symbol->GetCurrentSheetRef().ToUTF8() );
@@ -347,6 +362,9 @@ void SCH_EDIT_FRAME::SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems,
 
         case SCH_SHEET_T:
         {
+            if( !isKindSent( CROSS_SELECT_KIND::COMPONENT ) )
+                break;
+
             // For cross probing, we need the full path of the sheet, because
             // we search by the footprint path prefix in the PCB editor.
             KIID_PATH path = GetCurrentSheet().Path();
@@ -359,6 +377,9 @@ void SCH_EDIT_FRAME::SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems,
 
         case SCH_PIN_T:
         {
+            if( !isKindSent( CROSS_SELECT_KIND::PIN ) )
+                break;
+
             SCH_PIN* pin = static_cast<SCH_PIN*>( item );
             SYMBOL*  symbol = pin->GetParentSymbol();
             wxString ref = symbol->GetRef( &GetCurrentSheet(), false );
@@ -377,16 +398,79 @@ void SCH_EDIT_FRAME::SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems,
             break;
         }
 
-        default:
+        case SCH_LINE_T:
+        case SCH_BUS_WIRE_ENTRY_T:
+        case SCH_JUNCTION_T:
+        case SCH_LABEL_T:
+        case SCH_GLOBAL_LABEL_T:
+        case SCH_HIER_LABEL_T:
+        {
+            // A net's object: the net is what goes to the PCB editor
+            if( !isKindSent( CROSS_SELECT_KIND::NET ) )
+                break;
+
+            if( std::optional<wxString> name = static_cast<SCH_ITEM*>( item )->GetConnectionName( &GetCurrentSheet() ) )
+            {
+                for( const wxString& signal : SCH_CONNECTIVITY::NAVIGATION_QUERY( Schematic() ).SignalNames( *name ) )
+                    netNames.insert( signal );
+            }
+
             break;
+        }
+
+        default: break;
         }
     }
 
-    if( sync.items_size() == 0 )
+
+    // A net goes as the pads of its pins, and the PCB editor adds the tracks that join them
+    if( !netNames.empty() )
+    {
+        const SCH_CONNECTIVITY::NAVIGATION_QUERY query( Schematic() );
+
+        for( const wxString& name : netNames )
+        {
+            for( const auto& [sheetPath, netItems] : query.NetItems( name, false ) )
+            {
+                for( SCH_ITEM* netItem : netItems )
+                {
+                    if( netItem->Type() != SCH_PIN_T )
+                        continue;
+
+                    SCH_PIN* pin = static_cast<SCH_PIN*>( netItem );
+                    SYMBOL*  symbol = pin->GetParentSymbol();
+
+                    if( !symbol || symbol->IsPower() )
+                        continue;
+
+                    wxString ref = symbol->GetRef( &sheetPath, false );
+                    wxString effective = pin->GetEffectivePadNumber( sheetPath, Schematic().GetCurrentVariant() );
+
+                    for( const wxString& pad : ExpandStackedPinNotation( effective ) )
+                    {
+                        kiapi::common::commands::SelectionSpec* spec = sync.add_items();
+                        spec->mutable_pad()->set_reference( ref.ToUTF8() );
+                        spec->mutable_pad()->set_number( pad.ToUTF8() );
+                    }
+                }
+            }
+        }
+
+        sync.set_mode( kiapi::common::commands::SyncSelectionMode::SSM_ITEMS_AND_NETS );
+    }
+
+    // What Cross Select Mode mirrors it mirrors whole: an empty selection empties the other editor's
+    if( sync.items_size() == 0 && !isCrossSelect )
         return;
 
-    sync.set_context( aForce ? commands::SyncSelectionContext::SSC_EXPLICIT
-                             : commands::SyncSelectionContext::SSC_IMPLICIT );
+    switch( aContext )
+    {
+    case SELECTION_SYNC_CONTEXT::CROSS_SELECT: sync.set_context( commands::SyncSelectionContext::SSC_IMPLICIT ); break;
+    case SELECTION_SYNC_CONTEXT::EXPLICIT: sync.set_context( commands::SyncSelectionContext::SSC_EXPLICIT ); break;
+    case SELECTION_SYNC_CONTEXT::CROSS_PROBE:
+        sync.set_context( commands::SyncSelectionContext::SSC_CROSS_PROBE );
+        break;
+    }
 
     if( Kiface().IsSingle() )
     {

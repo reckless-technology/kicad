@@ -38,6 +38,7 @@
 #include <eeschema_settings.h>
 #include <math/box2.h>
 #include <sch_base_frame.h>
+#include <navigation.h>
 #include <template_fieldnames.h>
 #include <widgets/net_navigator_tree.h>
 #include <map>
@@ -334,10 +335,10 @@ public:
      * This is used for when the Eeschema user is using the cross-probe tool.
      *
      * @param aItems are the items to select
-     * @param aForce select the element in Pcbnew whether or not the user has the select option
-     *        chosen
+     * @param aContext says why: Cross Select Mode mirroring a selection change (sent only while the mode is on,
+     *        and only the kinds it mirrors), a command that sends the selection, or Cross Probe.
      */
-    void SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems, bool aForce );
+    void SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems, SELECTION_SYNC_CONTEXT aContext );
 
     /**
      * Send a net name to Pcbnew for highlighting.

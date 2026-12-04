@@ -64,7 +64,7 @@ void VC_SETTINGS::Reset()
     m_autoPanSettingEnabled           = false;
     m_autoPanMargin                   = 0.02f;
     m_autoPanSpeed                    = 0.15f;
-    m_autoPanAcceleration             = 5.0f;
+    m_autoPanPixelsPerSecond = 1200.0f;
     m_warpCursor                      = false;
     m_horizontalPan                   = false;
     m_zoomAcceleration                = false;

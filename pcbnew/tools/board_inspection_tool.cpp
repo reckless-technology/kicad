@@ -3091,6 +3091,9 @@ int BOARD_INSPECTION_TOOL::ClearHighlight( const TOOL_EVENT& aEvent [[maybe_unus
     board->ResetNetHighLight();
     settings->SetHighlight( false );
 
+    // Shift+C also ends the dimming that Cross Probe left
+    m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->ClearMemoryMask();
+
     // Also clear any chain-specific state
     if( KIGFX::PCB_RENDER_SETTINGS* pcbSettings = dynamic_cast<KIGFX::PCB_RENDER_SETTINGS*>( settings ) )
         pcbSettings->SetHighlightedNetChain( wxString() );

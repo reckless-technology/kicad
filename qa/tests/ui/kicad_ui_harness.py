@@ -729,10 +729,11 @@ gtk-xft-dpi=98304
     # editor need: they exist only when both editors run in the manager's process.
     MANAGER_LAUNCHERS = { 'eeschema': ( 552, 60 ), 'pcbnew': ( 552, 176 ) }
 
-    def launch_in_manager( self, editor, mutate = None ):
+    def launch_in_manager( self, editor, mutate = None, extra_common = None ):
         """
         Start the project manager on a copy of the demo project, open an editor from it and return its window. The
-        copy is changed by mutate( project_directory ) first, so that the two documents differ.
+        copy is changed by mutate( project_directory ) first, so that the two documents differ, and the common settings
+        are the fixed ones with extra_common merged in.
         """
         manager = os.path.join( self.build_dir, 'kicad', program_name( self.build_dir, 'kicad' ) )
 
@@ -741,7 +742,7 @@ gtk-xft-dpi=98304
 
         # the manager's own window is fixed too, so that its launcher buttons are where MANAGER_LAUNCHERS says
         for name in ( 'kicad', *self.EDITORS ):
-            self.write_settings( None, None, name )
+            self.write_settings( extra_common, None, name )
 
         self.project_directory = self.copy_demo()
         self.project_path = os.path.join( self.project_directory, 'pic_programmer.kicad_pro' )
@@ -758,8 +759,9 @@ gtk-xft-dpi=98304
             if self.editor.poll() is not None:
                 raise CaseFailure( 'the project manager exited with code %s' % self.editor.returncode )
 
-            return [ w[0] for w in self.mapped_windows()
-                     if re.search( r'Kictium \d+\.\d+$', w[1] ) and w[4] >= 800 ] or None
+            found = [ w[0] for w in self.mapped_windows()
+                      if re.search( r'Kictium \d+\.\d+$', w[1] ) and w[4] >= 800 ]
+            return found[0] if found else None
 
         manager_id = wait_for( manager_window, 90, 'the project manager window' )
         self.wait_idle()
@@ -777,6 +779,74 @@ gtk-xft-dpi=98304
         self.wait_idle()
         self.manager_id = manager_id
         return self.window_id
+
+    def open_other_editor( self, editor ):
+        """
+        With the project manager and one editor up (launch_in_manager), open the other editor from the manager's
+        launcher, and return its window. The editor that was up stays where it is, and this one is on top; the manager
+        is raised for the click and left under both.
+        """
+        title_pattern = self.EDITORS[editor][1]
+
+        self.raise_window( self.manager_id )
+        self.wait_idle()
+        self.click( *self.MANAGER_LAUNCHERS[editor] )
+
+        def editor_window():
+            self.dismiss_error_dialogs()
+            return self.find_window( title_pattern, 800 )
+
+        window = wait_for( editor_window, 90, 'the %s window' % editor, interval = 0.5 )
+        self.raise_window( window )
+        self.wait_idle()
+        return window
+
+    # The menu bar's strip: it tells which editor is on top, since the two are told apart by their menus ("Design" and
+    # "Reports" in the schematic editor, "Route" in the PCB editor)
+    MENU_STRIP = ( 0, 0, 600, 28 )
+
+    def launch_pair( self, extra_common = None ):
+        """
+        The schematic editor and the PCB editor in one process, under the project manager (they send each other the
+        selection by express mail, which needs that), both with the old-format bar closed and the pointer clear of the
+        canvas. The PCB editor is on top, with the focus. Returns ( schematic window, PCB window ). activate() puts
+        either one forward.
+        """
+        schematic = self.launch_in_manager( 'eeschema', extra_common = extra_common )
+        self.close_infobar( 'eeschema' )
+
+        pcb = self.open_other_editor( 'pcbnew' )
+        self.window_id = pcb
+        self.editor_name = 'pcbnew'
+        self.close_infobar( 'pcbnew' )
+
+        self.windows = { 'eeschema': schematic, 'pcbnew': pcb }
+        self.menu_strips = {}
+
+        for editor in ( 'eeschema', 'pcbnew' ):
+            self.activate( editor )
+            self.menu_strips[editor] = self.grab( self.MENU_STRIP )
+
+        return schematic, pcb
+
+    def activate( self, editor ):
+        """Put one of the pair of editors on top and give it the focus; the next keys and clicks are its."""
+        window = self.windows[editor]
+        self.raise_window( window )
+        self.window_id = window
+        self.editor_name = editor
+        self.focus( window )
+        self.wait_idle()
+
+    def top_editor( self ):
+        """Which of the pair of editors is on top: 'eeschema' or 'pcbnew', told by the menu bar."""
+        strip = self.grab( self.MENU_STRIP )
+
+        for editor, known in self.menu_strips.items():
+            if strip == known:
+                return editor
+
+        raise CaseFailure( 'neither editor of the pair is on top' )
 
     def find_window( self, title_pattern, minimum_width = 0 ):
         """The id of the first mapped window whose title matches the regular expression, or None."""
@@ -1129,6 +1199,23 @@ gtk-xft-dpi=98304
     def wait_no_title( self, pattern, timeout = 15, window = None ):
         wait_for( lambda: not re.search( pattern, self.window_title( window ) ), timeout,
                   'a title not matching %r (last: %r)' % ( pattern, self.window_title( window ) ) )
+
+
+def relative_luminance( color ):
+    """The WCAG relative luminance of an ( red, green, blue ) color of 0 to 255 per channel."""
+    def linear( channel ):
+        value = channel / 255.0
+        return value / 12.92 if value <= 0.03928 else ( ( value + 0.055 ) / 1.055 ) ** 2.4
+
+    red, green, blue = ( linear( channel ) for channel in color )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast_ratio( first, second ):
+    """The WCAG contrast ratio, 1 to 21, of two ( red, green, blue ) colors: a ratio of luminances, so it is the
+    lightness that tells them apart, never the hue."""
+    lighter, darker = sorted( ( relative_luminance( first ), relative_luminance( second ) ), reverse = True )
+    return ( lighter + 0.05 ) / ( darker + 0.05 )
 
 
 def _merge( target, source ):

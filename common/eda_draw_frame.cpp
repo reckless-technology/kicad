@@ -23,6 +23,7 @@
 #include <api/api_plugin_manager.h>
 #include <base_screen.h>
 #include <bitmaps.h>
+#include <navigation.h>
 #include <bitmap_store.h>
 #include <confirm.h>
 #include <core/arraydim.h>
@@ -1178,6 +1179,30 @@ void EDA_DRAW_FRAME::FocusOnLocation( const VECTOR2I& aPos, bool aAllowScroll )
     }
 
     GetCanvas()->GetViewControls()->SetCrossHairCursorPosition( aPos );
+}
+
+
+void EDA_DRAW_FRAME::ZoomToNavigationBox( const BOX2I& aBox, int aLevel )
+{
+    BOX2I box = aBox;
+    box.Normalize();
+
+    const int minimumSize = GetIuScale().mmToIU( 2.0 );
+
+    if( box.GetWidth() < minimumSize )
+        box.Inflate( ( minimumSize - box.GetWidth() ) / 2, 0 );
+
+    if( box.GetHeight() < minimumSize )
+        box.Inflate( 0, ( minimumSize - box.GetHeight() ) / 2 );
+
+    GetCanvas()->ZoomToFit( box, 1.04 * ZoomInflationForLevel( aLevel ) );
+}
+
+
+void EDA_DRAW_FRAME::CenterViewOn( const VECTOR2I& aPos )
+{
+    GetCanvas()->GetView()->SetCenter( aPos );
+    GetCanvas()->Refresh();
 }
 
 

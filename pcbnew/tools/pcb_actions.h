@@ -791,6 +791,7 @@ public:
 
     /// Find Similar Objects: ask for a template object, then find the objects like it (Altium's Shift+F)
     static TOOL_ACTION findSimilar;
+    static TOOL_ACTION crossProbe;
 
     /// Find Similar Objects from the object under the cursor, or the one selected, without asking
     static TOOL_ACTION findSimilarFromSelection;

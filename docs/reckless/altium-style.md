@@ -1275,6 +1275,85 @@ capture's Bill of Materials and Netlist Status have no PCB-side command here and
 - **`Q`** was already `common.Control.toggleUnits` in every editor; the UI case checks that it changes the heads-up
   display, the status bar and the snap readout together.
 
+### 5.16 Cross Probe, Cross Select Mode and the Navigation preferences (#301, #224)
+
+Altium Designer 21.7.2's references are in the two issues. What is built, and where it is:
+
+- **Preferences > Common > Navigation** (`PANEL_NAVIGATION_SETTINGS`, `navigation.*` in `kicad_common.json`, one object for
+  both editors) is the counterpart of Altium's Preferences > System > Navigation. Highlight Methods: Zooming on, its
+  slider at Close (100), and Dimming on, its slider at 80 %. Cross Select Mode: Cross Selection off, and under it Dimming,
+  Zooming, Reposition (Ctrl+Shift+Y) and Focus document, all off, and the objects Components, Nets and Pins, all on. The
+  options under Cross Selection are grey until it is on. Not built, because Kictium has nothing for them to do: Highlight
+  Methods' Selecting, Connective Graph and Include Power Parts, and Objects To Display (the Navigator panel).
+- **Autopan** is `input.auto_pan` (on) and `input.auto_pan_speed` (1200 pixels a second, Preferences > Mouse and Touchpad).
+  Adaptive: with the pointer a border's width past the canvas edge and beyond it scrolls at the full speed, nearer in at
+  that share of it, down to a tenth. The step is the time since the last tick times the speed, so the timer's rate does not
+  matter. It replaces KiCad's 1 to 10 acceleration slider.
+- **Cross Probe** (`T` `C`, in both editors) takes a click on an object, one after another, until right-click or Esc; the
+  status bar asks "Choose Object To Navigate" in the schematic editor and "Choose Navigation Point" in the PCB editor. The
+  picked object is sent as a `SyncSelection` of context `SSC_CROSS_PROBE` over the existing KIWAY express mail, and the other
+  editor selects it, zooms to it by the Zooming slider (`EDA_DRAW_FRAME::ZoomToNavigationBox`) and dims everything else
+  (`SELECTION_TOOL::DimAllBut`, the machinery of a selection memory recall's Mask, at the Dimming slider's level).
+  Nothing changes in the editor that started it, and no window is raised. The dim stays until `Shift+C` (Clear Filter, in
+  the editor that is dimmed), and the zoom stays after it. A component goes as its footprint or symbol, a pin as its pad, a
+  net's object (a wire or label, or a track, via or zone) as every pad or pin on the net, with the connected tracks in the
+  PCB editor.
+- **Cross Select Mode** (`Shift+Ctrl+X`, `common.Control.crossSelectMode`) is off by default and its Tools menu entry shows
+  no check mark in either state. While it is on every selection change is sent as a `SSC_IMPLICIT` sync, filtered by the
+  kinds, an empty selection included; the receiver (`PlanSelectionSync`, `include/navigation.h`) selects at once with no
+  zoom, no dim and no sheet change unless a sub-option asks. An object on a sheet that is not the one shown clears the
+  selection. Reposition (`Ctrl+Shift+Y`, `common.Control.crossSelectReposition`) toggles that option; it centers the other
+  editor on the selection without changing the zoom, and Zooming makes it moot. Focus document raises the other editor's
+  window if it is showing.
+- The old "Select/highlight objects corresponding to ... selection" option of the two editors' Display Options, which
+  synchronized the selection always, is gone: Cross Select Mode is that switch now, off by default as in Altium. The
+  3D viewer's click still selects in the other editors, as an explicit command.
+- **Keys taken:** `Shift+Ctrl+X` was Place Vias in stock KiCad's PCB (and footprint) editor, which Kictium has on `P` `V`.
+  `Ctrl+Shift+Y` was free. `T` `C` was Cross Probe to PCB (Schematic) and to Schematic (PCB), the explicit send of the
+  selection, which stays in the right-click menu as Select on PCB.
+- **Not done:** in Altium an inactive pane's first click only activates it; here the two editors are windows of their own
+  and the window system decides what a click on an inactive one does.
+
+### 5.17 Board Shape, origin, grids and Board Planning Mode (#292)
+
+**Board Shape (`D` `S`).** KiCad's board shape is the graphics on Edge.Cuts, so the commands are changes of layer. Define
+from Selected Objects (`D` `S` `D`) moves the selected board-level shapes that are closed (rectangle, circle, polygon,
+closed Bezier), or that chain into closed outlines (lines and arcs), to Edge.Cuts, unfilled and with the board's edge
+width, and removes the shapes that were on Edge.Cuts and are not part of the selection; lines that do not close are
+refused with a message and nothing changes. Define Board Cutout (`D` `S` `C`) is the same without the removal: a closed
+shape inside the outline is a hole in the board polygon. With nothing selected it starts the polygon tool on Edge.Cuts,
+which is Altium's draw-a-cutout. Create Primitives From Board Shape (`D` `S` `P`) copies every Edge.Cuts shape to the
+active layer when that is a user layer, and to Dwgs.User otherwise. Each is one undo step. The logic is in
+`pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built:** Create Board Region
+(`D` `S` `R`), because KiCad has no rigid and flex regions of the layer stack, and Define from 3D Body (`D` `S` `B`).
+
+**Origin (`E` `O` `S`, `E` `O` `R`).** Set Origin was already KiCad's grid origin: one click, a circle-and-cross marker,
+Reset needing no prompt. What #292 added: the status bar prompts "Select New Relative Origin" while it waits, and the
+click switches the display origin to the grid origin, so the position readout is relative at once (before, it stayed
+absolute until the display origin was changed in Preferences). Reset puts the origin at (0, 0), which reads the same as
+absolute.
+
+**The `G` list (#292).** The PCB editors' `G` popup (`PCB_GRID_MENU`) offers the frame's grids that Altium's list has, the
+seven mil steps (1, 5, 10, 20, 25, 50, 100) and the seven millimeter steps (0.025 to 2.5), each only if the frame's grid
+list holds it, then Grid Properties (`Ctrl+G`, the grid settings page of Preferences) and Grid Overrides
+(`Shift+Ctrl+G`). Altium's Set Global Snap Grid is KiCad's grid overrides, which are item-specific grids and not a
+global value; the separate Snap Grid X and Y submenus are not built. Altium's modal Cartesian Grid Editor, with its link
+button, Fine and Coarse styles, multiplier and Grid Manager tables, is not built either: Ctrl+G opens KiCad's settings.
+
+**Board Planning Mode (`1`, back with `2`).** The visible layers are saved and replaced by Edge.Cuts, the margin and the
+drawing, comment, eco and user layers (`PlanningModeLayers`), which are KiCad's mechanical layers, so the layer tab bar,
+which follows the visible layers, shows only those; the active layer becomes Edge.Cuts. A `PCB_PLANNING_ITEM` on the
+lowest view layer draws the board polygon as one solid region, and the pads, footprint outlines, tracks and vias as dark
+ghosts on it. It redraws when the board changes (`PCB_PLANNING_VIEW` listens to the board). `2` puts the layers and the
+active layer back. **Colors are chosen by luminance**, because Jonny is colour blind: the region is a bright mid green
+(relative luminance 0.44, contrast 9.7 against the black canvas) and the ghosts a dark gray (0.05, 4.5 against the region),
+and a unit test holds both ratios. **`2` and routing:** the router's `2` places a via and is a context action of the
+router, active only while it runs; the planning keys are `pcbnew.Control` actions, which act idle. `3` already shares a
+key between the 3D viewer and the router the same way. Pressing `2` idle outside planning mode does nothing, since the
+2D layout is what the editor shows. Not built: the Design menu's Redefine, Edit and Move Board Shape and Slice Board
+Region (the board shape is edited and moved as ordinary Edge.Cuts shapes, and `S` `B` selects the board), and
+Altium's Multi-Layer tab, which KiCad has no counterpart for.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in
@@ -1339,7 +1418,8 @@ differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's
 | `T` `R` | Parameter Manager | `EditorControl.editSymbolFields` | = |
 | `T` `L` | Update From Libraries | `InteractiveEdit.updateSymbols` | = |
 | `T` `H` | Up/Down Hierarchy | `NavigateTool.enterSheet` on a sheet, else `leaveSheet` | new (one small action) |
-| `T` `C` | Cross Probe | `EditorControl.selectOnPCB` | = |
+| `T` `C` | Cross Probe | `EditorControl.crossProbe` | new (5.16) |
+| `T` `D` | Cross Select Mode (`Shift+Ctrl+X`) | `common.Control.crossSelectMode` | new (5.16) |
 | `T` `P` | Preferences | `common.SuiteControl.openPreferences` | = |
 | `R` `I` | Bill of Materials | `EditorControl.generateBOM` | = |
 | `R` `M` (also `Ctrl+M`) | Measure Distance | `common.Interactive.measureTool` | = |
@@ -1441,7 +1521,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `V` `U` (also `Q`) | Toggle Units | `toggleUnits` | = |
 | `N` `S` `A` / `N` `H` `A` | Show / hide all connection lines | `Control.showRatsnest` | = |
 | `N` `S` `N` / `N` `H` `N` | Show / hide a net's connection lines | `EditorControl.showNet` / `hideNet` | = |
-| `G` | Snap grid popup | the Altium steps of the grid list at the cursor (5.15) | new, small (5.7, #292) |
+| `G` | Snap grid popup | the Altium steps of the grid list at the cursor (5.17) | new, small (5.7, #292) |
 | `D` `R` | Design Rules: the rules editor, see [`rules-editor.md`](rules-editor.md) | `DRETool.rulesEditor` | new (R3 to R10) |
 | `D` `K` | Layer Stack Manager | `boardSetup` (Board Stackup page) | = |
 | `D` `C` | Classes | `boardSetup` (Net Classes page) | = |
@@ -1462,7 +1542,8 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `T` `E` | Teardrops | `GlobalEdit.editTeardrops` | = |
 | `T` `N` | Re-Annotate | `ReannotateTool.ShowReannotateDialog` | = |
 | `T` `H` | Via Stitching | `InteractiveDrawing.drawViaStitchArea` | = |
-| `T` `C` | Cross Probe | `InteractiveSelection.SelectOnSchematic` | = |
+| `T` `C` | Cross Probe | `EditorControl.crossProbe` | new (5.16) |
+| `T` `L` | Cross Select Mode (`Shift+Ctrl+X`) | `common.Control.crossSelectMode` | new (5.16) |
 | `T` `B` | 3D Body Placement | footprint 3D Models tab | new (5.10) |
 | `T` `P` / `O` `P` | Preferences | `openPreferences` | = |
 | `O` `K` | Layer Stack Manager | `boardSetup` | = |
@@ -1803,43 +1884,3 @@ look-ahead off.
   then, and the in-place editor (step 11) must keep that true.
 - **Same key, different meaning.** The context aliases rely on `RunHotKey`'s priority for the active tool. Each
   alias needs a test or a manual check that the idle meaning does not fire mid-command, and the reverse.
-
-### 5.15 Board Shape, origin, grids and Board Planning Mode (#292)
-
-**Board Shape (`D` `S`).** KiCad's board shape is the graphics on Edge.Cuts, so the commands are changes of layer. Define
-from Selected Objects (`D` `S` `D`) moves the selected board-level shapes that are closed (rectangle, circle, polygon,
-closed Bezier), or that chain into closed outlines (lines and arcs), to Edge.Cuts, unfilled and with the board's edge
-width, and removes the shapes that were on Edge.Cuts and are not part of the selection; lines that do not close are
-refused with a message and nothing changes. Define Board Cutout (`D` `S` `C`) is the same without the removal: a closed
-shape inside the outline is a hole in the board polygon. With nothing selected it starts the polygon tool on Edge.Cuts,
-which is Altium's draw-a-cutout. Create Primitives From Board Shape (`D` `S` `P`) copies every Edge.Cuts shape to the
-active layer when that is a user layer, and to Dwgs.User otherwise. Each is one undo step. The logic is in
-`pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built:** Create Board Region
-(`D` `S` `R`), because KiCad has no rigid and flex regions of the layer stack, and Define from 3D Body (`D` `S` `B`).
-
-**Origin (`E` `O` `S`, `E` `O` `R`).** Set Origin was already KiCad's grid origin: one click, a circle-and-cross marker,
-Reset needing no prompt. What #292 added: the status bar prompts "Select New Relative Origin" while it waits, and the
-click switches the display origin to the grid origin, so the position readout is relative at once (before, it stayed
-absolute until the display origin was changed in Preferences). Reset puts the origin at (0, 0), which reads the same as
-absolute.
-
-**The `G` list (#292).** The PCB editors' `G` popup (`PCB_GRID_MENU`) offers the frame's grids that Altium's list has, the
-seven mil steps (1, 5, 10, 20, 25, 50, 100) and the seven millimeter steps (0.025 to 2.5), each only if the frame's grid
-list holds it, then Grid Properties (`Ctrl+G`, the grid settings page of Preferences) and Grid Overrides
-(`Shift+Ctrl+G`). Altium's Set Global Snap Grid is KiCad's grid overrides, which are item-specific grids and not a
-global value; the separate Snap Grid X and Y submenus are not built. Altium's modal Cartesian Grid Editor, with its link
-button, Fine and Coarse styles, multiplier and Grid Manager tables, is not built either: Ctrl+G opens KiCad's settings.
-
-**Board Planning Mode (`1`, back with `2`).** The visible layers are saved and replaced by Edge.Cuts, the margin and the
-drawing, comment, eco and user layers (`PlanningModeLayers`), which are KiCad's mechanical layers, so the layer tab bar,
-which follows the visible layers, shows only those; the active layer becomes Edge.Cuts. A `PCB_PLANNING_ITEM` on the
-lowest view layer draws the board polygon as one solid region, and the pads, footprint outlines, tracks and vias as dark
-ghosts on it. It redraws when the board changes (`PCB_PLANNING_VIEW` listens to the board). `2` puts the layers and the
-active layer back. **Colors are chosen by luminance**, because Jonny is colour blind: the region is a bright mid green
-(relative luminance 0.44, contrast 9.7 against the black canvas) and the ghosts a dark gray (0.05, 4.5 against the region),
-and a unit test holds both ratios. **`2` and routing:** the router's `2` places a via and is a context action of the
-router, active only while it runs; the planning keys are `pcbnew.Control` actions, which act idle. `3` already shares a
-key between the 3D viewer and the router the same way. Pressing `2` idle outside planning mode does nothing, since the
-2D layout is what the editor shows. Not built: the Design menu's Redefine, Edit and Move Board Shape and Slice Board
-Region (the board shape is edited and moved as ordinary Edge.Cuts shapes, and `S` `B` selects the board), and
-Altium's Multi-Layer tab, which KiCad has no counterpart for.

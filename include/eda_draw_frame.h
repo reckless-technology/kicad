@@ -325,6 +325,18 @@ public:
     void FocusOnLocation( const VECTOR2I& aPos, bool aAllowScroll = true );
 
     /**
+     * Zoom to a box for navigation (Cross Probe): the box is made at least 2 mm across and the view is as much larger
+     * than it as the Highlight Methods zoom level says, see ZoomInflationForLevel().
+     *
+     * @param aBox is the box to show.
+     * @param aLevel is the zoom level, 0 (far) to 100 (close).
+     */
+    void ZoomToNavigationBox( const BOX2I& aBox, int aLevel );
+
+    /// Center the view on a point and leave the zoom as it is (Cross Select Mode's Reposition).
+    void CenterViewOn( const VECTOR2I& aPos );
+
+    /**
      * Focus on a particular canvas item.
      *
      * @param aItem is the item to focus on. nullptr clears the focus.

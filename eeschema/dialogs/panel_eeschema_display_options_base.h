@@ -40,7 +40,6 @@ class PANEL_EESCHEMA_DISPLAY_OPTIONS_BASE : public RESETTABLE_PANEL
 		wxBoxSizer* m_galOptionsSizer;
 		wxStaticText* m_crossprobeLabel;
 		wxStaticLine* m_staticline3;
-		wxCheckBox* m_checkCrossProbeOnSelection;
 		wxCheckBox* m_checkCrossProbeCenter;
 		wxCheckBox* m_checkCrossProbeZoom;
 		wxCheckBox* m_checkCrossProbeAutoHighlight;

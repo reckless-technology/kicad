@@ -989,6 +989,13 @@ TOOL_ACTION PCB_ACTIONS::findByProperties( TOOL_ACTION_ARGS()
         .Tooltip( _( "Find board items matching property criteria or expressions" ) )
         .Icon( BITMAPS::find ) );
 
+TOOL_ACTION PCB_ACTIONS::crossProbe( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.EditorControl.crossProbe" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Cross Probe" ) )
+        .Tooltip( _( "Choose an object to show in the schematic editor, which zooms to it and dims the rest" ) )
+        .Icon( BITMAPS::select_same_sheet ) );
+
 TOOL_ACTION PCB_ACTIONS::findSimilar( TOOL_ACTION_ARGS()
         .Name( "pcbnew.EditorControl.findSimilar" )
         .Scope( AS_GLOBAL )

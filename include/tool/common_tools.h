@@ -85,6 +85,12 @@ public:
     // Units control
     int SwitchUnits( const TOOL_EVENT& aEvent );
     int ToggleUnits( const TOOL_EVENT& aEvent );
+
+    /// Turn Cross Select Mode on or off (Navigation preferences, shared by both editors)
+    int ToggleCrossSelectMode( const TOOL_EVENT& aEvent );
+
+    /// Turn the Reposition option of Cross Select Mode on or off
+    int ToggleCrossSelectReposition( const TOOL_EVENT& aEvent );
     int TogglePolarCoords( const TOOL_EVENT& aEvent );
 
     /// Switch the frame between full screen and its normal size (View > Full Screen)

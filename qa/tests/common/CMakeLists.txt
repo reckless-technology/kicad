@@ -82,6 +82,7 @@ set( QA_COMMON_SRCS
     test_hotkey_defaults_actions.cpp
     test_schematic_behaviors.cpp
     test_in_place_editing.cpp
+    test_navigation.cpp
     test_key_sequence.cpp
     test_selection_memory.cpp
     test_key_sequence_rows.cpp

@@ -122,6 +122,9 @@ public:
     /// Find Similar Objects: from a template the user clicks, or from the selected object.
     int FindSimilar( const TOOL_EVENT& aEvent );
 
+    /// Tools > Cross Probe: pick objects one after another and show each in the PCB editor, until right-click
+    int CrossProbe( const TOOL_EVENT& aEvent );
+
     int Undo( const TOOL_EVENT& aEvent );
     int Redo( const TOOL_EVENT& aEvent );
 

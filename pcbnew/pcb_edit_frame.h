@@ -26,6 +26,7 @@
 #include <unordered_set>
 #include <board.h>
 #include <mail_type.h>
+#include <navigation.h>
 #include <settings/app_settings.h>
 #include <memory>
 #include <variant>
@@ -674,11 +675,11 @@ public:
      * @param aItems are the items to try to select on schematic.
      * @param aFocusItem set to item to select and focus on even if selection can't be
      *                   represented in Schematic editor fully.
-     * @param aForce select elements in Schematic editor whether or not the user has
-     *               the select option chosen.
+     * @param aContext says why: Cross Select Mode mirroring a selection change (sent only while the mode is on,
+     *                 and only the kinds it mirrors), a command that sends the selection, or Cross Probe.
      */
     void SendSelectItemsToSch( const std::deque<EDA_ITEM*>& aItems, EDA_ITEM* aFocusItem,
-                               bool aForce );
+                               SELECTION_SYNC_CONTEXT aContext );
 
     /**
      * Send a message to the schematic editor so that it may move its cursor

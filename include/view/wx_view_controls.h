@@ -31,6 +31,7 @@
 
 #include <view/view_controls.h>
 #include <wx/timer.h>
+#include <chrono>
 #include <memory>
 
 class EDA_DRAW_PANEL_GAL;
@@ -202,6 +203,9 @@ private:
 
     /// Timer responsible for handling autopanning.
     wxTimer m_panTimer;
+
+    /// When the auto pan timer last moved the view, to turn its speed in pixels a second into a step
+    std::chrono::steady_clock::time_point m_lastAutoPanTick;
 
     /// Ratio used for scaling world coordinates to scrollbar position.
     VECTOR2D m_scrollScale;

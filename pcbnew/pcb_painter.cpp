@@ -742,7 +742,7 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
         const FOOTPRINT* footprint = aItem->GetParentFootprint();
 
         if( !footprint || !m_maskedItems.contains( footprint->m_Uuid ) )
-            color.a *= ITEM_MASK_OPACITY;
+            color.a *= m_itemMaskKeep;
     }
 
     // Apply per-type opacity overrides

@@ -33,6 +33,9 @@ using KIGFX::COLOR4D;
 class SCH_RENDER_SETTINGS : public KIGFX::RENDER_SETTINGS
 {
 public:
+    /// The share of its color an item keeps when a selection memory recall masks it
+    static constexpr double DEFAULT_ITEM_MASK_KEEP = 0.15;
+
     SCH_RENDER_SETTINGS();
 
     void LoadColors( const COLOR_SETTINGS* aSettings ) override;
@@ -97,6 +100,9 @@ public:
     /// Selection memory Mask: while true, everything not in m_MaskedItems is drawn dimmed.
     bool                     m_IsItemMaskActive = false;
     std::unordered_set<KIID> m_MaskedItems;
+
+    /// The share of its color an item masked out keeps; the rest is mixed into the sheet's color
+    double m_ItemMaskKeep = DEFAULT_ITEM_MASK_KEEP;
 
     bool   m_OverrideItemColors;
 

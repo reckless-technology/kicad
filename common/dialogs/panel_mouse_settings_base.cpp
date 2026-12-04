@@ -74,12 +74,12 @@ PANEL_MOUSE_SETTINGS_BASE::PANEL_MOUSE_SETTINGS_BASE( wxWindow* parent, wxWindow
 
 	m_panSizer = new wxBoxSizer( wxHORIZONTAL );
 
-	m_staticText22 = new wxStaticText( this, wxID_ANY, _("Auto pan speed:"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText22 = new wxStaticText( this, wxID_ANY, _("Auto pan speed (pixels/s):"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText22->Wrap( -1 );
 	m_panSizer->Add( m_staticText22, 0, wxRIGHT|wxLEFT|wxALIGN_CENTER_VERTICAL, 8 );
 
-	m_autoPanSpeed = new wxSlider( this, wxID_ANY, 5, 1, 10, wxDefaultPosition, wxDefaultSize, wxSL_HORIZONTAL );
-	m_autoPanSpeed->SetToolTip( _("How fast to pan when moving an object off the edge of the screen") );
+	m_autoPanSpeed = new wxSlider( this, wxID_ANY, 1200, 100, 5000, wxDefaultPosition, wxDefaultSize, wxSL_HORIZONTAL );
+	m_autoPanSpeed->SetToolTip( _("How fast to pan, in pixels a second, when the pointer is well past the edge of the canvas; it pans slower nearer the edge") );
 	m_autoPanSpeed->SetMinSize( wxSize( 120,-1 ) );
 
 	m_panSizer->Add( m_autoPanSpeed, 0, wxEXPAND|wxLEFT|wxRIGHT|wxTOP, 0 );

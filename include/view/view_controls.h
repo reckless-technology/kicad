@@ -78,8 +78,9 @@ struct GAL_API VC_SETTINGS
     /// How fast is panning when in auto mode.
     float m_autoPanSpeed;
 
-    /// How fast does panning accelerate when approaching the window boundary.
-    float m_autoPanAcceleration;
+    /// How fast auto pan scrolls with the pointer well past the edge, in screen pixels a second. Nearer the edge it
+    /// scrolls in proportion to how far past it is (the adaptive style).
+    float m_autoPanPixelsPerSecond;
 
     /// If the cursor is allowed to be warped.
     bool m_warpCursor;
@@ -190,13 +191,13 @@ public:
     }
 
     /**
-     * Set the speed of autopanning.
+     * Set the full speed of autopanning.
      *
-     * @param aAcceleration is a new acceleration for autopanning.
+     * @param aPixelsPerSecond is the speed with the pointer well past the edge, in screen pixels a second.
      */
-    virtual void SetAutoPanAcceleration( float aAcceleration )
+    virtual void SetAutoPanPixelsPerSecond( float aPixelsPerSecond )
     {
-        m_settings.m_autoPanAcceleration = aAcceleration;
+        m_settings.m_autoPanPixelsPerSecond = aPixelsPerSecond;
     }
 
     /**

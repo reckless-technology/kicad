@@ -4038,6 +4038,21 @@ void SCH_SELECTION_TOOL::ZoomFitCrossProbeBBox( const BOX2I& aBBox )
 void SCH_SELECTION_TOOL::SyncSelection( const std::optional<SCH_SHEET_PATH>& targetSheetPath,
                                         SCH_ITEM* focusItem, const std::vector<SCH_ITEM*>& items )
 {
+    doSyncSelection( targetSheetPath, focusItem, items, nullptr );
+}
+
+
+void SCH_SELECTION_TOOL::SyncSelectionWithPlan( const std::optional<SCH_SHEET_PATH>& targetSheetPath,
+                                                SCH_ITEM* focusItem, const std::vector<SCH_ITEM*>& items,
+                                                const SELECTION_SYNC_PLAN& aPlan )
+{
+    doSyncSelection( targetSheetPath, focusItem, items, &aPlan );
+}
+
+
+void SCH_SELECTION_TOOL::doSyncSelection( const std::optional<SCH_SHEET_PATH>& targetSheetPath, SCH_ITEM* focusItem,
+                                          const std::vector<SCH_ITEM*>& items, const SELECTION_SYNC_PLAN* aPlan )
+{
     SCH_EDIT_FRAME* editFrame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
 
     if( !editFrame )
@@ -4089,7 +4104,25 @@ void SCH_SELECTION_TOOL::SyncSelection( const std::optional<SCH_SHEET_PATH>& tar
 
     BOX2I bbox = m_selection.GetBoundingBox();
 
-    if( bbox.GetWidth() != 0 && bbox.GetHeight() != 0 )
+    if( aPlan )
+    {
+        // Cross Probe and Cross Select Mode: the Navigation preferences say what happens, not the editor's own options
+        if( bbox.GetWidth() != 0 && bbox.GetHeight() != 0 )
+        {
+            if( aPlan->doesZoom )
+                editFrame->ZoomToNavigationBox( bbox, aPlan->zoomLevel );
+            else if( aPlan->doesReposition )
+                editFrame->CenterViewOn( bbox.Centre() );
+        }
+
+        if( aPlan->isDimmed && m_selection.Size() > 0 )
+        {
+            EDA_ITEMS kept( m_selection.begin(), m_selection.end() );
+
+            DimAllBut( kept, DimmedKeepFraction( aPlan->dimmingPercent ) );
+        }
+    }
+    else if( bbox.GetWidth() != 0 && bbox.GetHeight() != 0 )
     {
         if( m_frame->eeconfig()->m_CrossProbing.center_on_items )
         {
@@ -4377,11 +4410,24 @@ const void* SCH_SELECTION_TOOL::memoryDocument()
 
 void SCH_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* aItems )
 {
+    applyItemMask( aItems, SCH_RENDER_SETTINGS::DEFAULT_ITEM_MASK_KEEP );
+}
+
+
+void SCH_SELECTION_TOOL::DimAllBut( const EDA_ITEMS& aItems, double aKeepFraction )
+{
+    applyItemMask( &aItems, aKeepFraction );
+}
+
+
+void SCH_SELECTION_TOOL::applyItemMask( const EDA_ITEMS* aItems, double aKeepFraction )
+{
     SCH_RENDER_SETTINGS* settings = static_cast<SCH_RENDER_SETTINGS*>( getView()->GetPainter()->GetSettings() );
 
     const bool wasActive = settings->m_IsItemMaskActive;
 
     settings->m_IsItemMaskActive = aItems != nullptr;
+    settings->m_ItemMaskKeep = aKeepFraction;
     settings->m_MaskedItems.clear();
 
     if( aItems )

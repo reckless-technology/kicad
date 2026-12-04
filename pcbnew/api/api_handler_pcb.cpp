@@ -3028,10 +3028,13 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_PCB::handleSyncSelection( cons
 
     const CROSS_PROBING_SETTINGS& settings = frame()->GetPcbNewSettings()->m_CrossProbing;
 
-    if( !settings.on_selection && aCtx.Request.context() != SyncSelectionContext::SSC_EXPLICIT )
+    const SELECTION_SYNC_PLAN plan = PlanSelectionSync( kiapi::common::SelectionSyncContext( aCtx.Request.context() ),
+                                                        Pgm().GetCommonSettings()->m_Navigation );
+
+    if( !plan.isAccepted )
     {
         response.set_status( CPS_DISABLED );
-        response.set_message( "implicit selection sync disabled by user" );
+        response.set_message( "selection sync disabled by user" );
         return response;
     }
 
@@ -3040,10 +3043,21 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_PCB::handleSyncSelection( cons
 
     frame()->m_ProbingSchToPcb = true; // recursion guard
 
-    if( aCtx.Request.mode() == SyncSelectionMode::SSM_ITEMS_AND_NETS )
-        frame()->GetToolManager()->RunAction( PCB_ACTIONS::syncSelectionWithNets, &items );
+    if( aCtx.Request.context() == SyncSelectionContext::SSC_EXPLICIT )
+    {
+        if( aCtx.Request.mode() == SyncSelectionMode::SSM_ITEMS_AND_NETS )
+            frame()->GetToolManager()->RunAction( PCB_ACTIONS::syncSelectionWithNets, &items );
+        else
+            frame()->GetToolManager()->RunAction( PCB_ACTIONS::syncSelection, &items );
+    }
     else
-        frame()->GetToolManager()->RunAction( PCB_ACTIONS::syncSelection, &items );
+    {
+        frame()->GetToolManager()->GetTool<PCB_SELECTION_TOOL>()->SyncSelectionWithPlan(
+                items, aCtx.Request.mode() == SyncSelectionMode::SSM_ITEMS_AND_NETS, plan );
+
+        if( plan.doesFocusDocument && frame()->IsShownOnScreen() )
+            frame()->Raise();
+    }
 
     // Update 3D viewer highlighting
     frame()->Update3DView( false, frame()->GetPcbNewSettings()->IsLive3DRefreshOn() );

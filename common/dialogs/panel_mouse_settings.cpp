@@ -132,7 +132,7 @@ bool PANEL_MOUSE_SETTINGS::TransferDataFromWindow()
 
     cfg->m_Input.center_on_zoom        = m_checkZoomCenter->GetValue();
     cfg->m_Input.auto_pan              = m_checkAutoPan->GetValue();
-    cfg->m_Input.auto_pan_acceleration = m_autoPanSpeed->GetValue();
+    cfg->m_Input.auto_pan_speed = m_autoPanSpeed->GetValue();
     cfg->m_Input.zoom_acceleration     = m_checkZoomAcceleration->GetValue();
     cfg->m_Input.zoom_speed            = m_zoomSpeed->GetValue();
     cfg->m_Input.zoom_speed_auto       = m_checkAutoZoomSpeed->GetValue();
@@ -168,7 +168,7 @@ void PANEL_MOUSE_SETTINGS::applySettingsToPanel( const COMMON_SETTINGS& aSetting
     m_zoomSpeed->SetValue( aSettings.m_Input.zoom_speed );
     m_checkAutoZoomSpeed->SetValue( aSettings.m_Input.zoom_speed_auto );
     m_checkEnablePanH->SetValue( aSettings.m_Input.horizontal_pan );
-    m_autoPanSpeed->SetValue( aSettings.m_Input.auto_pan_acceleration );
+    m_autoPanSpeed->SetValue( aSettings.m_Input.auto_pan_speed );
 
     m_zoomSpeed->Enable( !aSettings.m_Input.zoom_speed_auto );
 
