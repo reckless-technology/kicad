@@ -32,7 +32,10 @@
 #include <math/vector2wx.h>
 #include <core/kicad_algo.h>
 #include <kiface_base.h>
+#include <pgm_base.h>
 #include <settings/app_settings.h>
+#include <settings/common_settings.h>
+#include <settings/settings_manager.h>
 #include <tool/actions.h>
 #include <tool/common_tools.h>
 #include <tool/tool_manager.h>
@@ -657,6 +660,29 @@ int COMMON_TOOLS::ToggleUnits( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int COMMON_TOOLS::ToggleCrossSelectMode( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
+
+    settings->m_Navigation.cross_select.enabled = !settings->m_Navigation.cross_select.enabled;
+    settings->SaveToFile( Pgm().GetSettingsManager().GetPathForSettingsFile( settings ) );
+
+    m_frame->SetStatusText( settings->m_Navigation.cross_select.enabled ? _( "Cross Select Mode on" )
+                                                                        : _( "Cross Select Mode off" ) );
+    return 0;
+}
+
+
+int COMMON_TOOLS::ToggleCrossSelectReposition( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
+
+    settings->m_Navigation.cross_select.reposition = !settings->m_Navigation.cross_select.reposition;
+    settings->SaveToFile( Pgm().GetSettingsManager().GetPathForSettingsFile( settings ) );
+    return 0;
+}
+
+
 int COMMON_TOOLS::ToggleFullScreen( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     // The menu bar and the toolbars stay, so that View > Full Screen is still there to leave it by
@@ -850,6 +876,8 @@ void COMMON_TOOLS::setTransitions()
     Go( &COMMON_TOOLS::SwitchUnits,         ACTIONS::milsUnits.MakeEvent() );
     Go( &COMMON_TOOLS::SwitchUnits,         ACTIONS::millimetersUnits.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleUnits,         ACTIONS::toggleUnits.MakeEvent() );
+    Go( &COMMON_TOOLS::ToggleCrossSelectMode, ACTIONS::crossSelectMode.MakeEvent() );
+    Go( &COMMON_TOOLS::ToggleCrossSelectReposition, ACTIONS::crossSelectReposition.MakeEvent() );
     Go( &COMMON_TOOLS::TogglePolarCoords,   ACTIONS::togglePolarCoords.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleFullScreen, ACTIONS::fullScreen.MakeEvent() );
     Go( &COMMON_TOOLS::ResetLocalCoords,    ACTIONS::resetLocalCoords.MakeEvent() );

@@ -597,7 +597,8 @@ void SCH_EDITOR_CONTROL::doCrossProbeSchToPcb( const TOOL_EVENT& aEvent [[maybe_
     SCH_SELECTION_TOOL* selTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
     SCH_SELECTION&      selection = aForce ? selTool->RequestSelection() : selTool->GetSelection();
 
-    m_frame->SendSelectItemsToPcb( selection.GetItemsSortedBySelectionOrder(), aForce );
+    m_frame->SendSelectItemsToPcb( selection.GetItemsSortedBySelectionOrder(),
+                                   aForce ? SELECTION_SYNC_CONTEXT::EXPLICIT : SELECTION_SYNC_CONTEXT::CROSS_SELECT );
 }
 
 
@@ -1290,6 +1291,9 @@ int SCH_EDITOR_CONTROL::ClearHighlight( const TOOL_EVENT& aEvent [[maybe_unused]
 {
     highlightNet( m_toolMgr, m_frame->GetCurrentSheet(), CLEAR );
 
+    // Shift+C also ends the dimming that Cross Probe left
+    m_toolMgr->GetTool<SCH_SELECTION_TOOL>()->ClearMemoryMask();
+
     // Also clear any highlighted chain explicitly
     if( m_frame )
         m_frame->SetHighlightedNetChain( wxEmptyString );
@@ -1512,6 +1516,50 @@ int SCH_EDITOR_CONTROL::FindSimilar( const TOOL_EVENT& aEvent )
 
     // Altium prompts in the status bar
     m_frame->DisplayToolMsg( _( "Choose Template Object" ) );
+
+    return 0;
+}
+
+
+int SCH_EDITOR_CONTROL::CrossProbe( const TOOL_EVENT& aEvent )
+{
+    SCH_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
+    PICKER_TOOL*        picker = m_toolMgr->GetTool<PICKER_TOOL>();
+
+    Activate();
+
+    picker->SetCursor( KICURSOR::BULLSEYE );
+    picker->SetSnapping( false );
+    picker->ClearHandlers();
+
+    picker->SetClickHandler(
+            [this, selectionTool]( const VECTOR2D& aPosition ) -> bool
+            {
+                EDA_ITEM* item = nullptr;
+
+                selectionTool->SelectPoint( VECTOR2I( aPosition ), { SCH_LOCATE_ANY_T }, &item );
+
+                // A field is probed as the symbol it belongs to
+                if( item && item->Type() == SCH_FIELD_T && item->GetParent() )
+                    item = item->GetParent();
+
+                if( item )
+                    m_frame->SendSelectItemsToPcb( { item }, SELECTION_SYNC_CONTEXT::CROSS_PROBE );
+
+                // The probe goes on until a right-click or Esc ends it
+                return true;
+            } );
+
+    picker->SetFinalizeHandler(
+            [this]( const int& )
+            {
+                m_frame->DisplayToolMsg( wxEmptyString );
+            } );
+
+    m_toolMgr->RunAction( ACTIONS::pickerTool, &aEvent );
+
+    // Altium prompts in the status bar
+    m_frame->DisplayToolMsg( _( "Choose Object To Navigate" ) );
 
     return 0;
 }
@@ -4107,6 +4155,7 @@ void SCH_EDITOR_CONTROL::setTransitions()
     Go( &SCH_EDITOR_CONTROL::AssignNetclass,          SCH_ACTIONS::assignNetclass.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::FindNetInInspector,      SCH_ACTIONS::findNetInInspector.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::FindSimilar, SCH_ACTIONS::findSimilar.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::CrossProbe, SCH_ACTIONS::crossProbe.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::FindSimilar, SCH_ACTIONS::findSimilarFromSelection.MakeEvent() );
 
     Go( &SCH_EDITOR_CONTROL::Undo,                    ACTIONS::undo.MakeEvent() );

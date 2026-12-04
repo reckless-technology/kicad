@@ -793,6 +793,7 @@ set( COMMON_DLG_SRCS
     dialogs/panel_maintenance.cpp
     dialogs/panel_maintenance_base.cpp
     dialogs/panel_mouse_settings.cpp
+    dialogs/panel_navigation_settings.cpp
     dialogs/panel_mouse_settings_base.cpp
     dialogs/panel_snapping.cpp
     dialogs/panel_snapping_base.cpp

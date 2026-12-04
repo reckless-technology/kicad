@@ -38,6 +38,7 @@
 #include <tools/pcb_selection_conditions.h>
 #include <tools/pcb_tool_base.h>
 #include <tools/pcb_selection.h>
+#include <navigation.h>
 
 class PCB_BASE_FRAME;
 class BOARD_ITEM;
@@ -255,6 +256,17 @@ public:
     void ZoomFitCrossProbeBBox( const BOX2I& bbox );
 
     /**
+     * Select what the schematic editor sent, as its sync says: zoom, center and dim as the plan says, and not as the
+     * editor's own cross-probing options do.
+     *
+     * @param aItems are the items to select.
+     * @param aWithNets is true to select their connected tracks as well.
+     * @param aPlan is what Cross Probe or Cross Select Mode asks of the receiver.
+     */
+    void SyncSelectionWithPlan( const std::vector<BOARD_ITEM*>& aItems, bool aWithNets,
+                                const SELECTION_SYNC_PLAN& aPlan );
+
+    /**
      * Enter the group at the head of the current selection.
      */
     void EnterGroup() override;
@@ -390,6 +402,13 @@ protected:
     EDA_ITEM*   resolveMemoryItem( const KIID& aId ) override;
     const void* memoryDocument() override;
     void        maskMemoryItems( const EDA_ITEMS* aItems ) override;
+
+public:
+    void DimAllBut( const EDA_ITEMS& aItems, double aKeepFraction ) override;
+
+protected:
+    void applyItemMask( const EDA_ITEMS* aItems, double aKeepFraction );
+
 
     KIGFX::PCB_VIEW* view() const
     {
@@ -619,7 +638,8 @@ private:
     /// Zooms to fit, if enabled
     int  syncSelection( const TOOL_EVENT& aEvent );
     int  syncSelectionWithNets( const TOOL_EVENT& aEvent );
-    void doSyncSelection( const std::vector<BOARD_ITEM*>& aItems, bool aWithNets );
+    void doSyncSelection( const std::vector<BOARD_ITEM*>& aItems, bool aWithNets,
+                          const SELECTION_SYNC_PLAN* aPlan = nullptr );
 
     /// Invoke filter dialog and modify current selection
     int filterSelection( const TOOL_EVENT& aEvent );

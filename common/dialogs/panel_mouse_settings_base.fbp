@@ -683,7 +683,7 @@
                             <property name="gripper">0</property>
                             <property name="hidden">0</property>
                             <property name="id">wxID_ANY</property>
-                            <property name="label">Auto pan speed:</property>
+                            <property name="label">Auto pan speed (pixels/s):</property>
                             <property name="markup">0</property>
                             <property name="max_size"></property>
                             <property name="maximize_button">0</property>
@@ -745,11 +745,11 @@
                             <property name="gripper">0</property>
                             <property name="hidden">0</property>
                             <property name="id">wxID_ANY</property>
-                            <property name="maxValue">10</property>
+                            <property name="maxValue">5000</property>
                             <property name="max_size"></property>
                             <property name="maximize_button">0</property>
                             <property name="maximum_size"></property>
-                            <property name="minValue">1</property>
+                            <property name="minValue">100</property>
                             <property name="min_size"></property>
                             <property name="minimize_button">0</property>
                             <property name="minimum_size">120,-1</property>
@@ -767,12 +767,12 @@
                             <property name="style">wxSL_HORIZONTAL</property>
                             <property name="subclass">; ; forward_declare</property>
                             <property name="toolbar_pane">0</property>
-                            <property name="tooltip">How fast to pan when moving an object off the edge of the screen</property>
+                            <property name="tooltip">How fast to pan, in pixels a second, when the pointer is well past the edge of the canvas; it pans slower nearer the edge</property>
                             <property name="validator_data_type"></property>
                             <property name="validator_style">wxFILTER_NONE</property>
                             <property name="validator_type">wxDefaultValidator</property>
                             <property name="validator_variable"></property>
-                            <property name="value">5</property>
+                            <property name="value">1200</property>
                             <property name="window_extra_style"></property>
                             <property name="window_name"></property>
                             <property name="window_style"></property>

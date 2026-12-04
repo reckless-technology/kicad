@@ -100,6 +100,10 @@ eeschema.AlignToGrid	Ctrl+Shift+D
 eeschema.InteractiveDrawingLineWireBus.drawWires	Ctrl+W
 eeschema.InteractiveDrawingLineWireBus.switchPosture	Space
 eeschema.EditorControl.clearHighlight	Shift+C
+# Cross Select Mode (#301), Altium's Shift+Ctrl+X in both editors, and its Reposition option (Ctrl+Shift+Y). Shift+Ctrl+X
+# was Place Vias in stock KiCad's PCB editor (Altium has Place > Via on P V, which is on that sequence here).
+common.Control.crossSelectMode	Ctrl+Shift+X
+common.Control.crossSelectReposition	Ctrl+Shift+Y
 # In-command keys of the placement and move loops: context aliases that forward to the real action (5.5). Where a
 # key is also the root of a sequence (X), the command that is running wins.
 eeschema.InteractiveMove.rotateCCWWhileMoving	Space

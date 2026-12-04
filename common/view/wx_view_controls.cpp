@@ -41,6 +41,8 @@
 #include <wx/log.h>
 #include <wx/utils.h>
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 
 #ifdef __WXMSW__
@@ -180,7 +182,7 @@ void WX_VIEW_CONTROLS::LoadSettings()
     m_settings.m_warpCursor            = cfg->m_Input.center_on_zoom;
     m_settings.m_focusFollowSchPcb     = cfg->m_Input.focus_follow_sch_pcb;
     m_settings.m_autoPanSettingEnabled = cfg->m_Input.auto_pan;
-    m_settings.m_autoPanAcceleration   = cfg->m_Input.auto_pan_acceleration;
+    m_settings.m_autoPanPixelsPerSecond = static_cast<float>( cfg->m_Input.auto_pan_speed );
     m_settings.m_horizontalPan         = cfg->m_Input.horizontal_pan;
     m_settings.m_zoomAcceleration      = cfg->m_Input.zoom_acceleration;
     m_settings.m_zoomSpeed             = cfg->m_Input.zoom_speed;
@@ -760,17 +762,18 @@ void WX_VIEW_CONTROLS::onTimer( wxTimerEvent& aEvent [[maybe_unused]] )
         // It will be used also as pan value (the pan speed depends on this dist).
         VECTOR2D dir( m_panDirection );
 
-        // When the mouse cursor is outside the area with no pan, the pan value
-        // is accelerated depending on the dist between the area and the cursor
-        float accel = 0.5f + ( m_settings.m_autoPanAcceleration / 5.0f );
+        // The adaptive style: the speed is the setting, in pixels a second, with the cursor a border's width past the
+        // area and beyond, and falls in proportion to the distance nearer in, down to a tenth of it. The step is what
+        // the time since the last tick covers, so it does not depend on how often the timer fires.
+        const auto   now = std::chrono::steady_clock::now();
+        const double elapsed = std::min( 0.1, std::chrono::duration<double>( now - m_lastAutoPanTick ).count() );
 
-        // For a small mouse cursor dist to area, just use the distance.
-        // But for a dist > borderSize / 2, use an accelerated pan value
+        m_lastAutoPanTick = now;
 
-        if( dir.EuclideanNorm() >= borderSize ) // far from area limits
-            dir = dir.Resize( borderSize * accel );
-        else if( dir.EuclideanNorm() > borderSize / 2 ) // Near from area limits
-            dir = dir.Resize( borderSize );
+        const double reach = std::clamp( dir.EuclideanNorm() / std::max( borderSize, 1.0 ), 0.1, 1.0 );
+
+        if( dir.EuclideanNorm() > 0.0 )
+            dir = dir.Resize( m_settings.m_autoPanPixelsPerSecond * elapsed * reach );
 
         dir = m_view->ToWorld( dir, false );
         m_view->SetCenter( m_view->GetCenter() + dir );
@@ -1180,6 +1183,7 @@ bool WX_VIEW_CONTROLS::handleAutoPanning( const wxMouseEvent& aEvent )
         if( borderHit )
         {
             setState( AUTO_PANNING );
+            m_lastAutoPanTick = std::chrono::steady_clock::now();
             m_panTimer.Start( (int) ( 250.0 / 60.0 ), true );
 
             return true;

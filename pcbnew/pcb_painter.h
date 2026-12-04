@@ -119,9 +119,10 @@ public:
     /**
      * Dim everything but these items, as a selection memory recall with Mask does. An empty set masks everything.
      */
-    void SetItemMask( std::unordered_set<KIID> aMaskedItems )
+    void SetItemMask( std::unordered_set<KIID> aMaskedItems, double aKeepFraction = ITEM_MASK_OPACITY )
     {
         m_maskedItems = std::move( aMaskedItems );
+        m_itemMaskKeep = aKeepFraction;
         m_isItemMaskActive = true;
     }
 
@@ -325,6 +326,9 @@ protected:
 
     /// True while a selection memory recall masks everything but the items in m_maskedItems
     bool m_isItemMaskActive = false;
+
+    /// The share of its opacity an item keeps while the mask dims it
+    double m_itemMaskKeep = ITEM_MASK_OPACITY;
 
     std::unordered_set<KIID> m_maskedItems;
 

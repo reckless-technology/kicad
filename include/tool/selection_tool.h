@@ -121,8 +121,21 @@ public:
     /// The text the panel shows for a memory.
     wxString MemoryStatusText( int aSlot );
 
-    /// Stop dimming what a recall masked.
+    /// Stop dimming what a recall masked, or what Cross Probe dimmed.
     void ClearMemoryMask() { maskMemoryItems( nullptr ); }
+
+    /**
+     * Dim everything but these items, as a recall's Mask does, but dimmed to the Navigation setting rather than to the
+     * Mask's fixed level. Does nothing where the editor cannot dim.
+     *
+     * @param aItems are the items left undimmed.
+     * @param aKeepFraction is the share of its color or opacity that everything else keeps, 0 to 1.
+     */
+    virtual void DimAllBut( const EDA_ITEMS& aItems, double aKeepFraction )
+    {
+        (void) aItems;
+        (void) aKeepFraction;
+    }
 
     /// Forget every memory: the document changed or closed.
     void ResetMemory();

@@ -524,7 +524,7 @@ COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDr
         if( isMasked )
         {
             COLOR4D sheetColour = m_schSettings.GetLayerColor( LAYER_SCHEMATIC_BACKGROUND );
-            color = color.Mix( sheetColour, 0.15f );
+            color = color.Mix( sheetColour, static_cast<float>( m_schSettings.m_ItemMaskKeep ) );
         }
     }
 

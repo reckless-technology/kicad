@@ -1249,7 +1249,7 @@ void EDA_3D_CANVAS::OnLeftUp( wxMouseEvent& event )
                 sync.add_items()->mutable_footprint()->set_reference( footprint->GetReference().ToUTF8() );
 
             sync.set_mode( kiapi::common::commands::SyncSelectionMode::SSM_ITEMS_ONLY );
-            sync.set_context( kiapi::common::commands::SyncSelectionContext::SSC_IMPLICIT );
+            sync.set_context( kiapi::common::commands::SyncSelectionContext::SSC_EXPLICIT );
 
             std::string payload;
 

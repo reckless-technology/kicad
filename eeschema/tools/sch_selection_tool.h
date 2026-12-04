@@ -26,6 +26,7 @@
 
 #include <project/sch_project_settings.h>
 #include <tool/selection_tool.h>
+#include <navigation.h>
 #include <tool/action_menu.h>
 #include <tool/tool_menu.h>
 #include <tools/sch_selection.h>
@@ -237,7 +238,15 @@ public:
     void SyncSelection( const std::optional<SCH_SHEET_PATH>& targetSheetPath, SCH_ITEM* focusItem,
                         const std::vector<SCH_ITEM*>& items );
 
+    /**
+     * Set the selection to what the PCB editor sent, with the zooming, centering and dimming that Cross Probe or
+     * Cross Select Mode asks for (the plan) instead of the editor's own cross-probing options.
+     */
+    void SyncSelectionWithPlan( const std::optional<SCH_SHEET_PATH>& targetSheetPath, SCH_ITEM* focusItem,
+                                const std::vector<SCH_ITEM*>& items, const SELECTION_SYNC_PLAN& aPlan );
+
     SCH_SELECTION_FILTER_OPTIONS& GetFilter() { return m_filter; }
+
 
     /**
      * Remove locked items from the current selection.
@@ -252,6 +261,13 @@ protected:
     EDA_ITEM*   resolveSelectableMemoryItem( const KIID& aId ) override;
     const void* memoryDocument() override;
     void        maskMemoryItems( const EDA_ITEMS* aItems ) override;
+
+public:
+    void DimAllBut( const EDA_ITEMS& aItems, double aKeepFraction ) override;
+
+protected:
+    void applyItemMask( const EDA_ITEMS* aItems, double aKeepFraction );
+
 
     /// Ctrl+drag is the other of move and drag in the schematic editor, not in the symbol editor, which only moves.
     bool ctrlDragMayInvertDragAction() override { return !m_isSymbolEditor; }
@@ -401,6 +417,9 @@ private:
     void setTransitions() override;
 
 private:
+    void doSyncSelection( const std::optional<SCH_SHEET_PATH>& targetSheetPath, SCH_ITEM* focusItem,
+                          const std::vector<SCH_ITEM*>& items, const SELECTION_SYNC_PLAN* aPlan );
+
     /**
      * Start editing the text of the one selected item in place if the click that has just selected at \a aPosition is
      * the slow second click on it (IsSlowSecondClick), and remember the click for the next one.

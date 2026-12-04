@@ -64,7 +64,6 @@ void PANEL_DISPLAY_OPTIONS::loadPCBSettings( PCBNEW_SETTINGS* aCfg )
     m_ShowNetNamesOption->SetSelection( aCfg->m_Display.m_NetNames );
     m_checkForceShowFieldsWhenFPSelected->SetValue( aCfg->m_Display.m_ForceShowFieldsWhenFPSelected );
     m_live3Drefresh->SetValue( aCfg->IsLive3DRefreshOn() );
-    m_checkCrossProbeOnSelection->SetValue( aCfg->m_CrossProbing.on_selection );
     m_checkCrossProbeCenter->SetValue( aCfg->m_CrossProbing.center_on_items );
     m_checkCrossProbeZoom->SetValue( aCfg->m_CrossProbing.zoom_to_fit );
     m_checkCrossProbeAutoHighlight->SetValue( aCfg->m_CrossProbing.auto_highlight );
@@ -110,7 +109,6 @@ bool PANEL_DISPLAY_OPTIONS::TransferDataFromWindow()
                 cfg->m_Display.m_Live3DRefreshMode = m_live3Drefresh->GetValue() ? 1 : 0;
             }
 
-            cfg->m_CrossProbing.on_selection = m_checkCrossProbeOnSelection->GetValue();
             cfg->m_CrossProbing.center_on_items = m_checkCrossProbeCenter->GetValue();
             cfg->m_CrossProbing.zoom_to_fit = m_checkCrossProbeZoom->GetValue();
             cfg->m_CrossProbing.auto_highlight = m_checkCrossProbeAutoHighlight->GetValue();

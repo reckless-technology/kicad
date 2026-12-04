@@ -55,7 +55,6 @@ class PANEL_DISPLAY_OPTIONS_BASE : public RESETTABLE_PANEL
 		wxCheckBox* m_checkForceShowFieldsWhenFPSelected;
 		wxStaticText* m_crossProbingLabel;
 		wxStaticLine* m_staticline3;
-		wxCheckBox* m_checkCrossProbeOnSelection;
 		wxCheckBox* m_checkCrossProbeCenter;
 		wxCheckBox* m_checkCrossProbeZoom;
 		wxCheckBox* m_checkCrossProbeAutoHighlight;

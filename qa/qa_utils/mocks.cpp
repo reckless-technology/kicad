@@ -233,6 +233,11 @@ void PCB_SELECTION_TOOL::maskMemoryItems( const EDA_ITEMS* )
 }
 
 
+void PCB_SELECTION_TOOL::DimAllBut( const EDA_ITEMS&, double )
+{
+}
+
+
 int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& )
 {
     return 0;

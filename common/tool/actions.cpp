@@ -1534,6 +1534,20 @@ TOOL_ACTION ACTIONS::toggleUnits( TOOL_ACTION_ARGS()
         .Tooltip( _( "Switch between imperial and metric units" ) )
         .Icon( BITMAPS::unit_mm ) );
 
+TOOL_ACTION ACTIONS::crossSelectMode(
+        TOOL_ACTION_ARGS()
+                .Name( "common.Control.crossSelectMode" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Cross Select Mode" ) )
+                .Tooltip( _( "Mirror every selection into the other editor as it is made" ) ) );
+
+TOOL_ACTION ACTIONS::crossSelectReposition(
+        TOOL_ACTION_ARGS()
+                .Name( "common.Control.crossSelectReposition" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Reposition Selected Component in PCB" ) )
+                .Tooltip( _( "Turn on or off centering the other editor on what Cross Select Mode mirrors" ) ) );
+
 TOOL_ACTION ACTIONS::fullScreen( TOOL_ACTION_ARGS()
                                          .Name( "common.Control.fullScreen" )
                                          .Scope( AS_GLOBAL )

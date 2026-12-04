@@ -88,6 +88,10 @@ enum SyncSelectionContext
 
   // Explicit user action (e.g. running a "select in other window" action)
   SSC_EXPLICIT = 2;
+
+  // Tools > Cross Probe: the user picked an object to navigate to in the other editor. The receiver zooms to it and
+  // dims the rest as the navigation preferences say, whether or not Cross Select Mode is on.
+  SSC_CROSS_PROBE = 3;
 }
 
 message SyncSelection

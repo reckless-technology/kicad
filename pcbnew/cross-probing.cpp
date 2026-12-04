@@ -29,13 +29,17 @@
 
 #include <api/api_handler_pcb.h>
 #include <optional>
+#include <set>
 #include <wx/tokenzr.h>
 #include <api/api_utils.h>
 #include <api/common/commands/cross_probe_commands.pb.h>
 #include <api/cross_probe_client.h>
 #include <board.h>
 #include <board_design_settings.h>
+#include <connectivity/connectivity_data.h>
 #include <fmt.h>
+#include <navigation.h>
+#include <pgm_base.h>
 #include <footprint.h>
 #include <pad.h>
 #include <pcb_track.h>
@@ -520,11 +524,25 @@ static bool selectionSpecFromItem( const EDA_ITEM* aItem, SelectionSpec& aSpec )
 }
 
 
-void PCB_EDIT_FRAME::SendSelectItemsToSch( const std::deque<EDA_ITEM*>& aItems, EDA_ITEM* aFocusItem, bool aForce )
+void PCB_EDIT_FRAME::SendSelectItemsToSch( const std::deque<EDA_ITEM*>& aItems, EDA_ITEM* aFocusItem,
+                                           SELECTION_SYNC_CONTEXT aContext )
 {
+    const COMMON_SETTINGS::NAVIGATION& navigation = Pgm().GetCommonSettings()->m_Navigation;
+    const bool                         isCrossSelect = aContext == SELECTION_SYNC_CONTEXT::CROSS_SELECT;
+
+    // Without Cross Select Mode a selection change goes nowhere
+    if( isCrossSelect && !navigation.cross_select.enabled )
+        return;
+
+    auto isKindSent = [&]( CROSS_SELECT_KIND aKind )
+    {
+        return !isCrossSelect || IsCrossSelectKindEnabled( navigation.cross_select.kinds, aKind );
+    };
+
     SyncSelection sync;
 
-    if( aFocusItem )
+    if( aFocusItem
+        && isKindSent( aFocusItem->Type() == PCB_PAD_T ? CROSS_SELECT_KIND::PIN : CROSS_SELECT_KIND::COMPONENT ) )
     {
         SelectionSpec focusSpec;
 
@@ -537,31 +555,57 @@ void PCB_EDIT_FRAME::SendSelectItemsToSch( const std::deque<EDA_ITEM*>& aItems, 
     }
 
     std::vector<EDA_ITEM*> collectedItems;
+    std::set<int>          netCodes;
+
+    auto collect = [&]( EDA_ITEM* aItem )
+    {
+        if( aItem->Type() == PCB_FOOTPRINT_T && isKindSent( CROSS_SELECT_KIND::COMPONENT ) )
+        {
+            collectedItems.push_back( aItem );
+        }
+        else if( aItem->Type() == PCB_PAD_T && isKindSent( CROSS_SELECT_KIND::PIN ) )
+        {
+            collectedItems.push_back( aItem );
+        }
+        else if( ( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_ARC_T || aItem->Type() == PCB_VIA_T
+                   || aItem->Type() == PCB_ZONE_T )
+                 && isKindSent( CROSS_SELECT_KIND::NET ) )
+        {
+            const BOARD_CONNECTED_ITEM* connected = static_cast<const BOARD_CONNECTED_ITEM*>( aItem );
+
+            if( connected->GetNetCode() > 0 )
+                netCodes.insert( connected->GetNetCode() );
+        }
+    };
 
     for( EDA_ITEM* item : aItems )
     {
         if( item->Type() == PCB_GROUP_T )
-        {
-            static_cast<const PCB_GROUP*>( item )->RunOnChildren(
-                    [&]( BOARD_ITEM* aChild )
-                    {
-                        if( aChild->Type() == PCB_FOOTPRINT_T || aChild->Type() == PCB_PAD_T )
-                            collectedItems.push_back( aChild );
-                    }, RECURSE_MODE::RECURSE );
-        }
-        else if( item->Type() == PCB_FOOTPRINT_T || item->Type() == PCB_PAD_T )
-        {
-            collectedItems.push_back( item );
-        }
+            static_cast<const PCB_GROUP*>( item )->RunOnChildren( collect, RECURSE_MODE::RECURSE );
+        else
+            collect( item );
     }
 
     for( EDA_ITEM* item : collectedItems )
         selectionSpecFromItem( item, *sync.add_items() );
 
-    if( sync.items_size() == 0 )
+    // A net goes as the pads on it, and the schematic editor selects the pins they belong to
+    for( int netCode : netCodes )
+    {
+        for( BOARD_CONNECTED_ITEM* netItem : GetBoard()->GetConnectivity()->GetNetItems( netCode, { PCB_PAD_T } ) )
+            selectionSpecFromItem( netItem, *sync.add_items() );
+    }
+
+    // What Cross Select Mode mirrors it mirrors whole: an empty selection empties the other editor's
+    if( sync.items_size() == 0 && !isCrossSelect )
         return;
 
-    sync.set_context( aForce ? SyncSelectionContext::SSC_EXPLICIT : SyncSelectionContext::SSC_IMPLICIT );
+    switch( aContext )
+    {
+    case SELECTION_SYNC_CONTEXT::CROSS_SELECT: sync.set_context( SyncSelectionContext::SSC_IMPLICIT ); break;
+    case SELECTION_SYNC_CONTEXT::EXPLICIT: sync.set_context( SyncSelectionContext::SSC_EXPLICIT ); break;
+    case SELECTION_SYNC_CONTEXT::CROSS_PROBE: sync.set_context( SyncSelectionContext::SSC_CROSS_PROBE ); break;
+    }
 
     if( Kiface().IsSingle() )
     {

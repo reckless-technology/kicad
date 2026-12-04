@@ -1165,6 +1165,13 @@ TOOL_ACTION SCH_ACTIONS::findSimilar( TOOL_ACTION_ARGS()
         .Tooltip( _( "Choose a template object, then find the objects that are like it" ) )
         .Icon( BITMAPS::find ) );
 
+TOOL_ACTION SCH_ACTIONS::crossProbe( TOOL_ACTION_ARGS()
+        .Name( "eeschema.EditorControl.crossProbe" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Cross Probe" ) )
+        .Tooltip( _( "Choose an object to show in the PCB editor, which zooms to it and dims the rest" ) )
+        .Icon( BITMAPS::select_same_sheet ) );
+
 TOOL_ACTION SCH_ACTIONS::findSimilarFromSelection( TOOL_ACTION_ARGS()
         .Name( "eeschema.EditorControl.findSimilarFromSelection" )
         .Scope( AS_GLOBAL )
