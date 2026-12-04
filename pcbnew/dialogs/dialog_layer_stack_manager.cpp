@@ -42,6 +42,7 @@
 #include <board_stackup_manager/dialog_dielectric_list_manager.h>
 #include <board_stackup_manager/stackup_predefined_prms.h>
 #include <confirm.h>
+#include <i18n_utility.h>
 #include <kiway.h>
 #include <pcb_edit_frame.h>
 #include <project.h>
@@ -506,7 +507,7 @@ wxPanel* DIALOG_LAYER_STACK_MANAGER::buildStackupPage( wxWindow* aParent )
     m_deleteButton = new wxButton( page, wxID_ANY, _( "Delete" ) );
     m_deleteButton->SetToolTip( _( "Remove the selected dielectric layer, or the inner copper layers of a pair" ) );
     m_featuresButton = new wxButton( page, wxID_ANY, _( "Features" ) );
-    m_featuresButton->SetToolTip( _( "What KiCad's stackup can do: copper pairs and dielectric layers" ) );
+    m_featuresButton->SetToolTip( _PRODUCT( "What {product}'s stackup can do: copper pairs and dielectric layers" ) );
 
     for( wxButton* button : { m_addButton, m_modifyButton, m_deleteButton, m_featuresButton } )
         toolbar->Add( button, 0, wxRIGHT, 6 );
@@ -631,7 +632,7 @@ wxPanel* DIALOG_LAYER_STACK_MANAGER::buildViaTypesPage( wxWindow* aParent )
 
     wxStaticText* note = new wxStaticText(
             page, wxID_ANY,
-            _( "KiCad keeps no list of via types: each via has its own first and last layer. These are the spans a "
+            _PRODUCT( "{product} keeps no list of via types: each via has its own first and last layer. These are the spans a "
                "via can have on this stack, and how many vias the board has on each. The list is read-only." ) );
 
     note->Wrap( 560 );
@@ -930,8 +931,8 @@ void DIALOG_LAYER_STACK_MANAGER::removeCopperPair()
         names << ( names.IsEmpty() ? wxString() : wxString( wxT( ", " ) ) )
               << m_frame->GetBoard()->GetLayerName( layer );
 
-    // KiCad's copper layer count goes in pairs, and the last pair is the one that can go
-    if( !IsOK( this, wxString::Format( _( "KiCad changes the copper layer count in pairs. Remove the inner copper "
+    // The copper layer count goes in pairs, and the last pair is the one that can go
+    if( !IsOK( this, wxString::Format( _PRODUCT( "{product} changes the copper layer count in pairs. Remove the inner copper "
                                           "layers %s and the dielectric layers next to them?" ),
                                        names ) ) )
     {
