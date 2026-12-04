@@ -53,23 +53,32 @@ struct VIA_LAYER_SPAN_FIXTURE
 };
 
 
-BOOST_FIXTURE_TEST_CASE( DiffPairThroughViaSpansWholeBoard, VIA_LAYER_SPAN_FIXTURE )
+/**
+ * Place a through via while routing a differential pair from the connector, in the given routing
+ * mode, and check that the via spans the whole board.
+ */
+static void checkDiffPairThroughViaSpansWholeBoard( VIA_LAYER_SPAN_FIXTURE& aFixture, PNS::PNS_MODE aMode )
 {
-    KI_TEST::LoadBoard( m_settingsManager, "issue24772/fw16_MCIO8i", m_board );
-    BOOST_REQUIRE( m_board );
-    BOOST_REQUIRE_EQUAL( m_board->GetCopperLayerCount(), 6 );
+    KI_TEST::LoadBoard( aFixture.m_settingsManager, "issue24772/fw16_MCIO8i", aFixture.m_board );
+    BOARD* board = aFixture.m_board.get();
+    BOOST_REQUIRE( board );
+    BOOST_REQUIRE_EQUAL( board->GetCopperLayerCount(), 6 );
 
-    FOOTPRINT* connector = m_board->FindFootprintByReference( wxT( "MCIO1" ) );
+    FOOTPRINT* connector = board->FindFootprintByReference( wxT( "MCIO1" ) );
     BOOST_REQUIRE( connector );
 
     PAD* padP = connector->FindPadByNumber( wxT( "B5" ) );
     BOOST_REQUIRE( padP );
 
-    PNS::ROUTER           router;
+    // The router reaches the rule resolver and the settings until it is destroyed, so it must be
+    // declared after them: a failed check unwinds with the router's branch nodes still alive.
     PNS_KICAD_IFACE_BASE  iface;
     PNS::ROUTING_SETTINGS routingSettings( nullptr, "" );
+    PNS::ROUTER           router;
 
-    iface.SetBoard( m_board.get() );
+    routingSettings.SetMode( aMode );
+
+    iface.SetBoard( board );
     router.SetInterface( &iface );
     router.ClearWorld();
     router.SyncWorld();
@@ -141,6 +150,18 @@ BOOST_FIXTURE_TEST_CASE( DiffPairThroughViaSpansWholeBoard, VIA_LAYER_SPAN_FIXTU
 }
 
 
+BOOST_FIXTURE_TEST_CASE( DiffPairThroughViaSpansWholeBoardWalkaround, VIA_LAYER_SPAN_FIXTURE )
+{
+    checkDiffPairThroughViaSpansWholeBoard( *this, PNS::RM_Walkaround );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( DiffPairThroughViaSpansWholeBoardShove, VIA_LAYER_SPAN_FIXTURE )
+{
+    checkDiffPairThroughViaSpansWholeBoard( *this, PNS::RM_Shove );
+}
+
+
 /**
  * A via holds its copper span in the primary drill layers, so the router must not write the hole
  * layers back over the layer pair.  This pins the premise for dropping that write back, that the
@@ -151,8 +172,8 @@ BOOST_FIXTURE_TEST_CASE( SyncedViaHoleLayersMatchCopperLayers, VIA_LAYER_SPAN_FI
     KI_TEST::LoadBoard( m_settingsManager, "issue24772/fw16_MCIO8i", m_board );
     BOOST_REQUIRE( m_board );
 
-    PNS::ROUTER          router;
     PNS_KICAD_IFACE_BASE iface;
+    PNS::ROUTER          router;
 
     iface.SetBoard( m_board.get() );
     router.SetInterface( &iface );
