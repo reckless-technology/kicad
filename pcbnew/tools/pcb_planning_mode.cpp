@@ -32,7 +32,8 @@
 
 LSET PlanningModeLayers( const LSET& aEnabled )
 {
-    LSET layers = LSET( { Edge_Cuts, Margin, Dwgs_User, Cmts_User, Eco1_User, Eco2_User } ) | LSET::UserDefinedLayersMask();
+    LSET layers =
+            LSET( { Edge_Cuts, Margin, Dwgs_User, Cmts_User, Eco1_User, Eco2_User } ) | LSET::UserDefinedLayersMask();
 
     return layers & aEnabled;
 }

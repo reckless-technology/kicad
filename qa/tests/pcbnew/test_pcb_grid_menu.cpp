@@ -45,10 +45,10 @@ BOOST_AUTO_TEST_CASE( TheListIsAltiumsSevenMilAndSevenMillimeterSteps )
 
 BOOST_AUTO_TEST_CASE( AStepIsRecognizedByItsSize )
 {
-    BOOST_CHECK_EQUAL( AltiumGridStepIndex( 2.54 ), 6 );   // 100 mil
-    BOOST_CHECK_EQUAL( AltiumGridStepIndex( 0.5 ), 11 );   // 0.5 mm
-    BOOST_CHECK_EQUAL( AltiumGridStepIndex( 0.0254 ), 0 ); // 1 mil
-    BOOST_CHECK_EQUAL( AltiumGridStepIndex( 25.4 ), -1 );  // 1000 mil is not in Altium's list
+    BOOST_CHECK_EQUAL( AltiumGridStepIndex( 2.54 ), 6 );    // 100 mil
+    BOOST_CHECK_EQUAL( AltiumGridStepIndex( 0.5 ), 11 );    // 0.5 mm
+    BOOST_CHECK_EQUAL( AltiumGridStepIndex( 0.0254 ), 0 );  // 1 mil
+    BOOST_CHECK_EQUAL( AltiumGridStepIndex( 25.4 ), -1 );   // 1000 mil is not in Altium's list
     BOOST_CHECK_EQUAL( AltiumGridStepIndex( 0.0508 ), -1 ); // nor is 2 mil
 }
 

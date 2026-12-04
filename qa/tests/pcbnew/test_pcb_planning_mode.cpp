@@ -64,13 +64,14 @@ BOOST_AUTO_TEST_CASE( NeverShowsALayerTheBoardDoesNotHave )
 
 BOOST_AUTO_TEST_CASE( TabBarShowsOnlyThoseLayers )
 {
-    const LSET enabled = LSET::AllLayersMask();
+    const LSET                      enabled = LSET::AllLayersMask();
     const std::vector<PCB_LAYER_ID> tabs = LayerTabOrder( PlanningModeLayers( enabled ), enabled );
 
     BOOST_REQUIRE( !tabs.empty() );
 
     for( PCB_LAYER_ID layer : tabs )
-        BOOST_CHECK_MESSAGE( !IsCopperLayer( layer ) && layer != F_SilkS && layer != B_SilkS, "tab for layer " << layer );
+        BOOST_CHECK_MESSAGE( !IsCopperLayer( layer ) && layer != F_SilkS && layer != B_SilkS,
+                             "tab for layer " << layer );
 
     BOOST_CHECK( std::find( tabs.begin(), tabs.end(), Edge_Cuts ) != tabs.end() );
 }
@@ -87,9 +88,9 @@ BOOST_AUTO_TEST_CASE( ColorsReadByLuminance )
     BOOST_CHECK_GE( ContrastRatio( colors.m_region, colors.m_ghost ), 10.0 );
 
     // Nothing rests on the hue: the region keeps its contrast when its three channels are replaced by its luminance
-    const double          luminance = RelativeLuminance( colors.m_region );
-    const double          gray = std::pow( luminance, 1.0 / 2.2 );
-    const KIGFX::COLOR4D  grayRegion( gray, gray, gray, 1.0 );
+    const double         luminance = RelativeLuminance( colors.m_region );
+    const double         gray = std::pow( luminance, 1.0 / 2.2 );
+    const KIGFX::COLOR4D grayRegion( gray, gray, gray, 1.0 );
 
     BOOST_CHECK_GE( ContrastRatio( grayRegion, colors.m_ghost ), 9.0 );
 }

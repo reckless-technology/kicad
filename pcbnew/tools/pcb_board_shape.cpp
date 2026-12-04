@@ -91,7 +91,8 @@ std::vector<PCB_SHAPE*> ShapesForBoardShape( const std::vector<PCB_SHAPE*>& aSel
     usable.insert( usable.end(), open.begin(), open.end() );
 
     if( usable.empty() && aError )
-        *aError = _( "Select closed graphic shapes first: a rectangle, a circle, a polygon, or lines and arcs that close." );
+        *aError = _(
+                "Select closed graphic shapes first: a rectangle, a circle, a polygon, or lines and arcs that close." );
 
     return usable;
 }

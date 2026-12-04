@@ -123,9 +123,9 @@ public:
 private:
     void redraw();
 
-    BOARD*             m_board;
-    KIGFX::VIEW*       m_view;
-    PCB_PLANNING_ITEM  m_item;
+    BOARD*            m_board;
+    KIGFX::VIEW*      m_view;
+    PCB_PLANNING_ITEM m_item;
 };
 
 #endif // PCB_PLANNING_MODE_H
