@@ -210,6 +210,7 @@ pcbnew.InteractiveRouter.ToggleLengthGauge	Shift+G
 pcbnew.InteractiveRouter.CycleGlossEffort	Ctrl+Shift+G
 pcbnew.InteractiveRouter.StartAccordion	Shift+A
 pcbnew.InteractiveRouter.cycleRouterModeWhileRouting	Shift+R
+pcbnew.InteractiveRouter.snapOptionsWhileDragging	Ctrl+E
 pcbnew.InteractiveRouter.trackWidthIncWhileRouting	3
 pcbnew.InteractiveRouter.viaSizeIncWhileRouting	4
 pcbnew.InteractiveRouter.layerNextWhileRouting	Num Pad +	+

@@ -882,9 +882,12 @@ have it.
   the reference point. **Nothing is committed in either hand-over, so the drop (a click) is one undo step whichever loop it
   ends in**, and Esc in either puts everything back (Move Component asks for another part, as before). The setting
   lasts for the session, on the frame: with it On a move of footprints starts on the router's drag at once. It applies
-  to footprints with copper pads, in the board editor, moved as they are: a part already rotated or flipped in this
-  move refuses (the drag has no rotation to carry; the display says so), and rotating or flipping inside the router's drag
-  is not offered. Move Individually and moves with Shift+Tab's carried copper stay plain moves.
+  to footprints with copper pads, in the board editor, moved as they are. A part rotated or flipped in the move
+  is handed over as it is turned (#424): the hand-over carries each such footprint's pose at the pick-up (`MOVE_HAND_OVER::poses`),
+  and the receiving loop applies it once, before the offset, so the drag starts from the orientation and the move that
+  follows keeps it, in both directions. In the drag, which routes the part as it is, the footprints' undo images are
+  how they were picked up, so the drop is still one undo step and Esc puts them back unturned. Rotating or flipping
+  inside the router's drag is not offered, and **Ctrl+E opens there too** (`snapOptionsWhileDragging`, the router's own twin of `snapOptionsWhileMoving`, since a key goes to the tool that owns the action and the move's tool has left the stack). Move Individually and moves with Shift+Tab's carried copper stay plain moves.
 - **Axes (Ctrl+E) is an alignment of the pick point** (#295, `pcb_axis_alignment.{h,cpp}`): with it on, the point being
   carried takes the x of the nearest hotspot column and the y of the nearest row within ten screen pixels, each
   axis on its own. Hotspots are the centers of the pads and vias and the ends of the tracks on visible layers that
