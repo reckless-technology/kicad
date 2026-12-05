@@ -226,7 +226,9 @@ BOOST_AUTO_TEST_CASE( TheSettingsDefaultToAltiumsCapture )
 {
     PCBNEW_SETTINGS settings;
 
-    BOOST_CHECK( settings.m_IsLiveHighlightOn );
+    // Altium has live highlighting on, but on the OpenGL canvas a large net (GND on a 25k-item board) stalls the
+    // window for seconds on each Shift press and release, so it ships off until the dim costs nothing per item
+    BOOST_CHECK( !settings.m_IsLiveHighlightOn );
     BOOST_CHECK( settings.m_IsLiveHighlightShiftOnly );
 
     // Pale yellow: bright, and more red and green than blue

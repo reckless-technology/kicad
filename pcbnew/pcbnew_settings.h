@@ -130,7 +130,7 @@ public:
 
     /// Altium's live net highlighting (#222): the net under the cursor is outlined and the rest dimmed, ramping in and
     /// out. By default only while Shift is held; the outline is pale yellow.
-    bool           m_IsLiveHighlightOn = true;
+    bool           m_IsLiveHighlightOn = false;
     bool           m_IsLiveHighlightShiftOnly = true;
     KIGFX::COLOR4D m_LiveHighlightOutlineColor = KIGFX::COLOR4D( 1.0, 0.96, 0.62, 1.0 );
 

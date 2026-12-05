@@ -76,7 +76,7 @@ void PCB_VIEWERS_SETTINGS_BASE::addHeadsUpParams()
     m_params.emplace_back( new PARAM<bool>( "aui.hover_on", &m_IsHoverOn, true ) );
     m_params.emplace_back( new PARAM<int>( "aui.hover_delay_ms", &m_HoverDelayMilliseconds, 500, 100, 5000 ) );
     m_params.emplace_back( new PARAM<int>( "aui.hover_opacity_percent", &m_HoverOpacityPercent, 75, 10, 100 ) );
-    m_params.emplace_back( new PARAM<bool>( "aui.live_highlight_on", &m_IsLiveHighlightOn, true ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.live_highlight_on", &m_IsLiveHighlightOn, false ) );
     m_params.emplace_back( new PARAM<bool>( "aui.live_highlight_shift_only", &m_IsLiveHighlightShiftOnly, true ) );
     m_params.emplace_back( new PARAM<KIGFX::COLOR4D>( "aui.live_highlight_outline_color", &m_LiveHighlightOutlineColor,
                                                       KIGFX::COLOR4D( 1.0, 0.96, 0.62, 1.0 ) ) );

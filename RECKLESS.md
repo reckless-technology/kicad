@@ -197,7 +197,10 @@ turns from where the level is. It is off while a tool has a command running and 
 outline's alpha and the dim: a retained scene composites its layers with the dim (`VIEW::InvalidateSceneLayerDims()`),
 and the default OpenGL canvas recolors its cached groups in place, which costs in proportion to the board (one
 Ctrl+click highlight's worth per frame), so a tick that arrives late ends the ramp at once. The trace mask
-`KICAD_LIVE_HIGHLIGHT` (with `KICAD_ENABLE_WXTRACE=1`) logs frames, paint time and processor time of each ramp. The UI
+`KICAD_LIVE_HIGHLIGHT` (with `KICAD_ENABLE_WXTRACE=1`) logs frames, paint time and processor time of each ramp.
+**It ships switched off** (`aui.live_highlight_on` false, unlike Altium): measured on real Windows hardware, holding
+Shift over GND on the 25k-item demo board stalled the window about 2.4 s on the press and again on the release, and
+Shift is held for every Shift+click selection. It goes on by default once the dim is done in a shader, per item free. The UI
 suite turns it off by default, as it does Board Insight's hover, because Shift-clicks would otherwise leave a ramp
 running under the next picture.
 
