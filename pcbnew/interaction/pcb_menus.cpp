@@ -233,6 +233,12 @@ MENU_DEF buildPcbDeselectMenu( const wxString& aLabel )
 } // namespace
 
 
+MENU_DEF PcbDeselectMenu( const wxString& aLabel )
+{
+    return buildPcbDeselectMenu( aLabel );
+}
+
+
 MENU_DEF PcbAlignMenu()
 {
     return buildPcbAlignMenu( _( "&Align" ) );
