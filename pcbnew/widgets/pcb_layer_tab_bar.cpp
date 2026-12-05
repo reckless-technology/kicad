@@ -601,9 +601,8 @@ void PCB_LAYER_TAB_BAR::onMenuCommand( wxCommandEvent& aEvent )
     }
 
     case ID_LAYER_STACK_MANAGER:
-        // Board Setup's physical stackup page stands in until the layer stack manager is built (#247)
-        if( PCB_EDIT_FRAME* editor = dynamic_cast<PCB_EDIT_FRAME*>( m_frame ) )
-            editor->ShowBoardSetupDialog( _( "Physical Stackup" ) );
+        if( dynamic_cast<PCB_EDIT_FRAME*>( m_frame ) )
+            m_frame->GetToolManager()->RunAction( PCB_ACTIONS::layerStackManager );
 
         return;
 

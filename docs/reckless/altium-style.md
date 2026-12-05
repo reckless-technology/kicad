@@ -712,7 +712,7 @@ round 5, `PCB_LAYER_TAB_BAR::showContextMenu`):
 |---|---|
 | Hide [layer], Highlight [layer] | each with the layer's color swatch. Hide is the old Hide This Layer. Highlight is the high contrast display in its hidden mode with that layer made active: the others are not drawn, so the layer stands out by luminance whatever its hue (the dimmed mode left the bottom layer's blue only 1.5 times as bright as the dimmed top layer, hidden gives 4); choosing it again puts the display back |
 | Hide Layers >, Show Layers > | Hide Layers: each set of layers (copper, silkscreen, solder mask, solder paste, fabrication/courtyard/adhesive, board outline and margin, user layers). Show Layers: All Layers, Only Copper Layers, the same sets, then the layer presets |
-| Layer Stack Manager... | Board Setup on its Physical Stackup page, until #247 builds the real one. Board editor only |
+| Layer Stack Manager... | the Layer Stack Manager (`PCB_ACTIONS::layerStackManager`, as `D` `K`). Board editor only |
 | Configure Drill Symbols... | the Drill Groups dialog (`PCB_ACTIONS::showDrillGroups`), where symbols are assigned. Board editor only |
 | Layer Drawing Order... | Preferences > PCB Editor > Display Options, which holds the list |
 | Layer Tabs options > | Show Layer Tab Bar (the View menu's item); Altium's capture does not show what its submenu holds |
