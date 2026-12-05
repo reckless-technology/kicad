@@ -1490,6 +1490,121 @@ key between the 3D viewer and the router the same way. Pressing `2` idle outside
 Region (the board shape is edited and moved as ordinary Edge.Cuts shapes, and `S` `B` selects the board), and
 Altium's Multi-Layer tab, which KiCad has no counterpart for.
 
+### 5.18 The footprint editor (#303, piece 1)
+
+Altium Designer 21.7.2's PcbLib editor, as captured (issue 303). Built here: its menu bar, the Tools entries KiCad can
+do, the PCB Library panel and (piece 2, 5.19) the IPC Compliant Footprint Wizard. Not built, and a later piece of the
+same issue: the IPC Compliant Footprints Batch generator.
+
+**Menu bar.** `FootprintMenuBar()` (`pcbnew/interaction/footprint_menus.{h,cpp}`) is a `MENU_DEF` tree like the PCB
+editor's, built into the bar by `BuildMenuBar` in `menubar_footprint_editor.cpp` and read by the key-sequence engine
+through `FOOTPRINT_EDIT_FRAME::GetKeySequenceSpec`: File (`F`), Edit (`E`), View (`V`), Project (`C`), Place (`P`),
+Tools (`T`), Reports (`R`), Window and Help, with no Design, Route or Options menu. The letters are the PCB editor's
+wherever the entry is the same (`V` `F`, `V` `D`, `E` `S` ..., `P` `L`, `P` `A` `E`), the roots are the PCB editor's
+sequence actions (`P`, `E`, `M`, `S`, `X`, `A`, `V`, `C`, `T`, `R`, `F`), and a test types every row of the table below
+into the engine. Altium's Options entries went where its PcbLib editor has them: Preferences, the language and the
+plugins are in Tools, the library tables in Project.
+
+| Sequence | Entry | KiCad action |
+|---|---|---|
+| `P` `P` | Place > Pad | `PadTool.placePad` |
+| `P` `K` | Rule Area (Keepout) | `InteractiveDrawing.ruleArea` |
+| `P` `L` / `S` / `F` / `R` | Line, Text String, Fill (Rectangle), Solid Region (Polygon) | `line`, `text`, `rectangle`, `graphicPolygon` |
+| `P` `A` `A` / `E` / `U`, `P` `D` `L` / `R` / `E` / `C` | Arcs and dimensions | as in the PCB editor |
+| `P` `B` | 3D Body... | `ModuleEditor.manage3DBodies` |
+| `C` `C` | Project > Compile (Footprint Checker) | `ModuleEditor.checkFootprint` |
+| `T` `N` | New Blank Footprint | `ModuleEditor.newFootprint` |
+| `T` `W` | Footprint Wizard... | `ModuleEditor.createFootprint` (KiCad's Python wizards) |
+| `T` `Z` | IPC Compliant Footprint Wizard... (5.19) | `ModuleEditor.ipcFootprintWizard` |
+| `T` `M` | Remove Footprint | `ModuleEditor.deleteFootprint` |
+| `T` `R` | Footprint Properties... | `ModuleEditor.footprintProperties` |
+| `T` `B` | Manage 3D Bodies for Current Footprint... | `ModuleEditor.manage3DBodies` |
+| `T` `U` | Update PCB With Current Footprint | `ModuleEditor.updatePcbFromCurrentFootprint` |
+| `T` `A` | Update PCB With All Footprints | `ModuleEditor.updatePcbFromAllFootprints` |
+| `T` `P` | Preferences | `openPreferences` |
+| `R` `M` | Measure Distance | `measureTool` |
+
+Tools also keeps what KiCad's footprint editor had: Load Footprint from PCB, Insert Footprint into PCB, Cleanup
+Graphics, Repair Footprint, and an Edit Objects submenu (Extend and Trim Graphic, Text and Graphics, Mirror, the
+Footprint Fields Table, the Pad Table, Enumerate Pads). Reports has Footprint Users and Show Datasheet.
+
+*New actions.* `showPcbLibraryPanel` (View > Panels > PCB Library), `manage3DBodies` (the footprint properties dialog
+opened on its 3D Models tab, which holds the models and the extruded bodies; the page the user had is put back when it
+closes), `updatePcbFromCurrentFootprint` and `updatePcbFromAllFootprints`. Both Update commands need the board editor
+and a saved footprint (they read the library): the first selects the board footprints that use the loaded footprint's
+library item and opens Update Footprints from Library on them, the second opens it with nothing selected. `P` `B`
+and `T` `B` both land on the 3D Models tab; a body is not created ahead of the dialog.
+
+*In the capture, no KiCad counterpart (listed in `FootprintMenuOmissions()`, with a test).* IPC Compliant Footprints
+Batch generator (a later piece); Manage 3D Bodies for Library, Extract 3D Models and
+3D Body Placement (KiCad edits the 3D models of one footprint); Convert; Add Designators for Assembly Drawing; Clear
+Server Links, Library Splitter Wizard and SVN Database Library Maker; Layer Stack Manager and Import Mechanical Layers
+(a footprint has no layer stack); `P` `O`, the 3D Model entry (the same tab as `P` `B`).
+
+**PCB Library panel** (`pcbnew/widgets/panel_pcb_library.{h,cpp}`, its lists in `pcb_library_model.{h,cpp}`). An AUI
+pane on the left under the library tree, shown when the editor opens, and in View > Panels. It follows the library of
+the footprint the editor works on (the tree's selection, else the loaded footprint), looking twice a second, and is read
+again whenever the tree is synchronized.
+
+- *Mask*: a box, **Apply**, **Clear** and **Magnify**. The mask is case-insensitive, `*` and `?` are wildcards, and a
+  mask with none matches anywhere in the name. The mode drop-down is **Normal** (list only the footprints that match) or
+  Mask (list them all and grey the others, a difference in lightness only). **Magnify** shows the preview at twice its
+  height; Altium's magnifier has no equivalent.
+- **Select**, **Zoom** and **Clear Existing** act when a row of Footprint Primitives is chosen: it is selected on the
+  canvas, the canvas zooms to it, and the old selection is cleared first (Select and Clear Existing are on by default).
+  A footprint that is not the one open is opened first.
+- *Footprints*: Name, Pads, Primitives, a row per footprint of the library, drawn as the list scrolls, so a library of
+  thousands costs no more than ten. Pads are the pads; primitives are the pads, the drawing items (lines, arcs,
+  rectangles, polygons, text, tables, dimensions), the points, the rule areas and the 3D bodies, and not the footprint's
+  fields. **Place** puts the footprint in the board editor (it needs one); **Add** starts a new footprint in the library;
+  **Delete** removes it from the library after asking; **Edit** opens its properties. Double-click opens it in the
+  editor.
+- *Footprint Primitives*: Type, Name, X-Size, Y-Size and Layer, in the frame's units. Altium's names: a line is a
+  Track, a circle an Arc, a polygon a Region, a rule area a Keepout, a text a String; a pad's name is its number and its
+  layer MultiLayer when it is on both outer copper layers. The footprint that is open is listed as it stands, with
+  edits not yet saved.
+- *Preview*: KiCad's footprint preview (`FOOTPRINT_PREVIEW_WIDGET`), also used by the footprint chooser.
+
+### 5.19 The IPC Compliant Footprint Wizard (#303, piece 2)
+
+Tools > IPC Compliant Footprint Wizard (`T` `Z`, the mnemonics of the Tools menu being taken: the capture does not say
+which letter Altium gives it), `ModuleEditor.ipcFootprintWizard`. The IPC Compliant Footprints Batch generator is a
+later piece.
+
+**Pages** (`DIALOG_IPC_FOOTPRINT_WIZARD`, `pcbnew/dialogs/`): a welcome; *Select Component Type*, a table of Name,
+Description and Included Packages with a picture of the family; the dimensions, a minimum and a maximum of each
+toleranced value in millimeters beside a picture whose letters say what each one is (chip: L, W, T; small outline: D,
+E1, E, L, b, e; quad flat: the same with D1; no-lead: D, E, L, b, e, D2 and E2); the density level (Least, Nominal,
+Most, nominal by default), the fabrication and placement tolerances, a courtyard excess of one's own and the
+footprint's name; a preview of the land pattern, whose Finish adds the footprint to the library the editor has open,
+as New Blank Footprint does. The families are chip (resistors and capacitors, 0201 to 2512, from IPC-SM-782's body
+sizes), SOIC/SOP, QFN/DFN with or without an exposed pad, and QFP.
+
+**The model** (`pcbnew/ipc_land_pattern/ipc_land_pattern.{h,cpp}`, no board and no window): the IPC-7351B solder fillet
+model, `Zmax = Lmin + 2 Jt + sqrt( CL^2 + F^2 + P^2 )`, `Gmin = Smax - 2 Jh - sqrt( CS^2 + F^2 + P^2 )`,
+`Xmax = Wmin + 2 Js + sqrt( CW^2 + F^2 + P^2 )`, with the inside gap S built from the lead span and the lead length
+(S = L - 2 T) and given the root-sum-square tolerance of the standard. The fillet goals and the courtyard excess are
+IPC-7351B's tables for the lead style (chip, chip below 0603, gull wing above and below 0.625 mm of pitch, flat
+no-lead); Z, G and X are rounded to the grid of the style (0.05 mm, 0.02 mm for chips below 0603). KiCad has no
+IPC calculator of its own (the PCB calculator's IPC-2221 is track width), so this is the one copy. The land is
+`(Z - G) / 2` long and centered at `(Z + G) / 4`. An exposed pad moves the heel back until it is 0.2 mm from the pad.
+
+**The footprint**: roundrect pads (a quarter of the short side, at most 0.25 mm) on the copper, mask and paste layers; the
+exposed pad on copper and mask with its paste split into a grid of paste pads at 65 % coverage; the courtyard, 0.05 mm,
+the union of the body and of each side's pads, each with the excess, every corner on a 0.01 mm grid (a chip's on 0.02);
+the fabrication outline of the body, 0.1 mm, with a bevel at pin 1; the silkscreen, 0.12 mm, 0.11 mm outside the body and
+cut back wherever it would come within 0.2 mm of a pad (0.1 mm on a chip); a dot beside pin 1. The name is the
+library's own style (`R_0603_1608Metric`, `SOIC-8_3.9x4.9mm_P1.27mm`, `QFN-32-1EP_5x5mm_P0.5mm_EP3.1x3.1mm`,
+`LQFP-48_7x7mm_P0.5mm`), with `_Least` or `_Most` after it at the other levels.
+
+**Checked against the library**: the tests build 15 chips, the SOIC-8, the QFN-32 and the LQFP-48 from the dimensions in
+kicad-footprint-generator's data files (for the chips IPC-SM-782's) and compare every pad of the official footprints
+(copies in `qa/data/pcbnew/ipc_land_patterns`, CC-BY-SA with the library exception) in position and size, and the
+courtyard's size; the largest difference is 0 mm (measured in internal units, nanometers): every pad, and the nine paste pads of the QFN, is where the library has it. What the generator's
+rules gave that this had to match: the rounding is to the style's grid and halves go up (a double holds 2.455 / 0.01 as
+245.49999999999997), the root-sum-square tolerance applies to S only, and the gull-wing style changes at 0.625 mm of
+pitch. The silkscreen and the pin 1 marker are this code's own and are not compared with the library's.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in
