@@ -3860,7 +3860,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
                 if( dragger->GetForceMarkObstaclesMode( &dragStatus ) )
                 {
-                    if( !dragStatus )
+                    if( !dragStatus && !handOver )
                     {
                         wxString hint;
                         hint.Printf( _( "(%s to commit anyway.)" ), KeyNameFromKeyCode( MD_CTRL + PSEUDO_WXK_CLICK ) );
@@ -3879,7 +3879,9 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
                                    || evt->IsAction( &ACTIONS::cursorClick ) ) )
         {
             bool forceFinish = false;
-            bool forceCommit = evt->Modifier( MD_CTRL );
+            // A move that Shift+R handed over commits as a plain move does, where it is: the rules it breaks are the
+            // design rule check's to mark, not a reason to put the part back
+            bool forceCommit = evt->Modifier( MD_CTRL ) || handOver;
 
             updateEndItem( *evt );
             committed = m_router->FixRoute( m_endSnapPoint, m_endItem, forceFinish, forceCommit );
